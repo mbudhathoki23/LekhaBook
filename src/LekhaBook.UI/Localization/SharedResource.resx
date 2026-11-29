@@ -2270,4 +2270,13 @@ Sign in to Lekha Books: {4}</value>
   <data name="Billing.BackToBilling" xml:space="preserve">
     <value>Back to Billing</value>
   </data>
+  <data name="Billing.CheckPayment" xml:space="preserve">
+    <value>Check payment</value>
+  </data>
+  <data name="Billing.PaidByOwner" xml:space="preserve">
+    <value>{0}'s plan belongs to its owner. A plan you buy here covers only businesses you own.</value>
+  </data>
+  <data name="Billing.PayForOwn" xml:space="preserve">
+    <value>I want a plan for my own businesses</value>
+  </data>
 </root>

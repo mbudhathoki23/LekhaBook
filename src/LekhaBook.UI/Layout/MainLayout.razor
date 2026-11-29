@@ -123,7 +123,8 @@ else
     private string BodyKey => CurrentPath == "upgrade" ? "upgrade" : $"{Session.CurrentCompany?.CompanyId}:{_syncVersion}";
 
     /// <summary>Pages that work before the user has a company.</summary>
-    private bool AllowedWithoutCompany => CurrentPath is "companies/new" or "invite" or "settings" or "settings/security" or "upgrade" or "sync" or "billing" or "billing/callback"
+    private bool AllowedWithoutCompany => CurrentPath is "companies/new" or "invite" or "settings" or "settings/security" or "upgrade" or "sync" or "billing"
+        || CurrentPath.StartsWith("billing/callback", StringComparison.Ordinal)
         || CurrentPath.StartsWith("shared-report/", StringComparison.Ordinal);
 
     /// <summary>Add and edit forms (…/new, …/edit).</summary>

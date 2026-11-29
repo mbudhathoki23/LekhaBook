@@ -2342,4 +2342,13 @@ Lekha Books-এ সাইন ইন: {4}</value>
   <data name="Billing.BackToBilling" xml:space="preserve">
     <value>বিলিংয়ে ফিরে যান</value>
   </data>
+  <data name="Billing.CheckPayment" xml:space="preserve">
+    <value>পেমেন্ট যাচাই করুন</value>
+  </data>
+  <data name="Billing.PaidByOwner" xml:space="preserve">
+    <value>{0}-এর প্ল্যানটি এর মালিকের। এখান থেকে কেনা প্ল্যান কেবল আপনার নিজের ব্যবসার জন্য প্রযোজ্য।</value>
+  </data>
+  <data name="Billing.PayForOwn" xml:space="preserve">
+    <value>আমি আমার নিজের ব্যবসার জন্য প্ল্যান চাই</value>
+  </data>
 </root>

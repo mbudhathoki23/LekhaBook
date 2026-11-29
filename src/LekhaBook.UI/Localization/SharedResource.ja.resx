@@ -2342,4 +2342,13 @@ Lekha Books にサインイン: {4}</value>
   <data name="Billing.BackToBilling" xml:space="preserve">
     <value>請求画面へ戻る</value>
   </data>
+  <data name="Billing.CheckPayment" xml:space="preserve">
+    <value>支払いを確認</value>
+  </data>
+  <data name="Billing.PaidByOwner" xml:space="preserve">
+    <value>{0} のプランはオーナーのものです。ここで購入するプランは、ご自身が所有するビジネスにのみ適用されます。</value>
+  </data>
+  <data name="Billing.PayForOwn" xml:space="preserve">
+    <value>自分のビジネス用のプランを購入します</value>
+  </data>
 </root>

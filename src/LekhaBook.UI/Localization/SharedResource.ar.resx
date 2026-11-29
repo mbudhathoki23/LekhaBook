@@ -2342,4 +2342,13 @@
   <data name="Billing.BackToBilling" xml:space="preserve">
     <value>العودة إلى الفوترة</value>
   </data>
+  <data name="Billing.CheckPayment" xml:space="preserve">
+    <value>التحقق من الدفعة</value>
+  </data>
+  <data name="Billing.PaidByOwner" xml:space="preserve">
+    <value>خطة {0} تخص مالكها. الخطة التي تشتريها هنا تشمل الأنشطة التي تملكها أنت فقط.</value>
+  </data>
+  <data name="Billing.PayForOwn" xml:space="preserve">
+    <value>أريد خطة لأنشطتي الخاصة</value>
+  </data>
 </root>

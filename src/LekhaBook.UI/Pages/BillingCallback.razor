@@ -1,4 +1,5 @@
 @page "/billing/callback"
+@page "/billing/callback/{Gateway}"
 @inject IBillingApi BillingApi
 @inject NavigationManager Navigation
 
@@ -44,6 +45,10 @@
 </div>
 
 @code {
+    /// <summary>The gateway the customer is returning from. Older return addresses carry it in the query.</summary>
+    [Parameter]
+    public string? Gateway { get; set; }
+
     [SupplyParameterFromQuery(Name = "provider")]
     public string? Provider { get; set; }
 
@@ -75,7 +80,8 @@
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(Provider))
+        var provider = Gateway ?? Provider;
+        if (string.IsNullOrWhiteSpace(provider))
         {
             _verifying = false;
             _message = Loc["Billing.VerifyFailed"];
@@ -83,7 +89,7 @@
         }
 
         var res = await BillingApi.VerifyPaymentAsync(new VerifyPaymentRequest(
-            Provider: Provider,
+            Provider: provider,
             TransactionRef: TransactionRef,
             ESewaData: ESewaData,
             KhaltiPidx: KhaltiPidx,

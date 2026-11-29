@@ -25,18 +25,71 @@ public sealed class BillingTests
     }
 
     [Fact]
-    public void Early_renewal_stacks_duration_onto_existing_paid_period()
+    public void Renewing_the_same_plan_adds_its_days_after_the_current_period()
     {
         var sub = BillingCatalog.CreateTrial(Guid.CreateVersion7(), Now);
         BillingCatalog.ApplyPaidPlan(sub, BillingPlan.ProMonthly, PaymentProvider.ESewa, Now);
-        Assert.Equal(Now.AddDays(30), sub.CurrentPeriodEndUtc);
+        Assert.Equal(Now.AddDays(30), sub.CurrentPeriodEndUtc); // unused trial days have no value
 
-        // Renew 10 days later -> should stack 365 days onto remaining 20 days (total +385 from Now)
-        var renewAt = Now.AddDays(10);
-        BillingCatalog.ApplyPaidPlan(sub, BillingPlan.BusinessYearly, PaymentProvider.Khalti, renewAt);
-        Assert.Equal(BillingPlan.BusinessYearly, sub.Plan);
-        Assert.Equal(Now.AddDays(395), sub.CurrentPeriodEndUtc);
-        Assert.Null(BillingCatalog.CheckInviteStaff(sub, 5, renewAt));
+        BillingCatalog.ApplyPaidPlan(sub, BillingPlan.ProMonthly, PaymentProvider.Khalti, Now.AddDays(10));
+
+        Assert.Equal(Now.AddDays(60), sub.CurrentPeriodEndUtc);
+    }
+
+    [Theory]
+    // Monthly and yearly are one plan paid two ways: switching costs and gives nothing.
+    [InlineData(BillingPlan.ProYearly, BillingPlan.ProMonthly, 365 + 30)]
+    [InlineData(BillingPlan.ProMonthly, BillingPlan.ProYearly, 30 + 365)]
+    [InlineData(BillingPlan.BusinessYearly, BillingPlan.BusinessMonthly, 365 + 30)]
+    // Between plans the unused time is converted at the yearly list prices (Rs 2,499 and Rs 5,999).
+    [InlineData(BillingPlan.ProYearly, BillingPlan.BusinessMonthly, 365 * 2499.0 / 5999 + 30)]
+    [InlineData(BillingPlan.BusinessYearly, BillingPlan.ProMonthly, 365 * 5999.0 / 2499 + 30)]
+    public void Changing_plan_keeps_the_unused_time_at_its_value(BillingPlan from, BillingPlan to, double days)
+    {
+        var sub = BillingCatalog.CreateTrial(Guid.CreateVersion7(), Now);
+        BillingCatalog.ApplyPaidPlan(sub, from, PaymentProvider.ESewa, Now);
+
+        BillingCatalog.ApplyPaidPlan(sub, to, PaymentProvider.ESewa, Now);
+
+        Assert.Equal(to, sub.Plan);
+        Assert.Equal(Now.AddDays(days), sub.CurrentPeriodEndUtc, TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public void Switching_billing_cycle_first_does_not_raise_the_value_of_unused_time()
+    {
+        var direct = BillingCatalog.CreateTrial(Guid.CreateVersion7(), Now);
+        BillingCatalog.ApplyPaidPlan(direct, BillingPlan.ProYearly, PaymentProvider.ESewa, Now);
+        BillingCatalog.ApplyPaidPlan(direct, BillingPlan.BusinessMonthly, PaymentProvider.ESewa, Now);
+
+        var detour = BillingCatalog.CreateTrial(Guid.CreateVersion7(), Now);
+        BillingCatalog.ApplyPaidPlan(detour, BillingPlan.ProYearly, PaymentProvider.ESewa, Now);
+        BillingCatalog.ApplyPaidPlan(detour, BillingPlan.ProMonthly, PaymentProvider.ESewa, Now);
+        BillingCatalog.ApplyPaidPlan(detour, BillingPlan.BusinessMonthly, PaymentProvider.ESewa, Now);
+
+        // The detour bought 30 more days of Pro, which are worth 30 * 2499 / 5999 days of Business.
+        Assert.Equal(direct.CurrentPeriodEndUtc.AddDays(30 * 2499.0 / 5999), detour.CurrentPeriodEndUtc, TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public void An_esewa_callback_must_sign_exactly_the_documented_fields()
+    {
+        const string secret = "test-secret";
+        const string names = "total_amount,transaction_uuid,product_code";
+        var signature = PaymentSignatures.ComputeHmacSha256Base64("total_amount=299,transaction_uuid=LB-1,product_code=EPAYTEST", secret);
+        var payload = JsonSerializer.Serialize(new
+        {
+            status = "COMPLETE",
+            total_amount = "299",
+            transaction_uuid = "LB-1",
+            product_code = "EPAYTEST",
+            signed_field_names = names,
+            signature,
+        });
+
+        var decoded = PaymentSignatures.ParseAndVerifyESewaCallback(Convert.ToBase64String(Encoding.UTF8.GetBytes(payload)), secret);
+
+        Assert.False(decoded!.SignatureValid);
     }
 
     [Fact]

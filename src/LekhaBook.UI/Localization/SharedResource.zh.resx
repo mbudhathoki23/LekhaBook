@@ -2342,4 +2342,13 @@
   <data name="Billing.BackToBilling" xml:space="preserve">
     <value>返回账单</value>
   </data>
+  <data name="Billing.CheckPayment" xml:space="preserve">
+    <value>检查付款</value>
+  </data>
+  <data name="Billing.PaidByOwner" xml:space="preserve">
+    <value>{0} 的套餐属于其所有者。您在此购买的套餐仅适用于您自己拥有的企业。</value>
+  </data>
+  <data name="Billing.PayForOwn" xml:space="preserve">
+    <value>我要为自己的企业购买套餐</value>
+  </data>
 </root>

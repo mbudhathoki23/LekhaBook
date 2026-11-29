@@ -2,11 +2,13 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using LekhaBook.Api.Endpoints;
 using LekhaBook.Contracts;
 using LekhaBook.Data.Postgres;
 using LekhaBook.Domain;
 using LekhaBook.Testing;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,9 +64,9 @@ public sealed class BillingIntegrationTests(ApiFixture api) : IClassFixture<ApiF
             ["Billing:ESewa:UseSandbox"] = "true",
             ["Billing:ESewa:ProductCode"] = "EPAYTEST",
             ["Billing:ESewa:SecretKey"] = esewaSecret,
-            ["Billing:ESewa:ConfirmStatusRemote"] = "false",
             ["Billing:Stripe:WebhookSecret"] = stripeWebhookSecret,
-        });
+        }).WithWebHostBuilder(b => b.ConfigureTestServices(s =>
+            s.AddHttpClient(BillingEndpoints.GatewayHttpClient).ConfigurePrimaryHttpMessageHandler(() => new ESewaSaysPaid())));
 
         var user = await api.NewUserAsync();
         using var client = billingApp.CreateClient();
@@ -147,7 +149,7 @@ public sealed class BillingIntegrationTests(ApiFixture api) : IClassFixture<ApiF
         var webhookBody = JsonSerializer.Serialize(new
         {
             type = "checkout.session.completed",
-            data = new { @object = new { id = "cs_test_123", payment_status = "paid", client_reference_id = stripeRef } },
+            data = new { @object = new { id = "cs_test_123", payment_status = "paid", client_reference_id = stripeRef, amount_total = 9900, currency = "usd" } },
         });
         var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var v1 = PaymentSignatures.ComputeHmacSha256Hex($"{ts}.{webhookBody}", stripeWebhookSecret);
@@ -163,5 +165,22 @@ public sealed class BillingIntegrationTests(ApiFixture api) : IClassFixture<ApiF
         var inviteAllowed = await client.PostAsJsonAsync($"/api/companies/{co.CompanyId}/invitations",
             new InviteRequest("staff@example.test", "Staff", "EntryPerson"));
         Assert.Equal(HttpStatusCode.OK, inviteAllowed.StatusCode);
+    }
+
+    /// <summary>The eSewa status API, answering that the order asked about is paid. Nothing leaves the machine.</summary>
+    private sealed class ESewaSaysPaid : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(request.RequestUri!.Query);
+            var body = new
+            {
+                transaction_uuid = query["transaction_uuid"].ToString(),
+                total_amount = query["total_amount"].ToString(),
+                status = "COMPLETE",
+                ref_id = "0007G36",
+            };
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(body) });
+        }
     }
 }

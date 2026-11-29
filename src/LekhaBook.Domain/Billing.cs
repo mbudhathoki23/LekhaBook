@@ -167,23 +167,36 @@ public static class BillingCatalog
     }
 
     /// <summary>
-    /// Activates or extends a subscription after a verified payment. Early renewals stack on top of
-    /// the remaining paid period so customers never lose days they already paid for.
+    /// Activates or extends a subscription after a verified payment. Paid time not yet used is kept: renewing,
+    /// monthly or yearly, adds to it, and moving between Pro and Business converts it by value.
     /// </summary>
     public static void ApplyPaidPlan(Subscription sub, BillingPlan paidPlan, PaymentProvider provider, DateTime nowUtc)
     {
         var spec = SpecFor(paidPlan);
-        var anchor = sub.Status == SubscriptionStatus.Active && sub.CurrentPeriodEndUtc > nowUtc
-            ? sub.CurrentPeriodEndUtc
-            : nowUtc;
+        var carried = sub.Status == SubscriptionStatus.Active && sub.CurrentPeriodEndUtc > nowUtc
+            ? CarryOver(sub.CurrentPeriodEndUtc - nowUtc, sub.Plan, paidPlan)
+            : TimeSpan.Zero; // a trial was not paid for
 
         sub.Plan = paidPlan;
         sub.Status = SubscriptionStatus.Active;
         sub.LastProvider = provider;
         sub.CurrentPeriodStartUtc = nowUtc;
-        sub.CurrentPeriodEndUtc = anchor.AddDays(spec.DurationDays);
+        sub.CurrentPeriodEndUtc = nowUtc.Add(carried).AddDays(spec.DurationDays);
         sub.UpdatedAtUtc = nowUtc;
     }
+
+    /// <summary>
+    /// How long <paramref name="unused"/> time of one plan lasts on another. A day of Pro or of Business has one
+    /// value however it was bought (the yearly list price in NPR, whatever currency was paid), so switching between
+    /// monthly and yearly changes nothing and cannot be used to raise that value.
+    /// </summary>
+    private static TimeSpan CarryOver(TimeSpan unused, BillingPlan from, BillingPlan to) =>
+        TimeSpan.FromTicks((long)(unused.Ticks * YearOf(from) / YearOf(to)));
+
+    private static decimal YearOf(BillingPlan plan) =>
+        SpecFor(plan is BillingPlan.BusinessMonthly or BillingPlan.BusinessYearly
+            ? BillingPlan.BusinessYearly
+            : BillingPlan.ProYearly).PriceNpr;
 
     public static string? CheckCloudWriteAccess(Subscription sub, DateTime nowUtc) =>
         IsActive(sub, nowUtc) ? null : "Your Online Cloud subscription has expired. Renew your plan in Billing to continue syncing.";
@@ -257,6 +270,12 @@ public static class PaymentSignatures
         string ProductCode,
         bool SignatureValid);
 
+    /// <summary>
+    /// The fields eSewa signs in its response (developer.esewa.com.np, ePay v2). The payload names its own signed
+    /// fields, so anything else is refused: otherwise the status need not be covered by the signature at all.
+    /// </summary>
+    private const string ESewaResponseFields = "transaction_code,status,total_amount,transaction_uuid,product_code,signed_field_names";
+
     /// <summary>Decodes eSewa's Base64 callback payload and validates its HMAC-SHA256 signature in constant time.</summary>
     public static ESewaDecodedPayload? ParseAndVerifyESewaCallback(string base64Data, string secretKey)
     {
@@ -281,9 +300,10 @@ public static class PaymentSignatures
             var message = string.Join(',', parts);
             var expected = ComputeHmacSha256Base64(message, secretKey);
 
-            var valid = CryptographicOperations.FixedTimeEquals(
-                Encoding.UTF8.GetBytes(expected),
-                Encoding.UTF8.GetBytes(signature));
+            var valid = signedFields == ESewaResponseFields
+                && CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(expected),
+                    Encoding.UTF8.GetBytes(signature));
 
             return new ESewaDecodedPayload(
                 TransactionUuid: GetStr("transaction_uuid"),

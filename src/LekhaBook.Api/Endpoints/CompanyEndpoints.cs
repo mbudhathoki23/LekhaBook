@@ -806,7 +806,10 @@ public static class CompanyEndpoints
             var activeCount = await db.CompanyMembers.CountAsync(m => m.CompanyId == companyId && m.Status == MemberStatus.Active);
             if (BillingCatalog.CheckInviteStaff(sub, activeCount, clock.GetUtcNow().UtcDateTime) is { } billingBlock)
             {
-                return BillingEndpoints.PaymentRequired(billingBlock);
+                // The owner's plan decides: sending anyone else to Billing would have them pay for nothing.
+                return BillingEndpoints.PaymentRequired(ownerUserId == actor.UserId
+                    ? billingBlock
+                    : "This business's plan belongs to its owner. Ask the owner to renew or upgrade it in Billing.");
             }
         }
 

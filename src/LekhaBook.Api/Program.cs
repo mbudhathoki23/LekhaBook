@@ -17,6 +17,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient(BillingEndpoints.GatewayHttpClient, c => c.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddHostedService<BillingRecheckService>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 // Persist data-protection keys in production (D4/D10) so bearer tokens survive restarts.

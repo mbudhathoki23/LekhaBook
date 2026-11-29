@@ -7,13 +7,14 @@ using LekhaBook.Data.Postgres;
 using LekhaBook.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace LekhaBook.Api.Endpoints;
 
 /// <summary>
 /// Server-side subscription billing for Online Cloud Mode (eSewa ePay v2, Khalti KPG-2, Stripe Checkout + Webhooks,
 /// and Google Play Billing). Every online user automatically receives a 14-day Free Cloud Trial.
-/// Payment activation is idempotent by TransactionRef so retries/webhooks never double-extend subscriptions.
+/// An order is activated only by <see cref="BillingPayments"/>: after the gateway confirms it, and once.
 /// </summary>
 public static class BillingEndpoints
 {
@@ -25,6 +26,7 @@ public static class BillingEndpoints
         api.MapGet("/status", GetStatus);
         api.MapPost("/checkout", StartCheckout);
         api.MapPost("/verify", VerifyPayment);
+        api.MapPost("/payments/{paymentId:guid}/check", CheckPayment);
 
         // Unauthenticated webhook verified strictly by Stripe's HMAC-SHA256 Stripe-Signature header.
         app.MapPost("/api/billing/webhooks/stripe", HandleStripeWebhook).AllowAnonymous();
@@ -45,8 +47,17 @@ public static class BillingEndpoints
 
         var trial = BillingCatalog.CreateTrial(userId, clock.GetUtcNow().UtcDateTime);
         db.Subscriptions.Add(trial);
-        await db.SaveChangesAsync();
-        return trial;
+        try
+        {
+            await db.SaveChangesAsync();
+            return trial;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Another request of this user's created it a moment ago.
+            db.Entry(trial).State = EntityState.Detached;
+            return await db.Subscriptions.SingleAsync(s => s.UserId == userId);
+        }
     }
 
     public static ProblemHttpResult PaymentRequired(string detail) =>
@@ -157,8 +168,8 @@ public static class BillingEndpoints
                 ["product_code"] = esewa.ProductCode,
                 ["product_service_charge"] = "0",
                 ["product_delivery_charge"] = "0",
-                ["success_url"] = $"{returnBase}/billing/callback?provider=ESewa",
-                ["failure_url"] = $"{returnBase}/billing/callback?provider=ESewa&failed=1",
+                ["success_url"] = $"{returnBase}/billing/callback/esewa", // no query: eSewa appends ?data= to it
+                ["failure_url"] = $"{returnBase}/billing/callback/esewa?failed=1",
                 ["signed_field_names"] = "total_amount,transaction_uuid,product_code",
                 ["signature"] = sig,
             };
@@ -183,7 +194,7 @@ public static class BillingEndpoints
             msg.Headers.Authorization = new AuthenticationHeaderValue("Key", khalti.SecretKey);
             msg.Content = JsonContent.Create(new
             {
-                return_url = $"{returnBase}/billing/callback?provider=Khalti&ref={Uri.EscapeDataString(txRef)}",
+                return_url = $"{returnBase}/billing/callback/khalti",
                 website_url = returnBase,
                 amount = (long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero),
                 purchase_order_id = txRef,
@@ -230,7 +241,7 @@ public static class BillingEndpoints
                 ["mode"] = "payment",
                 ["client_reference_id"] = txRef,
                 ["customer_email"] = user.Email ?? string.Empty,
-                ["success_url"] = $"{returnBase}/billing/callback?provider=Stripe&session_id={{CHECKOUT_SESSION_ID}}",
+                ["success_url"] = $"{returnBase}/billing/callback/stripe?session_id={{CHECKOUT_SESSION_ID}}",
                 ["cancel_url"] = $"{returnBase}/billing?cancelled=1",
                 ["line_items[0][price_data][currency]"] = "usd",
                 ["line_items[0][price_data][unit_amount]"] = ((long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero)).ToString(CultureInfo.InvariantCulture),
@@ -263,7 +274,7 @@ public static class BillingEndpoints
         return Invalid("provider", "Unsupported checkout provider.");
     }
 
-    // ---------------- POST /api/billing/verify ----------------
+    // ---------------- POST /api/billing/verify and /payments/{id}/check ----------------
 
     private static async Task<Results<Ok<VerifyPaymentResponse>, ValidationProblem, ProblemHttpResult, UnauthorizedHttpResult>> VerifyPayment(
         VerifyPaymentRequest request,
@@ -272,171 +283,153 @@ public static class BillingEndpoints
         IHttpClientFactory httpFactory,
         IConfiguration config,
         IHostEnvironment env,
-        TimeProvider clock)
+        TimeProvider clock,
+        ILoggerFactory logs,
+        CancellationToken ct)
     {
         if (CompanyAccess.UserId(http.User) is not { } userId)
         {
             return TypedResults.Unauthorized();
         }
 
-        if (BillingCatalog.ParseProvider(request.Provider) is not { } provider)
+        var mine = db.PaymentTransactions.AsNoTracking().Where(p => p.UserId == userId);
+        PaymentTransaction? payment;
+        string? reference = null;
+        switch (BillingCatalog.ParseProvider(request.Provider))
         {
-            return Invalid("provider", "Unknown payment provider.");
-        }
-
-        var now = clock.GetUtcNow().UtcDateTime;
-        var sub = await GetOrCreateSubscriptionAsync(db, userId, clock);
-
-        if (provider == PaymentProvider.ESewa)
-        {
-            var esewa = ReadESewa(config);
-            if (!esewa.Enabled || string.IsNullOrWhiteSpace(request.ESewaData))
-            {
-                return Invalid("eSewaData", "Missing eSewa payment confirmation data.");
-            }
-
-            var decoded = PaymentSignatures.ParseAndVerifyESewaCallback(request.ESewaData, esewa.SecretKey);
-            if (decoded is null || !decoded.SignatureValid)
-            {
-                return TypedResults.Problem("eSewa payment signature verification failed.", statusCode: StatusCodes.Status400BadRequest);
-            }
-
-            if (!string.Equals(decoded.Status, "COMPLETE", StringComparison.OrdinalIgnoreCase)
-                || !string.Equals(decoded.ProductCode, esewa.ProductCode, StringComparison.Ordinal))
-            {
-                return TypedResults.Problem($"eSewa payment was not completed (status: {decoded.Status}).", statusCode: StatusCodes.Status400BadRequest);
-            }
-
-            var payment = await db.PaymentTransactions.SingleOrDefaultAsync(p => p.TransactionRef == decoded.TransactionUuid && p.UserId == userId);
-            if (payment is null)
-            {
-                return TypedResults.Problem("Payment record not found.", statusCode: StatusCodes.Status404NotFound);
-            }
-
-            if (!decimal.TryParse(decoded.TotalAmount.Replace(",", string.Empty), NumberStyles.Number, CultureInfo.InvariantCulture, out var paidAmount)
-                || paidAmount != payment.Amount)
-            {
-                return TypedResults.Problem("Paid amount does not match the order total.", statusCode: StatusCodes.Status400BadRequest);
-            }
-
-            if (payment.Status == PaymentStatus.Completed)
-            {
-                return TypedResults.Ok(new VerifyPaymentResponse(true, "Subscription is already active.", await BuildStatusAsync(db, sub, config, env, clock)));
-            }
-
-            // Optional server-to-server status confirmation (on by default when live; can be bypassed in offline unit tests).
-            if (esewa.ConfirmStatusRemote)
-            {
-                var client = httpFactory.CreateClient(GatewayHttpClient);
-                var statusUrl = $"{esewa.StatusUrl}?product_code={Uri.EscapeDataString(esewa.ProductCode)}&total_amount={Uri.EscapeDataString(PaymentSignatures.FormatESewaAmount(payment.Amount))}&transaction_uuid={Uri.EscapeDataString(payment.TransactionRef)}";
-                using var resp = await client.GetAsync(statusUrl);
-                if (!resp.IsSuccessStatusCode)
+            case PaymentProvider.ESewa:
+                var esewa = ReadESewa(config);
+                if (!esewa.Enabled || string.IsNullOrWhiteSpace(request.ESewaData))
                 {
-                    return TypedResults.Problem("Could not confirm transaction status with eSewa.", statusCode: StatusCodes.Status502BadGateway);
+                    return Invalid("eSewaData", "Missing eSewa payment confirmation data.");
                 }
 
-                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-                var remoteStatus = doc.RootElement.TryGetProperty("status", out var sEl) ? sEl.GetString() : null;
-                if (!string.Equals(remoteStatus, "COMPLETE", StringComparison.OrdinalIgnoreCase))
+                var decoded = PaymentSignatures.ParseAndVerifyESewaCallback(request.ESewaData, esewa.SecretKey);
+                if (decoded is null || !decoded.SignatureValid)
                 {
-                    return TypedResults.Problem($"eSewa reported transaction status: {remoteStatus ?? "unknown"}.", statusCode: StatusCodes.Status400BadRequest);
+                    return TypedResults.Problem("eSewa payment signature verification failed.", statusCode: StatusCodes.Status400BadRequest);
                 }
-            }
 
-            await CompletePaymentAsync(db, sub, payment, decoded.TransactionCode, now);
-            return TypedResults.Ok(new VerifyPaymentResponse(true, "eSewa payment verified! Your subscription is now active.", await BuildStatusAsync(db, sub, config, env, clock)));
+                if (!string.Equals(decoded.Status, "COMPLETE", StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(decoded.ProductCode, esewa.ProductCode, StringComparison.Ordinal))
+                {
+                    return TypedResults.Problem($"eSewa payment was not completed (status: {decoded.Status}).", statusCode: StatusCodes.Status400BadRequest);
+                }
+
+                payment = await mine.SingleOrDefaultAsync(p => p.Provider == PaymentProvider.ESewa && p.TransactionRef == decoded.TransactionUuid, ct);
+                if (payment is not null
+                    && (!decimal.TryParse(decoded.TotalAmount.Replace(",", string.Empty), NumberStyles.Number, CultureInfo.InvariantCulture, out var paidAmount)
+                        || paidAmount != payment.Amount))
+                {
+                    return TypedResults.Problem("Paid amount does not match the order total.", statusCode: StatusCodes.Status400BadRequest);
+                }
+
+                reference = decoded.TransactionCode;
+                break;
+
+            case PaymentProvider.Khalti:
+                if (!ReadKhalti(config).Enabled || string.IsNullOrWhiteSpace(request.KhaltiPidx))
+                {
+                    return Invalid("khaltiPidx", "Missing Khalti payment token (pidx).");
+                }
+
+                payment = await mine.SingleOrDefaultAsync(p => p.Provider == PaymentProvider.Khalti && p.ProviderRef == request.KhaltiPidx, ct);
+                break;
+
+            case PaymentProvider.Stripe:
+                if (!ReadStripe(config).Enabled || string.IsNullOrWhiteSpace(request.StripeSessionId))
+                {
+                    return Invalid("stripeSessionId", "Missing Stripe checkout session id.");
+                }
+
+                payment = await mine.SingleOrDefaultAsync(p => p.Provider == PaymentProvider.Stripe && p.ProviderRef == request.StripeSessionId, ct);
+                break;
+
+            default:
+                return Invalid("provider", "This provider cannot be verified via callback.");
         }
 
-        if (provider == PaymentProvider.Khalti)
+        if (payment is null)
         {
-            var khalti = ReadKhalti(config);
-            if (!khalti.Enabled || string.IsNullOrWhiteSpace(request.KhaltiPidx))
-            {
-                return Invalid("khaltiPidx", "Missing Khalti payment token (pidx).");
-            }
-
-            var payment = await db.PaymentTransactions.SingleOrDefaultAsync(p => p.ProviderRef == request.KhaltiPidx && p.UserId == userId);
-            if (payment is null)
-            {
-                return TypedResults.Problem("Payment record not found.", statusCode: StatusCodes.Status404NotFound);
-            }
-
-            if (payment.Status == PaymentStatus.Completed)
-            {
-                return TypedResults.Ok(new VerifyPaymentResponse(true, "Subscription is already active.", await BuildStatusAsync(db, sub, config, env, clock)));
-            }
-
-            var client = httpFactory.CreateClient(GatewayHttpClient);
-            using var msg = new HttpRequestMessage(HttpMethod.Post, $"{khalti.BaseUrl}/epayment/lookup/");
-            msg.Headers.Authorization = new AuthenticationHeaderValue("Key", khalti.SecretKey);
-            msg.Content = JsonContent.Create(new { pidx = request.KhaltiPidx });
-            using var resp = await client.SendAsync(msg);
-            if (!resp.IsSuccessStatusCode)
-            {
-                return TypedResults.Problem("Could not verify payment with Khalti.", statusCode: StatusCodes.Status502BadGateway);
-            }
-
-            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-            var status = doc.RootElement.TryGetProperty("status", out var sEl) ? sEl.GetString() : null;
-            var totalPaisa = doc.RootElement.TryGetProperty("total_amount", out var aEl) && aEl.TryGetInt64(out var pVal) ? pVal : 0L;
-            var expectedPaisa = (long)Math.Round(payment.Amount * 100m, MidpointRounding.AwayFromZero);
-            if (!string.Equals(status, "Completed", StringComparison.OrdinalIgnoreCase) || totalPaisa != expectedPaisa)
-            {
-                return TypedResults.Problem($"Khalti payment is not completed (status: {status ?? "unknown"}).", statusCode: StatusCodes.Status400BadRequest);
-            }
-
-            var txnId = doc.RootElement.TryGetProperty("transaction_id", out var tEl) ? tEl.GetString() : request.KhaltiPidx;
-            await CompletePaymentAsync(db, sub, payment, txnId ?? request.KhaltiPidx, now);
-            return TypedResults.Ok(new VerifyPaymentResponse(true, "Khalti payment verified! Your subscription is now active.", await BuildStatusAsync(db, sub, config, env, clock)));
+            return TypedResults.Problem("Payment record not found.", statusCode: StatusCodes.Status404NotFound);
         }
 
-        if (provider == PaymentProvider.Stripe)
+        var (response, problem) = await ConfirmAsync(payment, reference, db, httpFactory, config, env, clock, logs, ct);
+        return problem is null ? TypedResults.Ok(response!) : problem;
+    }
+
+    /// <summary>"Did my payment go through?" for an order whose return page was never reached.</summary>
+    private static async Task<Results<Ok<VerifyPaymentResponse>, ProblemHttpResult, UnauthorizedHttpResult>> CheckPayment(
+        Guid paymentId,
+        HttpContext http,
+        PostgresDbContext db,
+        IHttpClientFactory httpFactory,
+        IConfiguration config,
+        IHostEnvironment env,
+        TimeProvider clock,
+        ILoggerFactory logs,
+        CancellationToken ct)
+    {
+        if (CompanyAccess.UserId(http.User) is not { } userId)
         {
-            var stripe = ReadStripe(config);
-            if (!stripe.Enabled || string.IsNullOrWhiteSpace(request.StripeSessionId))
-            {
-                return Invalid("stripeSessionId", "Missing Stripe checkout session id.");
-            }
-
-            var payment = await db.PaymentTransactions.SingleOrDefaultAsync(p => p.ProviderRef == request.StripeSessionId && p.UserId == userId);
-            if (payment is null)
-            {
-                return TypedResults.Problem("Payment record not found.", statusCode: StatusCodes.Status404NotFound);
-            }
-
-            if (payment.Status == PaymentStatus.Completed)
-            {
-                return TypedResults.Ok(new VerifyPaymentResponse(true, "Subscription is already active.", await BuildStatusAsync(db, sub, config, env, clock)));
-            }
-
-            var client = httpFactory.CreateClient(GatewayHttpClient);
-            using var msg = new HttpRequestMessage(HttpMethod.Get, $"https://api.stripe.com/v1/checkout/sessions/{Uri.EscapeDataString(request.StripeSessionId)}");
-            msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", stripe.SecretKey);
-            using var resp = await client.SendAsync(msg);
-            if (!resp.IsSuccessStatusCode)
-            {
-                return TypedResults.Problem("Could not verify checkout session with Stripe.", statusCode: StatusCodes.Status502BadGateway);
-            }
-
-            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-            var payStatus = doc.RootElement.TryGetProperty("payment_status", out var ps) ? ps.GetString() : null;
-            var clientRef = doc.RootElement.TryGetProperty("client_reference_id", out var cr) ? cr.GetString() : null;
-            if (!string.Equals(payStatus, "paid", StringComparison.OrdinalIgnoreCase) || clientRef != payment.TransactionRef)
-            {
-                return TypedResults.Problem("Stripe payment is not marked as paid yet.", statusCode: StatusCodes.Status400BadRequest);
-            }
-
-            await CompletePaymentAsync(db, sub, payment, request.StripeSessionId, now);
-            return TypedResults.Ok(new VerifyPaymentResponse(true, "Card payment verified! Your subscription is now active.", await BuildStatusAsync(db, sub, config, env, clock)));
+            return TypedResults.Unauthorized();
         }
 
-        return Invalid("provider", "This provider cannot be verified via callback.");
+        if (await db.PaymentTransactions.AsNoTracking().SingleOrDefaultAsync(p => p.Id == paymentId && p.UserId == userId, ct) is not { } payment)
+        {
+            return TypedResults.Problem("Payment record not found.", statusCode: StatusCodes.Status404NotFound);
+        }
+
+        var (response, problem) = await ConfirmAsync(payment, reference: null, db, httpFactory, config, env, clock, logs, ct);
+        return problem is null ? TypedResults.Ok(response!) : problem;
+    }
+
+    private static async Task<(VerifyPaymentResponse? Response, ProblemHttpResult? Problem)> ConfirmAsync(
+        PaymentTransaction payment,
+        string? reference,
+        PostgresDbContext db,
+        IHttpClientFactory httpFactory,
+        IConfiguration config,
+        IHostEnvironment env,
+        TimeProvider clock,
+        ILoggerFactory logs,
+        CancellationToken ct)
+    {
+        var message = "Subscription is already active.";
+        if (payment.Status == PaymentStatus.Pending)
+        {
+            var answer = await BillingPayments.AskAsync(payment, httpFactory, config, logs.CreateLogger(typeof(BillingPayments)), ct);
+            if (answer.State == GatewayState.Unreachable)
+            {
+                return (null, TypedResults.Problem($"Could not confirm the payment with {payment.Provider}. Please try again in a few minutes.",
+                    statusCode: StatusCodes.Status502BadGateway));
+            }
+
+            if (answer.State == GatewayState.NotPaid)
+            {
+                return (null, TypedResults.Problem($"{payment.Provider} has not confirmed this payment (status: {answer.Status ?? "unknown"}).",
+                    statusCode: StatusCodes.Status400BadRequest));
+            }
+
+            // Not tied to the request: once the gateway has said yes, a closed connection must not lose it.
+            if (await BillingPayments.CompleteAsync(db, payment.Id, reference ?? answer.Reference, clock.GetUtcNow().UtcDateTime, CancellationToken.None))
+            {
+                message = "Payment verified! Your subscription is now active.";
+            }
+        }
+        else if (payment.Status != PaymentStatus.Completed)
+        {
+            return (null, TypedResults.Problem($"This payment is {payment.Status}.", statusCode: StatusCodes.Status400BadRequest));
+        }
+
+        var subscription = await db.Subscriptions.AsNoTracking().SingleAsync(s => s.Id == payment.SubscriptionId, ct);
+        return (new VerifyPaymentResponse(true, message, await BuildStatusAsync(db, subscription, config, env, clock)), null);
     }
 
     // ---------------- POST /api/billing/webhooks/stripe ----------------
 
     private static async Task<IResult> HandleStripeWebhook(
-        HttpRequest request, PostgresDbContext db, IConfiguration config, TimeProvider clock)
+        HttpRequest request, PostgresDbContext db, IConfiguration config, TimeProvider clock, ILoggerFactory logs)
     {
         var stripe = ReadStripe(config);
         if (string.IsNullOrWhiteSpace(stripe.WebhookSecret))
@@ -456,21 +449,29 @@ public static class BillingEndpoints
 
         using var doc = JsonDocument.Parse(payload);
         var eventType = doc.RootElement.TryGetProperty("type", out var tEl) ? tEl.GetString() : null;
-        if (eventType == "checkout.session.completed"
+        // Delayed methods are unpaid when checkout completes and report success later.
+        if (eventType is "checkout.session.completed" or "checkout.session.async_payment_succeeded"
             && doc.RootElement.TryGetProperty("data", out var data)
             && data.TryGetProperty("object", out var obj))
         {
             var payStatus = obj.TryGetProperty("payment_status", out var ps) ? ps.GetString() : null;
             var clientRef = obj.TryGetProperty("client_reference_id", out var cr) ? cr.GetString() : null;
-            var sessionId = obj.TryGetProperty("id", out var idEl) ? idEl.GetString() : null;
 
-            if (string.Equals(payStatus, "paid", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(clientRef))
+            if (payStatus == "paid" && !string.IsNullOrWhiteSpace(clientRef))
             {
-                var payment = await db.PaymentTransactions.SingleOrDefaultAsync(p => p.TransactionRef == clientRef);
+                var payment = await db.PaymentTransactions.AsNoTracking()
+                    .SingleOrDefaultAsync(p => p.Provider == PaymentProvider.Stripe && p.TransactionRef == clientRef);
                 if (payment is { Status: PaymentStatus.Pending })
                 {
-                    var sub = await db.Subscriptions.SingleAsync(s => s.Id == payment.SubscriptionId);
-                    await CompletePaymentAsync(db, sub, payment, sessionId ?? payment.ProviderRef ?? clientRef, now);
+                    if (BillingPayments.IsPaidStripeSession(obj, payment))
+                    {
+                        await BillingPayments.CompleteAsync(db, payment.Id, reference: null, now);
+                    }
+                    else
+                    {
+                        logs.CreateLogger(typeof(BillingPayments)).LogWarning(
+                            "A Stripe event for order {TransactionRef} does not match it; nothing was activated.", payment.TransactionRef);
+                    }
                 }
             }
         }
@@ -479,16 +480,6 @@ public static class BillingEndpoints
     }
 
     // ---------------- Internal Helpers ----------------
-
-    private static async Task CompletePaymentAsync(
-        PostgresDbContext db, Subscription sub, PaymentTransaction payment, string providerRef, DateTime nowUtc)
-    {
-        payment.Status = PaymentStatus.Completed;
-        payment.ProviderRef = providerRef;
-        payment.CompletedAtUtc = nowUtc;
-        BillingCatalog.ApplyPaidPlan(sub, payment.Plan, payment.Provider, nowUtc);
-        await db.SaveChangesAsync();
-    }
 
     private static PaymentTransaction CreatePendingPayment(
         Guid userId, Guid subscriptionId, BillingPlan plan, PaymentProvider provider,
@@ -558,9 +549,9 @@ public static class BillingEndpoints
         return "http://localhost:5121";
     }
 
-    private sealed record ESewaConfig(bool Enabled, string ProductCode, string SecretKey, string FormUrl, string StatusUrl, bool ConfirmStatusRemote);
+    internal sealed record ESewaConfig(bool Enabled, string ProductCode, string SecretKey, string FormUrl, string StatusUrl);
 
-    private static ESewaConfig ReadESewa(IConfiguration config)
+    internal static ESewaConfig ReadESewa(IConfiguration config)
     {
         var productCode = config["Billing:ESewa:ProductCode"] ?? string.Empty;
         var secretKey = config["Billing:ESewa:SecretKey"] ?? string.Empty;
@@ -572,14 +563,13 @@ public static class BillingEndpoints
             : "https://epay.esewa.com.np/api/epay/main/v2/form";
         var statusUrl = sandbox
             ? "https://rc.esewa.com.np/api/epay/transaction/status/"
-            : "https://epay.esewa.com.np/api/epay/transaction/status/";
-        var confirmRemote = config.GetValue("Billing:ESewa:ConfirmStatusRemote", true);
-        return new(enabled, productCode, secretKey, formUrl, statusUrl, confirmRemote);
+            : "https://esewa.com.np/api/epay/transaction/status/";
+        return new(enabled, productCode, secretKey, formUrl, statusUrl);
     }
 
-    private sealed record KhaltiConfig(bool Enabled, string SecretKey, string BaseUrl);
+    internal sealed record KhaltiConfig(bool Enabled, string SecretKey, string BaseUrl);
 
-    private static KhaltiConfig ReadKhalti(IConfiguration config)
+    internal static KhaltiConfig ReadKhalti(IConfiguration config)
     {
         var secretKey = config["Billing:Khalti:SecretKey"] ?? string.Empty;
         var enabled = config.GetValue("Billing:Khalti:Enabled", false) && !string.IsNullOrWhiteSpace(secretKey);
@@ -588,9 +578,9 @@ public static class BillingEndpoints
         return new(enabled, secretKey, baseUrl);
     }
 
-    private sealed record StripeConfig(bool Enabled, string SecretKey, string WebhookSecret);
+    internal sealed record StripeConfig(bool Enabled, string SecretKey, string WebhookSecret);
 
-    private static StripeConfig ReadStripe(IConfiguration config)
+    internal static StripeConfig ReadStripe(IConfiguration config)
     {
         var secretKey = config["Billing:Stripe:SecretKey"] ?? string.Empty;
         var webhookSecret = config["Billing:Stripe:WebhookSecret"] ?? string.Empty;

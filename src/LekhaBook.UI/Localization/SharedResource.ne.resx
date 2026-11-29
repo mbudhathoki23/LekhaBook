@@ -2342,4 +2342,13 @@ Lekha Books मा साइन इन: {4}</value>
   <data name="Billing.BackToBilling" xml:space="preserve">
     <value>बिलिङमा फर्कनुहोस्</value>
   </data>
+  <data name="Billing.CheckPayment" xml:space="preserve">
+    <value>भुक्तानी जाँच्नुहोस्</value>
+  </data>
+  <data name="Billing.PaidByOwner" xml:space="preserve">
+    <value>{0} को योजना यसको मालिकको हो। तपाईंले यहाँ किनेको योजना तपाईंका आफ्नै व्यवसायमा मात्र लागू हुन्छ।</value>
+  </data>
+  <data name="Billing.PayForOwn" xml:space="preserve">
+    <value>मलाई मेरा आफ्नै व्यवसायका लागि योजना चाहिन्छ</value>
+  </data>
 </root>

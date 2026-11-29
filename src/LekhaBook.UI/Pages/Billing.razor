@@ -94,6 +94,12 @@
             </MudStack>
         </MudPaper>
 
+        @if (PaidByOwner)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@Loc["Billing.PaidByOwner", Session.CompanyName ?? ""]</MudAlert>
+            <MudCheckBox T="bool" @bind-Value="_payForOwn" Color="Color.Primary" Class="mb-3" Label="@Loc["Billing.PayForOwn"]" />
+        }
+
         <MudGrid Spacing="3" Class="mb-5">
             @foreach (var plan in VisiblePlans(status))
             {
@@ -128,7 +134,7 @@
                             </MudList>
                             <MudSpacer />
                             <MudButton Variant="@(isBusiness ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
-                                       FullWidth="true" Size="Size.Large" Disabled="@(_busy || !CanPayWithSelectedProvider(status))"
+                                       FullWidth="true" Size="Size.Large" Disabled="@(_busy || !CanPayWithSelectedProvider(status) || (PaidByOwner && !_payForOwn))"
                                        OnClick="() => CheckoutAsync(plan.Code)">
                                 @Loc["Billing.SubscribeNow"]
                             </MudButton>
@@ -169,6 +175,13 @@
                                     <MudChip T="string" Size="Size.Small" Color="@(h.Status == "Completed" ? Color.Success : h.Status == "Pending" ? Color.Warning : Color.Error)">
                                         @h.Status
                                     </MudChip>
+                                    @if (h.Status == "Pending" && h.Provider != "Manual")
+                                    {
+                                        <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Disabled="_busy"
+                                                   OnClick="() => CheckPaymentAsync(h.Id)">
+                                            @Loc["Billing.CheckPayment"]
+                                        </MudButton>
+                                    }
                                 </td>
                             </tr>
                         }
@@ -191,6 +204,33 @@
     private bool _busy;
     private string _cycle = "Yearly";
     private string _provider = "ESewa";
+    private bool _payForOwn;
+
+    /// <summary>The current business is someone else's: its limits come from their plan, not one bought here.</summary>
+    private bool PaidByOwner => Session.CurrentCompany is { } company && company.Role != "Owner";
+
+    private async Task CheckPaymentAsync(Guid paymentId)
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            var res = await BillingApi.CheckPaymentAsync(paymentId);
+            if (res.Ok && res.Value is { } checkedPayment)
+            {
+                _status = checkedPayment.Status;
+                Snackbar.Add(Loc["Billing.ActivatedSuccess"], Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add(res.Error ?? Loc["Billing.VerifyFailed"], Severity.Warning);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
