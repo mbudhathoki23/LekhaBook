@@ -250,9 +250,7 @@ public sealed class BillingRecheckService(
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(minutes), clock);
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
-            if (!BillingEndpoints.ReadESewa(config).Enabled
-                && !BillingEndpoints.ReadKhalti(config).Enabled
-                && !BillingEndpoints.ReadStripe(config).Enabled)
+            if (!BillingEndpoints.AnyGatewayEnabled(config))
             {
                 continue;
             }

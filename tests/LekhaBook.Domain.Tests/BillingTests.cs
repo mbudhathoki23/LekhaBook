@@ -147,5 +147,6 @@ public sealed class BillingTests
         Assert.True(PaymentSignatures.VerifyStripeWebhookSignature(body, header, secret, Now));
         Assert.False(PaymentSignatures.VerifyStripeWebhookSignature(body + " ", header, secret, Now));
         Assert.False(PaymentSignatures.VerifyStripeWebhookSignature(body, header, secret, Now.AddMinutes(10)));
+        Assert.False(PaymentSignatures.VerifyStripeWebhookSignature(body, $"t={long.MaxValue},v1={v1}", secret, Now));
     }
 }

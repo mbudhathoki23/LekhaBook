@@ -78,6 +78,15 @@ builder.Services.AddRateLimiter(o =>
             })
         : RateLimitPartition.GetNoLimiter("unlimited"));
 
+    // Checkout and payment checks call the payment gateways, so each signed-in user gets a small allowance.
+    o.AddPolicy(BillingEndpoints.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
+        CompanyAccess.UserId(http.User)?.ToString() ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = http.RequestServices.GetRequiredService<IConfiguration>().GetValue("RateLimits:BillingPerMinute", 10),
+            Window = TimeSpan.FromMinutes(1),
+        }));
+
     // Public report links. The web host calls these for all its visitors, so the limit is generous;
     // it limits visitors one by one itself.
     o.AddPolicy(ReportLinkEndpoints.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
@@ -111,6 +120,11 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", app.Environment.IsDe
     scope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.Migrate();
 }
 
+if (BillingEndpoints.IsEnforcementEnabled(app.Configuration) && !BillingEndpoints.AnyGatewayEnabled(app.Configuration))
+{
+    app.Logger.LogWarning("Billing:EnforceLimits is on but no payment gateway is enabled: users cannot pay when their trial ends.");
+}
+
 if (app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 {
     app.UseForwardedHeaders();
@@ -126,8 +140,11 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapHealthChecks("/health");
-app.MapGet("/health/ready", async (PostgresDbContext db) =>
+// Not ready until the database matches this version: an update that skipped its migrations shows here.
+app.MapGet("/health/ready", async (PostgresDbContext db, AuthDbContext auth) =>
     await db.Database.CanConnectAsync()
+        && !(await db.Database.GetPendingMigrationsAsync()).Any()
+        && !(await auth.Database.GetPendingMigrationsAsync()).Any()
         ? Results.Ok(new { status = "ready" })
         : Results.StatusCode(StatusCodes.Status503ServiceUnavailable));
 

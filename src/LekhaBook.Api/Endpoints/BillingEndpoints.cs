@@ -20,13 +20,15 @@ public static class BillingEndpoints
 {
     public const string GatewayHttpClient = "billing-gateways";
 
+    public const string RateLimitPolicy = "billing";
+
     public static void MapBillingEndpoints(this IEndpointRouteBuilder app)
     {
         var api = app.MapGroup("/api/billing").RequireAuthorization();
         api.MapGet("/status", GetStatus);
-        api.MapPost("/checkout", StartCheckout);
-        api.MapPost("/verify", VerifyPayment);
-        api.MapPost("/payments/{paymentId:guid}/check", CheckPayment);
+        api.MapPost("/checkout", StartCheckout).RequireRateLimiting(RateLimitPolicy);
+        api.MapPost("/verify", VerifyPayment).RequireRateLimiting(RateLimitPolicy);
+        api.MapPost("/payments/{paymentId:guid}/check", CheckPayment).RequireRateLimiting(RateLimitPolicy);
 
         // Unauthenticated webhook verified strictly by Stripe's HMAC-SHA256 Stripe-Signature header.
         app.MapPost("/api/billing/webhooks/stripe", HandleStripeWebhook).AllowAnonymous();
@@ -60,11 +62,38 @@ public static class BillingEndpoints
         }
     }
 
+    /// <summary>
+    /// Reads a user's plan and locks it until the caller's transaction ends, so two requests cannot both take the
+    /// last place under a limit. The subscription must exist already (<see cref="GetOrCreateSubscriptionAsync"/>
+    /// before the transaction: a failed insert inside one would spoil it).
+    /// </summary>
+    public static async Task<Subscription> LockSubscriptionAsync(PostgresDbContext db, Guid userId, DateTime nowUtc)
+    {
+        await db.Subscriptions.Where(s => s.UserId == userId)
+            .ExecuteUpdateAsync(u => u.SetProperty(s => s.UpdatedAtUtc, nowUtc));
+        return await db.Subscriptions.AsNoTracking().SingleAsync(s => s.UserId == userId);
+    }
+
+    /// <summary>
+    /// Why the user may not own one more business, or null. Call inside the transaction that adds it, after
+    /// <see cref="GetOrCreateSubscriptionAsync"/>.
+    /// </summary>
+    public static async Task<string?> CheckOneMoreCompanyAsync(PostgresDbContext db, Guid userId, DateTime nowUtc)
+    {
+        var plan = await LockSubscriptionAsync(db, userId, nowUtc);
+        var owned = await db.CompanyMembers.CountAsync(
+            m => m.UserId == userId && m.Role == CompanyRole.Owner && m.Status == MemberStatus.Active);
+        return BillingCatalog.CheckCreateCompany(plan, owned, nowUtc);
+    }
+
     public static ProblemHttpResult PaymentRequired(string detail) =>
         TypedResults.Problem(
             title: "Subscription required",
             detail: detail,
             statusCode: StatusCodes.Status402PaymentRequired);
+
+    public static bool AnyGatewayEnabled(IConfiguration config) =>
+        ReadESewa(config).Enabled || ReadKhalti(config).Enabled || ReadStripe(config).Enabled;
 
     // ---------------- GET /api/billing/status ----------------
 
@@ -461,7 +490,12 @@ public static class BillingEndpoints
             {
                 var payment = await db.PaymentTransactions.AsNoTracking()
                     .SingleOrDefaultAsync(p => p.Provider == PaymentProvider.Stripe && p.TransactionRef == clientRef);
-                if (payment is { Status: PaymentStatus.Pending })
+                if (payment is null)
+                {
+                    logs.CreateLogger(typeof(BillingPayments)).LogWarning(
+                        "A paid Stripe event refers to an order this server does not have: {TransactionRef}.", clientRef);
+                }
+                else if (payment.Status == PaymentStatus.Pending)
                 {
                     if (BillingPayments.IsPaidStripeSession(obj, payment))
                     {
@@ -557,7 +591,7 @@ public static class BillingEndpoints
         var secretKey = config["Billing:ESewa:SecretKey"] ?? string.Empty;
         var enabled = config.GetValue("Billing:ESewa:Enabled", false)
             && !string.IsNullOrWhiteSpace(productCode) && !string.IsNullOrWhiteSpace(secretKey);
-        var sandbox = config.GetValue("Billing:ESewa:UseSandbox", true);
+        var sandbox = config.GetValue("Billing:ESewa:UseSandbox", false); // test mode is asked for, never assumed
         var formUrl = sandbox
             ? "https://rc-epay.esewa.com.np/api/epay/main/v2/form"
             : "https://epay.esewa.com.np/api/epay/main/v2/form";
@@ -573,7 +607,7 @@ public static class BillingEndpoints
     {
         var secretKey = config["Billing:Khalti:SecretKey"] ?? string.Empty;
         var enabled = config.GetValue("Billing:Khalti:Enabled", false) && !string.IsNullOrWhiteSpace(secretKey);
-        var sandbox = config.GetValue("Billing:Khalti:UseSandbox", true);
+        var sandbox = config.GetValue("Billing:Khalti:UseSandbox", false);
         var baseUrl = sandbox ? "https://dev.khalti.com/api/v2" : "https://khalti.com/api/v2";
         return new(enabled, secretKey, baseUrl);
     }

@@ -88,16 +88,6 @@ public static class CompanyEndpoints
             return TypedResults.Unauthorized();
         }
 
-        if (BillingEndpoints.IsEnforcementEnabled(config))
-        {
-            var sub = await BillingEndpoints.GetOrCreateSubscriptionAsync(db, userId, clock);
-            var owned = await db.CompanyMembers.CountAsync(m => m.UserId == userId && m.Role == CompanyRole.Owner && m.Status == MemberStatus.Active);
-            if (BillingCatalog.CheckCreateCompany(sub, owned, clock.GetUtcNow().UtcDateTime) is { } billingBlock)
-            {
-                return BillingEndpoints.PaymentRequired(billingBlock);
-            }
-        }
-
         if (Invalid(request.Name, 200, "name") is { } problem)
         {
             return problem;
@@ -144,11 +134,25 @@ public static class CompanyEndpoints
         }
 
         company.Version = ++version;
+
+        var enforce = BillingEndpoints.IsEnforcementEnabled(config);
+        if (enforce)
+        {
+            await BillingEndpoints.GetOrCreateSubscriptionAsync(db, userId, clock);
+        }
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        if (enforce && await BillingEndpoints.CheckOneMoreCompanyAsync(db, userId, now) is { } billingBlock)
+        {
+            return BillingEndpoints.PaymentRequired(billingBlock);
+        }
+
         db.Companies.Add(company);
         db.Accounts.AddRange(accounts);
         db.CompanySyncStates.Add(new CompanySyncState { CompanyId = company.Id, LastVersion = version });
         db.CompanyMembers.Add(owner);
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return TypedResults.Created($"/api/companies/{company.Id}", Summary(owner, company.Name, company.Calendar));
     }
@@ -158,7 +162,7 @@ public static class CompanyEndpoints
     /// and transaction links stay intact. Idempotent by CompanyId so a retry after a network drop never duplicates data.
     /// </summary>
     private static async Task<Results<Created<MigrateOfflineCompanyResponse>, Ok<MigrateOfflineCompanyResponse>, ValidationProblem, ProblemHttpResult, UnauthorizedHttpResult>> MigrateOfflineCompany(
-        MigrateOfflineCompanyRequest request, HttpContext http, AuthDbContext auth, PostgresDbContext db, TimeProvider clock)
+        MigrateOfflineCompanyRequest request, HttpContext http, AuthDbContext auth, PostgresDbContext db, IConfiguration config, TimeProvider clock)
     {
         if (CompanyAccess.UserId(http.User) is not { } userId || await auth.Users.FindAsync(userId) is not { } user)
         {
@@ -444,7 +448,18 @@ public static class CompanyEndpoints
             UpdatedAtUtc = now,
         };
 
+        var enforce = BillingEndpoints.IsEnforcementEnabled(config);
+        if (enforce)
+        {
+            await BillingEndpoints.GetOrCreateSubscriptionAsync(db, userId, clock);
+        }
+
         await using var tx = await db.Database.BeginTransactionAsync();
+        if (enforce && await BillingEndpoints.CheckOneMoreCompanyAsync(db, userId, now) is { } billingBlock)
+        {
+            return BillingEndpoints.PaymentRequired(billingBlock);
+        }
+
         db.Companies.Add(company);
         db.PartyCategories.AddRange(partyCategories);
         db.Accounts.AddRange(allAccounts);
@@ -876,7 +891,7 @@ public static class CompanyEndpoints
     }
 
     private static async Task<Results<Ok<CompanySummary>, ProblemHttpResult, UnauthorizedHttpResult>> AcceptInvitation(
-        AcceptInvitationRequest request, HttpContext http, AuthDbContext auth, PostgresDbContext db, TimeProvider clock)
+        AcceptInvitationRequest request, HttpContext http, AuthDbContext auth, PostgresDbContext db, IConfiguration config, TimeProvider clock)
     {
         if (CompanyAccess.UserId(http.User) is not { } userId || await auth.Users.FindAsync(userId) is not { } user)
         {
@@ -902,6 +917,32 @@ public static class CompanyEndpoints
             return TypedResults.Problem("You are already a member of this company.", statusCode: StatusCodes.Status409Conflict);
         }
 
+        Guid? billed = BillingEndpoints.IsEnforcementEnabled(config)
+            ? await db.CompanyMembers.AsNoTracking()
+                .Where(m => m.CompanyId == invitation.CompanyId && m.Role == CompanyRole.Owner && m.Status == MemberStatus.Active)
+                .Select(m => (Guid?)m.UserId)
+                .FirstOrDefaultAsync()
+            : null;
+        if (billed is { } existing)
+        {
+            await BillingEndpoints.GetOrCreateSubscriptionAsync(db, existing, clock);
+        }
+
+        // Invitations sent while there was room must not overfill the business: count again, under the owner's lock.
+        await using var tx = await db.Database.BeginTransactionAsync();
+        if (billed is { } ownerUserId)
+        {
+            var plan = await BillingEndpoints.LockSubscriptionAsync(db, ownerUserId, now);
+            var members = await db.CompanyMembers.CountAsync(m => m.CompanyId == invitation.CompanyId && m.Status == MemberStatus.Active);
+            if (BillingCatalog.CheckInviteStaff(plan, members, now) is not null)
+            {
+                // The person joining cannot fix it, so the reason is put in terms of the owner.
+                return BillingEndpoints.PaymentRequired(BillingCatalog.IsActive(plan, now)
+                    ? "This business has no room for another member on its current plan. Ask its owner to upgrade it in Billing."
+                    : "This business's subscription has expired. Ask its owner to renew it in Billing.");
+            }
+        }
+
         if (member is null)
         {
             member = new CompanyMember { CompanyId = invitation.CompanyId, UserId = userId, DisplayName = invitation.DisplayName, JoinedAtUtc = now };
@@ -917,6 +958,7 @@ public static class CompanyEndpoints
         invitation.AcceptedAtUtc = now;
         invitation.AcceptedBy = userId;
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         var joined = await db.Companies.Where(c => c.Id == invitation.CompanyId).Select(c => new { c.Name, c.Calendar }).SingleAsync();
         return TypedResults.Ok(Summary(member, joined.Name, joined.Calendar));

@@ -32,7 +32,7 @@ services:
       PublicSite__BaseUrl: https://${WEB_DOMAIN:?Set WEB_DOMAIN in deploy/.env}
       Database__MigrateOnStartup: ${MIGRATE_ON_STARTUP:-false}
       RateLimits__AuthPerMinute: ${AUTH_RATE_LIMIT:-30}
-      Billing__EnforceLimits: ${BILLING_ENFORCE_LIMITS:-true}
+      Billing__EnforceLimits: ${BILLING_ENFORCE_LIMITS:-false}
       Billing__AllowSandboxTestMode: ${BILLING_SANDBOX_TEST:-false}
       Billing__ESewa__Enabled: ${ESEWA_ENABLED:-false}
       Billing__ESewa__UseSandbox: ${ESEWA_USE_SANDBOX:-false}

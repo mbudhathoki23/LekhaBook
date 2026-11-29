@@ -342,7 +342,8 @@ public static class PaymentSignatures
             }
         }
 
-        if (timestamp <= 0 || v1Signatures.Count == 0) return false;
+        // Checked before converting: an absurd number from an unsigned request must be refused, not throw.
+        if (timestamp <= 0 || timestamp > DateTimeOffset.MaxValue.ToUnixTimeSeconds() || v1Signatures.Count == 0) return false;
 
         var age = Math.Abs((nowUtc - DateTimeOffset.FromUnixTimeSeconds(timestamp).UtcDateTime).TotalSeconds);
         if (age > 300) return false;
