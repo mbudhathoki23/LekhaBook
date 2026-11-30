@@ -25,6 +25,56 @@ public sealed class BillingTests
     }
 
     [Fact]
+    public void A_business_becomes_view_only_90_days_after_its_plan_ends()
+    {
+        var sub = BillingCatalog.CreateTrial(Guid.CreateVersion7(), Now);
+
+        Assert.Null(BillingCatalog.ReadOnlyFrom(sub, isOwner: true, Now.AddDays(13)));
+        Assert.Equal(Now.AddDays(14 + 90), BillingCatalog.ReadOnlyFrom(sub, isOwner: true, Now.AddDays(14)));
+        Assert.Equal(Now.AddDays(14 + 90), BillingCatalog.ReadOnlyFrom(sub, isOwner: false, Now.AddDays(200)));
+    }
+
+    [Fact]
+    public void Staff_a_plan_no_longer_covers_have_90_days_that_renewing_does_not_restart()
+    {
+        var sub = BillingCatalog.CreateTrial(Guid.CreateVersion7(), Now);
+        BillingCatalog.ApplyPaidPlan(sub, BillingPlan.BusinessMonthly, PaymentProvider.ESewa, Now);
+        Assert.Null(sub.StaffEndedAtUtc);
+
+        BillingCatalog.ApplyPaidPlan(sub, BillingPlan.ProMonthly, PaymentProvider.ESewa, Now.AddDays(1));
+        BillingCatalog.ApplyPaidPlan(sub, BillingPlan.ProMonthly, PaymentProvider.ESewa, Now.AddDays(31));
+
+        Assert.Equal(Now.AddDays(1), sub.StaffEndedAtUtc);
+        Assert.Null(BillingCatalog.ReadOnlyFrom(sub, isOwner: true, Now.AddDays(31)));
+        Assert.Equal(Now.AddDays(91), BillingCatalog.ReadOnlyFrom(sub, isOwner: false, Now.AddDays(31)));
+
+        BillingCatalog.ApplyPaidPlan(sub, BillingPlan.BusinessMonthly, PaymentProvider.ESewa, Now.AddDays(40));
+        Assert.Null(sub.StaffEndedAtUtc);
+    }
+
+    [Fact]
+    public void Buying_Pro_after_the_trial_ran_out_counts_the_staff_days_from_the_trials_end()
+    {
+        var sub = BillingCatalog.CreateTrial(Guid.CreateVersion7(), Now);
+
+        BillingCatalog.ApplyPaidPlan(sub, BillingPlan.ProMonthly, PaymentProvider.ESewa, Now.AddDays(40));
+
+        Assert.Equal(Now.AddDays(14), sub.StaffEndedAtUtc);
+    }
+
+    [Fact]
+    public void A_view_only_business_still_allows_reading_exporting_and_removing_access()
+    {
+        string[] allowed = [Permission.CustomersView, Permission.ReportsExport, Permission.StaffDelete, Permission.RestrictLockDate];
+        string[] refused = [Permission.CustomersCreate, Permission.PaymentInEdit, Permission.AccountsAdjust, Permission.SettingsBusiness];
+
+        Assert.All(allowed, key => Assert.True(Permission.AllowedWhenReadOnly(key), key));
+        Assert.All(refused, key => Assert.False(Permission.AllowedWhenReadOnly(key), key));
+        // Devices hold a refused change for the user when the reason mentions a conflict; these must upload later.
+        Assert.DoesNotContain("conflict", BillingCatalog.ReadOnlyMessage, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Renewing_the_same_plan_adds_its_days_after_the_current_period()
     {
         var sub = BillingCatalog.CreateTrial(Guid.CreateVersion7(), Now);

@@ -39,7 +39,7 @@ else
             <BrandLogo />
             <CompanySwitcher />
             <MudSpacer />
-            @if (!IsFormPage)
+            @if (!IsFormPage && Session.CurrentCompany?.IsReadOnly(DateTime.UtcNow) != true)
             {
                 <MudMenu Icon="@Icons.Material.Filled.Add" Color="Color.Inherit" Class="quick-add-fab"
                          AriaLabel="@Loc["Shell.AddTransaction"]" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
@@ -81,6 +81,22 @@ else
                 {
                     <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">
                         @Loc["Shell.Offline"]
+                    </MudAlert>
+                }
+                @if (!Session.IsLocalMode && Session.CurrentCompany is { ReadOnlyFromUtc: { } viewOnlyFrom } current
+                    && !(CurrentPath == "billing" && current.Role == "Owner")) @* Billing says it for the owner. *@
+                {
+                    var viewOnly = current.IsReadOnly(DateTime.UtcNow);
+                    <MudAlert Severity="@(viewOnly ? Severity.Warning : Severity.Info)" Dense="true" Class="mb-3 plan-notice">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="2">
+                            <span>@(viewOnly ? Loc["Shell.ViewOnly"] : Loc["Shell.ViewOnlyFrom", Session.FormatDay(viewOnlyFrom)])</span>
+                            @if (current.Role == "Owner")
+                            {
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Href="billing">
+                                    @Loc["Billing.Title"]
+                                </MudButton>
+                            }
+                        </MudStack>
                     </MudAlert>
                 }
                 @if (Session.CurrentCompany is null && !AllowedWithoutCompany)

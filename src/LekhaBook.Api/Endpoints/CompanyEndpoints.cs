@@ -27,10 +27,10 @@ public static class CompanyEndpoints
         company.MapPut("/calendar", UpdateCalendar).RequirePermission(Permission.SettingsBusiness);
         company.MapGet("/members", ListMembers).RequirePermission(Permission.StaffView);
         company.MapPut("/members/{memberId:guid}", UpdateMember).RequirePermission(Permission.StaffEdit);
-        company.MapDelete("/members/{memberId:guid}", RevokeMember).RequirePermission(Permission.StaffDelete);
+        company.MapDelete("/members/{memberId:guid}", RevokeMember).RequirePermission(Permission.StaffDelete).AllowWhenReadOnly();
         company.MapGet("/invitations", ListInvitations).RequirePermission(Permission.StaffView);
         company.MapPost("/invitations", Invite).RequirePermission(Permission.StaffCreate);
-        company.MapDelete("/invitations/{invitationId:guid}", CancelInvitation).RequirePermission(Permission.StaffCreate);
+        company.MapDelete("/invitations/{invitationId:guid}", CancelInvitation).RequirePermission(Permission.StaffCreate).AllowWhenReadOnly();
 
         // The logo is readable by every member; only business settings can change it.
         company.MapGet("/logo", GetLogo);
@@ -41,7 +41,7 @@ public static class CompanyEndpoints
     // ---------------- Current user ----------------
 
     private static async Task<Results<Ok<MeResponse>, UnauthorizedHttpResult>> GetMe(
-        HttpContext http, AuthDbContext auth, PostgresDbContext db)
+        HttpContext http, AuthDbContext auth, PostgresDbContext db, IConfiguration config, TimeProvider clock)
     {
         if (CompanyAccess.UserId(http.User) is not { } userId || await auth.Users.FindAsync(userId) is not { } user)
         {
@@ -55,9 +55,11 @@ public static class CompanyEndpoints
             orderby c.Name
             select new { m, c.Name, c.Calendar }).ToListAsync();
 
+        var readOnly = await PlanReadOnly.DatesAsync(db, companies.Select(x => x.m).ToList(), config, clock);
         return TypedResults.Ok(new MeResponse(
             user.Id, user.Email!, user.DisplayName,
-            companies.Select(x => Summary(x.m, x.Name, x.Calendar)).ToList()));
+            companies.Select(x => Summary(x.m, x.Name, x.Calendar,
+                readOnly.TryGetValue(x.m.CompanyId, out var date) ? date : null)).ToList()));
     }
 
     private static async Task<Results<NoContent, ValidationProblem, UnauthorizedHttpResult>> UpdateMe(
@@ -201,6 +203,12 @@ public static class CompanyEndpoints
             if (returningOwner is not { Role: CompanyRole.Owner })
             {
                 return TypedResults.Problem("That company id is already in use.", statusCode: StatusCodes.Status409Conflict);
+            }
+
+            // This route has no {companyId}, so the view-only gate does not see it.
+            if (await PlanReadOnly.IsReadOnlyAsync(db, returningOwner, config, clock))
+            {
+                return BillingEndpoints.PaymentRequired(BillingCatalog.ReadOnlyMessage);
             }
         }
 
@@ -599,14 +607,20 @@ public static class CompanyEndpoints
         }
     }
 
-    private static async Task<Results<Ok<CompanyDetails>, NotFound>> GetCompany(Guid companyId, PostgresDbContext db)
+    private static async Task<Results<Ok<CompanyDetails>, NotFound>> GetCompany(
+        Guid companyId, CompanyAccess access, PostgresDbContext db, IConfiguration config, TimeProvider clock)
     {
         var c = await db.Companies.AsNoTracking().SingleOrDefaultAsync(x => x.Id == companyId && !x.IsDeleted);
-        return c is null
-            ? TypedResults.NotFound()
-            : TypedResults.Ok(new CompanyDetails(
-                c.Id, c.Name, c.Phone, c.Email, c.Address, c.Pan,
-                c.Calendar.ToString(), c.Currency, c.TimeZoneId, c.FiscalYearStartMonth, HasLogo: c.LogoStorageKey != null));
+        if (c is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        var readOnly = await PlanReadOnly.DatesAsync(db, [await access.RequireMemberAsync()], config, clock);
+        return TypedResults.Ok(new CompanyDetails(
+            c.Id, c.Name, c.Phone, c.Email, c.Address, c.Pan,
+            c.Calendar.ToString(), c.Currency, c.TimeZoneId, c.FiscalYearStartMonth, HasLogo: c.LogoStorageKey != null,
+            ReadOnlyFromUtc: readOnly.TryGetValue(companyId, out var date) ? date : null));
     }
 
     /// <summary>Changes only how dates are shown and typed; stored dates are AD either way.</summary>
@@ -966,8 +980,9 @@ public static class CompanyEndpoints
 
     // ---------------- Helpers ----------------
 
-    private static CompanySummary Summary(CompanyMember m, string companyName, CalendarMode calendar) =>
-        new(m.CompanyId, companyName, m.Role.ToString(), m.EffectivePermissions.Order(StringComparer.Ordinal).ToList(), calendar.ToString());
+    private static CompanySummary Summary(CompanyMember m, string companyName, CalendarMode calendar, DateTime? readOnlyFrom = null) =>
+        new(m.CompanyId, companyName, m.Role.ToString(), m.EffectivePermissions.Order(StringComparer.Ordinal).ToList(), calendar.ToString(),
+            readOnlyFrom);
 
     private static CalendarMode? ParseCalendar(string? calendar) =>
         Enum.TryParse<CalendarMode>(calendar, ignoreCase: true, out var mode) && Enum.IsDefined(mode) ? mode : null;

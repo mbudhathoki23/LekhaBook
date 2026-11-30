@@ -88,6 +88,16 @@ public static class Permission
     public static bool IsRestriction(string key) => key.StartsWith("restrict.", StringComparison.Ordinal);
 
     public static bool IsKnown(string key) => AllGrants.Contains(key) || AllRestrictions.Contains(key);
+
+    /// <summary>
+    /// What a view-only business (D35) still allows: seeing, reporting and exporting, and taking staff access away.
+    /// Restrictions stay as they are.
+    /// </summary>
+    public static bool AllowedWhenReadOnly(string key) =>
+        IsRestriction(key)
+        || key.EndsWith(".view", StringComparison.Ordinal)
+        || key.StartsWith("reports.", StringComparison.Ordinal)
+        || key is StaffDelete or StaffCreate; // StaffCreate also cancels invitations; inviting is refused by the plan
 }
 
 public enum CompanyRole

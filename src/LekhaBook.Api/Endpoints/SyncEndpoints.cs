@@ -28,21 +28,31 @@ public static class SyncEndpoints
     {
         var company = app.MapGroup("/api/companies/{companyId:guid}/sync").RequireAuthorization().RequireCompanyMember();
 
-        company.MapPost("/push", Push);
+        company.MapPost("/push", Push).AllowWhenReadOnly(); // refuses item by item itself
         company.MapGet("/pull", Pull);
     }
 
     // ---------------- Push ----------------
 
     private static async Task<Results<Ok<PushResponse>, ValidationProblem>> Push(
-        Guid companyId, PushRequest request, CompanyAccess access, PostgresDbContext db, TimeProvider clock, ILoggerFactory logs)
+        Guid companyId, PushRequest request, CompanyAccess access, PostgresDbContext db, IConfiguration config,
+        TimeProvider clock, ILoggerFactory logs)
     {
         if (request.Items is null || request.Items.Count > MaxPushItems)
         {
             return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["items"] = [$"Send at most {MaxPushItems} items."] });
         }
 
-        var writer = new BooksWriter(db, clock, companyId, await access.RequireMemberAsync());
+        var member = await access.RequireMemberAsync();
+        if (await PlanReadOnly.IsReadOnlyAsync(db, member, config, clock))
+        {
+            // Answered per item, not with an error: the device keeps each change queued, still downloads, and
+            // sends them again once the plan is renewed.
+            return TypedResults.Ok(new PushResponse(
+                request.Items.Select(item => Refused(item, BillingCatalog.ReadOnlyMessage)).ToList()));
+        }
+
+        var writer = new BooksWriter(db, clock, companyId, member);
         var results = new List<PushItemResult>(request.Items.Count);
 
         // In order, each saved on its own: one refused item must not undo or smuggle in another.

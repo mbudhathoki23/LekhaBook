@@ -59,6 +59,12 @@ public sealed class Subscription
 
     public DateTime CurrentPeriodEndUtc { get; set; }
 
+    /// <summary>
+    /// When the plan stopped including staff accounts, or null while it includes them. Renewing a plan without
+    /// them keeps the first date, so the staff grace period cannot be restarted by paying again.
+    /// </summary>
+    public DateTime? StaffEndedAtUtc { get; set; }
+
     public PaymentProvider? LastProvider { get; set; }
 
     public string? ProviderCustomerId { get; set; }
@@ -120,6 +126,16 @@ public static class BillingCatalog
 {
     public const int TrialDays = 14;
 
+    /// <summary>How long full use continues after the plan covering it ends (D35).</summary>
+    public const int GraceDays = 90;
+
+    /// <summary>
+    /// Shown when a change is refused on a view-only business. Devices read the word "conflict" in a refusal as
+    /// "hold this change for the user", so it must not appear here: these changes upload again after renewal.
+    /// </summary>
+    public const string ReadOnlyMessage =
+        "This business is view-only: the plan covering it ended or changed more than 90 days ago. Its owner can renew or upgrade in Billing.";
+
     public static readonly IReadOnlyList<BillingPlanSpec> PaidPlans =
     [
         new(BillingPlan.ProMonthly, "ProMonthly", "Pro Cloud", "Monthly", 299m, 4.99m, 30, MaxCompanies: 3, MaxStaffPerCompany: 1, IncludesStaff: false, IncludesPublicShareLinks: true),
@@ -177,6 +193,18 @@ public static class BillingCatalog
             ? CarryOver(sub.CurrentPeriodEndUtc - nowUtc, sub.Plan, paidPlan)
             : TimeSpan.Zero; // a trial was not paid for
 
+        if (spec.IncludesStaff)
+        {
+            sub.StaffEndedAtUtc = null;
+        }
+        else
+        {
+            // Staff ended now, or when the plan that had them ran out if that was earlier.
+            sub.StaffEndedAtUtc ??= SpecFor(sub.Plan).IncludesStaff && sub.CurrentPeriodEndUtc < nowUtc
+                ? sub.CurrentPeriodEndUtc
+                : nowUtc;
+        }
+
         sub.Plan = paidPlan;
         sub.Status = SubscriptionStatus.Active;
         sub.LastProvider = provider;
@@ -198,8 +226,21 @@ public static class BillingCatalog
             ? BillingPlan.BusinessYearly
             : BillingPlan.ProYearly).PriceNpr;
 
-    public static string? CheckCloudWriteAccess(Subscription sub, DateTime nowUtc) =>
-        IsActive(sub, nowUtc) ? null : "Your Online Cloud subscription has expired. Renew your plan in Billing to continue syncing.";
+    /// <summary>
+    /// When a business covered by this plan becomes view-only for its owner or its staff, or null if nothing is
+    /// running out. A date already past means it is view-only now.
+    /// </summary>
+    public static DateTime? ReadOnlyFrom(Subscription ownerPlan, bool isOwner, DateTime nowUtc)
+    {
+        DateTime? from = IsActive(ownerPlan, nowUtc) ? null : ownerPlan.CurrentPeriodEndUtc.AddDays(GraceDays);
+        if (!isOwner && ownerPlan.StaffEndedAtUtc is { } ended)
+        {
+            var staffFrom = ended.AddDays(GraceDays);
+            from = from is { } planFrom && planFrom < staffFrom ? planFrom : staffFrom;
+        }
+
+        return from;
+    }
 
     public static string? CheckCreateCompany(Subscription sub, int ownedCompanyCount, DateTime nowUtc)
     {

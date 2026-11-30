@@ -2351,4 +2351,13 @@ Lekha Books-এ সাইন ইন: {4}</value>
   <data name="Billing.PayForOwn" xml:space="preserve">
     <value>আমি আমার নিজের ব্যবসার জন্য প্ল্যান চাই</value>
   </data>
+  <data name="Shell.ViewOnly" xml:space="preserve">
+    <value>প্ল্যানের কারণে এই ব্যবসাটি এখন শুধু দেখার জন্য। আপনি এখনও দেখতে ও এক্সপোর্ট করতে পারবেন। বিলিং থেকে প্ল্যান নবায়ন বা আপগ্রেড করলে এটি উঠে যাবে।</value>
+  </data>
+  <data name="Shell.ViewOnlyFrom" xml:space="preserve">
+    <value>এখানে পরিবর্তন করার প্ল্যানটি শেষ হয়েছে। আপনি {0} পর্যন্ত পরিবর্তন করতে পারবেন; তারপর ব্যবসাটি শুধু দেখা যাবে।</value>
+  </data>
+  <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
+    <value>আপনার প্ল্যানে কর্মী অ্যাকাউন্ট নেই। আপনার কর্মীরা {0} পর্যন্ত পরিবর্তন করতে পারবেন; তারপর শুধু দেখতে পারবেন।</value>
+  </data>
 </root>

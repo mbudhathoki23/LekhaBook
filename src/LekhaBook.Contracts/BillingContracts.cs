@@ -44,7 +44,9 @@ public sealed record BillingStatusResponse(
     bool EnforcementEnabled,
     BillingProviderAvailabilityDto Providers,
     IReadOnlyList<BillingPlanDto> Plans,
-    IReadOnlyList<PaymentRecordDto> History);
+    IReadOnlyList<PaymentRecordDto> History,
+    DateTime? ReadOnlyFromUtc = null,
+    DateTime? StaffReadOnlyFromUtc = null);
 
 public sealed record StartCheckoutRequest(
     string PlanCode,

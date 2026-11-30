@@ -151,6 +151,45 @@ public sealed class DeviceSyncTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [PostgresFact]
+    public async Task A_view_only_business_keeps_queued_entries_until_the_plan_is_renewed()
+    {
+        var billed = new BillingApiFixture();
+        await billed.InitializeAsync();
+        try
+        {
+            await using var phone = await Phone.ForNewCompanyAsync(billed);
+            phone.GoOffline();
+            await phone.AddAsync("PaymentIn", 40m, phone.Party, phone.Cash); // while it was still allowed
+            await billed.EndPlanAsync(phone.Server, daysAgo: 91);
+
+            await phone.SyncAsync();
+
+            Assert.Equal(BillingCatalog.ReadOnlyMessage, Assert.Single(await phone.Engine.GetIssuesAsync()).Error);
+            Assert.Null(phone.Engine.LastError); // the sync itself ran to the end, download included
+            Assert.Equal(40m, await phone.CashBalanceAsync());
+            Assert.False(phone.Session.Can(Permission.PaymentInCreate));
+            Assert.True(phone.Session.Can(Permission.PaymentInView));
+            phone.GoOffline();
+            var refused = await phone.Data.AddTransactionAsync(phone.CompanyId,
+                new CreateTransactionRequest("PaymentIn", Today, 5m, phone.Party, phone.Cash, Id: Guid.CreateVersion7(), CheckForDuplicates: false));
+            Assert.Equal(BillingCatalog.ReadOnlyMessage, refused.Error);
+            Assert.True((await phone.Data.GetTransactionsAsync(phone.CompanyId)).Ok);
+
+            (await phone.Server.PostAsJsonAsync("/api/billing/checkout", new StartCheckoutRequest("ProMonthly", "Manual")))
+                .EnsureSuccessStatusCode();
+            await phone.SyncAsync();
+
+            Assert.Empty(await phone.Engine.GetIssuesAsync());
+            Assert.Equal(40m, Assert.Single(await phone.ServerEntriesAsync()).Amount);
+            Assert.True(phone.Session.Can(Permission.PaymentInCreate));
+        }
+        finally
+        {
+            await billed.DisposeAsync();
+        }
+    }
+
+    [PostgresFact]
     public async Task A_photo_the_server_already_has_is_not_uploaded_again()
     {
         await using var phone = await Phone.ForNewCompanyAsync(api);
@@ -316,6 +355,8 @@ public sealed class DeviceSyncTests(ApiFixture api) : IClassFixture<ApiFixture>
 
         public DeviceSyncEngine Engine { get; private set; } = null!;
 
+        public ISessionService Session { get; private set; } = null!;
+
         public SqliteDataService Data { get; private set; } = null!;
 
         public SqliteAttachmentService Files { get; private set; } = null!;
@@ -342,6 +383,7 @@ public sealed class DeviceSyncTests(ApiFixture api) : IClassFixture<ApiFixture>
             var session = new SessionService(client, tokens, new Settings(), [new Opener(databases)]);
             await session.InitializeAsync();
             await session.SelectCompanyAsync(companyId);
+            phone.Session = session;
 
             var files = new ApiAttachmentService(client);
             phone.Engine = new DeviceSyncEngine(databases, store, session, phone._connectivity, client, new CompanyApi(client),

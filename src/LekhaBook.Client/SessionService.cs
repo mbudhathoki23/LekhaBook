@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LekhaBook.Contracts;
+using LekhaBook.Domain;
 using LekhaBook.UI.Services;
 
 namespace LekhaBook.Client;
@@ -347,7 +348,9 @@ public sealed class SessionService : ISessionService
     }
 
     public bool Can(string permission) =>
-        CurrentCompany?.Permissions.Contains(permission, StringComparer.Ordinal) == true;
+        CurrentCompany is { } company && company.Permissions.Contains(permission, StringComparer.Ordinal)
+        // A view-only business (D35) offers no changes. The server refuses them whatever a screen shows.
+        && (Permission.AllowedWhenReadOnly(permission) || !company.IsReadOnly(DateTime.UtcNow));
 
     /// <summary>Loads /api/me. Returns false if there is no profile (signed out).</summary>
     private async Task<bool> LoadProfileAsync(bool allowCached)

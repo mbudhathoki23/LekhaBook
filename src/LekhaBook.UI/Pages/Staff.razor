@@ -13,7 +13,7 @@
 <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
     <MudText Typo="Typo.h5" tabindex="-1">@Loc["Settings.Staff"]</MudText>
     <MudSpacer />
-    @if (Session.Can(P.StaffCreate) && !_showInvite)
+    @if (Session.Can(P.StaffCreate) && !_showInvite && Session.CurrentCompany?.IsReadOnly(DateTime.UtcNow) != true)
     {
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd"
                    OnClick="() => _showInvite = true">@Loc["Staff.Invite.Button"]</MudButton>

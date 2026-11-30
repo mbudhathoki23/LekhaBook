@@ -13,14 +13,22 @@ public sealed record CreateCompanyRequest(string Name, string? Phone = null, str
 /// <summary>
 /// A company the current user can open, with their role and effective permissions in it.
 /// <paramref name="Calendar"/> ("BS" or "AD") is how its dates are shown and typed; they are stored and sent as AD.
+/// <paramref name="ReadOnlyFromUtc"/> is set when the plan covering this user's work has ended or is running out:
+/// from then the business is view-only.
 /// </summary>
-public sealed record CompanySummary(Guid CompanyId, string Name, string Role, IReadOnlyList<string> Permissions, string Calendar = "BS");
+public sealed record CompanySummary(
+    Guid CompanyId, string Name, string Role, IReadOnlyList<string> Permissions, string Calendar = "BS",
+    DateTime? ReadOnlyFromUtc = null)
+{
+    public bool IsReadOnly(DateTime nowUtc) => ReadOnlyFromUtc is { } from && from <= nowUtc;
+}
 
 public sealed record UpdateCalendarRequest(string Calendar);
 
 public sealed record CompanyDetails(
     Guid CompanyId, string Name, string? Phone, string? Email, string? Address, string? Pan,
-    string Calendar, string Currency, string TimeZoneId, int FiscalYearStartMonth, bool HasLogo = false);
+    string Calendar, string Currency, string TimeZoneId, int FiscalYearStartMonth, bool HasLogo = false,
+    DateTime? ReadOnlyFromUtc = null);
 
 public sealed record MemberDto(
     Guid MemberId, Guid UserId, string DisplayName, string Role, string Status,

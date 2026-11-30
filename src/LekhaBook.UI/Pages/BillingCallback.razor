@@ -1,5 +1,6 @@
 @page "/billing/callback"
 @page "/billing/callback/{Gateway}"
+@inject LekhaBook.UI.Services.ISessionService Session
 @inject IBillingApi BillingApi
 @inject NavigationManager Navigation
 
@@ -99,6 +100,7 @@
         {
             _activated = true;
             _message = verified.Message;
+            await Session.RefreshAsync(); // what was view-only may be open again
         }
         else
         {

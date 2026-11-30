@@ -548,6 +548,15 @@ public static class BillingEndpoints
             GooglePlay: config.GetValue("Billing:GooglePlay:Enabled", false),
             SandboxTestMode: IsSandboxTestModeEnabled(config, env));
 
+        // Only worth saying while the owner's businesses still have staff the plan no longer covers.
+        var enforce = IsEnforcementEnabled(config);
+        DateTime? staffReadOnlyFrom = enforce && sub.StaffEndedAtUtc is { } staffEnded
+            && await db.CompanyMembers.AnyAsync(m => m.Role != CompanyRole.Owner && m.Status == MemberStatus.Active
+                && db.CompanyMembers.Any(o => o.CompanyId == m.CompanyId && o.UserId == sub.UserId
+                    && o.Role == CompanyRole.Owner && o.Status == MemberStatus.Active))
+            ? staffEnded.AddDays(BillingCatalog.GraceDays)
+            : null;
+
         return new BillingStatusResponse(
             Plan: sub.Plan.ToString(),
             PlanName: spec.Name,
@@ -565,7 +574,9 @@ public static class BillingEndpoints
                 p.MaxCompanies, p.MaxStaffPerCompany, p.IncludesStaff, p.IncludesPublicShareLinks)).ToList(),
             History: history.Select(h => new PaymentRecordDto(
                 h.Id, h.Plan.ToString(), h.Provider.ToString(), h.Status.ToString(),
-                h.Amount, h.Currency, h.TransactionRef, h.ProviderRef, h.CreatedAtUtc, h.CompletedAtUtc)).ToList());
+                h.Amount, h.Currency, h.TransactionRef, h.ProviderRef, h.CreatedAtUtc, h.CompletedAtUtc)).ToList(),
+            ReadOnlyFromUtc: enforce ? BillingCatalog.ReadOnlyFrom(sub, isOwner: true, now) : null,
+            StaffReadOnlyFromUtc: staffReadOnlyFrom);
     }
 
     private static bool IsSandboxTestModeEnabled(IConfiguration config, IHostEnvironment env) =>

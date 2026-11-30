@@ -230,6 +230,13 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
         if (details.Ok && details.Value is not null)
         {
             await _localStore.EnsureCompanyMetadataAsync(details.Value, ct);
+
+            // The plan may have lapsed or been renewed since the profile was loaded: it decides what can be entered.
+            if (_session.CurrentCompany is { } current && current.CompanyId == companyId
+                && current.ReadOnlyFromUtc != details.Value.ReadOnlyFromUtc)
+            {
+                await _session.RefreshAsync();
+            }
         }
         else if (details.StatusCode == 403)
         {

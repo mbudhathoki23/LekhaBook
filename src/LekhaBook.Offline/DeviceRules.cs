@@ -21,12 +21,28 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
     private static readonly IReadOnlySet<TransactionType> AllTypes = Enum.GetValues<TransactionType>().ToHashSet();
 
     public string? Has(Guid companyId, string permission, string denied) =>
-        Member(companyId) is not { } member ? NotAMember : member.Has(permission) ? null : denied;
+        !Permission.AllowedWhenReadOnly(permission) && ViewOnly(companyId) is { } viewOnly ? viewOnly
+        : Member(companyId) is not { } member ? NotAMember : member.Has(permission) ? null : denied;
+
+    /// <summary>
+    /// Why nothing can be changed here: the plan's grace period is over (D35). Asked first by every change, as the
+    /// owner's role would otherwise allow it. The date is checked on the device, so it applies offline too.
+    /// </summary>
+    private string? ViewOnly(Guid companyId) =>
+        !session.IsLocalMode
+        && session.Me?.Companies.FirstOrDefault(c => c.CompanyId == companyId)?.IsReadOnly(clock.GetUtcNow().UtcDateTime) == true
+            ? BillingCatalog.ReadOnlyMessage
+            : null;
 
     // ---------------- Parties and money accounts ----------------
 
     public async Task<string?> AddPartyAsync(Guid companyId, SavePartyRequest request)
     {
+        if (ViewOnly(companyId) is { } viewOnly)
+        {
+            return viewOnly;
+        }
+
         if (Member(companyId) is not { } member)
         {
             return NotAMember;
@@ -43,6 +59,11 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
 
     public async Task<string?> EditPartyAsync(Guid companyId, Guid partyId, SavePartyRequest request)
     {
+        if (ViewOnly(companyId) is { } viewOnly)
+        {
+            return viewOnly;
+        }
+
         if (Member(companyId) is not { } member)
         {
             return NotAMember;
@@ -63,13 +84,19 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
     }
 
     public async Task<string?> DeletePartyAsync(Guid companyId, Guid partyId) =>
-        Member(companyId) is not { } member ? NotAMember
+        ViewOnly(companyId) is { } viewOnly ? viewOnly
+        : Member(companyId) is not { } member ? NotAMember
         : (await store.GetPartyAsync(companyId, partyId, AllParties)).Value is { } party
             ? MasterRules.CheckDeleteParty(member, Enum.Parse<PartyType>(party.PartyType))
             : null;
 
     public async Task<string?> AddMoneyAccountAsync(Guid companyId, SaveMoneyAccountRequest request)
     {
+        if (ViewOnly(companyId) is { } viewOnly)
+        {
+            return viewOnly;
+        }
+
         if (Member(companyId) is not { } member)
         {
             return NotAMember;
@@ -86,6 +113,11 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
 
     public async Task<string?> EditMoneyAccountAsync(Guid companyId, Guid accountId, SaveMoneyAccountRequest request)
     {
+        if (ViewOnly(companyId) is { } viewOnly)
+        {
+            return viewOnly;
+        }
+
         if (Member(companyId) is not { } member)
         {
             return NotAMember;
@@ -113,6 +145,11 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
 
     public async Task<string?> AddEntryAsync(Guid companyId, TransactionType? type, DateOnly? date)
     {
+        if (ViewOnly(companyId) is { } viewOnly)
+        {
+            return viewOnly;
+        }
+
         if (Member(companyId) is not { } member)
         {
             return NotAMember;
@@ -129,6 +166,11 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
 
     public async Task<string?> ChangeEntryAsync(Guid companyId, Guid entryId, EntryAction action, DateOnly? newDate = null)
     {
+        if (ViewOnly(companyId) is { } viewOnly)
+        {
+            return viewOnly;
+        }
+
         if (Member(companyId) is not { } member)
         {
             return NotAMember;

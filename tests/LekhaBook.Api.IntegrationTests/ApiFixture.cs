@@ -12,7 +12,7 @@ namespace LekhaBook.Api.IntegrationTests;
 /// The real API on a fresh PostgreSQL database created for this test class and dropped afterwards.
 /// The connection string is overridden explicitly, so a developer's own database is never used.
 /// </summary>
-public sealed class ApiFixture : IAsyncLifetime
+public class ApiFixture : IAsyncLifetime
 {
     private string? _databaseName;
 
@@ -27,16 +27,23 @@ public sealed class ApiFixture : IAsyncLifetime
 
         var connectionString = TestPostgres.NewDatabase(out var name);
         _databaseName = name;
-        Factory = new WebApplicationFactory<Program>().WithTestSettings(new()
+        var settings = new Dictionary<string, string?>
         {
             ["ConnectionStrings:LekhaBook"] = connectionString,
             ["Database:MigrateOnStartup"] = "true",
             ["RateLimits:AuthPerMinute"] = "10000",
             // Pinned, so a developer's PublicSite__BaseUrl override doesn't change what the tests see.
             ["PublicSite:BaseUrl"] = "https://books.example.test",
-        });
+        };
+        Configure(settings);
+        Factory = new WebApplicationFactory<Program>().WithTestSettings(settings);
         _ = Factory.Server; // start now: runs the migrations
         return Task.CompletedTask;
+    }
+
+    /// <summary>A derived fixture adds its own settings here.</summary>
+    protected virtual void Configure(Dictionary<string, string?> settings)
+    {
     }
 
     public async Task DisposeAsync()

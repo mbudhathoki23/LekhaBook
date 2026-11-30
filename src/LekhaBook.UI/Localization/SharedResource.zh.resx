@@ -2351,4 +2351,13 @@
   <data name="Billing.PayForOwn" xml:space="preserve">
     <value>我要为自己的企业购买套餐</value>
   </data>
+  <data name="Shell.ViewOnly" xml:space="preserve">
+    <value>受套餐限制，此商户目前仅可查看。您仍可查看和导出。在“账单”中续订或升级套餐即可解除。</value>
+  </data>
+  <data name="Shell.ViewOnlyFrom" xml:space="preserve">
+    <value>允许您在此修改数据的套餐已结束。您可以继续修改到 {0}，之后此商户仅可查看。</value>
+  </data>
+  <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
+    <value>您的套餐不含员工账号。您的员工可以继续修改到 {0}，之后只能查看。</value>
+  </data>
 </root>

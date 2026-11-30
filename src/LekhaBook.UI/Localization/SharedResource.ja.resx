@@ -2351,4 +2351,13 @@ Lekha Books にサインイン: {4}</value>
   <data name="Billing.PayForOwn" xml:space="preserve">
     <value>自分のビジネス用のプランを購入します</value>
   </data>
+  <data name="Shell.ViewOnly" xml:space="preserve">
+    <value>プランの状態により、この事業は閲覧のみです。閲覧とエクスポートは引き続き利用できます。「請求」でプランを更新またはアップグレードすると解除されます。</value>
+  </data>
+  <data name="Shell.ViewOnlyFrom" xml:space="preserve">
+    <value>ここでの変更を可能にするプランは終了しました。{0}までは引き続き変更できます。その後は閲覧のみになります。</value>
+  </data>
+  <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
+    <value>ご利用のプランにはスタッフアカウントがありません。スタッフは{0}まで変更できます。その後は閲覧のみになります。</value>
+  </data>
 </root>

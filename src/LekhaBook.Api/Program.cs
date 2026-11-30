@@ -138,6 +138,7 @@ if (!app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
+app.UsePlanReadOnly();
 
 app.MapHealthChecks("/health");
 // Not ready until the database matches this version: an update that skipped its migrations shows here.

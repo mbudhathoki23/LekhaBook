@@ -2351,4 +2351,13 @@
   <data name="Billing.PayForOwn" xml:space="preserve">
     <value>أريد خطة لأنشطتي الخاصة</value>
   </data>
+  <data name="Shell.ViewOnly" xml:space="preserve">
+    <value>هذا النشاط التجاري للعرض فقط بسبب خطته. لا يزال بإمكانك العرض والتصدير. يزول ذلك بتجديد الخطة أو ترقيتها من صفحة الفوترة.</value>
+  </data>
+  <data name="Shell.ViewOnlyFrom" xml:space="preserve">
+    <value>انتهت الخطة التي تتيح لك التعديل هنا. يمكنك مواصلة التعديل حتى {0}، وبعدها يصبح النشاط التجاري للعرض فقط.</value>
+  </data>
+  <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
+    <value>خطتك لا تشمل حسابات للموظفين. يمكن لموظفيك مواصلة التعديل حتى {0}، وبعدها يمكنهم العرض فقط.</value>
+  </data>
 </root>

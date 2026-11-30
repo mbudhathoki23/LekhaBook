@@ -27,8 +27,8 @@ public static class ReportLinkEndpoints
     {
         var links = app.MapGroup("/api/companies/{companyId:guid}/report-links").RequireAuthorization().RequireCompanyMember();
         links.MapGet("/", ListLinks).RequirePermission(Permission.ReportsExport);
-        links.MapPost("/", CreateLink).RequirePermission(Permission.ReportsExport);
-        links.MapDelete("/{id:guid}", RevokeLink).RequirePermission(Permission.ReportsExport);
+        links.MapPost("/", CreateLink).RequirePermission(Permission.ReportsExport).AllowWhenReadOnly(); // sharing a report is reading
+        links.MapDelete("/{id:guid}", RevokeLink).RequirePermission(Permission.ReportsExport).AllowWhenReadOnly();
 
         // Signed in, but no company in the route: the link itself says which company, and membership is checked here.
         app.MapPost("/api/report-links/resolve", Resolve).RequireAuthorization();

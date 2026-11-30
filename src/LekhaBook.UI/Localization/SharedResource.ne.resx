@@ -2351,4 +2351,13 @@ Lekha Books मा साइन इन: {4}</value>
   <data name="Billing.PayForOwn" xml:space="preserve">
     <value>मलाई मेरा आफ्नै व्यवसायका लागि योजना चाहिन्छ</value>
   </data>
+  <data name="Shell.ViewOnly" xml:space="preserve">
+    <value>प्लानका कारण यो व्यवसाय हेर्न मात्र मिल्ने अवस्थामा छ। हेर्न र निर्यात गर्न अझै सकिन्छ। बिलिङमा प्लान नवीकरण वा अपग्रेड गरेपछि यो हट्छ।</value>
+  </data>
+  <data name="Shell.ViewOnlyFrom" xml:space="preserve">
+    <value>यहाँ परिवर्तन गर्न दिने प्लान सकिएको छ। {0} सम्म परिवर्तन गर्न सक्नुहुन्छ; त्यसपछि व्यवसाय हेर्न मात्र मिल्छ।</value>
+  </data>
+  <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
+    <value>तपाईंको प्लानमा कर्मचारी खाता छैन। तपाईंका कर्मचारीले {0} सम्म परिवर्तन गर्न सक्छन्; त्यसपछि हेर्न मात्र सक्छन्।</value>
+  </data>
 </root>

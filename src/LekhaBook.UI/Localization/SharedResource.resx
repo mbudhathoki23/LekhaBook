@@ -2279,4 +2279,13 @@ Sign in to Lekha Books: {4}</value>
   <data name="Billing.PayForOwn" xml:space="preserve">
     <value>I want a plan for my own businesses</value>
   </data>
+  <data name="Shell.ViewOnly" xml:space="preserve">
+    <value>This business is view-only because of its plan. You can still view and export. Renewing or upgrading the plan in Billing lifts this.</value>
+  </data>
+  <data name="Shell.ViewOnlyFrom" xml:space="preserve">
+    <value>The plan covering your changes here has ended. You can keep making them until {0}; after that the business is view-only.</value>
+  </data>
+  <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
+    <value>Your plan has no staff accounts. Your staff can keep making changes until {0}; after that they can only view.</value>
+  </data>
 </root>

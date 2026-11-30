@@ -87,7 +87,10 @@ All production files are ready in [`deploy/`](../deploy/):
    back up the database first, set `MIGRATE_ON_STARTUP=true` in `deploy/.env`, run the command in step 4 again,
    check that `/health/ready` answers `ready` (it answers 503 while migrations are missing), then set
    `MIGRATE_ON_STARTUP=false` and restart the `api` container.
-7. **Set up automated daily PostgreSQL backups** (cron at 2:00 AM daily):
+7. **Before turning `BILLING_ENFORCE_LIMITS` on:** a plan that ended more than 90 days ago makes its businesses
+   view-only (D35). The days count from each plan's own end date, not from the day limits are turned on, so check the
+   `Subscriptions` table for trials that ran out long ago.
+8. **Set up automated daily PostgreSQL backups** (cron at 2:00 AM daily):
    ```bash
    0 2 * * * docker exec $(docker compose -f /opt/lekhabook/deploy/docker-compose.prod.yml ps -q postgres) pg_dump -U lekhabook lekhabook | gzip > /backups/lekhabook-$(date +\%F).sql.gz
    ```

@@ -58,6 +58,18 @@
                             ? Loc["Billing.ActiveUntil", status.DaysRemaining, status.CurrentPeriodEndUtc.ToLocalTime().ToString("yyyy-MM-dd")]
                             : Loc["Billing.ExpiredMessage"])
                     </MudText>
+                    @if (status.ReadOnlyFromUtc is { } viewOnlyFrom)
+                    {
+                        <MudText Typo="Typo.body2" Color="Color.Warning">
+                            @(viewOnlyFrom <= DateTime.UtcNow ? Loc["Shell.ViewOnly"] : Loc["Shell.ViewOnlyFrom", Session.FormatDay(viewOnlyFrom)])
+                        </MudText>
+                    }
+                    @if (status.StaffReadOnlyFromUtc is { } staffViewOnlyFrom)
+                    {
+                        <MudText Typo="Typo.body2" Color="Color.Warning">
+                            @Loc["Billing.StaffViewOnlyFrom", Session.FormatDay(staffViewOnlyFrom)]
+                        </MudText>
+                    }
                 </div>
                 <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
                     <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small" Icon="@Icons.Material.Filled.Business">
@@ -220,6 +232,7 @@
             {
                 _status = checkedPayment.Status;
                 Snackbar.Add(Loc["Billing.ActivatedSuccess"], Severity.Success);
+                await Session.RefreshAsync(); // what was view-only may be open again
             }
             else
             {
@@ -259,6 +272,9 @@
 
         _status = res.Value;
         PickDefaultProvider(_status.Providers);
+
+        // The plan may have changed since the profile was loaded (paid just now, or on another device).
+        await Session.RefreshAsync();
     }
 
     private void PickDefaultProvider(BillingProviderAvailabilityDto p)
