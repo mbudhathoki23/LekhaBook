@@ -100,6 +100,29 @@ builder.Services.AddRateLimiter(o =>
 
 var app = builder.Build();
 
+// Started by the web app in development (its LocalApi, D37): stop when it does, even if a debugger killed it.
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<int?>("StopWithProcess") is { } webProcessId)
+{
+    _ = Task.Run(async () =>
+    {
+        try
+        {
+            using var web = System.Diagnostics.Process.GetProcessById(webProcessId);
+            await web.WaitForExitAsync(app.Lifetime.ApplicationStopping);
+        }
+        catch (ArgumentException)
+        {
+            // It ended before this process got here.
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        app.Lifetime.StopApplication();
+    });
+}
+
 if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("LekhaBook")))
 {
     throw new InvalidOperationException(
@@ -131,7 +154,9 @@ if (app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 }
 
 app.UseExceptionHandler();
-if (!app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
+// Not in development: the clients call http://localhost:5050, and a redirect to HTTPS (the "https" launch profile)
+// drops their bearer token, so signing in fails.
+if (!app.Environment.IsDevelopment() && !app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 {
     app.UseHttpsRedirection();
 }

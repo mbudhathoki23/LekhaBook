@@ -32,12 +32,31 @@
         "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
       },
       "console": "integratedTerminal"
+    },
+    {
+      // For "API + Web": the API is debugged as its own session, so the web app must not start another.
+      "name": "Web (API started separately)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: web",
+      "program": "${workspaceFolder}/src/LekhaBook.Web/bin/Debug/net10.0/LekhaBook.Web.dll",
+      "cwd": "${workspaceFolder}/src/LekhaBook.Web",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5121",
+        "Api__AutoStart": "false"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "console": "integratedTerminal"
     }
   ],
   "compounds": [
     {
       "name": "API + Web",
-      "configurations": ["API", "Web"],
+      "configurations": ["API", "Web (API started separately)"],
       "stopAll": true
     }
   ]

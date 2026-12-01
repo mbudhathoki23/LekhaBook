@@ -43,6 +43,14 @@ builder.Services.AddScoped<ILanguageService, WebLanguageService>(); // culture c
 // Sign-in (D13). Everything that holds a user's tokens is Scoped = one per browser circuit.
 var apiBase = new Uri(builder.Configuration["Api:BaseUrl"] ?? "http://localhost:5050/");
 builder.Services.AddLekhaBookClient(apiBase, perUserScope: true);
+// Development: running the web app runs the API too (D37). Api:AutoStart=false leaves it to you.
+if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue("Api:AutoStart", true)
+    && apiBase is { IsLoopback: true, Scheme: "http" })
+{
+    builder.Services.AddHostedService(sp => new LocalApi(apiBase, builder.Environment,
+        sp.GetRequiredService<ILogger<LocalApi>>()));
+}
+
 builder.Services.AddScoped<WebTokenStore>();
 builder.Services.AddScoped<ITokenStore>(sp => sp.GetRequiredService<WebTokenStore>());
 builder.Services.AddScoped<ILocalSettings, WebLocalSettings>();

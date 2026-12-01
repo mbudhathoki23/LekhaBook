@@ -114,12 +114,16 @@ dotnet build LekhaBook.sln
 dotnet test LekhaBook.sln
 ```
 
-```powershell
-dotnet run --project src/LekhaBook.Api --launch-profile http
-```
+Running the web app also starts the API (D37), so this is enough for both. In Visual Studio, set only `LekhaBook.Web` as the startup project.
 
 ```powershell
 dotnet run --project src/LekhaBook.Web --launch-profile http
+```
+
+The API by itself, for the MAUI app or to debug it:
+
+```powershell
+dotnet run --project src/LekhaBook.Api --launch-profile http
 ```
 
 ```powershell
@@ -135,8 +139,8 @@ dotnet build src/LekhaBook.App -t:Run -f net10.0-android
 | API | http://localhost:5050 (health: `/health`, OpenAPI: `/openapi/v1.json`) |
 | Web | http://localhost:5121 |
 
-**Signing in from the apps (development).** Both clients need the API running with the `http` profile on port 5050:
-- **Web:** `Api:BaseUrl` (default `http://localhost:5050/`). Sign up at http://localhost:5121/signup.
+**Signing in from the apps (development).** Both clients call the API on `http://localhost:5050`:
+- **Web:** `Api:BaseUrl` (default `http://localhost:5050/`). Sign up at http://localhost:5121/signup. If no API answers there, the web app starts one that stops when it does; its breakpoints are hit only when you start it yourself (set `Api:AutoStart` to `false`).
 - **App:** Debug builds call `http://10.0.2.2:5050/` on the Android emulator (the host PC) and `http://localhost:5050/` on Windows. Plain HTTP is allowed only to those hosts (`Platforms/Android/Resources/xml/network_security_config.xml`).
 - Put any test accounts you create in `.dev/test-accounts.md`, which is gitignored.
 
