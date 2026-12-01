@@ -73,6 +73,30 @@ public sealed class LocalizationTests
         }
     }
 
+    [Fact]
+    public void Every_static_Loc_key_in_UI_razor_files_exists_in_all_6_languages()
+    {
+        var english = Strings(CultureInfo.InvariantCulture);
+        var uiRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "LekhaBook.UI"));
+        var razorFiles = Directory.EnumerateFiles(uiRoot, "*.razor", SearchOption.AllDirectories);
+
+        var missing = new List<string>();
+        foreach (var file in razorFiles)
+        {
+            var text = File.ReadAllText(file);
+            foreach (Match match in Regex.Matches(text, """Loc\["([A-Za-z0-9._-]+)"\s*[\],]"""))
+            {
+                var key = match.Groups[1].Value;
+                if (!english.ContainsKey(key))
+                {
+                    missing.Add($"{Path.GetFileName(file)}: {key}");
+                }
+            }
+        }
+
+        Assert.Empty(missing);
+    }
+
     [Theory]
     [InlineData("ne", "ne")]
     [InlineData("ne-NP", "ne")]

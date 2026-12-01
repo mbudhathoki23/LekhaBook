@@ -2432,4 +2432,13 @@ Lekha Books मा साइन इन: {4}</value>
   <data name="Billing.ColumnRef" xml:space="preserve">
     <value>सन्दर्भ नं.</value>
   </data>
+  <data name="Home.WelcomeNepal" xml:space="preserve">
+    <value>स्वागत छ: लेखा बुक नेपाल</value>
+  </data>
+  <data name="Home.LiveBadge" xml:space="preserve">
+    <value>लाइभ</value>
+  </data>
+  <data name="Sync.Entity.Adjustment" xml:space="preserve">
+    <value>मौज्दात समायोजन</value>
+  </data>
 </root>

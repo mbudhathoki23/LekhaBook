@@ -2432,4 +2432,13 @@
   <data name="Billing.ColumnRef" xml:space="preserve">
     <value>المرجع</value>
   </data>
+  <data name="Home.WelcomeNepal" xml:space="preserve">
+    <value>مرحباً: ليخا بوك نيبال</value>
+  </data>
+  <data name="Home.LiveBadge" xml:space="preserve">
+    <value>مباشر</value>
+  </data>
+  <data name="Sync.Entity.Adjustment" xml:space="preserve">
+    <value>تعديل الرصيد</value>
+  </data>
 </root>

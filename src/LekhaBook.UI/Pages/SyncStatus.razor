@@ -38,7 +38,7 @@
                     @if (Sync.LastSyncedAtUtc is { } last)
                     {
                         <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">
-                            @Loc["Sync.LastSynced", last.ToLocalTime().ToString("g")]
+                            @Loc["Sync.LastSynced", $"{Session.FormatDay(last)} {last.ToLocalTime():HH:mm}"]
                         </MudText>
                     }
                 </div>
@@ -64,10 +64,10 @@
                     <MudPaper Class="pa-4" Elevation="1">
                         <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="2">
                             <div>
-                                <MudText Typo="Typo.subtitle2">@issue.EntityType · @issue.Operation</MudText>
+                                <MudText Typo="Typo.subtitle2">@EntityLabel(issue.EntityType) · @OperationLabel(issue.Operation)</MudText>
                                 <MudText Typo="Typo.body2" Color="Color.Error">@issue.Error</MudText>
                                 <MudText Typo="Typo.caption" Class="mud-text-secondary">
-                                    @issue.CreatedAtUtc.ToLocalTime().ToString("g")
+                                    @Session.FormatDay(issue.CreatedAtUtc) @issue.CreatedAtUtc.ToLocalTime().ToString("HH:mm")
                                 </MudText>
                             </div>
                             <MudStack Row="true" Spacing="1">
@@ -162,6 +162,26 @@
     });
 
     private void OnOnlineChanged(object? sender, bool online) => _ = InvokeAsync(StateHasChanged);
+
+    private string EntityLabel(string entityType) => entityType switch
+    {
+        "Transaction" => Loc["Transactions.List.Title"].Value,
+        "Party" => Loc["Common.Party"].Value,
+        "MoneyAccount" => Loc["Nav.CashAndBank"].Value,
+        "Category" or "PartyCategory" => Loc["Common.Category"].Value,
+        "Attachment" => Loc["Transactions.Form.Attachments"].Value,
+        "Adjustment" => Loc["Sync.Entity.Adjustment"].Value,
+        _ => entityType,
+    };
+
+    private string OperationLabel(string operation) => operation switch
+    {
+        "Create" => Loc["Common.Add"].Value,
+        "Update" => Loc["Common.Edit"].Value,
+        "Delete" => Loc["Common.Delete"].Value,
+        "Void" => Loc["Transactions.List.Void"].Value,
+        _ => operation,
+    };
 
     public void Dispose()
     {

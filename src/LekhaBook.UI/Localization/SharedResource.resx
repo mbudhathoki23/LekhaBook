@@ -2360,4 +2360,13 @@ Sign in to Lekha Books: {4}</value>
   <data name="Billing.ColumnRef" xml:space="preserve">
     <value>Reference</value>
   </data>
+  <data name="Home.WelcomeNepal" xml:space="preserve">
+    <value>Welcome: Lekha Book Nepal</value>
+  </data>
+  <data name="Home.LiveBadge" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Sync.Entity.Adjustment" xml:space="preserve">
+    <value>Balance adjustment</value>
+  </data>
 </root>

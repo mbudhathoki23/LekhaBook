@@ -2432,4 +2432,13 @@ Lekha Books にサインイン: {4}</value>
   <data name="Billing.ColumnRef" xml:space="preserve">
     <value>参照番号</value>
   </data>
+  <data name="Home.WelcomeNepal" xml:space="preserve">
+    <value>ようこそ：Lekha Book ネパール</value>
+  </data>
+  <data name="Home.LiveBadge" xml:space="preserve">
+    <value>ライブ</value>
+  </data>
+  <data name="Sync.Entity.Adjustment" xml:space="preserve">
+    <value>残高調整</value>
+  </data>
 </root>

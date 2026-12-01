@@ -2432,4 +2432,13 @@
   <data name="Billing.ColumnRef" xml:space="preserve">
     <value>单号</value>
   </data>
+  <data name="Home.WelcomeNepal" xml:space="preserve">
+    <value>欢迎使用：Lekha Book 尼泊尔</value>
+  </data>
+  <data name="Home.LiveBadge" xml:space="preserve">
+    <value>实时</value>
+  </data>
+  <data name="Sync.Entity.Adjustment" xml:space="preserve">
+    <value>余额调整</value>
+  </data>
 </root>
