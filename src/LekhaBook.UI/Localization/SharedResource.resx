@@ -2288,4 +2288,76 @@ Sign in to Lekha Books: {4}</value>
   <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
     <value>Your plan has no staff accounts. Your staff can keep making changes until {0}; after that they can only view.</value>
   </data>
+  <data name="Billing.Plan.Trial" xml:space="preserve">
+    <value>14-Day Cloud Trial</value>
+  </data>
+  <data name="Billing.Plan.Pro" xml:space="preserve">
+    <value>Pro Cloud</value>
+  </data>
+  <data name="Billing.Plan.Business" xml:space="preserve">
+    <value>Business Team</value>
+  </data>
+  <data name="Billing.Plan.ProMonthly" xml:space="preserve">
+    <value>Pro Cloud (Monthly)</value>
+  </data>
+  <data name="Billing.Plan.ProYearly" xml:space="preserve">
+    <value>Pro Cloud (Yearly)</value>
+  </data>
+  <data name="Billing.Plan.BusinessMonthly" xml:space="preserve">
+    <value>Business Team (Monthly)</value>
+  </data>
+  <data name="Billing.Plan.BusinessYearly" xml:space="preserve">
+    <value>Business Team (Yearly)</value>
+  </data>
+  <data name="Billing.Status.Trialing" xml:space="preserve">
+    <value>Trial</value>
+  </data>
+  <data name="Billing.Status.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Billing.Status.Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Billing.Status.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Billing.PaymentStatus.Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="Billing.PaymentStatus.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Billing.PaymentStatus.Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Billing.PaymentStatus.Refunded" xml:space="preserve">
+    <value>Refunded</value>
+  </data>
+  <data name="Billing.Provider.ESewa" xml:space="preserve">
+    <value>eSewa (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Khalti" xml:space="preserve">
+    <value>Khalti (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Stripe" xml:space="preserve">
+    <value>Card / Stripe (USD)</value>
+  </data>
+  <data name="Billing.Provider.GooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="Billing.Provider.Manual" xml:space="preserve">
+    <value>Sandbox Test</value>
+  </data>
+  <data name="Billing.Badge.CurrentPlan" xml:space="preserve">
+    <value>Current plan</value>
+  </data>
+  <data name="Billing.Badge.Recommended" xml:space="preserve">
+    <value>Recommended</value>
+  </data>
+  <data name="Billing.RenewCurrent" xml:space="preserve">
+    <value>Extend current plan</value>
+  </data>
+  <data name="Billing.ColumnRef" xml:space="preserve">
+    <value>Reference</value>
+  </data>
 </root>

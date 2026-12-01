@@ -2360,4 +2360,76 @@
   <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
     <value>您的套餐不含员工账号。您的员工可以继续修改到 {0}，之后只能查看。</value>
   </data>
+  <data name="Billing.Plan.Trial" xml:space="preserve">
+    <value>14 天云端试用</value>
+  </data>
+  <data name="Billing.Plan.Pro" xml:space="preserve">
+    <value>专业云版</value>
+  </data>
+  <data name="Billing.Plan.Business" xml:space="preserve">
+    <value>商业团队版</value>
+  </data>
+  <data name="Billing.Plan.ProMonthly" xml:space="preserve">
+    <value>专业云版（按月）</value>
+  </data>
+  <data name="Billing.Plan.ProYearly" xml:space="preserve">
+    <value>专业云版（按年）</value>
+  </data>
+  <data name="Billing.Plan.BusinessMonthly" xml:space="preserve">
+    <value>商业团队版（按月）</value>
+  </data>
+  <data name="Billing.Plan.BusinessYearly" xml:space="preserve">
+    <value>商业团队版（按年）</value>
+  </data>
+  <data name="Billing.Status.Trialing" xml:space="preserve">
+    <value>试用中</value>
+  </data>
+  <data name="Billing.Status.Active" xml:space="preserve">
+    <value>已激活</value>
+  </data>
+  <data name="Billing.Status.Expired" xml:space="preserve">
+    <value>已过期</value>
+  </data>
+  <data name="Billing.Status.Cancelled" xml:space="preserve">
+    <value>已取消</value>
+  </data>
+  <data name="Billing.PaymentStatus.Pending" xml:space="preserve">
+    <value>待确认</value>
+  </data>
+  <data name="Billing.PaymentStatus.Completed" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="Billing.PaymentStatus.Failed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="Billing.PaymentStatus.Refunded" xml:space="preserve">
+    <value>已退款</value>
+  </data>
+  <data name="Billing.Provider.ESewa" xml:space="preserve">
+    <value>eSewa (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Khalti" xml:space="preserve">
+    <value>Khalti (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Stripe" xml:space="preserve">
+    <value>银行卡 / Stripe (USD)</value>
+  </data>
+  <data name="Billing.Provider.GooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="Billing.Provider.Manual" xml:space="preserve">
+    <value>沙盒测试</value>
+  </data>
+  <data name="Billing.Badge.CurrentPlan" xml:space="preserve">
+    <value>当前套餐</value>
+  </data>
+  <data name="Billing.Badge.Recommended" xml:space="preserve">
+    <value>推荐</value>
+  </data>
+  <data name="Billing.RenewCurrent" xml:space="preserve">
+    <value>续期当前套餐</value>
+  </data>
+  <data name="Billing.ColumnRef" xml:space="preserve">
+    <value>单号</value>
+  </data>
 </root>

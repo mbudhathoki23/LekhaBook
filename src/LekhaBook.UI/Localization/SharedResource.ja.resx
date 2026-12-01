@@ -2360,4 +2360,76 @@ Lekha Books にサインイン: {4}</value>
   <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
     <value>ご利用のプランにはスタッフアカウントがありません。スタッフは{0}まで変更できます。その後は閲覧のみになります。</value>
   </data>
+  <data name="Billing.Plan.Trial" xml:space="preserve">
+    <value>14日間クラウドトライアル</value>
+  </data>
+  <data name="Billing.Plan.Pro" xml:space="preserve">
+    <value>プロクラウド</value>
+  </data>
+  <data name="Billing.Plan.Business" xml:space="preserve">
+    <value>ビジネスチーム</value>
+  </data>
+  <data name="Billing.Plan.ProMonthly" xml:space="preserve">
+    <value>プロクラウド（月額）</value>
+  </data>
+  <data name="Billing.Plan.ProYearly" xml:space="preserve">
+    <value>プロクラウド（年額）</value>
+  </data>
+  <data name="Billing.Plan.BusinessMonthly" xml:space="preserve">
+    <value>ビジネスチーム（月額）</value>
+  </data>
+  <data name="Billing.Plan.BusinessYearly" xml:space="preserve">
+    <value>ビジネスチーム（年額）</value>
+  </data>
+  <data name="Billing.Status.Trialing" xml:space="preserve">
+    <value>トライアル中</value>
+  </data>
+  <data name="Billing.Status.Active" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="Billing.Status.Expired" xml:space="preserve">
+    <value>期限切れ</value>
+  </data>
+  <data name="Billing.Status.Cancelled" xml:space="preserve">
+    <value>キャンセル済み</value>
+  </data>
+  <data name="Billing.PaymentStatus.Pending" xml:space="preserve">
+    <value>処理中</value>
+  </data>
+  <data name="Billing.PaymentStatus.Completed" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Billing.PaymentStatus.Failed" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+  <data name="Billing.PaymentStatus.Refunded" xml:space="preserve">
+    <value>返金済み</value>
+  </data>
+  <data name="Billing.Provider.ESewa" xml:space="preserve">
+    <value>eSewa (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Khalti" xml:space="preserve">
+    <value>Khalti (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Stripe" xml:space="preserve">
+    <value>カード / Stripe (USD)</value>
+  </data>
+  <data name="Billing.Provider.GooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="Billing.Provider.Manual" xml:space="preserve">
+    <value>サンドボックステスト</value>
+  </data>
+  <data name="Billing.Badge.CurrentPlan" xml:space="preserve">
+    <value>現在のプラン</value>
+  </data>
+  <data name="Billing.Badge.Recommended" xml:space="preserve">
+    <value>おすすめ</value>
+  </data>
+  <data name="Billing.RenewCurrent" xml:space="preserve">
+    <value>現在のプランを延長</value>
+  </data>
+  <data name="Billing.ColumnRef" xml:space="preserve">
+    <value>参照番号</value>
+  </data>
 </root>

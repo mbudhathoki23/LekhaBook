@@ -7,12 +7,34 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 FileStore.ConfigureRootPath(builder.Configuration["Storage:RootPath"]);
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "Lekha Books API";
+        document.Info.Version = "v1";
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            Description = "Paste the accessToken from POST /api/auth/login.",
+        };
+        document.Security ??= [];
+        document.Security.Add(new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = [],
+        });
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpContextAccessor();
@@ -129,10 +151,16 @@ if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("LekhaBook")
         "ConnectionStrings:LekhaBook is not set. See README, \"Local database\" (scripts/set-dev-database.ps1).");
 }
 
-if (app.Environment.IsDevelopment())
+if (app.Configuration.GetValue("Swagger:Enabled", app.Environment.IsDevelopment()))
 {
-    // OpenAPI document at /openapi/v1.json
+    // OpenAPI document at /openapi/v1.json and interactive Swagger UI at /swagger
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Lekha Books API v1");
+        options.DocumentTitle = "Lekha Books API — Swagger";
+        options.EnablePersistAuthorization();
+    });
 }
 
 // Development defaults to migrating on startup; production opts in via Database:MigrateOnStartup=true.

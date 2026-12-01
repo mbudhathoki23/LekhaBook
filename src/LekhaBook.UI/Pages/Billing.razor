@@ -47,15 +47,15 @@
         <MudPaper Class="pa-4 mb-4" Elevation="1">
             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="2">
                 <div>
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                        <MudText Typo="Typo.h6">@status.PlanName</MudText>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+                        <MudText Typo="Typo.h6">@Loc[BillingLabels.PlanKey(status.Plan)]</MudText>
                         <MudChip T="string" Size="Size.Small" Color="@(status.IsActive ? Color.Success : Color.Error)">
-                            @status.Status
+                            @Loc[BillingLabels.SubscriptionStatusKey(status.Status)]
                         </MudChip>
                     </MudStack>
                     <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
                         @(status.IsActive
-                            ? Loc["Billing.ActiveUntil", status.DaysRemaining, status.CurrentPeriodEndUtc.ToLocalTime().ToString("yyyy-MM-dd")]
+                            ? Loc["Billing.ActiveUntil", status.DaysRemaining, Session.FormatDay(status.CurrentPeriodEndUtc)]
                             : Loc["Billing.ExpiredMessage"])
                     </MudText>
                     @if (status.ReadOnlyFromUtc is { } viewOnlyFrom)
@@ -94,9 +94,9 @@
                 <div>
                     <MudText Typo="Typo.subtitle2" Class="mb-1">@Loc["Billing.ChooseProvider"]</MudText>
                     <MudRadioGroup T="string" @bind-Value="_provider" Name="billing-provider">
-                        <MudRadio Value="@("ESewa")" Color="Color.Success" Disabled="@(!status.Providers.ESewa)">eSewa (NPR)</MudRadio>
-                        <MudRadio Value="@("Khalti")" Color="Color.Secondary" Disabled="@(!status.Providers.Khalti)">Khalti (NPR)</MudRadio>
-                        <MudRadio Value="@("Stripe")" Color="Color.Primary" Disabled="@(!status.Providers.Stripe)">Card / Stripe (USD)</MudRadio>
+                        <MudRadio Value="@("ESewa")" Color="Color.Success" Disabled="@(!status.Providers.ESewa)">@Loc["Billing.Provider.ESewa"]</MudRadio>
+                        <MudRadio Value="@("Khalti")" Color="Color.Secondary" Disabled="@(!status.Providers.Khalti)">@Loc["Billing.Provider.Khalti"]</MudRadio>
+                        <MudRadio Value="@("Stripe")" Color="Color.Primary" Disabled="@(!status.Providers.Stripe)">@Loc["Billing.Provider.Stripe"]</MudRadio>
                         @if (status.Providers.SandboxTestMode)
                         {
                             <MudRadio Value="@("Manual")" Color="Color.Warning">@Loc["Billing.SandboxTest"]</MudRadio>
@@ -116,15 +116,32 @@
             @foreach (var plan in VisiblePlans(status))
             {
                 var isBusiness = plan.IncludesStaff;
+                var isCurrent = status.IsActive && string.Equals(status.Plan, plan.Code, StringComparison.OrdinalIgnoreCase);
                 <MudItem xs="12" sm="6">
                     <MudPaper Class="pa-5" Elevation="@(isBusiness ? 3 : 1)"
                               Style="@(isBusiness ? "height:100%; border: 2px solid var(--mud-palette-primary);" : "height:100%;")">
                         <MudStack Spacing="2" Style="height:100%;">
-                            <MudText Typo="Typo.h6" Color="@(isBusiness ? Color.Primary : Color.Default)">@plan.Name</MudText>
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1">
+                                <MudText Typo="Typo.h6" Color="@(isBusiness ? Color.Primary : Color.Default)">
+                                    @Loc[BillingLabels.PlanFamilyKey(plan.Code)]
+                                </MudText>
+                                @if (isCurrent)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Filled">
+                                        @Loc["Billing.Badge.CurrentPlan"]
+                                    </MudChip>
+                                }
+                                else if (isBusiness)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">
+                                        @Loc["Billing.Badge.Recommended"]
+                                    </MudChip>
+                                }
+                            </MudStack>
                             <MudText Typo="Typo.h4">
                                 @(_provider == "Stripe"
-                                    ? $"${plan.PriceUsd:0.##}"
-                                    : $"Rs. {plan.PriceNpr:N0}")
+                                    ? BillingLabels.FormatPlanPrice(plan.PriceUsd, "USD")
+                                    : BillingLabels.FormatPlanPrice(plan.PriceNpr, "NPR"))
                                 <MudText Typo="Typo.caption" Class="mud-text-secondary d-inline">
                                     / @(plan.BillingCycle == "Yearly" ? Loc["Billing.PerYear"] : Loc["Billing.PerMonth"])
                                 </MudText>
@@ -148,7 +165,7 @@
                             <MudButton Variant="@(isBusiness ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
                                        FullWidth="true" Size="Size.Large" Disabled="@(_busy || !CanPayWithSelectedProvider(status) || (PaidByOwner && !_payForOwn))"
                                        OnClick="() => CheckoutAsync(plan.Code)">
-                                @Loc["Billing.SubscribeNow"]
+                                @(isCurrent ? Loc["Billing.RenewCurrent"] : Loc["Billing.SubscribeNow"])
                             </MudButton>
                         </MudStack>
                     </MudPaper>
@@ -164,13 +181,14 @@
         @if (status.History.Count > 0)
         {
             <MudText Typo="Typo.h6" Class="mb-2">@Loc["Billing.HistoryTitle"]</MudText>
-            <MudPaper Elevation="1" Class="mb-4">
+            <MudPaper Elevation="1" Class="mb-4" Style="overflow-x: auto;">
                 <MudSimpleTable Dense="true" Hover="true">
                     <thead>
                         <tr>
                             <th>@Loc["Common.Date"]</th>
                             <th>@Loc["Billing.ColumnPlan"]</th>
                             <th>@Loc["Billing.ColumnProvider"]</th>
+                            <th>@Loc["Billing.ColumnRef"]</th>
                             <th>@Loc["Common.Amount"]</th>
                             <th>@Loc["Common.Status"]</th>
                         </tr>
@@ -179,13 +197,14 @@
                         @foreach (var h in status.History)
                         {
                             <tr>
-                                <td>@h.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
-                                <td>@h.Plan</td>
-                                <td>@h.Provider</td>
-                                <td>@h.Currency @h.Amount.ToString("0.00")</td>
+                                <td style="white-space: nowrap;">@Session.FormatDay(h.CreatedAtUtc) @h.CreatedAtUtc.ToLocalTime().ToString("HH:mm")</td>
+                                <td>@Loc[BillingLabels.PlanKey(h.Plan)]</td>
+                                <td>@Loc[BillingLabels.ProviderKey(h.Provider)]</td>
+                                <td><code style="font-size: 0.8em;">@h.TransactionRef</code></td>
+                                <td style="white-space: nowrap;">@BillingLabels.FormatPaymentAmount(h.Amount, h.Currency)</td>
                                 <td>
                                     <MudChip T="string" Size="Size.Small" Color="@(h.Status == "Completed" ? Color.Success : h.Status == "Pending" ? Color.Warning : Color.Error)">
-                                        @h.Status
+                                        @Loc[BillingLabels.PaymentStatusKey(h.Status)]
                                     </MudChip>
                                     @if (h.Status == "Pending" && h.Provider != "Manual")
                                     {

@@ -2360,4 +2360,76 @@ Lekha Books मा साइन इन: {4}</value>
   <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
     <value>तपाईंको प्लानमा कर्मचारी खाता छैन। तपाईंका कर्मचारीले {0} सम्म परिवर्तन गर्न सक्छन्; त्यसपछि हेर्न मात्र सक्छन्।</value>
   </data>
+  <data name="Billing.Plan.Trial" xml:space="preserve">
+    <value>१४-दिने क्लाउड परीक्षण</value>
+  </data>
+  <data name="Billing.Plan.Pro" xml:space="preserve">
+    <value>प्रो क्लाउड</value>
+  </data>
+  <data name="Billing.Plan.Business" xml:space="preserve">
+    <value>बिजनेस टिम</value>
+  </data>
+  <data name="Billing.Plan.ProMonthly" xml:space="preserve">
+    <value>प्रो क्लाउड (मासिक)</value>
+  </data>
+  <data name="Billing.Plan.ProYearly" xml:space="preserve">
+    <value>प्रो क्लाउड (वार्षिक)</value>
+  </data>
+  <data name="Billing.Plan.BusinessMonthly" xml:space="preserve">
+    <value>बिजनेस टिम (मासिक)</value>
+  </data>
+  <data name="Billing.Plan.BusinessYearly" xml:space="preserve">
+    <value>बिजनेस टिम (वार्षिक)</value>
+  </data>
+  <data name="Billing.Status.Trialing" xml:space="preserve">
+    <value>परीक्षण</value>
+  </data>
+  <data name="Billing.Status.Active" xml:space="preserve">
+    <value>सक्रिय</value>
+  </data>
+  <data name="Billing.Status.Expired" xml:space="preserve">
+    <value>म्याद सकिएको</value>
+  </data>
+  <data name="Billing.Status.Cancelled" xml:space="preserve">
+    <value>रद्द गरिएको</value>
+  </data>
+  <data name="Billing.PaymentStatus.Pending" xml:space="preserve">
+    <value>प्रतीक्षारत</value>
+  </data>
+  <data name="Billing.PaymentStatus.Completed" xml:space="preserve">
+    <value>सम्पन्न</value>
+  </data>
+  <data name="Billing.PaymentStatus.Failed" xml:space="preserve">
+    <value>असफल</value>
+  </data>
+  <data name="Billing.PaymentStatus.Refunded" xml:space="preserve">
+    <value>फिर्ता गरिएको</value>
+  </data>
+  <data name="Billing.Provider.ESewa" xml:space="preserve">
+    <value>eSewa (ने.रु.)</value>
+  </data>
+  <data name="Billing.Provider.Khalti" xml:space="preserve">
+    <value>Khalti (ने.रु.)</value>
+  </data>
+  <data name="Billing.Provider.Stripe" xml:space="preserve">
+    <value>कार्ड / Stripe (USD)</value>
+  </data>
+  <data name="Billing.Provider.GooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="Billing.Provider.Manual" xml:space="preserve">
+    <value>स्यान्डबक्स परीक्षण</value>
+  </data>
+  <data name="Billing.Badge.CurrentPlan" xml:space="preserve">
+    <value>हालको योजना</value>
+  </data>
+  <data name="Billing.Badge.Recommended" xml:space="preserve">
+    <value>सिफारिस गरिएको</value>
+  </data>
+  <data name="Billing.RenewCurrent" xml:space="preserve">
+    <value>हालको योजना थप्नुहोस्</value>
+  </data>
+  <data name="Billing.ColumnRef" xml:space="preserve">
+    <value>सन्दर्भ नं.</value>
+  </data>
 </root>

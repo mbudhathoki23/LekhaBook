@@ -2360,4 +2360,76 @@ Lekha Books-এ সাইন ইন: {4}</value>
   <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
     <value>আপনার প্ল্যানে কর্মী অ্যাকাউন্ট নেই। আপনার কর্মীরা {0} পর্যন্ত পরিবর্তন করতে পারবেন; তারপর শুধু দেখতে পারবেন।</value>
   </data>
+  <data name="Billing.Plan.Trial" xml:space="preserve">
+    <value>১৪ দিনের ক্লাউড ট্রায়াল</value>
+  </data>
+  <data name="Billing.Plan.Pro" xml:space="preserve">
+    <value>প্রো ক্লাউড</value>
+  </data>
+  <data name="Billing.Plan.Business" xml:space="preserve">
+    <value>বিজনেস টিম</value>
+  </data>
+  <data name="Billing.Plan.ProMonthly" xml:space="preserve">
+    <value>প্রো ক্লাউড (মাসিক)</value>
+  </data>
+  <data name="Billing.Plan.ProYearly" xml:space="preserve">
+    <value>প্রো ক্লাউড (বার্ষিক)</value>
+  </data>
+  <data name="Billing.Plan.BusinessMonthly" xml:space="preserve">
+    <value>বিজনেস টিম (মাসিক)</value>
+  </data>
+  <data name="Billing.Plan.BusinessYearly" xml:space="preserve">
+    <value>বিজনেস টিম (বার্ষিক)</value>
+  </data>
+  <data name="Billing.Status.Trialing" xml:space="preserve">
+    <value>ট্রায়াল</value>
+  </data>
+  <data name="Billing.Status.Active" xml:space="preserve">
+    <value>সক্রিয়</value>
+  </data>
+  <data name="Billing.Status.Expired" xml:space="preserve">
+    <value>মেয়াদোত্তীর্ণ</value>
+  </data>
+  <data name="Billing.Status.Cancelled" xml:space="preserve">
+    <value>বাতিল</value>
+  </data>
+  <data name="Billing.PaymentStatus.Pending" xml:space="preserve">
+    <value>অপেক্ষমাণ</value>
+  </data>
+  <data name="Billing.PaymentStatus.Completed" xml:space="preserve">
+    <value>সম্পন্ন</value>
+  </data>
+  <data name="Billing.PaymentStatus.Failed" xml:space="preserve">
+    <value>ব্যর্থ</value>
+  </data>
+  <data name="Billing.PaymentStatus.Refunded" xml:space="preserve">
+    <value>ফেরত দেওয়া হয়েছে</value>
+  </data>
+  <data name="Billing.Provider.ESewa" xml:space="preserve">
+    <value>eSewa (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Khalti" xml:space="preserve">
+    <value>Khalti (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Stripe" xml:space="preserve">
+    <value>কার্ড / Stripe (USD)</value>
+  </data>
+  <data name="Billing.Provider.GooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="Billing.Provider.Manual" xml:space="preserve">
+    <value>স্যান্ডবক্স টেস্ট</value>
+  </data>
+  <data name="Billing.Badge.CurrentPlan" xml:space="preserve">
+    <value>বর্তমান প্ল্যান</value>
+  </data>
+  <data name="Billing.Badge.Recommended" xml:space="preserve">
+    <value>প্রস্তাবিত</value>
+  </data>
+  <data name="Billing.RenewCurrent" xml:space="preserve">
+    <value>বর্তমান প্ল্যান বাড়ান</value>
+  </data>
+  <data name="Billing.ColumnRef" xml:space="preserve">
+    <value>রেফারেন্স</value>
+  </data>
 </root>

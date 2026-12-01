@@ -2360,4 +2360,76 @@
   <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
     <value>خطتك لا تشمل حسابات للموظفين. يمكن لموظفيك مواصلة التعديل حتى {0}، وبعدها يمكنهم العرض فقط.</value>
   </data>
+  <data name="Billing.Plan.Trial" xml:space="preserve">
+    <value>تجربة سحابية لمدة 14 يوماً</value>
+  </data>
+  <data name="Billing.Plan.Pro" xml:space="preserve">
+    <value>برو السحابية</value>
+  </data>
+  <data name="Billing.Plan.Business" xml:space="preserve">
+    <value>فريق الأعمال</value>
+  </data>
+  <data name="Billing.Plan.ProMonthly" xml:space="preserve">
+    <value>برو السحابية (شهري)</value>
+  </data>
+  <data name="Billing.Plan.ProYearly" xml:space="preserve">
+    <value>برو السحابية (سنوي)</value>
+  </data>
+  <data name="Billing.Plan.BusinessMonthly" xml:space="preserve">
+    <value>فريق الأعمال (شهري)</value>
+  </data>
+  <data name="Billing.Plan.BusinessYearly" xml:space="preserve">
+    <value>فريق الأعمال (سنوي)</value>
+  </data>
+  <data name="Billing.Status.Trialing" xml:space="preserve">
+    <value>تجريبي</value>
+  </data>
+  <data name="Billing.Status.Active" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Billing.Status.Expired" xml:space="preserve">
+    <value>منتهي الصلاحية</value>
+  </data>
+  <data name="Billing.Status.Cancelled" xml:space="preserve">
+    <value>ملغى</value>
+  </data>
+  <data name="Billing.PaymentStatus.Pending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+  </data>
+  <data name="Billing.PaymentStatus.Completed" xml:space="preserve">
+    <value>مكتمل</value>
+  </data>
+  <data name="Billing.PaymentStatus.Failed" xml:space="preserve">
+    <value>فشل</value>
+  </data>
+  <data name="Billing.PaymentStatus.Refunded" xml:space="preserve">
+    <value>مسترد</value>
+  </data>
+  <data name="Billing.Provider.ESewa" xml:space="preserve">
+    <value>eSewa (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Khalti" xml:space="preserve">
+    <value>Khalti (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Stripe" xml:space="preserve">
+    <value>بطاقة / Stripe (USD)</value>
+  </data>
+  <data name="Billing.Provider.GooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="Billing.Provider.Manual" xml:space="preserve">
+    <value>اختبار تجريبي</value>
+  </data>
+  <data name="Billing.Badge.CurrentPlan" xml:space="preserve">
+    <value>الخطة الحالية</value>
+  </data>
+  <data name="Billing.Badge.Recommended" xml:space="preserve">
+    <value>موصى به</value>
+  </data>
+  <data name="Billing.RenewCurrent" xml:space="preserve">
+    <value>تمديد الخطة الحالية</value>
+  </data>
+  <data name="Billing.ColumnRef" xml:space="preserve">
+    <value>المرجع</value>
+  </data>
 </root>
