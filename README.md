@@ -140,6 +140,8 @@ dotnet build src/LekhaBook.App -t:Run -f net10.0-android
 - **App:** Debug builds call `http://10.0.2.2:5050/` on the Android emulator (the host PC) and `http://localhost:5050/` on Windows. Plain HTTP is allowed only to those hosts (`Platforms/Android/Resources/xml/network_security_config.xml`).
 - Put any test accounts you create in `.dev/test-accounts.md`, which is gitignored.
 
+**Published builds** (D36) call `https://api.lekhabooknepal.com/`: Release builds of the app (replace it with `-p:ApiBaseUrl=...`), and the web app when it runs as Production (`src/LekhaBook.Web/appsettings.Production.json`, or the `Api__BaseUrl` environment variable). A Release build therefore talks to the live server; for a local test, pass `-p:ApiBaseUrl`.
+
 **Android emulator:** the dev PC has an AVD named `LekhaBook_Pixel` (Pixel 7, Android 36, x86_64). Start it, then deploy:
 
 ```powershell

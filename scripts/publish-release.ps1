@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
     Builds release artifacts for Lekha Books (API, Web, Windows app, and Android APK/AAB)
-    pointing to your production API domain.
+    pointing to the production API. -ApiBaseUrl replaces the address for the apps; the published web app
+    reads Api:BaseUrl from its appsettings.Production.json (or the Api__BaseUrl environment variable).
 
 .EXAMPLE
-    ./scripts/publish-release.ps1 -ApiBaseUrl "https://api.lekhabooks.com/" -Version "1.0.0" -BuildNumber 1
+    ./scripts/publish-release.ps1 -Version "1.0.0" -BuildNumber 1
 #>
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$ApiBaseUrl,
+    [string]$ApiBaseUrl = "https://api.lekhabooknepal.com/",
 
     [string]$Version = "1.0.0",
     [int]$BuildNumber = 1,

@@ -6,7 +6,8 @@ using LekhaBook.Data.Sqlite;
 namespace LekhaBook.App.Services;
 
 /// <summary>
-/// Where the app finds LekhaBook.Api. A release build is given it: -p:ApiBaseUrl=https://api.yourdomain.com/.
+/// Where the app finds LekhaBook.Api. A release build gets the production address from the project file;
+/// -p:ApiBaseUrl=https://api.yourdomain.com/ replaces it.
 /// For a test server on the local network: -p:ApiBaseUrl=http://192.168.1.20:5050/ (see the project file).
 /// </summary>
 public static class ApiEndpoint

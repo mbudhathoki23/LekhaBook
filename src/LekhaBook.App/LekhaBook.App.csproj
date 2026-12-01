@@ -63,6 +63,12 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
   </ItemGroup>
 
+  <!-- Release builds use the production API unless -p:ApiBaseUrl says otherwise. Debug builds use the local
+       one (Services/SessionStorage.cs). -->
+  <PropertyGroup Condition="'$(ApiBaseUrl)' == '' And '$(Configuration)' == 'Release'">
+    <ApiBaseUrl>https://api.lekhabooknepal.com/</ApiBaseUrl>
+  </PropertyGroup>
+
   <ItemGroup Condition="'$(ApiBaseUrl)' != ''">
     <AssemblyMetadata Include="LekhaBook.ApiBaseUrl" Value="$(ApiBaseUrl)" />
   </ItemGroup>
