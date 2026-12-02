@@ -2441,4 +2441,157 @@ Lekha Books にサインイン: {4}</value>
   <data name="Sync.Entity.Adjustment" xml:space="preserve">
     <value>残高調整</value>
   </data>
+  <data name="Lock.Title" xml:space="preserve">
+    <value>設定パスワード</value>
+  </data>
+  <data name="Lock.SetupHelp" xml:space="preserve">
+    <value>サーバー設定用のパスワードを作成します。開くたびに必要になります。</value>
+  </data>
+  <data name="Lock.EnterHelp" xml:space="preserve">
+    <value>続けるには設定パスワードを入力してください。</value>
+  </data>
+  <data name="Lock.ConfirmPassword" xml:space="preserve">
+    <value>パスワードの確認</value>
+  </data>
+  <data name="Lock.CurrentPassword" xml:space="preserve">
+    <value>現在のパスワード</value>
+  </data>
+  <data name="Lock.NewPassword" xml:space="preserve">
+    <value>新しいパスワード</value>
+  </data>
+  <data name="Lock.Create" xml:space="preserve">
+    <value>パスワードを作成</value>
+  </data>
+  <data name="Lock.Unlock" xml:space="preserve">
+    <value>ロック解除</value>
+  </data>
+  <data name="Lock.LockNow" xml:space="preserve">
+    <value>今すぐロック</value>
+  </data>
+  <data name="Lock.Change" xml:space="preserve">
+    <value>パスワードを変更</value>
+  </data>
+  <data name="Lock.Saved" xml:space="preserve">
+    <value>設定パスワードを保存しました。</value>
+  </data>
+  <data name="Lock.TooShort" xml:space="preserve">
+    <value>{0}文字以上にしてください。</value>
+  </data>
+  <data name="Lock.Mismatch" xml:space="preserve">
+    <value>パスワードが一致しません。</value>
+  </data>
+  <data name="Lock.Wrong" xml:space="preserve">
+    <value>パスワードが違います。</value>
+  </data>
+  <data name="Lock.LockedOut" xml:space="preserve">
+    <value>間違いが多すぎます。{0}秒後にもう一度お試しください。</value>
+  </data>
+  <data name="Lock.Forgot" xml:space="preserve">
+    <value>パスワードを忘れましたか？サインアウトすると削除され、新しく作成できます。</value>
+  </data>
+  <data name="Lock.ForgotButton" xml:space="preserve">
+    <value>サインアウトしてリセット</value>
+  </data>
+  <data name="Lock.ForgotMessage" xml:space="preserve">
+    <value>サインアウトし、設定パスワードを削除します。帳簿はサーバーまたはこの端末に残ります。</value>
+  </data>
+  <data name="Server.Title" xml:space="preserve">
+    <value>サーバー接続</value>
+  </data>
+  <data name="Server.Default" xml:space="preserve">
+    <value>既定のサーバー</value>
+  </data>
+  <data name="Server.Active" xml:space="preserve">
+    <value>使用中</value>
+  </data>
+  <data name="Server.Check" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="Server.CheckAll" xml:space="preserve">
+    <value>すべてのサーバーを確認</value>
+  </data>
+  <data name="Server.UseThis" xml:space="preserve">
+    <value>このサーバーを使用</value>
+  </data>
+  <data name="Server.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Server.Add" xml:space="preserve">
+    <value>サーバーを追加</value>
+  </data>
+  <data name="Server.Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Server.Address" xml:space="preserve">
+    <value>アドレス</value>
+  </data>
+  <data name="Server.AddressHelp" xml:space="preserve">
+    <value>例: https://api.example.com/</value>
+  </data>
+  <data name="Server.SwitchWarning" xml:space="preserve">
+    <value>別のサーバーを使うとサインアウトされます。信頼できるサーバーだけを使ってください。サインイン情報が送られます。</value>
+  </data>
+  <data name="Server.SwitchTitle" xml:space="preserve">
+    <value>サーバーを切り替えますか？</value>
+  </data>
+  <data name="Server.SwitchMessage" xml:space="preserve">
+    <value>サインアウトされます。その後、アプリは{0}を使用します。</value>
+  </data>
+  <data name="Server.Switched" xml:space="preserve">
+    <value>{0}を使用中です。</value>
+  </data>
+  <data name="Server.ReadOnly" xml:space="preserve">
+    <value>このWebアプリは構成にあるサーバーを使用します。サーバーの追加や切り替えはインストール版アプリで行ってください。</value>
+  </data>
+  <data name="Server.Running" xml:space="preserve">
+    <value>APIは稼働中です</value>
+  </data>
+  <data name="Server.NotRunning" xml:space="preserve">
+    <value>APIは稼働していません</value>
+  </data>
+  <data name="Server.Issues" xml:space="preserve">
+    <value>APIは稼働中ですが問題があります</value>
+  </data>
+  <data name="Server.Issue.NeedsSignIn" xml:space="preserve">
+    <value>応答あり（サインインが必要）</value>
+  </data>
+  <data name="Server.Issue.Timeout" xml:space="preserve">
+    <value>時間内に応答なし</value>
+  </data>
+  <data name="Server.Issue.Unreachable" xml:space="preserve">
+    <value>接続できません</value>
+  </data>
+  <data name="Server.Issue.NotReady" xml:space="preserve">
+    <value>データベースの準備ができていません</value>
+  </data>
+  <data name="Server.Issue.RouteMissing" xml:space="preserve">
+    <value>見つかりません（サーバーのバージョンが違う？）</value>
+  </data>
+  <data name="Server.Issue.ServerError" xml:space="preserve">
+    <value>サーバーエラー</value>
+  </data>
+  <data name="Server.Issue.RateLimited" xml:space="preserve">
+    <value>リクエストが多すぎます</value>
+  </data>
+  <data name="Server.Issue.Unexpected" xml:space="preserve">
+    <value>予期しない応答</value>
+  </data>
+  <data name="Server.Err.NameRequired" xml:space="preserve">
+    <value>名前を入力してください。</value>
+  </data>
+  <data name="Server.Err.InvalidAddress" xml:space="preserve">
+    <value>https:// で始まる完全なアドレスを入力してください。</value>
+  </data>
+  <data name="Server.Err.NeedsHttps" xml:space="preserve">
+    <value>サーバーがこのPCまたはローカルネットワーク上にない場合は https:// を使用してください。</value>
+  </data>
+  <data name="Server.Err.Duplicate" xml:space="preserve">
+    <value>このアドレスはすでにリストにあります。</value>
+  </data>
+  <data name="Server.Err.TooMany" xml:space="preserve">
+    <value>別のサーバーを追加する前に、1つ削除してください。</value>
+  </data>
+  <data name="Server.Err.Unknown" xml:space="preserve">
+    <value>サーバーのリストを変更できませんでした。</value>
+  </data>
 </root>

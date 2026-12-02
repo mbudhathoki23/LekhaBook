@@ -2441,4 +2441,157 @@
   <data name="Sync.Entity.Adjustment" xml:space="preserve">
     <value>تعديل الرصيد</value>
   </data>
+  <data name="Lock.Title" xml:space="preserve">
+    <value>كلمة مرور الإعدادات</value>
+  </data>
+  <data name="Lock.SetupHelp" xml:space="preserve">
+    <value>أنشئ كلمة مرور لإعدادات الخادم. ستحتاج إليها في كل مرة تفتحها.</value>
+  </data>
+  <data name="Lock.EnterHelp" xml:space="preserve">
+    <value>أدخل كلمة مرور الإعدادات للمتابعة.</value>
+  </data>
+  <data name="Lock.ConfirmPassword" xml:space="preserve">
+    <value>تأكيد كلمة المرور</value>
+  </data>
+  <data name="Lock.CurrentPassword" xml:space="preserve">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="Lock.NewPassword" xml:space="preserve">
+    <value>كلمة المرور الجديدة</value>
+  </data>
+  <data name="Lock.Create" xml:space="preserve">
+    <value>إنشاء كلمة المرور</value>
+  </data>
+  <data name="Lock.Unlock" xml:space="preserve">
+    <value>فتح القفل</value>
+  </data>
+  <data name="Lock.LockNow" xml:space="preserve">
+    <value>قفل الآن</value>
+  </data>
+  <data name="Lock.Change" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Lock.Saved" xml:space="preserve">
+    <value>تم حفظ كلمة مرور الإعدادات.</value>
+  </data>
+  <data name="Lock.TooShort" xml:space="preserve">
+    <value>استخدم {0} أحرف على الأقل.</value>
+  </data>
+  <data name="Lock.Mismatch" xml:space="preserve">
+    <value>كلمتا المرور غير متطابقتين.</value>
+  </data>
+  <data name="Lock.Wrong" xml:space="preserve">
+    <value>كلمة المرور خاطئة.</value>
+  </data>
+  <data name="Lock.LockedOut" xml:space="preserve">
+    <value>محاولات خاطئة كثيرة. حاول مرة أخرى بعد {0} ثانية.</value>
+  </data>
+  <data name="Lock.Forgot" xml:space="preserve">
+    <value>نسيت كلمة المرور؟ تسجيل الخروج يزيلها لتتمكن من إنشاء كلمة جديدة.</value>
+  </data>
+  <data name="Lock.ForgotButton" xml:space="preserve">
+    <value>تسجيل الخروج وإعادة التعيين</value>
+  </data>
+  <data name="Lock.ForgotMessage" xml:space="preserve">
+    <value>سيؤدي هذا إلى تسجيل خروجك وإزالة كلمة مرور الإعدادات. تبقى دفاترك على الخادم أو على هذا الجهاز.</value>
+  </data>
+  <data name="Server.Title" xml:space="preserve">
+    <value>الاتصال بالخادم</value>
+  </data>
+  <data name="Server.Default" xml:space="preserve">
+    <value>الخادم الافتراضي</value>
+  </data>
+  <data name="Server.Active" xml:space="preserve">
+    <value>قيد الاستخدام</value>
+  </data>
+  <data name="Server.Check" xml:space="preserve">
+    <value>فحص</value>
+  </data>
+  <data name="Server.CheckAll" xml:space="preserve">
+    <value>فحص كل الخوادم</value>
+  </data>
+  <data name="Server.UseThis" xml:space="preserve">
+    <value>استخدم هذا الخادم</value>
+  </data>
+  <data name="Server.Remove" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="Server.Add" xml:space="preserve">
+    <value>إضافة خادم</value>
+  </data>
+  <data name="Server.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Server.Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Server.AddressHelp" xml:space="preserve">
+    <value>مثال: https://api.example.com/</value>
+  </data>
+  <data name="Server.SwitchWarning" xml:space="preserve">
+    <value>استخدام خادم آخر يسجّل خروجك. استخدم خادمًا تثق به فقط: فهو يتلقى بيانات تسجيل دخولك.</value>
+  </data>
+  <data name="Server.SwitchTitle" xml:space="preserve">
+    <value>تبديل الخادم؟</value>
+  </data>
+  <data name="Server.SwitchMessage" xml:space="preserve">
+    <value>سيتم تسجيل خروجك. بعد ذلك يستخدم التطبيق {0}.</value>
+  </data>
+  <data name="Server.Switched" xml:space="preserve">
+    <value>يتم الآن استخدام {0}.</value>
+  </data>
+  <data name="Server.ReadOnly" xml:space="preserve">
+    <value>يستخدم تطبيق الويب هذا الخادم المحدد في إعداداته. أضف الخوادم أو بدّلها من التطبيق المثبّت.</value>
+  </data>
+  <data name="Server.Running" xml:space="preserve">
+    <value>واجهة API تعمل</value>
+  </data>
+  <data name="Server.NotRunning" xml:space="preserve">
+    <value>واجهة API لا تعمل</value>
+  </data>
+  <data name="Server.Issues" xml:space="preserve">
+    <value>واجهة API تعمل مع وجود مشكلات</value>
+  </data>
+  <data name="Server.Issue.NeedsSignIn" xml:space="preserve">
+    <value>يستجيب (يتطلب تسجيل الدخول)</value>
+  </data>
+  <data name="Server.Issue.Timeout" xml:space="preserve">
+    <value>لا توجد استجابة في الوقت المناسب</value>
+  </data>
+  <data name="Server.Issue.Unreachable" xml:space="preserve">
+    <value>تعذّر الاتصال</value>
+  </data>
+  <data name="Server.Issue.NotReady" xml:space="preserve">
+    <value>قاعدة البيانات غير جاهزة</value>
+  </data>
+  <data name="Server.Issue.RouteMissing" xml:space="preserve">
+    <value>غير موجود (إصدار خادم مختلف؟)</value>
+  </data>
+  <data name="Server.Issue.ServerError" xml:space="preserve">
+    <value>خطأ في الخادم</value>
+  </data>
+  <data name="Server.Issue.RateLimited" xml:space="preserve">
+    <value>طلبات كثيرة جدًا</value>
+  </data>
+  <data name="Server.Issue.Unexpected" xml:space="preserve">
+    <value>استجابة غير متوقعة</value>
+  </data>
+  <data name="Server.Err.NameRequired" xml:space="preserve">
+    <value>أدخل اسمًا.</value>
+  </data>
+  <data name="Server.Err.InvalidAddress" xml:space="preserve">
+    <value>أدخل عنوانًا كاملًا يبدأ بـ https://</value>
+  </data>
+  <data name="Server.Err.NeedsHttps" xml:space="preserve">
+    <value>استخدم https:// ما لم يكن الخادم على هذا الكمبيوتر أو شبكتك المحلية.</value>
+  </data>
+  <data name="Server.Err.Duplicate" xml:space="preserve">
+    <value>هذا العنوان موجود في القائمة بالفعل.</value>
+  </data>
+  <data name="Server.Err.TooMany" xml:space="preserve">
+    <value>أزل خادمًا قبل إضافة آخر.</value>
+  </data>
+  <data name="Server.Err.Unknown" xml:space="preserve">
+    <value>تعذّر تغيير قائمة الخوادم.</value>
+  </data>
 </root>

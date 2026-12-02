@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/LekhaBook.UI/LekhaBook.UI.csproj" />
+    <ProjectReference Include="../../src/LekhaBook.Client/LekhaBook.Client.csproj" />
   </ItemGroup>
 
   <ItemGroup>

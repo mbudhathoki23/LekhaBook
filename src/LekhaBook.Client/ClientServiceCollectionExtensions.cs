@@ -22,6 +22,9 @@ public static class ClientServiceCollectionExtensions
             // cookies (including pending two-factor cookies) between web users or devices.
             UseCookies = false,
         });
+        // Server check: no sign-in, no cookies, no redirects, and a short wait. Its address is set per call.
+        services.AddHttpClient(ApiChecker.ClientName, c => c.Timeout = TimeSpan.FromSeconds(6))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
         services.AddSingleton(TimeProvider.System);
 
         Func<IServiceProvider, LekhaBookApi> api = sp => new LekhaBookApi(
@@ -50,6 +53,10 @@ public static class ClientServiceCollectionExtensions
             services.AddScoped<IBookExtrasApi>(sp => sp.GetRequiredService<BookExtrasApi>());
             services.AddScoped<IImportService, ImportApi>();
             services.AddScoped<IBillingApi, BillingApi>();
+            // The browser user cannot change the address the web host calls, so the list is only the configured server.
+            services.AddScoped<IApiServers>(sp => new ApiServers(apiBaseAddress, sp.GetRequiredService<ILocalSettings>(), canEdit: false));
+            services.AddScoped<ISettingsLock>(sp => new SettingsLock(sp.GetRequiredService<ILocalSettings>(), sp.GetRequiredService<TimeProvider>()));
+            services.AddScoped<IApiChecker, ApiChecker>();
         }
         else
         {
@@ -72,6 +79,9 @@ public static class ClientServiceCollectionExtensions
             services.AddSingleton<IBookExtrasApi>(sp => sp.GetRequiredService<BookExtrasApi>());
             services.AddSingleton<IImportService, ImportApi>();
             services.AddSingleton<IBillingApi, BillingApi>();
+            services.AddSingleton<IApiServers>(sp => new ApiServers(apiBaseAddress, sp.GetRequiredService<ILocalSettings>(), canEdit: true));
+            services.AddSingleton<ISettingsLock>(sp => new SettingsLock(sp.GetRequiredService<ILocalSettings>(), sp.GetRequiredService<TimeProvider>()));
+            services.AddSingleton<IApiChecker, ApiChecker>();
         }
 
         return services;

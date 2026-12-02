@@ -41,14 +41,21 @@ public static class MauiProgram
         {
             c.BaseAddress = ApiEndpoint.BaseAddress;
             c.Timeout = TimeSpan.FromSeconds(4);
+        }).AddHttpMessageHandler(sp => new ActiveServerHandler(sp.GetRequiredService<IApiServers>()));
+        builder.Services.AddSingleton(sp =>
+        {
+            var connectivity = new ServerConnectivity(
+                sp.GetRequiredService<INetworkMonitor>(),
+                sp.GetRequiredService<IHttpClientFactory>(),
+                sp.GetRequiredService<TimeProvider>(),
+                sp.GetRequiredService<ILogger<ServerConnectivity>>());
+            // A different server may answer differently: ask it now instead of waiting for the next probe.
+            sp.GetRequiredService<IApiServers>().Changed += (_, _) => _ = connectivity.CheckAsync(force: true);
+            return connectivity;
         });
-        builder.Services.AddSingleton(sp => new ServerConnectivity(
-            sp.GetRequiredService<INetworkMonitor>(),
-            sp.GetRequiredService<IHttpClientFactory>(),
-            sp.GetRequiredService<TimeProvider>(),
-            sp.GetRequiredService<ILogger<ServerConnectivity>>()));
         builder.Services.AddSingleton<IConnectivityService>(sp => sp.GetRequiredService<ServerConnectivity>());
         builder.Services.AddHttpClient("lekhabook-api")
+            .AddHttpMessageHandler(sp => new ActiveServerHandler(sp.GetRequiredService<IApiServers>()))
             .AddHttpMessageHandler(sp => new OfflineGate(sp.GetRequiredService<ServerConnectivity>()));
 
         // Device database: one file per signed-in user (plus a dedicated Offline Local Mode database),

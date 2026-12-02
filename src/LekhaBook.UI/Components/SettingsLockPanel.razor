@@ -1,0 +1,167 @@
+@* Login card for the server settings: creates the settings password the first time, asks for it after that. *@
+@implements IDisposable
+@inject ISettingsLock Lock
+@inject ISessionService Session
+@inject IDialogService Dialogs
+
+<MudPaper Class="pa-6 mx-auto mt-4" Elevation="2" Style="max-width: 420px;">
+    <MudStack AlignItems="AlignItems.Center" Spacing="2" Class="mb-4">
+        <MudAvatar Color="Color.Primary" Size="Size.Large"><MudIcon Icon="@Icons.Material.Filled.Lock" /></MudAvatar>
+        <MudText Typo="Typo.h5" tabindex="-1">@Loc["Lock.Title"]</MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary" Align="Align.Center">
+            @Loc[_hasPassword == true ? "Lock.EnterHelp" : "Lock.SetupHelp"]
+        </MudText>
+    </MudStack>
+
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3" role="alert">@_error</MudAlert>
+    }
+
+    @if (_hasPassword is { } has)
+    {
+        <form @onsubmit="SubmitAsync" @onsubmit:preventDefault="true">
+            <MudStack Spacing="3">
+                <MudTextField @bind-Value="_password" Label="@Loc["Common.Password"]" InputType="InputType.Password"
+                              Variant="Variant.Outlined" Immediate="true" AutoFocus="true" Disabled="_busy"
+                              UserAttributes="@(new() { ["autocomplete"] = has ? "current-password" : "new-password", ["enterkeyhint"] = has ? "go" : "next" })" />
+                @if (!has)
+                {
+                    <MudTextField @bind-Value="_confirm" Label="@Loc["Lock.ConfirmPassword"]" InputType="InputType.Password"
+                                  Variant="Variant.Outlined" Immediate="true" Disabled="_busy"
+                                  UserAttributes="@(new() { ["autocomplete"] = "new-password", ["enterkeyhint"] = "go" })" />
+                }
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
+                           FullWidth="true" Disabled="@(_busy || _waitSeconds > 0)" StartIcon="@Icons.Material.Filled.LockOpen">
+                    @Loc[has ? "Lock.Unlock" : "Lock.Create"]
+                </MudButton>
+            </MudStack>
+        </form>
+
+        @if (has)
+        {
+            <MudDivider Class="my-4" />
+            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mb-1">@Loc["Lock.Forgot"]</MudText>
+            <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Disabled="_busy" OnClick="ResetAndSignOutAsync">
+                @Loc["Lock.ForgotButton"]
+            </MudButton>
+        }
+    }
+    else
+    {
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+    }
+</MudPaper>
+
+@code {
+    private bool? _hasPassword;
+    private bool _busy;
+    private string _password = string.Empty;
+    private string _confirm = string.Empty;
+    private string? _error;
+    private int _waitSeconds;
+    private Timer? _ticker;
+
+    /// <summary>Raised once the settings are unlocked.</summary>
+    [Parameter]
+    public EventCallback OnUnlocked { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _hasPassword = await Lock.HasPasswordAsync();
+        ShowWait();
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_busy || _hasPassword is null)
+        {
+            return;
+        }
+
+        _error = null;
+        if (_hasPassword == false && _password != _confirm)
+        {
+            _error = Loc["Lock.Mismatch"];
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = _hasPassword == true ? await Lock.UnlockAsync(_password) : await Lock.CreateAsync(_password);
+            _password = _confirm = string.Empty;
+            if (result == SettingsLockResult.Ok)
+            {
+                await OnUnlocked.InvokeAsync();
+                return;
+            }
+
+            _error = result switch
+            {
+                SettingsLockResult.TooShort => Loc["Lock.TooShort", ISettingsLock.MinLength],
+                SettingsLockResult.LockedOut => Loc["Lock.LockedOut", Math.Max(1, (int)Math.Ceiling(Lock.LockedOutFor.TotalSeconds))],
+                _ => Loc["Lock.Wrong"],
+            };
+            ShowWait();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void ShowWait()
+    {
+        _waitSeconds = (int)Math.Ceiling(Lock.LockedOutFor.TotalSeconds);
+        if (_waitSeconds > 0)
+        {
+            _error = Loc["Lock.LockedOut", _waitSeconds];
+            // Counts the wait down on screen.
+            _ticker ??= new Timer(_ => _ = SafeInvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+        }
+    }
+
+    private void Tick()
+    {
+        var wasWaiting = _waitSeconds > 0;
+        ShowWait();
+        if (_waitSeconds == 0 && wasWaiting)
+        {
+            _error = null;
+            _ticker?.Dispose();
+            _ticker = null;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task ResetAndSignOutAsync()
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(
+            Loc["Lock.ForgotButton"], Loc["Lock.ForgotMessage"],
+            yesText: Loc["Lock.ForgotButton"], cancelText: Loc["Common.Cancel"]);
+        if (confirmed != true)
+        {
+            return;
+        }
+
+        _busy = true;
+        await Lock.ResetAsync();
+        await Session.SignOutAsync();
+    }
+
+    // A timer thread must never throw: the circuit may already be gone when it fires.
+    private async Task SafeInvokeAsync(Action action)
+    {
+        try
+        {
+            await InvokeAsync(action);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    public void Dispose() => _ticker?.Dispose();
+}
