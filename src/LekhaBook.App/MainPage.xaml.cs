@@ -1,11 +1,28 @@
-﻿namespace LekhaBook.App;
+namespace LekhaBook.App;
 
 public partial class MainPage : ContentPage
 {
 	public MainPage()
 	{
 		InitializeComponent();
+#if !DEBUG
+		blazorWebView.BlazorWebViewInitialized += OnBlazorWebViewInitialized;
+#endif
 	}
+
+#if !DEBUG
+	private static void OnBlazorWebViewInitialized(
+		object? sender,
+		Microsoft.AspNetCore.Components.WebView.BlazorWebViewInitializedEventArgs e)
+	{
+#if WINDOWS
+		var settings = e.WebView.CoreWebView2.Settings;
+		settings.AreDevToolsEnabled = false;
+		settings.AreDefaultContextMenusEnabled = false;
+		settings.AreBrowserAcceleratorKeysEnabled = false;
+#endif
+	}
+#endif
 
 #if ANDROID
 	/// <summary>

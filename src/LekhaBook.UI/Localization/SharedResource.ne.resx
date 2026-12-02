@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">text/microsoft-resx</resheader>
   <resheader name="version">2.0</resheader>
@@ -567,6 +567,9 @@
   </data>
   <data name="Nav.More" xml:space="preserve">
     <value>थप</value>
+  </data>
+  <data name="Nav.OpenInNewTab" xml:space="preserve">
+    <value>नयाँ ट्याबमा खोल्नुहोस्</value>
   </data>
   <data name="Nav.OtherIncome" xml:space="preserve">
     <value>अन्य आम्दानी</value>

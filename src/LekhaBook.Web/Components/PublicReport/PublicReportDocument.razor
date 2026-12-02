@@ -3,8 +3,11 @@
 @using LekhaBook.Domain
 @using LekhaBook.UI.Formatting
 @using LekhaBook.UI.Localization
+@using Microsoft.AspNetCore.Hosting
+@using Microsoft.Extensions.Hosting
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<SharedResource> Loc
+@inject IWebHostEnvironment Env
 
 @* The page behind a public report link. Rendered once on the server, with no sign-in and no Blazor circuit. *@
 <!DOCTYPE html>
@@ -173,6 +176,10 @@
             Promise.all(images.map(function (i) { return i.decode().catch(function () { }); })).then(function () { window.print(); });
         }
     </script>
+    @if (BlockDevTools)
+    {
+        <script type="module" src="/_content/LekhaBook.UI/js/productionGuard.js"></script>
+    }
 </body>
 </html>
 
@@ -240,4 +247,11 @@
         string.Join(" · ", new[] { line.OtherAccount, line.Remarks }.Where(s => !string.IsNullOrWhiteSpace(s)));
 
     private string LanguageHref(string code) => $"/culture/set?culture={code}&redirectUri={Uri.EscapeDataString(Path)}";
+
+    private bool BlockDevTools =>
+#if !DEBUG
+        true;
+#else
+        !Env.IsDevelopment();
+#endif
 }

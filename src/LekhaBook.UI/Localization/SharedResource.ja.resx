@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">text/microsoft-resx</resheader>
   <resheader name="version">2.0</resheader>
@@ -495,6 +495,9 @@
   </data>
   <data name="Nav.More" xml:space="preserve">
     <value>その他</value>
+  </data>
+  <data name="Nav.OpenInNewTab" xml:space="preserve">
+    <value>新しいタブで開く</value>
   </data>
   <data name="Nav.OtherIncome" xml:space="preserve">
     <value>その他収入</value>

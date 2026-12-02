@@ -1,6 +1,9 @@
-﻿@using LekhaBook.Web.Services
+@using LekhaBook.Web.Services
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Hosting
+@using Microsoft.Extensions.Hosting
+@inject IWebHostEnvironment Env
 <!DOCTYPE html>
 <html lang="@_lang" dir="@(LekhaBook.UI.Localization.Languages.IsRightToLeft(_lang) ? "rtl" : "ltr")">
 
@@ -28,6 +31,10 @@
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+    @if (BlockDevTools)
+    {
+        <script type="module" src="@Assets["_content/LekhaBook.UI/js/productionGuard.js"]"></script>
+    }
 </body>
 
 </html>
@@ -39,6 +46,13 @@
     private string? _refreshToken;
     private string? _binding;
     private string _lang = LekhaBook.UI.Localization.Languages.English;
+
+    private bool BlockDevTools =>
+#if !DEBUG
+        true;
+#else
+        !Env.IsDevelopment();
+#endif
 
     protected override async Task OnInitializedAsync()
     {

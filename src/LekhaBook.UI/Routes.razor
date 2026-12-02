@@ -6,3 +6,28 @@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+#if !DEBUG
+    [Inject]
+    private Microsoft.JSInterop.IJSRuntime Js { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            await using var guard = await Js.InvokeAsync<Microsoft.JSInterop.IJSObjectReference>(
+                "import", "./_content/LekhaBook.UI/js/productionGuard.js");
+            await guard.InvokeVoidAsync("install");
+        }
+        catch (Microsoft.JSInterop.JSDisconnectedException)
+        {
+        }
+    }
+#endif
+}

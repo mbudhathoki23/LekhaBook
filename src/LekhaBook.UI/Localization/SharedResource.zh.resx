@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">text/microsoft-resx</resheader>
   <resheader name="version">2.0</resheader>
@@ -495,6 +495,9 @@
   </data>
   <data name="Nav.More" xml:space="preserve">
     <value>更多</value>
+  </data>
+  <data name="Nav.OpenInNewTab" xml:space="preserve">
+    <value>在新标签页中打开</value>
   </data>
   <data name="Nav.OtherIncome" xml:space="preserve">
     <value>其他收入</value>

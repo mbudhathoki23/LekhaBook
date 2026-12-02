@@ -1,7 +1,9 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Bunit;
+using LekhaBook.UI.Layout;
 using LekhaBook.UI.Pages;
+using LekhaBook.UI.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using MudBlazor.Services;
@@ -42,6 +44,29 @@ public sealed partial class MenuLinkTests : TestContext
 
         Assert.NotEmpty(addresses);
         Assert.All(addresses, address => Assert.Contains(address, routes));
+    }
+
+    [Theory]
+    [InlineData("Web", "true")]
+    [InlineData("Windows", null)]
+    [InlineData("Android", null)]
+    public void Menu_nav_enables_open_in_new_tab_context_menu_only_on_web(string platform, string? expected)
+    {
+        Services.AddSingleton<IPlatformInfo>(new StubPlatformInfo(platform));
+
+        var nav = RenderComponent<NavMenu>();
+        var bottom = RenderComponent<BottomNav>();
+
+        Assert.Equal(expected, nav.Find("[data-open-new-tab-label]").GetAttribute("data-nav-context-menu"));
+        Assert.Equal("Open in new tab", nav.Find("[data-open-new-tab-label]").GetAttribute("data-open-new-tab-label"));
+        Assert.Equal(expected, bottom.Find("nav.bottom-nav").GetAttribute("data-nav-context-menu"));
+        Assert.Equal("Open in new tab", bottom.Find("nav.bottom-nav").GetAttribute("data-open-new-tab-label"));
+    }
+
+    private sealed class StubPlatformInfo(string platform) : IPlatformInfo
+    {
+        public string Platform => platform;
+        public string FormFactor => platform == "Web" ? "Web" : "Desktop";
     }
 
     private static string UiFolder([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>

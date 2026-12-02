@@ -1034,3 +1034,49 @@ th.import-amount,
 td.import-amount {
     text-align: end !important;
 }
+
+/* ---------- Custom right-click menu for navigation links (publish builds) ---------- */
+.lb-nav-context-menu {
+    position: fixed;
+    z-index: 2000;
+    min-width: 176px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--mud-palette-surface, #ffffff);
+    color: var(--mud-palette-text-primary, #1f2937);
+    border: 1px solid var(--mud-palette-lines-default, rgba(0, 0, 0, 0.12));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.lb-nav-context-menu[hidden] {
+    display: none;
+}
+
+.lb-nav-context-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.lb-nav-context-menu-item:hover,
+.lb-nav-context-menu-item:focus-visible {
+    background: var(--mud-palette-action-default-hover, rgba(0, 0, 0, 0.06));
+    outline: none;
+}
+
+.lb-nav-context-menu-icon {
+    flex-shrink: 0;
+    opacity: 0.78;
+}
