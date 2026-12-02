@@ -4,39 +4,43 @@
 
 The shared [brand assets and usage notes](docs/branding/README.md) cover the web and native apps.
 
-Mobile-first bookkeeping for **party ledgers, bank accounts and petty cash**, with photo proof attached to entries.
+Mobile-first bookkeeping for **party ledgers, bank accounts and petty cash**, with photo/PDF proof attached to entries.
 
 - **Android, iOS and Windows app** (.NET MAUI Blazor Hybrid) that works offline on SQLite and syncs when online.
-- **Web app** (Blazor, online-only in v1) with the same screens.
+- **Web app** (Blazor Server, online-only) sharing the same screens.
 - **API** (ASP.NET Core) backed by PostgreSQL.
 
-The build plan is in [docs/AGENT_PLAN.md](docs/AGENT_PLAN.md), decisions in [docs/DECISIONS.md](docs/DECISIONS.md), and the reference-app review in [docs/discovery/](docs/discovery/00-summary.md).
+Key capabilities include BS & AD calendars, 6 languages (English, Nepali, Bengali, Arabic with RTL, Chinese, Japanese), role-based staff permissions, live shared statement links, CSV/Excel/PDF import, backup/restore, and cloud billing plans.
+
+The build plan is in [docs/AGENT_PLAN.md](docs/AGENT_PLAN.md), architecture decisions in [docs/DECISIONS.md](docs/DECISIONS.md), production playbook in [docs/PRODUCTION_AND_MONETIZATION.md](docs/PRODUCTION_AND_MONETIZATION.md), and the reference-app review in [docs/discovery/](docs/discovery/00-summary.md).
 
 ## Projects
 
 | Project | What it is |
 |---|---|
-| `src/LekhaBook.UI` | Razor class library with **all** pages, layout and styles, shared by the app and the web |
+| `src/LekhaBook.UI` | Razor class library with **all** pages, layout, localization, and styles, shared by the app and the web |
 | `src/LekhaBook.App` | .NET MAUI Blazor Hybrid host: Android, iOS, Windows |
 | `src/LekhaBook.Web` | Blazor Web App host for browsers (interactive server) |
-| `src/LekhaBook.Api` | ASP.NET Core API: auth, sync, attachments, reports |
+| `src/LekhaBook.Api` | ASP.NET Core API: auth, sync, attachments, reports, import, billing |
+| `src/LekhaBook.Client` | Typed HTTP client, token handling, and server connectivity helpers |
+| `src/LekhaBook.Offline` | Offline-first SQLite services, sync engine, backup, and local-to-cloud upgrade |
 | `src/LekhaBook.Domain` | Entities and business rules |
 | `src/LekhaBook.Contracts` | DTOs shared by the API and clients |
-| `src/LekhaBook.Application` | Use cases and validation |
+| `src/LekhaBook.Application` | Use cases, report calculations, import parsing, and validation |
 | `src/LekhaBook.Data` | EF Core model shared by both databases, plus balance queries |
 | `src/LekhaBook.Data.Sqlite` | Device database (EF Core SQLite) and sync outbox |
 | `src/LekhaBook.Data.Postgres` | Server database (EF Core Npgsql) and migrations |
-| `tests/*` | Unit, sync-simulation and API integration tests |
+| `tests/*` | Unit, UI (bUnit), sync-simulation, database, and API integration tests |
 
-The UI only talks to the device or server through interfaces in `LekhaBook.UI/Services` (`IPlatformInfo`, `IConnectivityService`, `ISyncService`, `ISessionService`, and more in later phases). Each host registers its own implementations.
+The UI talks to the device or server only through interfaces in `LekhaBook.UI/Services` (`IDataService`, `IAttachmentService`, `IPlatformInfo`, `IConnectivityService`, `ISyncService`, `ISessionService`, etc.). Each host registers its own implementations.
 
 ## Prerequisites
 
 - **.NET 10 SDK** (10.0.400 or later; see `global.json`)
 - MAUI workloads: `dotnet workload install maui-android maui-windows` (and `maui-ios` on a Mac)
 - **Android:** Android SDK + an emulator (Android Studio's Device Manager) or a USB-connected phone
-- **iOS:** a Mac with Xcode and an Apple developer account. Pair it from Visual Studio, or build on the Mac
-- **PostgreSQL** 16+: either a local install, or Docker Desktop with `docker compose up -d` (from phase 3)
+- **iOS:** a Mac with Xcode and an Apple developer account (pair from Visual Studio or build on the Mac)
+- **PostgreSQL** 16+: either a local install, or Docker Desktop with `docker compose up -d`
 
 ## Local database (PostgreSQL)
 
@@ -64,9 +68,9 @@ Or do the same steps by hand:
 
 3. Check it: `dotnet test tests/LekhaBook.Data.Tests` should report the PostgreSQL test as passed, not skipped. Running the API in Development creates the `lekhabook` database and applies migrations automatically.
 
-To run only the PostgreSQL tests against some other server (for example a throwaway one), set `LEKHABOOK_TEST_PG` to a connection string whose user has CREATEDB. It takes priority over the user secret.
+To run only the PostgreSQL tests against some other server (for example a throwaway one), set `LEKHABOOK_TEST_PG` to a connection string whose user has `CREATEDB`. It takes priority over the user secret.
 
-**Throwaway test server, no password needed.** This uses the installed PostgreSQL binaries and keeps its own data folder under `%LOCALAPPDATA%\LekhaBook\test-postgres`, listening on localhost:5440 only:
+**Throwaway test server, no password needed.** This uses the installed PostgreSQL binaries and keeps its own data folder under `%LOCALAPPDATA%\LekhaBook\test-postgres`, listening on `localhost:5440` only (pass `-PgBin "C:\Program Files\PostgreSQL\19\bin"` if using PostgreSQL 19):
 
 ```powershell
 ./scripts/test-postgres.ps1 start
@@ -79,7 +83,7 @@ Without either setting, the database tests show as **skipped** (not failed).
 
 **The API needs a database to start.** Without `ConnectionStrings:LekhaBook` it stops with a message pointing here. To try it quickly against the throwaway test server (test data only), run `$env:ConnectionStrings__LekhaBook = 'Host=localhost;Port=5440;Database=lekhabook;Username=postgres'` in the same shell, then `dotnet run --project src/LekhaBook.Api`.
 
-**API sign-in (development).** Register and sign in with `POST /api/auth/register` and `POST /api/auth/login` (email + password). Then send `Authorization: Bearer <accessToken>`. The full list is in the OpenAPI document at `/openapi/v1.json`.
+**API sign-in (development).** Register and sign in with `POST /api/auth/register` and `POST /api/auth/login` (email + password). Then send `Authorization: Bearer <accessToken>`. The full list is in the OpenAPI document at `/openapi/v1.json` (interactive Swagger UI at `/swagger` in Development).
 
 With Docker instead, `docker compose up -d` starts PostgreSQL on port **5433** (user `lekhabook`, password `lekhabook_dev`). Use `Port=5433` in the connection string.
 
@@ -98,7 +102,7 @@ Always add a migration to **both** projects. The app applies SQLite migrations o
 
 1. Install the **.NET Multi-platform App UI** and **ASP.NET and web development** workloads.
 2. Open `LekhaBook.sln`.
-3. To run the web stack: right-click the solution → **Configure Startup Projects** → **Multiple startup projects** → start `LekhaBook.Api` and `LekhaBook.Web`.
+3. To run the web stack: set `LekhaBook.Web` as startup project (it auto-starts the API in Development), or configure **Multiple startup projects** for `LekhaBook.Api` and `LekhaBook.Web`.
 4. To run the app: set `LekhaBook.App` as the startup project, pick **Windows Machine** or an Android emulator in the target dropdown, and press F5.
 
 ### VS Code
@@ -114,7 +118,7 @@ dotnet build LekhaBook.sln
 dotnet test LekhaBook.sln
 ```
 
-Running the web app also starts the API (D37), so this is enough for both. In Visual Studio, set only `LekhaBook.Web` as the startup project.
+Running the web app also starts the API (D37), so this is enough for both:
 
 ```powershell
 dotnet run --project src/LekhaBook.Web --launch-profile http
@@ -136,7 +140,7 @@ dotnet build src/LekhaBook.App -t:Run -f net10.0-android
 
 | Host | URL |
 |---|---|
-| API | http://localhost:5050 (health: `/health`, OpenAPI: `/openapi/v1.json`) |
+| API | http://localhost:5050 (health: `/health`, readiness: `/health/ready`, Swagger: `/swagger`, OpenAPI: `/openapi/v1.json`) |
 | Web | http://localhost:5121 |
 
 **Signing in from the apps (development).** Both clients call the API on `http://localhost:5050`:
@@ -144,7 +148,27 @@ dotnet build src/LekhaBook.App -t:Run -f net10.0-android
 - **App:** Debug builds call `http://10.0.2.2:5050/` on the Android emulator (the host PC) and `http://localhost:5050/` on Windows. Plain HTTP is allowed only to those hosts (`Platforms/Android/Resources/xml/network_security_config.xml`).
 - Put any test accounts you create in `.dev/test-accounts.md`, which is gitignored.
 
-**Published builds** (D36) call `https://api.lekhabooknepal.com/`: Release builds of the app (replace it with `-p:ApiBaseUrl=...`), and the web app when it runs as Production (`src/LekhaBook.Web/appsettings.Production.json`, or the `Api__BaseUrl` environment variable). A Release build therefore talks to the live server; for a local test, pass `-p:ApiBaseUrl`.
+## Publishing & Deployment
+
+**Published builds** (D36) call `https://api.lekhabooknepal.com/`: Release builds of the app (override with `-p:ApiBaseUrl=...`), and the web app when running in Production (`src/LekhaBook.Web/appsettings.Production.json`, or the `Api__BaseUrl` environment variable).
+
+**Production UI hardening:** Published (`Release` / non-`Development`) builds disable Swagger/OpenAPI on the API by default, block browser right-click context menus and DevTools shortcuts across Web & MAUI (`src/LekhaBook.UI/wwwroot/js/productionGuard.js`), and natively disable WebView2 DevTools/context menus on Windows Release builds. On Web, right-clicking navigation menu items displays a custom single-action **Open in new tab** menu. Local `Debug` + `Development` builds keep right-click and DevTools enabled.
+
+**Build release artifacts** (outputs to `artifacts/release-<version>/`, which is gitignored):
+
+```powershell
+# API and Web only
+./scripts/publish-release.ps1 -Version "1.0.0" -SkipAndroid -SkipWindows
+
+# Full release (API, Web, Windows, and Android AAB)
+./scripts/publish-release.ps1 -Version "1.0.0" -BuildNumber 1
+```
+
+**Deployment targets:**
+- **Windows IIS (automated):** See [IIS deployment](deploy/iis/README.md) for automated updates to `lekhabooknepal.com` and `api.lekhabooknepal.com` from GitHub Actions releases.
+- **Linux VPS / Docker + Caddy:** See [deploy/docker-compose.prod.yml](deploy/docker-compose.prod.yml) and [docs/PRODUCTION_AND_MONETIZATION.md](docs/PRODUCTION_AND_MONETIZATION.md). Copy `deploy/.env.example` to `deploy/.env` (gitignored) before launching.
+
+## Additional Notes
 
 **Android emulator:** the dev PC has an AVD named `LekhaBook_Pixel` (Pixel 7, Android 36, x86_64). Start it, then deploy:
 
@@ -161,3 +185,7 @@ $env:PublicSite__BaseUrl = 'http://localhost:5121'
 **iOS** is only part of the build on a Mac, or when you ask for it: `dotnet build src/LekhaBook.App -f net10.0-ios -p:IncludeIos=true` (needs a paired Mac).
 
 `LekhaBook.Server.slnf` is a solution filter without the MAUI app, for machines or CI runners without the mobile workloads.
+
+## License
+
+Proprietary — All Rights Reserved. Copyright © 2026 Lekha Books (LekhaBook Nepal). See [LICENSE](LICENSE) for details.

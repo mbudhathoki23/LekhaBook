@@ -4,16 +4,27 @@
 # Claude Code local settings
 .claude/settings.local.json
 
-# .NET
+# .NET build & test outputs
 bin/
 obj/
-*.user
-.vs/
-appsettings.Development.json
+publish/
+artifacts/
 TestResults/
+*.user
+*.suo
+*.userosscache
+.vs/
+*.log
+
+# Local configs, databases, and secrets
+appsettings.Development.json
+deploy/.env
+*.env.local
 *.db
 *.db-shm
 *.db-wal
+*.keystore
+*.jks
 
 # Local developer notes (test accounts for the throwaway test database)
 .dev/
@@ -21,3 +32,7 @@ TestResults/
 # Runtime check captures stay on the machine that took them
 docs/branding/qa-*/*.png
 docs/branding/qa-*/*.mp4
+
+# OS files
+.DS_Store
+Thumbs.db

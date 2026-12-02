@@ -59,3 +59,47 @@ jobs:
         run: dotnet build src/LekhaBook.App -c Release -f net10.0-android
       - name: Build Windows
         run: dotnet build src/LekhaBook.App -c Release -f net10.0-windows10.0.19041.0
+
+  iis-release:
+    name: Package Web and API for IIS
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'mbudhathoki23/LekhaBook'
+    needs: server-and-tests
+    runs-on: windows-latest
+    concurrency:
+      group: lekhabook-iis-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Publish and package
+        run: ./deploy/iis/Publish-Package.ps1 -OutputDirectory $env:RUNNER_TEMP/lekhabook-iis -Revision $env:GITHUB_SHA
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lekhabook-iis
+          path: ${{ runner.temp }}/lekhabook-iis/lekhabook-iis.zip
+          if-no-files-found: error
+      - name: Publish package to the IIS release channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $head = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the current main commit.' }
+          if ($head -ne $env:GITHUB_SHA) { return }
+
+          $package = Join-Path $env:RUNNER_TEMP 'lekhabook-iis/lekhabook-iis.zip'
+          gh release view iis-production --repo $env:GITHUB_REPOSITORY --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload iis-production $package --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create iis-production $package --repo $env:GITHUB_REPOSITORY `
+              --target $env:GITHUB_SHA --title 'IIS deployment package' --prerelease `
+              --notes 'Rolling API and web package for the LekhaBook Windows IIS VM. The ZIP contains the build commit.'
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish the IIS package.' }

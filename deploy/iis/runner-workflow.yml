@@ -1,0 +1,48 @@
+# Install as .github/workflows/lekhabook-iis.yml in a private VismaProjectDeploy repository.
+name: Deploy LekhaBook to IIS
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: lekhabook-production-iis
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on:
+      group: YentraTech
+      labels: lekhabook-iis
+    timeout-minutes: 23
+    steps:
+      - name: Run the VM deployment task
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -ne 'YentraTech_Srv01') {
+              throw 'The lekhabook-iis label must target YentraTech_Srv01.'
+          }
+
+          $taskName = 'LekhaBook IIS Deployment'
+          $lastRun = (Get-ScheduledTaskInfo -TaskName $taskName).LastRunTime
+          $deadline = (Get-Date).AddMinutes(21)
+          Start-ScheduledTask -TaskName $taskName
+
+          do {
+              Start-Sleep -Seconds 5
+              $state = (Get-ScheduledTask -TaskName $taskName).State
+              $result = Get-ScheduledTaskInfo -TaskName $taskName
+              if ($state -eq 'Ready' -and $result.LastRunTime -gt $lastRun) {
+                  if ($result.LastTaskResult -ne 0) {
+                      throw "The deployment task returned $($result.LastTaskResult). Check the VM's last-deployment.log."
+                  }
+                  Write-Host "The VM deployment task completed at $($result.LastRunTime)."
+                  return
+              }
+          } while ((Get-Date) -lt $deadline)
+
+          throw 'The VM deployment task did not complete within 21 minutes.'
