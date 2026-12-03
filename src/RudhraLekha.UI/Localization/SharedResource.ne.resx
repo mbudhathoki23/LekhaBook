@@ -2654,4 +2654,34 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Calendar.AdSuffix" xml:space="preserve">
     <value>ई.सं.</value>
   </data>
+  <data name="Auth.SignIn.Identifier" xml:space="preserve">
+    <value>इमेल वा फोन नम्बर</value>
+  </data>
+  <data name="Auth.IdentifierRequired" xml:space="preserve">
+    <value>तपाईंको इमेल वा फोन नम्बर प्रविष्ट गर्नुहोस्।</value>
+  </data>
+  <data name="Auth.IdentifierInvalid" xml:space="preserve">
+    <value>मान्य इमेल ठेगाना वा फोन नम्बर लेख्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignUp.Phone" xml:space="preserve">
+    <value>फोन नम्बर (ऐच्छिक)</value>
+  </data>
+  <data name="Auth.PhoneInvalid" xml:space="preserve">
+    <value>मान्य फोन नम्बर लेख्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
+    <value>इमेलको सट्टा यही नम्बरले साइन इन गर्न सक्नुहुन्छ।</value>
+  </data>
+  <data name="Security.PhoneTitle" xml:space="preserve">
+    <value>साइन इनको फोन नम्बर</value>
+  </data>
+  <data name="Security.PhoneHelp" xml:space="preserve">
+    <value>इमेलको सट्टा यही नम्बरले साइन इन गर्नुहोस्। हटाउन खाली छोड्नुहोस्।</value>
+  </data>
+  <data name="Security.PhoneLabel" xml:space="preserve">
+    <value>फोन नम्बर</value>
+  </data>
+  <data name="Security.PhoneSaved" xml:space="preserve">
+    <value>फोन नम्बर सुरक्षित गरियो।</value>
+  </data>
 </root>

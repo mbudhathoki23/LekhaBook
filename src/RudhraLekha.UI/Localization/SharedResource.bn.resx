@@ -2654,4 +2654,34 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   <data name="Calendar.AdSuffix" xml:space="preserve">
     <value>AD</value>
   </data>
+  <data name="Auth.SignIn.Identifier" xml:space="preserve">
+    <value>ইমেল বা ফোন নম্বর</value>
+  </data>
+  <data name="Auth.IdentifierRequired" xml:space="preserve">
+    <value>আপনার ইমেল বা ফোন নম্বর লিখুন।</value>
+  </data>
+  <data name="Auth.IdentifierInvalid" xml:space="preserve">
+    <value>একটি সঠিক ইমেল ঠিকানা বা ফোন নম্বর লিখুন।</value>
+  </data>
+  <data name="Auth.SignUp.Phone" xml:space="preserve">
+    <value>ফোন নম্বর (ঐচ্ছিক)</value>
+  </data>
+  <data name="Auth.PhoneInvalid" xml:space="preserve">
+    <value>একটি সঠিক ফোন নম্বর লিখুন।</value>
+  </data>
+  <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
+    <value>ইমেলের বদলে এটি দিয়েও সাইন ইন করতে পারবেন।</value>
+  </data>
+  <data name="Security.PhoneTitle" xml:space="preserve">
+    <value>সাইন ইনের ফোন নম্বর</value>
+  </data>
+  <data name="Security.PhoneHelp" xml:space="preserve">
+    <value>ইমেলের বদলে এই নম্বর দিয়ে সাইন ইন করুন। মুছতে ফাঁকা রাখুন।</value>
+  </data>
+  <data name="Security.PhoneLabel" xml:space="preserve">
+    <value>ফোন নম্বর</value>
+  </data>
+  <data name="Security.PhoneSaved" xml:space="preserve">
+    <value>ফোন নম্বর সংরক্ষিত হয়েছে।</value>
+  </data>
 </root>

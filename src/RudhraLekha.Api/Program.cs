@@ -86,7 +86,7 @@ builder.Services.AddScoped<IAuthorizationHandler, CompanyAccessHandler>();
 // limited: many phones on one mobile carrier share a public IP (CGNAT) and refresh every hour.
 // Per-account guessing is stopped by the Identity lockout (5 attempts).
 // Behind a reverse proxy, configure UseForwardedHeaders so this sees client IPs (D4).
-string[] limitedAuthPaths = ["/api/auth/login", "/api/auth/register", "/api/auth/forgotPassword", "/api/auth/resendConfirmationEmail", "/api/auth/manage/2fa"];
+string[] limitedAuthPaths = ["/api/auth/login", "/api/auth/register", "/api/auth/phone-available", "/api/auth/forgotPassword", "/api/auth/resendConfirmationEmail", "/api/auth/manage/2fa"];
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;

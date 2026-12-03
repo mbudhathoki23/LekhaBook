@@ -1,5 +1,6 @@
 @page "/signin"
 @using System.ComponentModel.DataAnnotations
+@using RudhraLekha.Domain
 @layout AuthLayout
 @implements IDisposable
 @inject ISessionService Session
@@ -36,9 +37,9 @@ else
         @if (!_requiresTwoFactor)
         {
         <div>
-            <MudTextField @bind-Value="_email" Label="@Loc["Common.Email"]" InputType="InputType.Email" Variant="Variant.Outlined"
+            <MudTextField @bind-Value="_email" Label="@Loc["Auth.SignIn.Identifier"]" InputType="InputType.Text" Variant="Variant.Outlined"
                           Immediate="true" AutoFocus="true" Error="@(EmailError is not null)"
-                          UserAttributes="@(new() { ["autocomplete"] = "username", ["enterkeyhint"] = "next", ["inputmode"] = "email",
+                          UserAttributes="@(new() { ["autocomplete"] = "username", ["enterkeyhint"] = "next", ["inputmode"] = "text", ["autocapitalize"] = "none", ["spellcheck"] = "false",
                               ["aria-required"] = "true", ["aria-describedby"] = "signin-email-feedback" })" />
             <p id="signin-email-feedback" class="auth-field-feedback error" role="status" hidden="@(EmailError is null)">@EmailError</p>
         </div>
@@ -153,8 +154,12 @@ else
     private string SignUpHref => ReturnUrl is { Length: > 0 } r ? $"signup?returnUrl={Uri.EscapeDataString(r)}" : "signup";
 
     private string? EmailError => !_submitted || _requiresTwoFactor ? null
-        : string.IsNullOrWhiteSpace(_email) ? Loc["Auth.SignUp.EmailRequired"].Value
-        : !new EmailAddressAttribute().IsValid(_email.Trim()) ? Loc["Auth.EmailInvalid"].Value : null;
+        : string.IsNullOrWhiteSpace(_email) ? Loc["Auth.IdentifierRequired"].Value
+        : IdentifierValid(_email.Trim()) ? null : Loc["Auth.IdentifierInvalid"].Value;
+
+    /// <summary>The sign-in name is an email address or a phone number.</summary>
+    private static bool IdentifierValid(string text) =>
+        PhoneNumbers.LooksLikeEmail(text) ? new EmailAddressAttribute().IsValid(text) : PhoneNumbers.Normalize(text) is not null;
 
     private string? PasswordError => _submitted && !_requiresTwoFactor && string.IsNullOrEmpty(_password)
         ? Loc["Auth.PasswordRequired"].Value : null;

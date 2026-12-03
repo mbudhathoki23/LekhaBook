@@ -2654,4 +2654,34 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Calendar.AdSuffix" xml:space="preserve">
     <value>西暦</value>
   </data>
+  <data name="Auth.SignIn.Identifier" xml:space="preserve">
+    <value>メールアドレスまたは電話番号</value>
+  </data>
+  <data name="Auth.IdentifierRequired" xml:space="preserve">
+    <value>メールアドレスまたは電話番号を入力してください。</value>
+  </data>
+  <data name="Auth.IdentifierInvalid" xml:space="preserve">
+    <value>有効なメールアドレスまたは電話番号を入力してください。</value>
+  </data>
+  <data name="Auth.SignUp.Phone" xml:space="preserve">
+    <value>電話番号（任意）</value>
+  </data>
+  <data name="Auth.PhoneInvalid" xml:space="preserve">
+    <value>有効な電話番号を入力してください。</value>
+  </data>
+  <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
+    <value>メールアドレスの代わりに、この番号でサインインできます。</value>
+  </data>
+  <data name="Security.PhoneTitle" xml:space="preserve">
+    <value>サインイン用の電話番号</value>
+  </data>
+  <data name="Security.PhoneHelp" xml:space="preserve">
+    <value>メールアドレスの代わりにこの番号でサインインできます。削除するには空欄にしてください。</value>
+  </data>
+  <data name="Security.PhoneLabel" xml:space="preserve">
+    <value>電話番号</value>
+  </data>
+  <data name="Security.PhoneSaved" xml:space="preserve">
+    <value>電話番号を保存しました。</value>
+  </data>
 </root>

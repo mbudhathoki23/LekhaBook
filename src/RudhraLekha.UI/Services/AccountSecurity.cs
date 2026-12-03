@@ -6,6 +6,9 @@ public interface IAccountSecurity
 {
     Task<ApiResult<TwoFactorState>> GetTwoFactorAsync();
     Task<ApiResult<TwoFactorState>> ConfigureTwoFactorAsync(TwoFactorChange change);
+
+    /// <summary>Sets the phone number that can be used to sign in; empty removes it.</summary>
+    Task<ApiResult<bool>> SetPhoneAsync(string phone);
 }
 
 public sealed record DeviceUnlockState(bool Supported, bool Available, bool Enabled);

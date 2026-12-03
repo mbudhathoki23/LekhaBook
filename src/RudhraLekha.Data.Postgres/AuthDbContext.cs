@@ -29,6 +29,10 @@ public sealed class AuthDbContext(DbContextOptions<AuthDbContext> options)
     {
         base.OnModelCreating(builder);
         builder.Entity<AppUser>().Property(u => u.DisplayName).HasMaxLength(200);
+        // PhoneNumber holds the canonical digits (RudhraLekha.Domain.PhoneNumbers) and is a sign-in name,
+        // so two accounts cannot share one. Accounts without a phone number keep it NULL.
+        builder.Entity<AppUser>().Property(u => u.PhoneNumber).HasMaxLength(20);
+        builder.Entity<AppUser>().HasIndex(u => u.PhoneNumber).IsUnique().HasFilter("\"PhoneNumber\" IS NOT NULL");
     }
 }
 

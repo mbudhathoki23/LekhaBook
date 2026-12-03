@@ -2654,4 +2654,34 @@
   <data name="Calendar.AdSuffix" xml:space="preserve">
     <value>م</value>
   </data>
+  <data name="Auth.SignIn.Identifier" xml:space="preserve">
+    <value>البريد الإلكتروني أو رقم الهاتف</value>
+  </data>
+  <data name="Auth.IdentifierRequired" xml:space="preserve">
+    <value>أدخل بريدك الإلكتروني أو رقم هاتفك.</value>
+  </data>
+  <data name="Auth.IdentifierInvalid" xml:space="preserve">
+    <value>أدخل بريدًا إلكترونيًا أو رقم هاتف صالحًا.</value>
+  </data>
+  <data name="Auth.SignUp.Phone" xml:space="preserve">
+    <value>رقم الهاتف (اختياري)</value>
+  </data>
+  <data name="Auth.PhoneInvalid" xml:space="preserve">
+    <value>أدخل رقم هاتف صالحًا.</value>
+  </data>
+  <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
+    <value>يمكنك تسجيل الدخول به بدلًا من البريد الإلكتروني.</value>
+  </data>
+  <data name="Security.PhoneTitle" xml:space="preserve">
+    <value>رقم الهاتف لتسجيل الدخول</value>
+  </data>
+  <data name="Security.PhoneHelp" xml:space="preserve">
+    <value>سجّل الدخول بهذا الرقم بدلًا من البريد الإلكتروني. اتركه فارغًا لإزالته.</value>
+  </data>
+  <data name="Security.PhoneLabel" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="Security.PhoneSaved" xml:space="preserve">
+    <value>تم حفظ رقم الهاتف.</value>
+  </data>
 </root>

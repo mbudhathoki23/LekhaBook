@@ -123,8 +123,8 @@ public interface ISessionService
 
     Task<SignInOutcome> UnlockAsync() => Task.FromResult(new SignInOutcome("Device unlock is unavailable."));
 
-    /// <summary>Creates the account and signs in.</summary>
-    Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl);
+    /// <summary>Creates the account and signs in. The optional phone number can then be used as the sign-in name.</summary>
+    Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl, string? phone = null);
 
     Task SignOutAsync();
 

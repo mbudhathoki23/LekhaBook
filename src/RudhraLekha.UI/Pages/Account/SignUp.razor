@@ -1,5 +1,6 @@
 @page "/signup"
 @using System.ComponentModel.DataAnnotations
+@using RudhraLekha.Domain
 @layout AuthLayout
 @implements IDisposable
 @inject ISessionService Session
@@ -33,6 +34,13 @@
                           UserAttributes="@(new() { ["autocomplete"] = "email", ["enterkeyhint"] = "next", ["inputmode"] = "email",
                               ["aria-required"] = "true", ["aria-describedby"] = "signup-email-feedback" })" />
             <p id="signup-email-feedback" class="auth-field-feedback error" role="status" hidden="@(EmailError is null)">@EmailError</p>
+        </div>
+        <div>
+            <MudTextField @bind-Value="_phone" Label="@Loc["Auth.SignUp.Phone"]" InputType="InputType.Telephone" Variant="Variant.Outlined"
+                          Immediate="true" Error="@(PhoneError is not null)" MaxLength="25"
+                          UserAttributes="@(new() { ["autocomplete"] = "tel", ["enterkeyhint"] = "next", ["inputmode"] = "tel",
+                              ["aria-describedby"] = "signup-phone-feedback" })" />
+            <p id="signup-phone-feedback" class="auth-field-feedback @(PhoneError is not null ? "error" : null)" role="status">@(PhoneError ?? Loc["Auth.SignUp.PhoneHint"].Value)</p>
         </div>
         <div>
             <MudTextField @bind-Value="_password" Label="@Loc["Common.Password"]" InputType="InputType.Password" Variant="Variant.Outlined"
@@ -74,6 +82,7 @@
 
     private string _name = string.Empty;
     private string _email = string.Empty;
+    private string _phone = string.Empty;
     private string _password = string.Empty;
     private string _confirm = string.Empty;
     private string? _error;
@@ -91,6 +100,9 @@
     private string? EmailError => !_submitted ? null
         : string.IsNullOrWhiteSpace(_email) ? Loc["Auth.SignUp.EmailRequired"].Value
         : !new EmailAddressAttribute().IsValid(_email.Trim()) ? Loc["Auth.EmailInvalid"].Value : null;
+
+    private string? PhoneError => _submitted && !string.IsNullOrWhiteSpace(_phone) && PhoneNumbers.Normalize(_phone) is null
+        ? Loc["Auth.PhoneInvalid"].Value : null;
 
     private bool HasLength => _password is { Length: >= 8 };
     private bool HasDigit => _password?.Any(char.IsAsciiDigit) == true;
@@ -111,13 +123,13 @@
         if (_busy) return;
         _submitted = true;
         _error = null;
-        if (NameError is not null || EmailError is not null || !PasswordValid || ConfirmError is not null)
+        if (NameError is not null || EmailError is not null || PhoneError is not null || !PasswordValid || ConfirmError is not null)
         {
             return;
         }
 
         _busy = true;
-        var outcome = await Session.RegisterAsync(_name.Trim(), _email.Trim(), _password, SignIn.SafeReturnUrl(ReturnUrl));
+        var outcome = await Session.RegisterAsync(_name.Trim(), _email.Trim(), _password, SignIn.SafeReturnUrl(ReturnUrl), _phone.Trim());
         _error = outcome.Error;
         _busy = outcome.Ok; // keep the spinner during native opt-in or the web cookie redirect
         if (outcome.Ok && !outcome.HostNavigated)

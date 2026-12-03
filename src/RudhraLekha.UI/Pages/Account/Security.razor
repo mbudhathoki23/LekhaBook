@@ -1,4 +1,5 @@
 @page "/settings/security"
+@using RudhraLekha.Domain
 @implements IDisposable
 @inject ISessionService Session
 @inject IAccountSecurity SecurityApi
@@ -31,6 +32,23 @@ else
             else
             {
                 <MudAlert Severity="Severity.Info">@Loc["Security.DeviceUnavailable"]</MudAlert>
+            }
+        </MudPaper>
+    }
+
+    @if (Session.IsSignedIn && !Session.IsLocalMode)
+    {
+        <MudPaper Class="pa-4 mb-4" Elevation="1">
+            <MudText Typo="Typo.h6">@Loc["Security.PhoneTitle"]</MudText>
+            <MudText Class="mt-2 mb-3">@Loc["Security.PhoneHelp"]</MudText>
+            <MudTextField @bind-Value="_phone" Label="@Loc["Security.PhoneLabel"]" InputType="InputType.Telephone" Variant="Variant.Outlined"
+                          Immediate="true" MaxLength="25" Error="@(PhoneError is not null)" ErrorText="@PhoneError"
+                          UserAttributes="@(new() { ["autocomplete"] = "tel", ["inputmode"] = "tel", ["data-phone-field"] = "true" })" />
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="mt-3" OnClick="SavePhoneAsync"
+                       Disabled="@(_busy || !PhoneChanged)">@Loc["Common.Save"]</MudButton>
+            @if (_phoneSaved)
+            {
+                <MudAlert Severity="Severity.Success" Dense="true" Class="mt-3">@Loc["Security.PhoneSaved"]</MudAlert>
             }
         </MudPaper>
     }
@@ -97,7 +115,37 @@ else
     private TwoFactorState? _state;
     private DeviceUnlockState? _device;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    private string _phone = string.Empty;
+    private bool _phoneSaved;
+
+    private string SavedPhone => Session.Me?.Phone ?? string.Empty;
+    private bool PhoneChanged => _phone.Trim() != SavedPhone;
+
+    private string? PhoneError => !string.IsNullOrWhiteSpace(_phone) && PhoneNumbers.Normalize(_phone) is null
+        ? Loc["Auth.PhoneInvalid"].Value : null;
+
+    protected override Task OnInitializedAsync()
+    {
+        _phone = SavedPhone;
+        return LoadAsync();
+    }
+
+    private async Task SavePhoneAsync()
+    {
+        if (_busy || PhoneError is not null) return;
+        _busy = true;
+        _error = null;
+        _phoneSaved = false;
+        try
+        {
+            var response = await SecurityApi.SetPhoneAsync(_phone.Trim());
+            if (!response.Ok) { _error = response.Error; return; }
+            await Session.RefreshAsync();
+            _phone = SavedPhone;
+            _phoneSaved = true;
+        }
+        finally { _busy = false; }
+    }
 
     private async Task LoadAsync()
     {

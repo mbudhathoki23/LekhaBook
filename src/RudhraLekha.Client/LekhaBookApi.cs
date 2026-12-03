@@ -43,13 +43,16 @@ public sealed class RudhraLekhaApi(HttpClient http, ITokenStore tokenStore, Time
             return new(null, result.StatusCode == 401
                 ? (twoFactorCode is not null || recoveryCode is not null
                     ? "The sign-in details or verification code are incorrect. Please try again."
-                    : "Email or password is incorrect.")
+                    : "Email, phone number or password is incorrect.")
                 : result.Error);
         }
 
         _tokens = ToTokens(result.Value!);
         return new(_tokens, null);
     }
+
+    public Task<ApiResult<PhoneAvailability>> PhoneAvailableAsync(string phone) =>
+        SendAsync<PhoneAvailability>(HttpMethod.Get, $"/api/auth/phone-available?phone={Uri.EscapeDataString(phone)}", null, authenticated: false);
 
     public async Task<ApiResult<bool>> RegisterAsync(string email, string password)
     {

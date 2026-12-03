@@ -296,8 +296,29 @@ public sealed class SessionService : ISessionService
         CurrentCompany = companies.FirstOrDefault(c => c.CompanyId == lastId) ?? companies.FirstOrDefault();
     }
 
-    public async Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl)
+    public async Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl, string? phone = null)
     {
+        phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
+        if (phone is not null)
+        {
+            // Ask first, so a taken number does not leave an account without it.
+            var check = await _api.PhoneAvailableAsync(phone);
+            if (!check.Ok)
+            {
+                return new(check.Error);
+            }
+
+            if (check.Value is { Valid: false })
+            {
+                return new("Enter a valid phone number.");
+            }
+
+            if (check.Value is { Available: false })
+            {
+                return new("This phone number is already used by another account.");
+            }
+        }
+
         var register = await _api.RegisterAsync(email.Trim(), password);
         if (!register.Ok)
         {
@@ -310,7 +331,7 @@ public sealed class SessionService : ISessionService
             return new(login.Error);
         }
 
-        await _api.SendAsync<bool>(HttpMethod.Put, "/api/me", new UpdateMeRequest(displayName.Trim()));
+        await _api.SendAsync<bool>(HttpMethod.Put, "/api/me", new UpdateMeRequest(displayName.Trim(), phone));
         return await CompleteSignInAsync(login.Value!, returnUrl, "Account created, but your profile couldn't be loaded. Please sign in.");
     }
 

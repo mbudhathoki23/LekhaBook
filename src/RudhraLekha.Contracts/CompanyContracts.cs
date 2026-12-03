@@ -3,9 +3,13 @@ namespace RudhraLekha.Contracts;
 // Shapes exchanged between RudhraLekha.Api and its clients (MAUI app, web app).
 // Roles and permissions travel as strings so clients don't depend on the domain assembly.
 
-public sealed record MeResponse(Guid UserId, string Email, string? DisplayName, IReadOnlyList<CompanySummary> Companies);
+public sealed record MeResponse(Guid UserId, string Email, string? DisplayName, IReadOnlyList<CompanySummary> Companies, string? Phone = null);
 
-public sealed record UpdateMeRequest(string DisplayName);
+/// <summary>Phone: null leaves the saved number as it is, an empty string removes it.</summary>
+public sealed record UpdateMeRequest(string DisplayName, string? Phone = null);
+
+/// <summary>Empty removes the sign-in phone number.</summary>
+public sealed record UpdatePhoneRequest(string? Phone);
 
 /// <summary><paramref name="Calendar"/> is "BS" (Nepali miti, the default when null) or "AD".</summary>
 public sealed record CreateCompanyRequest(string Name, string? Phone = null, string? Address = null, string? Pan = null, string? Calendar = null);
@@ -107,3 +111,6 @@ public sealed record MigrateOfflineCompanyResponse(
     int AccountsMigrated,
     int TransactionsMigrated,
     bool AlreadyExisted);
+
+/// <summary>Whether a phone number can be used for a new account (Valid: it is a phone number).</summary>
+public sealed record PhoneAvailability(bool Valid, bool Available);

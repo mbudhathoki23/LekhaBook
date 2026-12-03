@@ -167,7 +167,7 @@ public sealed class BillingUiTests : TestContext
         public event EventHandler? Changed { add { } remove { } }
         public Task InitializeAsync() => Task.CompletedTask;
         public Task<SignInOutcome> SignInAsync(string email, string password, string? returnUrl, string? twoFactorCode = null, string? recoveryCode = null) => throw new NotSupportedException();
-        public Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl) => throw new NotSupportedException();
+        public Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl, string? phone = null) => throw new NotSupportedException();
         public Task SignOutAsync() => Task.CompletedTask;
         public Task SelectCompanyAsync(Guid companyId) => Task.CompletedTask;
         public Task RefreshAsync() { RefreshCalls++; return Task.CompletedTask; }
