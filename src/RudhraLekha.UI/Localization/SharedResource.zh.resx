@@ -1,0 +1,2657 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">text/microsoft-resx</resheader>
+  <resheader name="version">2.0</resheader>
+  <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</resheader>
+  <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</resheader>
+    <data name="Accounts.Add" xml:space="preserve">
+    <value>添加账户</value>
+  </data>
+  <data name="Accounts.Detail.CurrentBalance" xml:space="preserve">
+    <value>当前余额</value>
+  </data>
+  <data name="Accounts.Detail.Deleted" xml:space="preserve">
+    <value>已删除{0}。</value>
+  </data>
+  <data name="Accounts.Detail.DeleteMessage" xml:space="preserve">
+    <value>{0}将从“资金”中移除。</value>
+  </data>
+  <data name="Accounts.Detail.DeleteTitle" xml:space="preserve">
+    <value>删除账户？</value>
+  </data>
+  <data name="Accounts.Detail.GenericError" xml:space="preserve">
+    <value>出错了。</value>
+  </data>
+  <data name="Accounts.Detail.MoneyIn" xml:space="preserve">
+    <value>流入</value>
+  </data>
+  <data name="Accounts.Detail.MoneyOut" xml:space="preserve">
+    <value>流出</value>
+  </data>
+  <data name="Accounts.Detail.Title" xml:space="preserve">
+    <value>账户</value>
+  </data>
+  <data name="Accounts.Detail.Transactions" xml:space="preserve">
+    <value>账目</value>
+  </data>
+  <data name="Accounts.Form.AccountName" xml:space="preserve">
+    <value>账户名称</value>
+  </data>
+  <data name="Accounts.Form.AccountNumber" xml:space="preserve">
+    <value>账号</value>
+  </data>
+  <data name="Accounts.Form.AsOfLabel" xml:space="preserve">
+    <value>截至日期</value>
+  </data>
+  <data name="Accounts.Form.BalanceHelp" xml:space="preserve">
+    <value>下方日期当天的余额。如账户已透支，请加负号。</value>
+  </data>
+  <data name="Accounts.Form.BankName" xml:space="preserve">
+    <value>银行名称</value>
+  </data>
+  <data name="Accounts.Form.BankPlaceholder" xml:space="preserve">
+    <value>例如：Nabil Bank</value>
+  </data>
+  <data name="Accounts.Form.BuiltInAccount" xml:space="preserve">
+    <value>{0}（内置账户）</value>
+  </data>
+  <data name="Accounts.Form.CashPettyCash" xml:space="preserve">
+    <value>现金 / 备用金</value>
+  </data>
+  <data name="Accounts.Form.CashPlaceholder" xml:space="preserve">
+    <value>例如：备用金</value>
+  </data>
+  <data name="Accounts.Form.DateLockedHelp" xml:space="preserve">
+    <value>期初余额的日期只能选今天。</value>
+  </data>
+  <data name="Accounts.Form.EditTitle" xml:space="preserve">
+    <value>编辑账户</value>
+  </data>
+  <data name="Accounts.Form.HolderName" xml:space="preserve">
+    <value>开户人姓名</value>
+  </data>
+  <data name="Accounts.Form.KeyboardHint" xml:space="preserve">
+    <value>Enter 跳到下一项 · Ctrl+S 保存 · Esc 取消</value>
+  </data>
+  <data name="Accounts.Form.OpeningBalanceLabel" xml:space="preserve">
+    <value>账户当前余额 (Rs.)</value>
+  </data>
+  <data name="Accounts.Form.SavedSnackbar" xml:space="preserve">
+    <value>已保存{0}。</value>
+  </data>
+  <data name="Accounts.Form.Saving" xml:space="preserve">
+    <value>正在保存…</value>
+  </data>
+  <data name="Accounts.Form.TypeLabel" xml:space="preserve">
+    <value>账户类型</value>
+  </data>
+  <data name="Accounts.Form.WalletId" xml:space="preserve">
+    <value>钱包账号 / 手机号</value>
+  </data>
+  <data name="Accounts.Form.WalletName" xml:space="preserve">
+    <value>钱包名称</value>
+  </data>
+  <data name="Accounts.Form.WalletPlaceholder" xml:space="preserve">
+    <value>例如：eSewa</value>
+  </data>
+  <data name="Accounts.List.NoViewPermission" xml:space="preserve">
+    <value>您无权查看资金账户。</value>
+  </data>
+  <data name="Accounts.List.Subject" xml:space="preserve">
+    <value>现金和银行账户</value>
+  </data>
+  <data name="Accounts.List.Title" xml:space="preserve">
+    <value>资金</value>
+  </data>
+  <data name="Accounts.List.TotalBalance" xml:space="preserve">
+    <value>总余额</value>
+  </data>
+  <data name="AccountType.Bank" xml:space="preserve">
+    <value>银行账户</value>
+  </data>
+  <data name="AccountType.Cash" xml:space="preserve">
+    <value>现金</value>
+  </data>
+  <data name="AccountType.Cheque" xml:space="preserve">
+    <value>支票</value>
+  </data>
+  <data name="AccountType.Wallet" xml:space="preserve">
+    <value>电子钱包</value>
+  </data>
+  <data name="Attachments.CantShow" xml:space="preserve">
+    <value>无法显示</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>选择文件</value>
+  </data>
+  <data name="Attachments.Deleted" xml:space="preserve">
+    <value>已移除{0}。</value>
+  </data>
+  <data name="Attachments.DeleteFailed" xml:space="preserve">
+    <value>无法移除附件。</value>
+  </data>
+  <data name="Attachments.DeleteMessage" xml:space="preserve">
+    <value>{0}将从此账目中移除。</value>
+  </data>
+  <data name="Attachments.DeleteTitle" xml:space="preserve">
+    <value>移除此附件？</value>
+  </data>
+  <data name="Attachments.Download" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Attachments.NotUploaded" xml:space="preserve">
+    <value>账目已保存，但以下文件上传失败：{0}。请打开该账目重新添加。</value>
+  </data>
+  <data name="Attachments.OpenNamed" xml:space="preserve">
+    <value>打开{0}</value>
+  </data>
+  <data name="Attachments.PdfPreviewHelp" xml:space="preserve">
+    <value>这是 PDF 文件，请下载后在设备上打开。</value>
+  </data>
+  <data name="Attachments.RemoveNamed" xml:space="preserve">
+    <value>移除{0}</value>
+  </data>
+  <data name="Attachments.SavedWithEntry" xml:space="preserve">
+    <value>这些文件将随账目一起保存。</value>
+  </data>
+  <data name="Attachments.TakePhoto" xml:space="preserve">
+    <value>拍照</value>
+  </data>
+  <data name="Attachments.UnsupportedType" xml:space="preserve">
+    <value>{0}不是 JPEG、PNG、WebP 或 PDF 文件。</value>
+  </data>
+  <data name="Auth.SignIn.CreateAccount" xml:space="preserve">
+    <value>注册账号</value>
+  </data>
+  <data name="Auth.SignIn.CredentialsRequired" xml:space="preserve">
+    <value>请输入邮箱和密码。</value>
+  </data>
+  <data name="Auth.SignIn.LinkExpired" xml:space="preserve">
+    <value>登录链接已过期，请重新登录。</value>
+  </data>
+  <data name="Auth.SignIn.NewPrompt" xml:space="preserve">
+    <value>首次使用 Rudhra Lekha？</value>
+  </data>
+  <data name="Auth.SignIn.PageTitle" xml:space="preserve">
+    <value>登录 · Rudhra Lekha</value>
+  </data>
+  <data name="Auth.SignIn.Submit" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Auth.SignIn.Subtitle" xml:space="preserve">
+    <value>欢迎回来。登录即可打开您的账簿。</value>
+  </data>
+  <data name="Auth.SignIn.Title" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Auth.SignUp.ConfirmPassword" xml:space="preserve">
+    <value>确认密码</value>
+  </data>
+  <data name="Auth.SignUp.EmailRequired" xml:space="preserve">
+    <value>请输入邮箱。</value>
+  </data>
+  <data name="Auth.SignUp.HavePrompt" xml:space="preserve">
+    <value>已有账号？</value>
+  </data>
+  <data name="Auth.SignUp.Name" xml:space="preserve">
+    <value>您的姓名</value>
+  </data>
+  <data name="Auth.SignUp.NameRequired" xml:space="preserve">
+    <value>请输入您的姓名。</value>
+  </data>
+  <data name="Auth.SignUp.PageTitle" xml:space="preserve">
+    <value>注册账号 · Rudhra Lekha</value>
+  </data>
+  <data name="Auth.SignUp.PasswordHelp" xml:space="preserve">
+    <value>至少 8 个字符，须包含数字和小写字母。</value>
+  </data>
+  <data name="Auth.SignUp.PasswordMismatch" xml:space="preserve">
+    <value>两次输入的密码不一致。</value>
+  </data>
+  <data name="Auth.SignUp.PasswordTooShort" xml:space="preserve">
+    <value>密码至少需要 8 个字符。</value>
+  </data>
+  <data name="Auth.SignUp.SignInLink" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Auth.SignUp.Submit" xml:space="preserve">
+    <value>注册</value>
+  </data>
+  <data name="Auth.SignUp.Subtitle" xml:space="preserve">
+    <value>免费开始使用，员工可以稍后添加。</value>
+  </data>
+  <data name="Auth.SignUp.Title" xml:space="preserve">
+    <value>注册您的账号</value>
+  </data>
+  <data name="Common.Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="Common.Amount" xml:space="preserve">
+    <value>金额</value>
+  </data>
+  <data name="Common.Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Common.Balance" xml:space="preserve">
+    <value>余额</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Common.Category" xml:space="preserve">
+    <value>类别</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Common.Company" xml:space="preserve">
+    <value>公司</value>
+  </data>
+  <data name="Common.Date" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Common.Email" xml:space="preserve">
+    <value>邮箱</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>加载中…</value>
+  </data>
+  <data name="Common.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="Common.Optional" xml:space="preserve">
+    <value>（选填）</value>
+  </data>
+  <data name="Common.Party" xml:space="preserve">
+    <value>往来单位</value>
+  </data>
+  <data name="Common.Password" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="Common.Phone" xml:space="preserve">
+    <value>电话</value>
+  </data>
+  <data name="Common.Remarks" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="Common.Required" xml:space="preserve">
+    <value>必填</value>
+  </data>
+  <data name="Common.Retry" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="Common.Role" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Common.Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="Common.Status" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Common.Total" xml:space="preserve">
+    <value>合计</value>
+  </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="Companies.Create.Address" xml:space="preserve">
+    <value>地址（选填）</value>
+  </data>
+  <data name="Companies.Create.BusinessName" xml:space="preserve">
+    <value>企业名称</value>
+  </data>
+  <data name="Companies.Create.Intro" xml:space="preserve">
+    <value>您将成为该公司的所有者。系统会为您预设现金、支票、电子钱包以及常用的收支科目。</value>
+  </data>
+  <data name="Companies.Create.NameRequired" xml:space="preserve">
+    <value>请输入企业名称。</value>
+  </data>
+  <data name="Companies.Create.PageTitle" xml:space="preserve">
+    <value>创建公司 · Rudhra Lekha</value>
+  </data>
+  <data name="Companies.Create.PanVat" xml:space="preserve">
+    <value>PAN / VAT 税号（选填）</value>
+  </data>
+  <data name="Companies.Create.Phone" xml:space="preserve">
+    <value>电话（选填）</value>
+  </data>
+  <data name="Companies.Create.Submit" xml:space="preserve">
+    <value>创建公司</value>
+  </data>
+  <data name="Companies.Join.Code" xml:space="preserve">
+    <value>邀请码</value>
+  </data>
+  <data name="Companies.Join.CodeRequired" xml:space="preserve">
+    <value>请粘贴邀请码。</value>
+  </data>
+  <data name="Companies.Join.Intro" xml:space="preserve">
+    <value>请粘贴公司所有者给您的邀请码。您必须使用接收邀请的邮箱 ({0}) 登录。</value>
+  </data>
+  <data name="Companies.Join.PageTitle" xml:space="preserve">
+    <value>加入公司 · Rudhra Lekha</value>
+  </data>
+  <data name="Companies.Join.Submit" xml:space="preserve">
+    <value>加入</value>
+  </data>
+  <data name="Companies.Join.Title" xml:space="preserve">
+    <value>加入公司</value>
+  </data>
+  <data name="Errors.NeedConnection" xml:space="preserve">
+    <value>{0}目前需要联网使用。请连接网络后重试。</value>
+  </data>
+  <data name="Errors.TheseScreens" xml:space="preserve">
+    <value>这些页面</value>
+  </data>
+  <data name="Home.BankBalance" xml:space="preserve">
+    <value>银行余额</value>
+  </data>
+  <data name="Home.CashInHand" xml:space="preserve">
+    <value>库存现金</value>
+  </data>
+  <data name="Home.QuickEntry" xml:space="preserve">
+    <value>快速记账</value>
+  </data>
+  <data name="Home.Title" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Home.Totals" xml:space="preserve">
+    <value>概览汇总</value>
+  </data>
+  <data name="Home.ThisMonth" xml:space="preserve">
+    <value>本月</value>
+  </data>
+  <data name="Home.Monthly" xml:space="preserve">
+    <value>按月</value>
+  </data>
+  <data name="Home.MonthlyHint" xml:space="preserve">
+    <value>最近 12 个月</value>
+  </data>
+  <data name="Home.Yearly" xml:space="preserve">
+    <value>按年</value>
+  </data>
+  <data name="Home.YearlyHint" xml:space="preserve">
+    <value>最近 5 个财政年度</value>
+  </data>
+  <data name="Home.TopParties" xml:space="preserve">
+    <value>前 5 大往来单位</value>
+  </data>
+  <data name="Home.TopPartiesHint" xml:space="preserve">
+    <value>本财政年度往来额最高者，附各自当前余额</value>
+  </data>
+  <data name="Home.MoneyIn" xml:space="preserve">
+    <value>流入</value>
+  </data>
+  <data name="Home.MoneyOut" xml:space="preserve">
+    <value>流出</value>
+  </data>
+  <data name="Home.Net" xml:space="preserve">
+    <value>净额</value>
+  </data>
+  <data name="Home.Business" xml:space="preserve">
+    <value>往来额</value>
+  </data>
+  <data name="Home.FlowsEmpty" xml:space="preserve">
+    <value>此期间暂无账目。</value>
+  </data>
+  <data name="Home.FlowsNote" xml:space="preserve">
+    <value>账户间转账和余额调整不计入。</value>
+  </data>
+  <data name="Language.Label" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Ledger.ChequeNo" xml:space="preserve">
+    <value>支票号 {0}</value>
+  </data>
+  <data name="Ledger.Credit" xml:space="preserve">
+    <value>贷方</value>
+  </data>
+  <data name="Ledger.Debit" xml:space="preserve">
+    <value>借方</value>
+  </data>
+  <data name="Ledger.Empty" xml:space="preserve">
+    <value>暂无账目。</value>
+  </data>
+  <data name="Ledger.GaveAdded" xml:space="preserve">
+    <value>付出/增加</value>
+  </data>
+  <data name="Ledger.GotReduced" xml:space="preserve">
+    <value>收到/减少</value>
+  </data>
+  <data name="Ledger.OpeningBalance" xml:space="preserve">
+    <value>期初余额</value>
+  </data>
+  <data name="Ledger.Particulars" xml:space="preserve">
+    <value>摘要</value>
+  </data>
+  <data name="Ledger.Transactions" xml:space="preserve">
+    <value>账目</value>
+  </data>
+  <data name="Logo.Alt" xml:space="preserve">
+    <value>公司徽标</value>
+  </data>
+  <data name="Logo.ChooseImage" xml:space="preserve">
+    <value>选择图片</value>
+  </data>
+  <data name="Logo.CreateWarning" xml:space="preserve">
+    <value>公司已创建，但徽标上传失败：{0}</value>
+  </data>
+  <data name="Logo.Failed" xml:space="preserve">
+    <value>无法更新徽标。</value>
+  </data>
+  <data name="Logo.Hint" xml:space="preserve">
+    <value>JPEG、PNG 或 WebP，最大 2 MB。</value>
+  </data>
+  <data name="Logo.PickLabel" xml:space="preserve">
+    <value>公司徽标（选填）</value>
+  </data>
+  <data name="Logo.Remove" xml:space="preserve">
+    <value>移除徽标</value>
+  </data>
+  <data name="Logo.Removed" xml:space="preserve">
+    <value>徽标已移除。</value>
+  </data>
+  <data name="Logo.RemoveMessage" xml:space="preserve">
+    <value>对账单和打印件将不再显示徽标。</value>
+  </data>
+  <data name="Logo.RemoveTitle" xml:space="preserve">
+    <value>移除公司徽标？</value>
+  </data>
+  <data name="Logo.TooLarge" xml:space="preserve">
+    <value>{0}超过 2 MB。</value>
+  </data>
+  <data name="Logo.UnsupportedType" xml:space="preserve">
+    <value>请使用 JPEG、PNG 或 WebP 图片。</value>
+  </data>
+  <data name="Logo.Updated" xml:space="preserve">
+    <value>徽标已更新。</value>
+  </data>
+  <data name="Nav.CashAndBank" xml:space="preserve">
+    <value>资金</value>
+  </data>
+  <data name="Nav.Dashboard" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Nav.Expense" xml:space="preserve">
+    <value>支出</value>
+  </data>
+  <data name="Nav.Home" xml:space="preserve">
+    <value>首页</value>
+  </data>
+  <data name="Nav.Main" xml:space="preserve">
+    <value>主导航</value>
+  </data>
+  <data name="Nav.More" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="Nav.OpenInNewTab" xml:space="preserve">
+    <value>在新标签页中打开</value>
+  </data>
+  <data name="Nav.OtherIncome" xml:space="preserve">
+    <value>其他收入</value>
+  </data>
+  <data name="Nav.Parties" xml:space="preserve">
+    <value>往来单位</value>
+  </data>
+  <data name="Nav.Reports" xml:space="preserve">
+    <value>报表</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Nav.Staff" xml:space="preserve">
+    <value>员工</value>
+  </data>
+  <data name="Nav.Transactions" xml:space="preserve">
+    <value>记账</value>
+  </data>
+  <data name="NotFound.BackToDashboard" xml:space="preserve">
+    <value>返回概览</value>
+  </data>
+  <data name="NotFound.Body" xml:space="preserve">
+    <value>此页面尚不存在。大部分页面将在后续开发阶段添加。</value>
+  </data>
+  <data name="NotFound.PageTitle" xml:space="preserve">
+    <value>未找到 · Rudhra Lekha</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>暂未开放</value>
+  </data>
+  <data name="Parties.AddParty" xml:space="preserve">
+    <value>添加往来单位</value>
+  </data>
+  <data name="Parties.Detail.Deleted" xml:space="preserve">
+    <value>已删除{0}。</value>
+  </data>
+  <data name="Parties.Detail.DeleteText" xml:space="preserve">
+    <value>{0}将从往来单位列表中移除。</value>
+  </data>
+  <data name="Parties.Detail.DeleteTitle" xml:space="preserve">
+    <value>删除往来单位？</value>
+  </data>
+  <data name="Parties.Detail.PanValue" xml:space="preserve">
+    <value>PAN {0}</value>
+  </data>
+  <data name="Parties.Detail.SomethingWrong" xml:space="preserve">
+    <value>出错了。</value>
+  </data>
+  <data name="Parties.EditParty" xml:space="preserve">
+    <value>编辑往来单位</value>
+  </data>
+  <data name="Parties.Form.AddressLabel" xml:space="preserve">
+    <value>地址</value>
+  </data>
+  <data name="Parties.Form.AsOfLabel" xml:space="preserve">
+    <value>截至日期</value>
+  </data>
+  <data name="Parties.Form.AsOfLocked" xml:space="preserve">
+    <value>期初余额的日期只能选今天。</value>
+  </data>
+  <data name="Parties.Form.CategoryAddFailed" xml:space="preserve">
+    <value>无法添加类别。</value>
+  </data>
+  <data name="Parties.Form.CategoryHelp" xml:space="preserve">
+    <value>选择一个类别，或输入新名称进行添加。</value>
+  </data>
+  <data name="Parties.Form.CategoryLabel" xml:space="preserve">
+    <value>往来单位类别</value>
+  </data>
+  <data name="Parties.Form.KeyboardHint" xml:space="preserve">
+    <value>Enter 跳到下一项 · Ctrl+S 保存 · Esc 取消</value>
+  </data>
+  <data name="Parties.Form.MoreDetails" xml:space="preserve">
+    <value>更多信息</value>
+  </data>
+  <data name="Parties.Form.NameLabel" xml:space="preserve">
+    <value>全称 *</value>
+  </data>
+  <data name="Parties.Form.NamePlaceholder" xml:space="preserve">
+    <value>输入往来单位名称</value>
+  </data>
+  <data name="Parties.Form.OpeningBalanceLabel" xml:space="preserve">
+    <value>期初余额 (Rs.)</value>
+  </data>
+  <data name="Parties.Form.PanLabel" xml:space="preserve">
+    <value>PAN 号码</value>
+  </data>
+  <data name="Parties.Form.PhoneLabel" xml:space="preserve">
+    <value>电话号码</value>
+  </data>
+  <data name="Parties.Form.PickCategory" xml:space="preserve">
+    <value>请从列表中选择类别。</value>
+  </data>
+  <data name="Parties.Form.SaveAndNew" xml:space="preserve">
+    <value>保存并新增</value>
+  </data>
+  <data name="Parties.Form.Saved" xml:space="preserve">
+    <value>已保存{0}。</value>
+  </data>
+  <data name="Parties.Form.Saving" xml:space="preserve">
+    <value>正在保存…</value>
+  </data>
+  <data name="Parties.Form.TypeLabel" xml:space="preserve">
+    <value>往来单位类型</value>
+  </data>
+  <data name="Parties.List.BalanceAll" xml:space="preserve">
+    <value>全部余额</value>
+  </data>
+  <data name="Parties.List.EmptyAdd" xml:space="preserve">
+    <value>添加第一个往来单位</value>
+  </data>
+  <data name="Parties.List.EmptyBody" xml:space="preserve">
+    <value>添加客户和供应商，随时掌握应收和应付款项。</value>
+  </data>
+  <data name="Parties.List.EmptyTitle" xml:space="preserve">
+    <value>暂无往来单位</value>
+  </data>
+  <data name="Parties.List.NoMatch" xml:space="preserve">
+    <value>没有匹配的往来单位。</value>
+  </data>
+  <data name="Parties.List.SearchAria" xml:space="preserve">
+    <value>搜索往来单位</value>
+  </data>
+  <data name="Parties.List.SearchPlaceholder" xml:space="preserve">
+    <value>搜索名称或电话</value>
+  </data>
+  <data name="Parties.List.SortAmountAsc" xml:space="preserve">
+    <value>金额 低→高</value>
+  </data>
+  <data name="Parties.List.SortAmountDesc" xml:space="preserve">
+    <value>金额 高→低</value>
+  </data>
+  <data name="Parties.List.SortLabel" xml:space="preserve">
+    <value>排序</value>
+  </data>
+  <data name="Parties.List.SortLatest" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="Parties.List.SortNameAsc" xml:space="preserve">
+    <value>名称 A→Z</value>
+  </data>
+  <data name="Parties.List.SortNameDesc" xml:space="preserve">
+    <value>名称 Z→A</value>
+  </data>
+  <data name="Parties.List.TypeAll" xml:space="preserve">
+    <value>全部往来单位</value>
+  </data>
+  <data name="Parties.List.TypeCustomers" xml:space="preserve">
+    <value>客户</value>
+  </data>
+  <data name="Parties.List.TypeLabel" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Parties.List.TypeSuppliers" xml:space="preserve">
+    <value>供应商</value>
+  </data>
+  <data name="Parties.Title" xml:space="preserve">
+    <value>往来单位</value>
+  </data>
+  <data name="Parties.Type.Customer" xml:space="preserve">
+    <value>客户</value>
+  </data>
+  <data name="Parties.Type.Supplier" xml:space="preserve">
+    <value>供应商</value>
+  </data>
+  <data name="PartyBalance.Payable" xml:space="preserve">
+    <value>应付款</value>
+  </data>
+  <data name="PartyBalance.Receivable" xml:space="preserve">
+    <value>应收款</value>
+  </data>
+  <data name="PartySide.Settled" xml:space="preserve">
+    <value>已结清</value>
+  </data>
+  <data name="PartySide.ToGive" xml:space="preserve">
+    <value>应付</value>
+  </data>
+  <data name="PartySide.ToReceive" xml:space="preserve">
+    <value>应收</value>
+  </data>
+  <data name="Role.Accountant" xml:space="preserve">
+    <value>会计</value>
+  </data>
+  <data name="Role.Accountant.Description" xml:space="preserve">
+    <value>可使用全部账簿、报表和设置；不能管理员工。</value>
+  </data>
+  <data name="Role.EntryPerson" xml:space="preserve">
+    <value>记账员</value>
+  </data>
+  <data name="Role.EntryPerson.Description" xml:space="preserve">
+    <value>可添加当天日期的账目，并可在当天修改自己录入的账目。</value>
+  </data>
+  <data name="Role.Manager" xml:space="preserve">
+    <value>经理</value>
+  </data>
+  <data name="Role.Manager.Description" xml:space="preserve">
+    <value>可添加和编辑账目及往来单位；不能删除，不能管理员工或设置。</value>
+  </data>
+  <data name="Role.Owner" xml:space="preserve">
+    <value>所有者</value>
+  </data>
+  <data name="Role.Owner.Description" xml:space="preserve">
+    <value>拥有全部权限，包括删除公司。</value>
+  </data>
+  <data name="Role.Partner" xml:space="preserve">
+    <value>合伙人</value>
+  </data>
+  <data name="Role.Partner.Description" xml:space="preserve">
+    <value>除删除公司外的全部权限。</value>
+  </data>
+  <data name="Settings.CompanyReadOnly" xml:space="preserve">
+    <value>只有可修改企业设置的人员才能更换徽标。</value>
+  </data>
+  <data name="Settings.CreateCompany" xml:space="preserve">
+    <value>创建公司</value>
+  </data>
+  <data name="Settings.JoinCompany" xml:space="preserve">
+    <value>使用邀请码加入</value>
+  </data>
+  <data name="Settings.LanguageHelp" xml:space="preserve">
+    <value>仅用于本设备或本浏览器。</value>
+  </data>
+  <data name="Settings.RunningOn" xml:space="preserve">
+    <value>运行环境：{0} ({1})</value>
+  </data>
+  <data name="Settings.SignOut" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
+  <data name="Settings.SignOutHelpDevice" xml:space="preserve">
+    <value>在本设备上退出登录。</value>
+  </data>
+  <data name="Settings.SignOutHelpWeb" xml:space="preserve">
+    <value>在本浏览器上退出登录。</value>
+  </data>
+  <data name="Settings.Staff" xml:space="preserve">
+    <value>员工</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="Shell.AddTransaction" xml:space="preserve">
+    <value>添加账目</value>
+  </data>
+  <data name="Shell.BrandHome" xml:space="preserve">
+    <value>Rudhra Lekha 首页</value>
+  </data>
+  <data name="Shell.Loading" xml:space="preserve">
+    <value>正在加载 Rudhra Lekha</value>
+  </data>
+  <data name="Shell.NoCompany" xml:space="preserve">
+    <value>无公司</value>
+  </data>
+  <data name="Shell.Offline" xml:space="preserve">
+    <value>当前离线。可以查看账本和记账，连接到服务器后自动上传。往来单位、账户、员工和照片需要联网。</value>
+  </data>
+  <data name="Shell.Reload" xml:space="preserve">
+    <value>重新加载</value>
+  </data>
+  <data name="Shell.SetUpText" xml:space="preserve">
+    <value>创建公司即可开始记录往来单位、现金和银行账目，也可使用公司所有者提供的邀请码加入。</value>
+  </data>
+  <data name="Shell.SetUpTitle" xml:space="preserve">
+    <value>建立您的账簿</value>
+  </data>
+  <data name="Shell.SwitchCompany" xml:space="preserve">
+    <value>切换公司</value>
+  </data>
+  <data name="Shell.ToggleMenu" xml:space="preserve">
+    <value>展开/收起菜单</value>
+  </data>
+  <data name="Shell.UnexpectedError" xml:space="preserve">
+    <value>发生意外错误。</value>
+  </data>
+  <data name="Staff.Invite.Button" xml:space="preserve">
+    <value>邀请</value>
+  </data>
+  <data name="Staff.Invite.Copied" xml:space="preserve">
+    <value>已复制。</value>
+  </data>
+  <data name="Staff.Invite.CopyAria" xml:space="preserve">
+    <value>复制邀请</value>
+  </data>
+  <data name="Staff.Invite.CopyFailed" xml:space="preserve">
+    <value>复制失败，请选中文本后手动复制。</value>
+  </data>
+  <data name="Staff.Invite.Create" xml:space="preserve">
+    <value>生成邀请</value>
+  </data>
+  <data name="Staff.Invite.CreatedFor" xml:space="preserve">
+    <value>已为{0}生成邀请</value>
+  </data>
+  <data name="Staff.Invite.Expires" xml:space="preserve">
+    <value>有效期至</value>
+  </data>
+  <data name="Staff.Invite.Heading" xml:space="preserve">
+    <value>邀请成员</value>
+  </data>
+  <data name="Staff.Invite.NameEmailRequired" xml:space="preserve">
+    <value>请输入姓名和邮箱。</value>
+  </data>
+  <data name="Staff.Invite.Pending" xml:space="preserve">
+    <value>待接受的邀请</value>
+  </data>
+  <data name="Staff.Invite.SendCode" xml:space="preserve">
+    <value>请将此邀请码发给对方。邀请码仅可使用一次，有效期至 {0}。</value>
+  </data>
+  <data name="Staff.Invite.SignInHint" xml:space="preserve">
+    <value>对方使用该邮箱登录后，选择{0}。</value>
+  </data>
+  <data name="Staff.Member.Custom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="Staff.Member.Joined" xml:space="preserve">
+    <value>加入时间</value>
+  </data>
+  <data name="Staff.Member.Manage" xml:space="preserve">
+    <value>管理{0}</value>
+  </data>
+  <data name="Staff.Member.RemoveAccess" xml:space="preserve">
+    <value>移除访问权限</value>
+  </data>
+  <data name="Staff.Member.Revoked" xml:space="preserve">
+    <value>{0}已无法再打开{1}。</value>
+  </data>
+  <data name="Staff.Member.You" xml:space="preserve">
+    <value>（您）</value>
+  </data>
+  <data name="Staff.NoPermission" xml:space="preserve">
+    <value>您无权查看{0}的员工。</value>
+  </data>
+  <data name="Staff.PageTitle" xml:space="preserve">
+    <value>员工 · Rudhra Lekha</value>
+  </data>
+  <data name="Staff.Role.Changed" xml:space="preserve">
+    <value>{0}现在的角色是{1}。</value>
+  </data>
+  <data name="Staff.Role.Make" xml:space="preserve">
+    <value>设为{0}</value>
+  </data>
+  <data name="Staff.Status.Active" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="Staff.Status.Revoked" xml:space="preserve">
+    <value>已撤销</value>
+  </data>
+  <data name="Statement.AccountHolder" xml:space="preserve">
+    <value>开户人</value>
+  </data>
+  <data name="Statement.AccountNumber" xml:space="preserve">
+    <value>账号</value>
+  </data>
+  <data name="Statement.AccountTitle" xml:space="preserve">
+    <value>账户对账单</value>
+  </data>
+  <data name="Statement.Address" xml:space="preserve">
+    <value>地址</value>
+  </data>
+  <data name="Statement.Pan" xml:space="preserve">
+    <value>PAN</value>
+  </data>
+  <data name="Statement.PartyTitle" xml:space="preserve">
+    <value>往来对账单</value>
+  </data>
+  <data name="Statement.Period" xml:space="preserve">
+    <value>期间</value>
+  </data>
+  <data name="Statement.PeriodValue" xml:space="preserve">
+    <value>{0} 至 {1}</value>
+  </data>
+  <data name="Statement.Print" xml:space="preserve">
+    <value>打印对账单</value>
+  </data>
+  <data name="Statement.PrintDate" xml:space="preserve">
+    <value>打印日期：{0}</value>
+  </data>
+  <data name="Statement.Type" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Sync.Error" xml:space="preserve">
+    <value>同步错误</value>
+  </data>
+  <data name="Sync.Offline" xml:space="preserve">
+    <value>离线</value>
+  </data>
+  <data name="Sync.OfflinePending" xml:space="preserve">
+    <value>离线 · {0} 项待同步</value>
+  </data>
+  <data name="Sync.OnlineSynced" xml:space="preserve">
+    <value>在线 · 已同步</value>
+  </data>
+  <data name="Sync.Pending" xml:space="preserve">
+    <value>{0} 项待同步</value>
+  </data>
+  <data name="Sync.Syncing" xml:space="preserve">
+    <value>同步中…</value>
+  </data>
+  <data name="Transactions.Add" xml:space="preserve">
+    <value>添加账目</value>
+  </data>
+  <data name="Transactions.Attachment.SizeBytes" xml:space="preserve">
+    <value>{0} B</value>
+  </data>
+  <data name="Transactions.Attachment.SizeKb" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Transactions.Attachment.SizeMb" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Transactions.Form.AddAttachments" xml:space="preserve">
+    <value>添加附件</value>
+  </data>
+  <data name="Transactions.Form.AmountLabel" xml:space="preserve">
+    <value>金额 (Rs.) *</value>
+  </data>
+  <data name="Transactions.Form.AttachmentLimits" xml:space="preserve">
+    <value>最多 5 个文件，每个不超过 5 MB：JPEG、PNG、WebP 或 PDF。</value>
+  </data>
+  <data name="Transactions.Form.AttachmentMax" xml:space="preserve">
+    <value>每笔账目最多 5 个附件。</value>
+  </data>
+  <data name="Transactions.Form.Attachments" xml:space="preserve">
+    <value>附件</value>
+  </data>
+  <data name="Transactions.Form.AttachmentsSaveFirst" xml:space="preserve">
+    <value>请先保存账目，然后打开它添加照片或 PDF。</value>
+  </data>
+  <data name="Transactions.Form.BackToList" xml:space="preserve">
+    <value>返回账目列表</value>
+  </data>
+  <data name="Transactions.Form.Balance" xml:space="preserve">
+    <value>余额：{0}</value>
+  </data>
+  <data name="Transactions.Form.ChequeDateLabel" xml:space="preserve">
+    <value>支票日期</value>
+  </data>
+  <data name="Transactions.Form.ChequeNoLabel" xml:space="preserve">
+    <value>支票号</value>
+  </data>
+  <data name="Transactions.Form.DateLockedHelp" xml:space="preserve">
+    <value>账目日期只能选今天。</value>
+  </data>
+  <data name="Transactions.Form.DateRequired" xml:space="preserve">
+    <value>必须填写日期。</value>
+  </data>
+  <data name="Transactions.Form.EditTitle" xml:space="preserve">
+    <value>编辑{0}</value>
+  </data>
+  <data name="Transactions.Form.FileTooLarge" xml:space="preserve">
+    <value>{0}超过 5 MB。</value>
+  </data>
+  <data name="Transactions.Form.FromAccount" xml:space="preserve">
+    <value>转出账户</value>
+  </data>
+  <data name="Transactions.Form.GenericError" xml:space="preserve">
+    <value>出错了。</value>
+  </data>
+  <data name="Transactions.Form.KeyboardHint" xml:space="preserve">
+    <value>Enter 跳到下一项 · Ctrl+S 保存 · Esc 取消</value>
+  </data>
+  <data name="Transactions.Form.NoCreatePermission" xml:space="preserve">
+    <value>您无权在此公司添加账目。</value>
+  </data>
+  <data name="Transactions.Form.NotEditableHere" xml:space="preserve">
+    <value>此类账目暂时无法在这里编辑。</value>
+  </data>
+  <data name="Transactions.Form.PaymentMethod" xml:space="preserve">
+    <value>支付方式</value>
+  </data>
+  <data name="Transactions.Form.SaveAndNew" xml:space="preserve">
+    <value>保存并新增</value>
+  </data>
+  <data name="Transactions.Form.SavedSnackbar" xml:space="preserve">
+    <value>已保存{0}：{1}。</value>
+  </data>
+  <data name="Transactions.Form.Saving" xml:space="preserve">
+    <value>正在保存…</value>
+  </data>
+  <data name="Transactions.Form.ToAccount" xml:space="preserve">
+    <value>转入账户</value>
+  </data>
+  <data name="Transactions.Form.TypeLabel" xml:space="preserve">
+    <value>账目类型</value>
+  </data>
+  <data name="Transactions.Form.Uploaded" xml:space="preserve">
+    <value>已上传{0}。</value>
+  </data>
+  <data name="Transactions.Form.UploadFailed" xml:space="preserve">
+    <value>上传失败：{0}</value>
+  </data>
+  <data name="Transactions.Form.VoidedNotice" xml:space="preserve">
+    <value>此账目已作废，不再计入任何余额。</value>
+  </data>
+  <data name="Transactions.Form.VoidedSnackbar" xml:space="preserve">
+    <value>账目已作废。</value>
+  </data>
+  <data name="Transactions.Form.VoidEntry" xml:space="preserve">
+    <value>作废账目</value>
+  </data>
+  <data name="Transactions.Form.VoidMessage" xml:space="preserve">
+    <value>记录仍会保留，但不再计入任何余额。</value>
+  </data>
+  <data name="Transactions.Form.VoidTitle" xml:space="preserve">
+    <value>作废此账目？</value>
+  </data>
+  <data name="Transactions.List.AllTypes" xml:space="preserve">
+    <value>全部类型</value>
+  </data>
+  <data name="Transactions.List.AmountHighLow" xml:space="preserve">
+    <value>金额 高→低</value>
+  </data>
+  <data name="Transactions.List.AmountLowHigh" xml:space="preserve">
+    <value>金额 低→高</value>
+  </data>
+  <data name="Transactions.List.Count" xml:space="preserve">
+    <value>笔数</value>
+  </data>
+  <data name="Transactions.List.EmptyBody" xml:space="preserve">
+    <value>添加第一笔账目，开始记账。</value>
+  </data>
+  <data name="Transactions.List.EmptyTitle" xml:space="preserve">
+    <value>暂无账目</value>
+  </data>
+  <data name="Transactions.List.LatestFirst" xml:space="preserve">
+    <value>最新优先</value>
+  </data>
+  <data name="Transactions.List.NoMatch" xml:space="preserve">
+    <value>没有匹配的账目。</value>
+  </data>
+  <data name="Transactions.List.OldestFirst" xml:space="preserve">
+    <value>最早优先</value>
+  </data>
+  <data name="Transactions.List.SearchAria" xml:space="preserve">
+    <value>搜索账目</value>
+  </data>
+  <data name="Transactions.List.SearchPlaceholder" xml:space="preserve">
+    <value>搜索类型、备注、日期</value>
+  </data>
+  <data name="Transactions.List.Sort" xml:space="preserve">
+    <value>排序</value>
+  </data>
+  <data name="Transactions.List.Title" xml:space="preserve">
+    <value>记账</value>
+  </data>
+  <data name="Transactions.List.Transfer" xml:space="preserve">
+    <value>转账</value>
+  </data>
+  <data name="Transactions.List.Type" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Transactions.List.Void" xml:space="preserve">
+    <value>已作废</value>
+  </data>
+  <data name="Transactions.Type.Expense" xml:space="preserve">
+    <value>支出</value>
+  </data>
+  <data name="TxnType.AddMoney" xml:space="preserve">
+    <value>增加资金</value>
+  </data>
+  <data name="TxnType.OtherIncome" xml:space="preserve">
+    <value>其他收入</value>
+  </data>
+  <data name="TxnType.PartyAdjustAdd" xml:space="preserve">
+    <value>余额调增</value>
+  </data>
+  <data name="TxnType.PartyAdjustReduce" xml:space="preserve">
+    <value>余额调减</value>
+  </data>
+  <data name="TxnType.PaymentIn" xml:space="preserve">
+    <value>收款</value>
+  </data>
+  <data name="TxnType.PaymentOut" xml:space="preserve">
+    <value>付款</value>
+  </data>
+  <data name="TxnType.ReduceMoney" xml:space="preserve">
+    <value>减少资金</value>
+  </data>
+  <data name="TxnType.TransferMoney" xml:space="preserve">
+    <value>转账</value>
+  </data>
+  <data name="Web.Error.Heading" xml:space="preserve">
+    <value>处理您的请求时出错。</value>
+  </data>
+  <data name="Web.Error.RequestId" xml:space="preserve">
+    <value>请求 ID：</value>
+  </data>
+  <data name="Web.Error.Title" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="Web.Reconnect.Failed" xml:space="preserve">
+    <value>重新连接失败。&lt;br /&gt;请重试或重新加载页面。</value>
+  </data>
+  <data name="Web.Reconnect.Paused" xml:space="preserve">
+    <value>服务器已暂停此会话。</value>
+  </data>
+  <data name="Web.Reconnect.Rejoining" xml:space="preserve">
+    <value>正在重新连接服务器…</value>
+  </data>
+  <data name="Web.Reconnect.Resume" xml:space="preserve">
+    <value>恢复</value>
+  </data>
+  <data name="Web.Reconnect.ResumeFailed" xml:space="preserve">
+    <value>无法恢复会话。&lt;br /&gt;请重试或重新加载页面。</value>
+  </data>
+  <data name="Web.Reconnect.Retry" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="Web.Reconnect.RetryAfter" xml:space="preserve">
+    <value> 秒后重试。</value>
+  </data>
+  <data name="Web.Reconnect.RetryBefore" xml:space="preserve">
+    <value>重新连接失败…将在 </value>
+  </data>
+  <data name="Calendar.Label" xml:space="preserve">
+    <value>日期历法</value>
+  </data>
+  <data name="Calendar.Bs" xml:space="preserve">
+    <value>尼泊尔历 (BS)</value>
+  </data>
+  <data name="Calendar.Ad" xml:space="preserve">
+    <value>公历 (AD)</value>
+  </data>
+  <data name="Calendar.Help" xml:space="preserve">
+    <value>此公司日期的显示和输入方式。已保存的账目不会改变。</value>
+  </data>
+  <data name="Calendar.Saved" xml:space="preserve">
+    <value>日期历法已更改。</value>
+  </data>
+  <data name="Calendar.Failed" xml:space="preserve">
+    <value>无法更改日期历法。</value>
+  </data>
+  <data name="Calendar.Open" xml:space="preserve">
+    <value>打开日历</value>
+  </data>
+  <data name="Calendar.PreviousMonth" xml:space="preserve">
+    <value>上个月</value>
+  </data>
+  <data name="Calendar.NextMonth" xml:space="preserve">
+    <value>下个月</value>
+  </data>
+  <data name="Calendar.Year" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="Calendar.Month" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="Calendar.Today" xml:space="preserve">
+    <value>今天</value>
+  </data>
+  <data name="Calendar.AdDate" xml:space="preserve">
+    <value>公历 (AD) {0}</value>
+  </data>
+  <data name="Calendar.OutsideRange" xml:space="preserve">
+    <value>公历 (AD) 日期，超出尼泊尔历范围</value>
+  </data>
+  <data name="Calendar.InvalidBs" xml:space="preserve">
+    <value>请按 yyyy/mm/dd 格式输入尼泊尔历日期。</value>
+  </data>
+  <data name="Calendar.Month1" xml:space="preserve">
+    <value>拜沙克月</value>
+  </data>
+  <data name="Calendar.Month2" xml:space="preserve">
+    <value>杰斯塔月</value>
+  </data>
+  <data name="Calendar.Month3" xml:space="preserve">
+    <value>阿萨尔月</value>
+  </data>
+  <data name="Calendar.Month4" xml:space="preserve">
+    <value>斯拉万月</value>
+  </data>
+  <data name="Calendar.Month5" xml:space="preserve">
+    <value>帕德拉月</value>
+  </data>
+  <data name="Calendar.Month6" xml:space="preserve">
+    <value>阿什温月</value>
+  </data>
+  <data name="Calendar.Month7" xml:space="preserve">
+    <value>卡尔提克月</value>
+  </data>
+  <data name="Calendar.Month8" xml:space="preserve">
+    <value>芒西尔月</value>
+  </data>
+  <data name="Calendar.Month9" xml:space="preserve">
+    <value>鲍什月</value>
+  </data>
+  <data name="Calendar.Month10" xml:space="preserve">
+    <value>马格月</value>
+  </data>
+  <data name="Calendar.Month11" xml:space="preserve">
+    <value>法尔衮月</value>
+  </data>
+  <data name="Calendar.Month12" xml:space="preserve">
+    <value>柴特拉月</value>
+  </data>
+  <data name="Calendar.Weekday0" xml:space="preserve">
+    <value>周日</value>
+  </data>
+  <data name="Calendar.Weekday1" xml:space="preserve">
+    <value>周一</value>
+  </data>
+  <data name="Calendar.Weekday2" xml:space="preserve">
+    <value>周二</value>
+  </data>
+  <data name="Calendar.Weekday3" xml:space="preserve">
+    <value>周三</value>
+  </data>
+  <data name="Calendar.Weekday4" xml:space="preserve">
+    <value>周四</value>
+  </data>
+  <data name="Calendar.Weekday5" xml:space="preserve">
+    <value>周五</value>
+  </data>
+  <data name="Calendar.Weekday6" xml:space="preserve">
+    <value>周六</value>
+  </data>
+  <data name="Validation.Required" xml:space="preserve">
+    <value>{0}不能为空。</value>
+  </data>
+  <data name="Validation.TooLong" xml:space="preserve">
+    <value>{0}最多{1}个字符。</value>
+  </data>
+  <data name="Validation.PartyType" xml:space="preserve">
+    <value>请选择“客户”或“供应商”。</value>
+  </data>
+  <data name="Validation.Email" xml:space="preserve">
+    <value>请输入有效的邮箱地址。</value>
+  </data>
+  <data name="Validation.Pan" xml:space="preserve">
+    <value>PAN 只能是数字，最多 {0} 位。</value>
+  </data>
+  <data name="Validation.PartyOpening" xml:space="preserve">
+    <value>期初余额必须为正数，最多 2 位小数。您欠对方的款项请选“应付”。</value>
+  </data>
+  <data name="Validation.OpeningSide" xml:space="preserve">
+    <value>请选择“应收”或“应付”。</value>
+  </data>
+  <data name="Validation.MoneyType" xml:space="preserve">
+    <value>请选择“银行账户”“电子钱包”或“现金”。</value>
+  </data>
+  <data name="Validation.Decimals" xml:space="preserve">
+    <value>请输入最多 2 位小数的金额。</value>
+  </data>
+  <data name="Validation.Phone" xml:space="preserve">
+    <value>电话只能包含数字、空格、+、- 和括号。</value>
+  </data>
+  <data name="Validation.TransactionType" xml:space="preserve">
+    <value>请选择账目类型。</value>
+  </data>
+  <data name="Validation.Amount" xml:space="preserve">
+    <value>金额必须大于 0，最多 2 位小数。</value>
+  </data>
+  <data name="Validation.Account" xml:space="preserve">
+    <value>请选择账户。</value>
+  </data>
+  <data name="Validation.Field.FullName" xml:space="preserve">
+    <value>全称</value>
+  </data>
+  <data name="Validation.Field.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Validation.Field.CategoryName" xml:space="preserve">
+    <value>类别名称</value>
+  </data>
+  <data name="Validation.Field.Address" xml:space="preserve">
+    <value>地址</value>
+  </data>
+  <data name="Validation.Field.AccountHolderName" xml:space="preserve">
+    <value>开户人姓名</value>
+  </data>
+  <data name="Validation.Field.AccountNumber" xml:space="preserve">
+    <value>账号</value>
+  </data>
+  <data name="Validation.Field.Remarks" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="Validation.Field.ChequeNo" xml:space="preserve">
+    <value>支票号</value>
+  </data>
+  <data name="MudAlert_Close" xml:space="preserve">
+    <value>关闭提示</value>
+  </data>
+  <data name="MudBaseDatePicker_NextMonth" xml:space="preserve">
+    <value>下个月</value>
+  </data>
+  <data name="MudBaseDatePicker_NextYear" xml:space="preserve">
+    <value>下一年</value>
+  </data>
+  <data name="MudBaseDatePicker_Open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="MudBaseDatePicker_PrevMonth" xml:space="preserve">
+    <value>上个月</value>
+  </data>
+  <data name="MudBaseDatePicker_PrevYear" xml:space="preserve">
+    <value>上一年</value>
+  </data>
+  <data name="MudChip_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="MudDataGrid_Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="MudDataGrid_Loading" xml:space="preserve">
+    <value>加载中…</value>
+  </data>
+  <data name="MudDataGridPager_AllItems" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="MudDataGridPager_FirstPage" xml:space="preserve">
+    <value>第一页</value>
+  </data>
+  <data name="MudDataGridPager_InfoFormat" xml:space="preserve">
+    <value>{0}-{1}，共 {2} 条</value>
+  </data>
+  <data name="MudDataGridPager_LastPage" xml:space="preserve">
+    <value>最后一页</value>
+  </data>
+  <data name="MudDataGridPager_NextPage" xml:space="preserve">
+    <value>下一页</value>
+  </data>
+  <data name="MudDataGridPager_PreviousPage" xml:space="preserve">
+    <value>上一页</value>
+  </data>
+  <data name="MudDataGridPager_RowsPerPage" xml:space="preserve">
+    <value>每页行数：</value>
+  </data>
+  <data name="MudDialog_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="MudInput_Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="MudSnackbar_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="MudTable_Loading" xml:space="preserve">
+    <value>加载中…</value>
+  </data>
+  <data name="MudTablePager_FirstPage" xml:space="preserve">
+    <value>第一页</value>
+  </data>
+  <data name="MudTablePager_LastPage" xml:space="preserve">
+    <value>最后一页</value>
+  </data>
+  <data name="MudTablePager_NextPage" xml:space="preserve">
+    <value>下一页</value>
+  </data>
+  <data name="MudTablePager_PreviousPage" xml:space="preserve">
+    <value>上一页</value>
+  </data>
+  <data name="Share.Button" xml:space="preserve">
+    <value>分享</value>
+  </data>
+  <data name="Share.Title" xml:space="preserve">
+    <value>分享对账单</value>
+  </data>
+  <data name="Share.Intro" xml:space="preserve">
+    <value>任何拥有此链接的人无需登录即可查看这份对账单，直到链接过期或您停止分享。</value>
+  </data>
+  <data name="Share.Expires" xml:space="preserve">
+    <value>链接有效期</value>
+  </data>
+  <data name="Share.Days" xml:space="preserve">
+    <value>{0} 天</value>
+  </data>
+  <data name="Share.IncludeFiles" xml:space="preserve">
+    <value>包含账单和凭证照片</value>
+  </data>
+  <data name="Share.Create" xml:space="preserve">
+    <value>创建链接</value>
+  </data>
+  <data name="Share.LinkLabel" xml:space="preserve">
+    <value>报告链接</value>
+  </data>
+  <data name="Share.OnceNote" xml:space="preserve">
+    <value>此链接仅在此时显示。请在关闭前发送或复制。</value>
+  </data>
+  <data name="Share.WhatsAppTo" xml:space="preserve">
+    <value>通过 WhatsApp 发给 {0}</value>
+  </data>
+  <data name="Share.WhatsAppForward" xml:space="preserve">
+    <value>通过 WhatsApp 转发</value>
+  </data>
+  <data name="Share.Email" xml:space="preserve">
+    <value>通过电子邮件发送</value>
+  </data>
+  <data name="Share.Copy" xml:space="preserve">
+    <value>复制消息</value>
+  </data>
+  <data name="Share.Copied" xml:space="preserve">
+    <value>消息已复制。</value>
+  </data>
+  <data name="Share.CopyFailed" xml:space="preserve">
+    <value>无法复制。请选中链接后复制。</value>
+  </data>
+  <data name="Share.Active" xml:space="preserve">
+    <value>仍有效的链接</value>
+  </data>
+  <data name="Share.LinkDates" xml:space="preserve">
+    <value>创建于 {0} · 截止 {1}</value>
+  </data>
+  <data name="Share.Stop" xml:space="preserve">
+    <value>停止分享</value>
+  </data>
+  <data name="Share.Stopped" xml:space="preserve">
+    <value>链接已失效。</value>
+  </data>
+  <data name="Share.Subject" xml:space="preserve">
+    <value>{1} 发给 {0} 的对账单</value>
+  </data>
+  <data name="Share.Message" xml:space="preserve">
+    <value>{0}
+{1} 的对账单
+在此查看：{2}
+链接有效期至 {3}。
+登录 Rudhra Lekha：{4}</value>
+  </data>
+  <data name="Share.Open.PageTitle" xml:space="preserve">
+    <value>分享的对账单</value>
+  </data>
+  <data name="Share.Open.NotYours" xml:space="preserve">
+    <value>这份对账单不在您可以打开的商家中，或链接已失效。</value>
+  </data>
+  <data name="Share.Open.ViewPublic" xml:space="preserve">
+    <value>查看报告</value>
+  </data>
+  <data name="Share.Open.Dashboard" xml:space="preserve">
+    <value>前往仪表板</value>
+  </data>
+  <data name="PublicReport.Preview" xml:space="preserve">
+    <value>由 Rudhra Lekha 分享的只读对账单。</value>
+  </data>
+  <data name="PublicReport.GoneTitle" xml:space="preserve">
+    <value>此链接已失效</value>
+  </data>
+  <data name="PublicReport.Gone" xml:space="preserve">
+    <value>链接已过期或被停止。请向发送者索取新链接。</value>
+  </data>
+  <data name="PublicReport.TryLaterTitle" xml:space="preserve">
+    <value>无法加载报告</value>
+  </data>
+  <data name="PublicReport.TryLater" xml:space="preserve">
+    <value>请几分钟后重试。</value>
+  </data>
+  <data name="PublicReport.SignIn" xml:space="preserve">
+    <value>登录 Rudhra Lekha</value>
+  </data>
+  <data name="PublicReport.Closing" xml:space="preserve">
+    <value>期末余额</value>
+  </data>
+  <data name="PublicReport.Owes" xml:space="preserve">
+    <value>{0} 欠 {1}。</value>
+  </data>
+  <data name="PublicReport.FromBooks" xml:space="preserve">
+    <value>数据来自 {0} 的账簿。</value>
+  </data>
+  <data name="PublicReport.Print" xml:space="preserve">
+    <value>打印或另存为 PDF</value>
+  </data>
+  <data name="PublicReport.Csv" xml:space="preserve">
+    <value>下载 Excel 文件 (CSV)</value>
+  </data>
+  <data name="PublicReport.OpenInApp" xml:space="preserve">
+    <value>在 Rudhra Lekha 中打开</value>
+  </data>
+  <data name="PublicReport.SignInToOpen" xml:space="preserve">
+    <value>登录后在 Rudhra Lekha 中打开</value>
+  </data>
+  <data name="PublicReport.Expires" xml:space="preserve">
+    <value>此链接有效期至 {0}。</value>
+  </data>
+  <data name="PublicReport.Details" xml:space="preserve">
+    <value>详情</value>
+  </data>
+  <data name="Import.Title" xml:space="preserve">
+    <value>导入数据</value>
+  </data>
+  <data name="Import.Short" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Import.Intro" xml:space="preserve">
+    <value>从其他应用导入往来单位和记录。在您核对各行并点击导入之前，不会保存任何内容。</value>
+  </data>
+  <data name="Import.NoPermission" xml:space="preserve">
+    <value>您没有添加往来单位或记录的权限。</value>
+  </data>
+  <data name="Import.KindLabel" xml:space="preserve">
+    <value>要导入什么？</value>
+  </data>
+  <data name="Import.Kind.Parties" xml:space="preserve">
+    <value>往来单位及余额</value>
+  </data>
+  <data name="Import.Kind.Entries" xml:space="preserve">
+    <value>多个单位或类别的记录</value>
+  </data>
+  <data name="Import.Kind.Statement" xml:space="preserve">
+    <value>单个单位或账户的对账单</value>
+  </data>
+  <data name="Import.KindHelp.Parties" xml:space="preserve">
+    <value>客户或供应商列表。余额将作为该单位的期初余额。</value>
+  </data>
+  <data name="Import.KindHelp.Entries" xml:space="preserve">
+    <value>日记账或全部交易报表。仅导入实际发生的收付款：暂不支持赊销和赊购。</value>
+  </data>
+  <data name="Import.KindHelp.Statement" xml:space="preserve">
+    <value>往来明细账或银行对账单。选择文件后再指定归属。</value>
+  </data>
+  <data name="Import.ChooseFile" xml:space="preserve">
+    <value>选择文件</value>
+  </data>
+  <data name="Import.FileHint" xml:space="preserve">
+    <value>支持 CSV、Excel (.xlsx)、HTML 或 PDF，最大 5 MB。无法读取扫描版 PDF。</value>
+  </data>
+  <data name="Import.Reading" xml:space="preserve">
+    <value>正在读取文件</value>
+  </data>
+  <data name="Import.CouldNotRead" xml:space="preserve">
+    <value>无法读取该文件。</value>
+  </data>
+  <data name="Import.FileTooLarge" xml:space="preserve">
+    <value>文件超过 5 MB。</value>
+  </data>
+  <data name="Import.Truncated" xml:space="preserve">
+    <value>仅读取了前 {0} 行。请拆分文件以导入其余部分。</value>
+  </data>
+  <data name="Import.PdfCheck" xml:space="preserve">
+    <value>PDF 的列根据页面布局推断。导入前请仔细核对各行。</value>
+  </data>
+  <data name="Import.BalanceWarning" xml:space="preserve">
+    <value>期初余额已包含更早的记录。如果同时导入这些记录，余额会重复计算。</value>
+  </data>
+  <data name="Import.Sheet" xml:space="preserve">
+    <value>工作表或表格</value>
+  </data>
+  <data name="Import.HeaderRow" xml:space="preserve">
+    <value>标题行</value>
+  </data>
+  <data name="Import.NoHeader" xml:space="preserve">
+    <value>无标题行</value>
+  </data>
+  <data name="Import.RowNumber" xml:space="preserve">
+    <value>第 {0} 行：{1}</value>
+  </data>
+  <data name="Import.Calendar" xml:space="preserve">
+    <value>文件中的日期</value>
+  </data>
+  <data name="Import.Detect" xml:space="preserve">
+    <value>自动识别</value>
+  </data>
+  <data name="Import.DateOrder" xml:space="preserve">
+    <value>日月顺序</value>
+  </data>
+  <data name="Import.DayFirst" xml:space="preserve">
+    <value>日在前 (31/12)</value>
+  </data>
+  <data name="Import.MonthFirst" xml:space="preserve">
+    <value>月在前 (12/31)</value>
+  </data>
+  <data name="Import.StatementOf" xml:space="preserve">
+    <value>这是谁的对账单？</value>
+  </data>
+  <data name="Import.DefaultAccount" xml:space="preserve">
+    <value>行中未指定时的付款方式</value>
+  </data>
+  <data name="Import.DefaultExpense" xml:space="preserve">
+    <value>无匹配时的支出类别</value>
+  </data>
+  <data name="Import.DefaultIncome" xml:space="preserve">
+    <value>无匹配时的收入类别</value>
+  </data>
+  <data name="Import.DefaultType" xml:space="preserve">
+    <value>未注明类型的行按此处理</value>
+  </data>
+  <data name="Import.DefaultTypeAuto" xml:space="preserve">
+    <value>根据每行判断</value>
+  </data>
+  <data name="Import.DefaultPartyType" xml:space="preserve">
+    <value>文件未注明时的类型</value>
+  </data>
+  <data name="Import.NewPartyType" xml:space="preserve">
+    <value>新增单位的类型</value>
+  </data>
+  <data name="Import.AddMissing" xml:space="preserve">
+    <value>添加账簿中尚不存在的单位</value>
+  </data>
+  <data name="Import.Swap" xml:space="preserve">
+    <value>对调收入与支出</value>
+  </data>
+  <data name="Import.Columns" xml:space="preserve">
+    <value>列对应关系</value>
+  </data>
+  <data name="Import.ColumnsHelp" xml:space="preserve">
+    <value>请核对每一列的内容。</value>
+  </data>
+  <data name="Import.Column" xml:space="preserve">
+    <value>第 {0} 列</value>
+  </data>
+  <data name="Import.Field.Skip" xml:space="preserve">
+    <value>不导入</value>
+  </data>
+  <data name="Import.Field.PartyType" xml:space="preserve">
+    <value>客户或供应商</value>
+  </data>
+  <data name="Import.Field.Type" xml:space="preserve">
+    <value>记录类型</value>
+  </data>
+  <data name="Import.Field.ToAccount" xml:space="preserve">
+    <value>转入账户</value>
+  </data>
+  <data name="Import.TypeWords" xml:space="preserve">
+    <value>文件中的类型名称</value>
+  </data>
+  <data name="Import.Preview" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="Import.Show" xml:space="preserve">
+    <value>显示的行</value>
+  </data>
+  <data name="Import.ShowAll" xml:space="preserve">
+    <value>全部（{0}）</value>
+  </data>
+  <data name="Import.Status.Ready" xml:space="preserve">
+    <value>可导入：{0}</value>
+  </data>
+  <data name="Import.Status.Duplicate" xml:space="preserve">
+    <value>已存在：{0}</value>
+  </data>
+  <data name="Import.Status.Skipped" xml:space="preserve">
+    <value>已忽略：{0}</value>
+  </data>
+  <data name="Import.Status.Error" xml:space="preserve">
+    <value>有问题：{0}</value>
+  </data>
+  <data name="Import.NewParties" xml:space="preserve">
+    <value>将先新增的单位：{0}</value>
+  </data>
+  <data name="Import.What" xml:space="preserve">
+    <value>内容</value>
+  </data>
+  <data name="Import.SelectRow" xml:space="preserve">
+    <value>导入第 {0} 行</value>
+  </data>
+  <data name="Import.Ready" xml:space="preserve">
+    <value>可导入</value>
+  </data>
+  <data name="Import.Saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="Import.ShowMore" xml:space="preserve">
+    <value>显示更多（{0}）</value>
+  </data>
+  <data name="Import.Button" xml:space="preserve">
+    <value>导入 {0} 行</value>
+  </data>
+  <data name="Import.Another" xml:space="preserve">
+    <value>选择其他文件</value>
+  </data>
+  <data name="Import.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Import.Saving" xml:space="preserve">
+    <value>正在保存</value>
+  </data>
+  <data name="Import.SavingCount" xml:space="preserve">
+    <value>正在保存 {0}/{1}</value>
+  </data>
+  <data name="Import.Result" xml:space="preserve">
+    <value>已保存：{0}。失败：{1}。</value>
+  </data>
+  <data name="Import.Stopped" xml:space="preserve">
+    <value>导入未完成即停止。再次点击导入按钮可继续；已保存的行不会重复添加。</value>
+  </data>
+  <data name="Import.ConfirmTitle" xml:space="preserve">
+    <value>导入这些行？</value>
+  </data>
+  <data name="Import.ConfirmMessage" xml:space="preserve">
+    <value>将向 {2} 添加 {0} 行和 {1} 个新单位。导入的记录只能逐条修改或删除。</value>
+  </data>
+  <data name="Import.ConfirmParties" xml:space="preserve">
+    <value>将向 {1} 添加 {0} 个往来单位。</value>
+  </data>
+  <data name="Import.Row.NotData" xml:space="preserve">
+    <value>非数据行</value>
+  </data>
+  <data name="Import.Row.Opening" xml:space="preserve">
+    <value>期初余额：请在单位或账户上设置</value>
+  </data>
+  <data name="Import.Row.PartyExists" xml:space="preserve">
+    <value>同名单位已存在</value>
+  </data>
+  <data name="Import.Row.EntryExists" xml:space="preserve">
+    <value>似乎已录入</value>
+  </data>
+  <data name="Import.Row.Invalid" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Import.Row.BadAmount" xml:space="preserve">
+    <value>无法识别金额：{0}</value>
+  </data>
+  <data name="Import.Row.NoAmount" xml:space="preserve">
+    <value>缺少金额</value>
+  </data>
+  <data name="Import.Row.BothDirections" xml:space="preserve">
+    <value>收入和支出同时填写</value>
+  </data>
+  <data name="Import.Row.NoDate" xml:space="preserve">
+    <value>缺少日期</value>
+  </data>
+  <data name="Import.Row.BadDate" xml:space="preserve">
+    <value>无法识别日期：{0}</value>
+  </data>
+  <data name="Import.Row.FutureDate" xml:space="preserve">
+    <value>日期晚于今天</value>
+  </data>
+  <data name="Import.Row.NoType" xml:space="preserve">
+    <value>请为未注明类型的行选择类型</value>
+  </data>
+  <data name="Import.Row.UnknownType" xml:space="preserve">
+    <value>未知类型：{0}</value>
+  </data>
+  <data name="Import.Row.Unsupported" xml:space="preserve">
+    <value>暂不支持导入：{0}</value>
+  </data>
+  <data name="Import.Row.LeftOut" xml:space="preserve">
+    <value>已按选择忽略：{0}</value>
+  </data>
+  <data name="Import.Row.NoParty" xml:space="preserve">
+    <value>缺少单位名称</value>
+  </data>
+  <data name="Import.Row.NoPartyNamed" xml:space="preserve">
+    <value>没有名为 {0} 的单位</value>
+  </data>
+  <data name="Import.Row.NewParty" xml:space="preserve">
+    <value>将新增单位 {0}</value>
+  </data>
+  <data name="Import.Row.NoAccountNamed" xml:space="preserve">
+    <value>没有名为 {0} 的账户。请先在财务中添加。</value>
+  </data>
+  <data name="Import.Row.ChooseAccount" xml:space="preserve">
+    <value>请选择付款方式</value>
+  </data>
+  <data name="Import.Row.ChooseCategory" xml:space="preserve">
+    <value>请选择默认类别</value>
+  </data>
+  <data name="Import.Row.ChooseStatement" xml:space="preserve">
+    <value>请指定对账单归属</value>
+  </data>
+  <data name="Import.Row.NoDirection" xml:space="preserve">
+    <value>无法判断是收款还是付款</value>
+  </data>
+  <data name="Import.Row.DirectionClash" xml:space="preserve">
+    <value>类型与金额列不一致</value>
+  </data>
+  <data name="Import.Row.StatementTransfer" xml:space="preserve">
+    <value>转账：请通过记录导入或手动添加</value>
+  </data>
+  <data name="Import.Row.SameAccount" xml:space="preserve">
+    <value>转出与转入为同一账户</value>
+  </data>
+  <data name="Import.Row.RemarksShortened" xml:space="preserve">
+    <value>备注将被截短</value>
+  </data>
+  <data name="Attachments.ScanDocument" xml:space="preserve">
+    <value>扫描文档</value>
+  </data>
+  <data name="Attachments.CaptureFailed" xml:space="preserve">
+    <value>无法拍照。请检查相机是否空闲，并且已允许 Rudhra Lekha 使用。</value>
+  </data>
+  <data name="Attachments.ScanFailed" xml:space="preserve">
+    <value>无法扫描文档。请检查扫描仪是否已开启并连接。</value>
+  </data>
+  <data name="Security.Title" xml:space="preserve">
+    <value>登录与安全</value>
+  </data>
+  <data name="Security.AuthenticatorCode" xml:space="preserve">
+    <value>身份验证器代码</value>
+  </data>
+  <data name="Security.CodeRequired" xml:space="preserve">
+    <value>请输入有效的六位代码，或使用恢复代码。</value>
+  </data>
+  <data name="Security.CodesLeft" xml:space="preserve">
+    <value>剩余恢复代码：{0}</value>
+  </data>
+  <data name="Security.DeviceCancelled" xml:space="preserve">
+    <value>手机验证已取消或未成功。请重试或使用账户密码。</value>
+  </data>
+  <data name="Security.DeviceHelp" xml:space="preserve">
+    <value>通过手机指纹、PIN、图案或密码验证后，自动打开已保存的账户。</value>
+  </data>
+  <data name="Security.DevicePrompt" xml:space="preserve">
+    <value>使用手机验证</value>
+  </data>
+  <data name="Security.DeviceStorageError" xml:space="preserve">
+    <value>无法保存此登录选项。请重试。</value>
+  </data>
+  <data name="Security.DeviceTitle" xml:space="preserve">
+    <value>手机解锁与自动登录</value>
+  </data>
+  <data name="Security.DeviceUnavailable" xml:space="preserve">
+    <value>请先在手机设置中启用屏幕锁定，然后重试。</value>
+  </data>
+  <data name="Security.Disable" xml:space="preserve">
+    <value>关闭双重身份验证</value>
+  </data>
+  <data name="Security.DisableConfirm" xml:space="preserve">
+    <value>要关闭此账户的额外登录验证码吗？</value>
+  </data>
+  <data name="Security.DisableDevice" xml:space="preserve">
+    <value>关闭手机解锁</value>
+  </data>
+  <data name="Security.Enabled" xml:space="preserve">
+    <value>双重身份验证已开启。</value>
+  </data>
+  <data name="Security.EnableDevice" xml:space="preserve">
+    <value>使用手机解锁以自动登录</value>
+  </data>
+  <data name="Security.ManagementCode" xml:space="preserve">
+    <value>身份验证器代码或未使用的恢复代码</value>
+  </data>
+  <data name="Security.ManualKey" xml:space="preserve">
+    <value>或在身份验证器应用中输入此设置密钥：</value>
+  </data>
+  <data name="Security.NewCodes" xml:space="preserve">
+    <value>生成新的恢复代码</value>
+  </data>
+  <data name="Security.NewCodesConfirm" xml:space="preserve">
+    <value>新的恢复代码将替换所有旧代码。是否继续？</value>
+  </data>
+  <data name="Security.QrAlt" xml:space="preserve">
+    <value>身份验证器设置二维码</value>
+  </data>
+  <data name="Security.RecoveryCode" xml:space="preserve">
+    <value>恢复代码</value>
+  </data>
+  <data name="Security.SaveCodes" xml:space="preserve">
+    <value>离开此页面前，请妥善保存恢复代码。每个代码只能使用一次，之后不会再次显示。</value>
+  </data>
+  <data name="Security.SavedCodes" xml:space="preserve">
+    <value>我已保存这些代码</value>
+  </data>
+  <data name="Security.ScanHelp" xml:space="preserve">
+    <value>使用身份验证器应用扫描此二维码，然后输入当前六位代码以完成设置。</value>
+  </data>
+  <data name="Security.SetUp" xml:space="preserve">
+    <value>设置身份验证器应用</value>
+  </data>
+  <data name="Security.TwoFactorHelp" xml:space="preserve">
+    <value>使用 Google Authenticator、Microsoft Authenticator、Authy 或其他 TOTP 应用。新的登录将需要密码和验证码。</value>
+  </data>
+  <data name="Security.TwoFactorTitle" xml:space="preserve">
+    <value>身份验证器应用验证</value>
+  </data>
+  <data name="Security.Unlock" xml:space="preserve">
+    <value>使用手机解锁</value>
+  </data>
+  <data name="Security.UseAuthenticator" xml:space="preserve">
+    <value>使用身份验证器代码</value>
+  </data>
+  <data name="Security.UsePassword" xml:space="preserve">
+    <value>改用账户密码</value>
+  </data>
+  <data name="Security.UseRecovery" xml:space="preserve">
+    <value>使用恢复代码</value>
+  </data>
+  <data name="Security.Verify" xml:space="preserve">
+    <value>验证并继续</value>
+  </data>
+  <data name="Security.VerifyHelp" xml:space="preserve">
+    <value>输入身份验证器应用中的当前代码，或使用一个未使用的恢复代码。</value>
+  </data>
+  <data name="Security.VerifyTitle" xml:space="preserve">
+    <value>验证登录</value>
+  </data>
+  <data name="Transactions.Duplicate.Title" xml:space="preserve">
+    <value>可能重复的记录</value>
+  </data>
+  <data name="Transactions.Duplicate.Message" xml:space="preserve">
+    <value>已有相同往来对象、日期和金额的已入账记录。请查看匹配记录，如果这是另一笔交易，可以继续保存。</value>
+  </data>
+  <data name="Transactions.Duplicate.Back" xml:space="preserve">
+    <value>返回录入</value>
+  </data>
+  <data name="Transactions.Duplicate.Review" xml:space="preserve">
+    <value>查看匹配记录</value>
+  </data>
+  <data name="Transactions.Duplicate.Hide" xml:space="preserve">
+    <value>隐藏匹配记录</value>
+  </data>
+  <data name="Transactions.Duplicate.Continue" xml:space="preserve">
+    <value>继续保存</value>
+  </data>
+  <data name="Shell.Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Reports.NoPermission" xml:space="preserve">
+    <value>您没有查看此内容的权限。</value>
+  </data>
+  <data name="Reports.Print" xml:space="preserve">
+    <value>打印 / PDF</value>
+  </data>
+  <data name="Reports.Csv" xml:space="preserve">
+    <value>Excel (CSV)</value>
+  </data>
+  <data name="Reports.Period" xml:space="preserve">
+    <value>期间</value>
+  </data>
+  <data name="Reports.Period.Today" xml:space="preserve">
+    <value>今天</value>
+  </data>
+  <data name="Reports.Period.ThisMonth" xml:space="preserve">
+    <value>本月</value>
+  </data>
+  <data name="Reports.Period.LastMonth" xml:space="preserve">
+    <value>上月</value>
+  </data>
+  <data name="Reports.Period.ThisFiscalYear" xml:space="preserve">
+    <value>本财年</value>
+  </data>
+  <data name="Reports.Period.AllTime" xml:space="preserve">
+    <value>全部时间</value>
+  </data>
+  <data name="Reports.Period.Custom" xml:space="preserve">
+    <value>自定义日期</value>
+  </data>
+  <data name="Reports.From" xml:space="preserve">
+    <value>开始日期</value>
+  </data>
+  <data name="Reports.To" xml:space="preserve">
+    <value>结束日期</value>
+  </data>
+  <data name="Reports.Empty" xml:space="preserve">
+    <value>此期间没有记录。</value>
+  </data>
+  <data name="Reports.Closing" xml:space="preserve">
+    <value>期末余额</value>
+  </data>
+  <data name="Reports.Amount" xml:space="preserve">
+    <value>金额</value>
+  </data>
+  <data name="Reports.FromAccount" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="Reports.ToAccount" xml:space="preserve">
+    <value>去向</value>
+  </data>
+  <data name="Reports.Adjustment" xml:space="preserve">
+    <value>调整</value>
+  </data>
+  <data name="Reports.AllCash" xml:space="preserve">
+    <value>全部现金账户</value>
+  </data>
+  <data name="Reports.ChooseParty" xml:space="preserve">
+    <value>请选择往来单位以查看对账单。</value>
+  </data>
+  <data name="Reports.NoParties" xml:space="preserve">
+    <value>没有可显示的往来单位。</value>
+  </data>
+  <data name="Reports.NoAccounts" xml:space="preserve">
+    <value>还没有此类账户。</value>
+  </data>
+  <data name="Reports.AllPartyTypes" xml:space="preserve">
+    <value>全部往来单位</value>
+  </data>
+  <data name="Reports.AllBalances" xml:space="preserve">
+    <value>全部余额</value>
+  </data>
+  <data name="Reports.AllCategories" xml:space="preserve">
+    <value>全部类别</value>
+  </data>
+  <data name="Reports.Group.Transactions" xml:space="preserve">
+    <value>记录</value>
+  </data>
+  <data name="Reports.Group.Parties" xml:space="preserve">
+    <value>往来单位</value>
+  </data>
+  <data name="Reports.Group.IncomeExpense" xml:space="preserve">
+    <value>收支</value>
+  </data>
+  <data name="Reports.Group.Business" xml:space="preserve">
+    <value>现金与银行</value>
+  </data>
+  <data name="Reports.DayBook" xml:space="preserve">
+    <value>日记账</value>
+  </data>
+  <data name="Reports.DayBook.Help" xml:space="preserve">
+    <value>某一天的全部记录</value>
+  </data>
+  <data name="Reports.AllEntries" xml:space="preserve">
+    <value>全部记录</value>
+  </data>
+  <data name="Reports.AllEntries.Help" xml:space="preserve">
+    <value>按类型查看某期间的记录</value>
+  </data>
+  <data name="Reports.PartyStatement" xml:space="preserve">
+    <value>往来对账单</value>
+  </data>
+  <data name="Reports.PartyStatement.Help" xml:space="preserve">
+    <value>单个往来单位的记录和余额</value>
+  </data>
+  <data name="Reports.AllParties" xml:space="preserve">
+    <value>往来汇总</value>
+  </data>
+  <data name="Reports.AllParties.Help" xml:space="preserve">
+    <value>每个往来单位的应收应付</value>
+  </data>
+  <data name="Reports.IncomeExpense" xml:space="preserve">
+    <value>收支汇总</value>
+  </data>
+  <data name="Reports.IncomeExpense.Help" xml:space="preserve">
+    <value>按类别汇总</value>
+  </data>
+  <data name="Reports.Cash" xml:space="preserve">
+    <value>库存现金</value>
+  </data>
+  <data name="Reports.Cash.Help" xml:space="preserve">
+    <value>现金和备用金明细</value>
+  </data>
+  <data name="Reports.Bank" xml:space="preserve">
+    <value>银行明细</value>
+  </data>
+  <data name="Reports.Bank.Help" xml:space="preserve">
+    <value>银行、钱包和支票账户</value>
+  </data>
+  <data name="Categories.Add" xml:space="preserve">
+    <value>添加类别</value>
+  </data>
+  <data name="Categories.Added" xml:space="preserve">
+    <value>已添加 {0}。</value>
+  </data>
+  <data name="Categories.Name" xml:space="preserve">
+    <value>类别名称</value>
+  </data>
+  <data name="Categories.ByCategory" xml:space="preserve">
+    <value>按类别</value>
+  </data>
+  <data name="Categories.NewExpense" xml:space="preserve">
+    <value>添加支出</value>
+  </data>
+  <data name="Categories.NewIncome" xml:space="preserve">
+    <value>添加收入</value>
+  </data>
+  <data name="Adjust.PartyButton" xml:space="preserve">
+    <value>调整余额</value>
+  </data>
+  <data name="Adjust.AccountButton" xml:space="preserve">
+    <value>增加 / 减少资金</value>
+  </data>
+  <data name="Adjust.AddBalance" xml:space="preserve">
+    <value>增加余额（对方欠款增加）</value>
+  </data>
+  <data name="Adjust.ReduceBalance" xml:space="preserve">
+    <value>减少余额（对方欠款减少）</value>
+  </data>
+  <data name="Adjust.AddMoney" xml:space="preserve">
+    <value>增加资金</value>
+  </data>
+  <data name="Adjust.ReduceMoney" xml:space="preserve">
+    <value>减少资金</value>
+  </data>
+  <data name="Adjust.NewBalance" xml:space="preserve">
+    <value>保存后余额：{0}</value>
+  </data>
+  <data name="Adjust.Saved" xml:space="preserve">
+    <value>余额已调整。</value>
+  </data>
+  <data name="Sync.NotUploaded" xml:space="preserve">
+    <value>{0} 项未上传</value>
+  </data>
+  <data name="Sync.ProblemsTitle" xml:space="preserve">
+    <value>未上传的更改</value>
+  </data>
+  <data name="Sync.Discard" xml:space="preserve">
+    <value>放弃</value>
+  </data>
+  <data name="Offline.ContinueLocal" xml:space="preserve">
+    <value>离线继续使用（免费本地模式）</value>
+  </data>
+  <data name="Offline.ContinueLocalHint" xml:space="preserve">
+    <value>无需联网即可在此设备上使用，随时可升级到在线云同步。</value>
+  </data>
+  <data name="Download.AndroidApk" xml:space="preserve">
+    <value>下载 Android 应用</value>
+  </data>
+  <data name="Offline.SetupTitle" xml:space="preserve">
+    <value>开始离线记账</value>
+  </data>
+  <data name="Offline.DefaultBusinessPlaceholder" xml:space="preserve">
+    <value>我的店铺</value>
+  </data>
+  <data name="Offline.StartNow" xml:space="preserve">
+    <value>开始离线使用</value>
+  </data>
+  <data name="Offline.LocalAccountTitle" xml:space="preserve">
+    <value>离线本地模式（仅限本设备）</value>
+  </data>
+  <data name="Offline.LeaveLocal" xml:space="preserve">
+    <value>退出离线模式</value>
+  </data>
+  <data name="Offline.LeaveLocalHelp" xml:space="preserve">
+    <value>返回登录界面。您的离线账簿仍会安全保存在本设备上。</value>
+  </data>
+  <data name="Shell.LocalModeBanner" xml:space="preserve">
+    <value>离线本地模式 — 账簿仅保存在本设备。升级即可享受云备份与多设备同步。</value>
+  </data>
+  <data name="Sync.LocalOnlyChip" xml:space="preserve">
+    <value>仅本地 · 升级</value>
+  </data>
+  <data name="Sync.PageTitle" xml:space="preserve">
+    <value>云同步</value>
+  </data>
+  <data name="Sync.LocalOnlyHeading" xml:space="preserve">
+    <value>您当前处于离线本地模式</value>
+  </data>
+  <data name="Sync.LocalOnlyBody" xml:space="preserve">
+    <value>您的数据保存在本设备上。随时升级到在线云模式即可自动备份、多设备同步并邀请员工。</value>
+  </data>
+  <data name="Sync.StatusOnline" xml:space="preserve">
+    <value>已连接云端</value>
+  </data>
+  <data name="Sync.StatusOffline" xml:space="preserve">
+    <value>离线工作中</value>
+  </data>
+  <data name="Sync.PendingSummary" xml:space="preserve">
+    <value>有 {0} 项更改等待同步</value>
+  </data>
+  <data name="Sync.LastSynced" xml:space="preserve">
+    <value>上次同步：{0}</value>
+  </data>
+  <data name="Sync.SyncNow" xml:space="preserve">
+    <value>立即同步</value>
+  </data>
+  <data name="Sync.NoProblems" xml:space="preserve">
+    <value>所有更改均正常，没有同步冲突。</value>
+  </data>
+  <data name="Upgrade.PageTitle" xml:space="preserve">
+    <value>升级到在线模式</value>
+  </data>
+  <data name="Upgrade.Title" xml:space="preserve">
+    <value>升级到在线云模式</value>
+  </data>
+  <data name="Upgrade.Subtitle" xml:space="preserve">
+    <value>保留您现有的全部离线记录、往来单位、账户和凭证，并解锁自动云同步、网页端访问和团队权限。</value>
+  </data>
+  <data name="Upgrade.Button" xml:space="preserve">
+    <value>升级到在线版</value>
+  </data>
+  <data name="Upgrade.AppOnly" xml:space="preserve">
+    <value>您已经在使用在线网页版。</value>
+  </data>
+  <data name="Upgrade.AlreadyOnline" xml:space="preserve">
+    <value>您的账户已连接到在线云模式，支持离线与在线自动同步。</value>
+  </data>
+  <data name="Upgrade.SuccessTitle" xml:space="preserve">
+    <value>欢迎使用在线云模式！</value>
+  </data>
+  <data name="Upgrade.SuccessSummary" xml:space="preserve">
+    <value>已安全将 {0} 个账套、{1} 条记录和 {2} 个附件迁移至云端。您仍可随时离线记账，联网后自动同步。</value>
+  </data>
+  <data name="Upgrade.GoToBooks" xml:space="preserve">
+    <value>打开我的账簿</value>
+  </data>
+  <data name="Upgrade.DeviceDataTitle" xml:space="preserve">
+    <value>本设备待迁移数据</value>
+  </data>
+  <data name="Upgrade.CountCompanies" xml:space="preserve">
+    <value>{0} 个账套</value>
+  </data>
+  <data name="Upgrade.CountParties" xml:space="preserve">
+    <value>{0} 个往来单位</value>
+  </data>
+  <data name="Upgrade.CountAccounts" xml:space="preserve">
+    <value>{0} 个资金账户</value>
+  </data>
+  <data name="Upgrade.CountEntries" xml:space="preserve">
+    <value>{0} 条记录</value>
+  </data>
+  <data name="Upgrade.CountAttachments" xml:space="preserve">
+    <value>{0} 个附件</value>
+  </data>
+  <data name="Upgrade.PlanLocalTitle" xml:space="preserve">
+    <value>离线本地模式（当前）</value>
+  </data>
+  <data name="Upgrade.PlanLocal1" xml:space="preserve">
+    <value>本设备 100% 离线可用</value>
+  </data>
+  <data name="Upgrade.PlanLocal2" xml:space="preserve">
+    <value>支持手动导出本地 JSON 备份</value>
+  </data>
+  <data name="Upgrade.PlanLocal3" xml:space="preserve">
+    <value>手机丢失时无自动云端备份</value>
+  </data>
+  <data name="Upgrade.PlanLocal4" xml:space="preserve">
+    <value>仅限单设备，不支持员工权限</value>
+  </data>
+  <data name="Upgrade.PlanCloudTitle" xml:space="preserve">
+    <value>在线云模式</value>
+  </data>
+  <data name="Upgrade.PlanCloud1" xml:space="preserve">
+    <value>支持离线记账，联网自动双向同步</value>
+  </data>
+  <data name="Upgrade.PlanCloud2" xml:space="preserve">
+    <value>实时云端备份，手机/电脑/网页多端同步</value>
+  </data>
+  <data name="Upgrade.PlanCloud3" xml:space="preserve">
+    <value>支持邀请会计、经理和录入员并配置细粒度权限</value>
+  </data>
+  <data name="Upgrade.PlanCloud4" xml:space="preserve">
+    <value>支持通过 WhatsApp 和邮件分享实时对账单链接</value>
+  </data>
+  <data name="Upgrade.NeedInternet" xml:space="preserve">
+    <value>请先连接互联网，再将您的离线账簿升级到在线云模式。</value>
+  </data>
+  <data name="Upgrade.TabNewAccount" xml:space="preserve">
+    <value>创建在线账户</value>
+  </data>
+  <data name="Upgrade.TabExistingAccount" xml:space="preserve">
+    <value>登录已有账户</value>
+  </data>
+  <data name="Upgrade.SubmitNew" xml:space="preserve">
+    <value>创建账户并上传离线数据</value>
+  </data>
+  <data name="Upgrade.SubmitExisting" xml:space="preserve">
+    <value>登录并上传离线数据</value>
+  </data>
+  <data name="Upgrade.Starting" xml:space="preserve">
+    <value>正在准备升级…</value>
+  </data>
+  <data name="Upgrade.Failed" xml:space="preserve">
+    <value>未能完成升级，您的离线数据仍安全保存在本设备上。</value>
+  </data>
+  <data name="Upgrade.SettingsCardTitle" xml:space="preserve">
+    <value>升级到在线云模式</value>
+  </data>
+  <data name="Upgrade.SettingsCardBody" xml:space="preserve">
+    <value>将离线账簿备份至云端，跨手机与电脑同步，并邀请员工协作。</value>
+  </data>
+  <data name="Upgrade.StaffRequiresOnlineTitle" xml:space="preserve">
+    <value>员工与权限管理需要在线云模式</value>
+  </data>
+  <data name="Upgrade.StaffRequiresOnlineBody" xml:space="preserve">
+    <value>将您的离线账簿升级为在线云账户后，即可邀请会计、经理和录入员并设置权限。</value>
+  </data>
+  <data name="Settings.DarkMode" xml:space="preserve">
+    <value>深色模式</value>
+  </data>
+  <data name="Backup.Title" xml:space="preserve">
+    <value>本地备份与恢复</value>
+  </data>
+  <data name="Backup.Help" xml:space="preserve">
+    <value>将此账套导出为便携 JSON 备份文件以妥善保存。</value>
+  </data>
+  <data name="Backup.Export" xml:space="preserve">
+    <value>导出备份 (.json)</value>
+  </data>
+  <data name="Backup.Restore" xml:space="preserve">
+    <value>从备份恢复</value>
+  </data>
+  <data name="Backup.Exported" xml:space="preserve">
+    <value>备份文件已保存。</value>
+  </data>
+  <data name="Backup.Restored" xml:space="preserve">
+    <value>已在本设备恢复“{0}”。</value>
+  </data>
+  <data name="Backup.Failed" xml:space="preserve">
+    <value>无法处理备份文件。</value>
+  </data>
+  <data name="Billing.Title" xml:space="preserve">
+    <value>套餐与账单</value>
+  </data>
+  <data name="Billing.Subtitle" xml:space="preserve">
+    <value>管理您的在线云订阅，支持通过 eSewa、Khalti 或银行卡 (Stripe) 支付。</value>
+  </data>
+  <data name="Billing.LocalModeHeading" xml:space="preserve">
+    <value>离线本地模式永久免费</value>
+  </data>
+  <data name="Billing.LocalModeBody" xml:space="preserve">
+    <value>先升级到在线云模式即可开启 14 天免费试用，解锁云备份、网页版和员工账户。</value>
+  </data>
+  <data name="Billing.ActiveUntil" xml:space="preserve">
+    <value>剩余 {0} 天 · 有效期至 {1}</value>
+  </data>
+  <data name="Billing.ExpiredMessage" xml:space="preserve">
+    <value>您的在线云套餐已到期，请在下方续费以继续使用云同步和团队功能。</value>
+  </data>
+  <data name="Billing.MaxCompanies" xml:space="preserve">
+    <value>最多 {0} 个账套</value>
+  </data>
+  <data name="Billing.MaxStaff" xml:space="preserve">
+    <value>每个账套最多 {0} 名成员</value>
+  </data>
+  <data name="Billing.OwnerOnly" xml:space="preserve">
+    <value>仅限所有者账户</value>
+  </data>
+  <data name="Billing.ChooseCycle" xml:space="preserve">
+    <value>计费周期</value>
+  </data>
+  <data name="Billing.YearlySave" xml:space="preserve">
+    <value>按年付费（省约 30%）</value>
+  </data>
+  <data name="Billing.Monthly" xml:space="preserve">
+    <value>按月付费</value>
+  </data>
+  <data name="Billing.ChooseProvider" xml:space="preserve">
+    <value>支付方式</value>
+  </data>
+  <data name="Billing.SandboxTest" xml:space="preserve">
+    <value>沙盒测试激活</value>
+  </data>
+  <data name="Billing.PerYear" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="Billing.PerMonth" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="Billing.SubscribeNow" xml:space="preserve">
+    <value>立即订阅 / 续费</value>
+  </data>
+  <data name="Billing.NoProviderConfigured" xml:space="preserve">
+    <value>此服务器尚未配置在线支付网关。请在服务器配置中启用 eSewa、Khalti 或 Stripe。</value>
+  </data>
+  <data name="Billing.HistoryTitle" xml:space="preserve">
+    <value>付款记录</value>
+  </data>
+  <data name="Billing.ColumnPlan" xml:space="preserve">
+    <value>套餐</value>
+  </data>
+  <data name="Billing.ColumnProvider" xml:space="preserve">
+    <value>支付渠道</value>
+  </data>
+  <data name="Billing.LoadFailed" xml:space="preserve">
+    <value>无法加载订阅状态。</value>
+  </data>
+  <data name="Billing.CheckoutFailed" xml:space="preserve">
+    <value>无法启动支付结算。</value>
+  </data>
+  <data name="Billing.PaymentCancelled" xml:space="preserve">
+    <value>支付已取消，未从您的账户扣款。</value>
+  </data>
+  <data name="Billing.Verifying" xml:space="preserve">
+    <value>正在验证您的付款…</value>
+  </data>
+  <data name="Billing.ActivatedSuccess" xml:space="preserve">
+    <value>订阅已激活！</value>
+  </data>
+  <data name="Billing.VerifyFailed" xml:space="preserve">
+    <value>无法验证付款。</value>
+  </data>
+  <data name="Billing.BackToBilling" xml:space="preserve">
+    <value>返回账单</value>
+  </data>
+  <data name="Billing.CheckPayment" xml:space="preserve">
+    <value>检查付款</value>
+  </data>
+  <data name="Billing.PaidByOwner" xml:space="preserve">
+    <value>{0} 的套餐属于其所有者。您在此购买的套餐仅适用于您自己拥有的企业。</value>
+  </data>
+  <data name="Billing.PayForOwn" xml:space="preserve">
+    <value>我要为自己的企业购买套餐</value>
+  </data>
+  <data name="Shell.ViewOnly" xml:space="preserve">
+    <value>受套餐限制，此商户目前仅可查看。您仍可查看和导出。在“账单”中续订或升级套餐即可解除。</value>
+  </data>
+  <data name="Shell.ViewOnlyFrom" xml:space="preserve">
+    <value>允许您在此修改数据的套餐已结束。您可以继续修改到 {0}，之后此商户仅可查看。</value>
+  </data>
+  <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
+    <value>您的套餐不含员工账号。您的员工可以继续修改到 {0}，之后只能查看。</value>
+  </data>
+  <data name="Billing.Plan.Trial" xml:space="preserve">
+    <value>14 天云端试用</value>
+  </data>
+  <data name="Billing.Plan.Pro" xml:space="preserve">
+    <value>专业云版</value>
+  </data>
+  <data name="Billing.Plan.Business" xml:space="preserve">
+    <value>商业团队版</value>
+  </data>
+  <data name="Billing.Plan.ProMonthly" xml:space="preserve">
+    <value>专业云版（按月）</value>
+  </data>
+  <data name="Billing.Plan.ProYearly" xml:space="preserve">
+    <value>专业云版（按年）</value>
+  </data>
+  <data name="Billing.Plan.BusinessMonthly" xml:space="preserve">
+    <value>商业团队版（按月）</value>
+  </data>
+  <data name="Billing.Plan.BusinessYearly" xml:space="preserve">
+    <value>商业团队版（按年）</value>
+  </data>
+  <data name="Billing.Status.Trialing" xml:space="preserve">
+    <value>试用中</value>
+  </data>
+  <data name="Billing.Status.Active" xml:space="preserve">
+    <value>已激活</value>
+  </data>
+  <data name="Billing.Status.Expired" xml:space="preserve">
+    <value>已过期</value>
+  </data>
+  <data name="Billing.Status.Cancelled" xml:space="preserve">
+    <value>已取消</value>
+  </data>
+  <data name="Billing.PaymentStatus.Pending" xml:space="preserve">
+    <value>待确认</value>
+  </data>
+  <data name="Billing.PaymentStatus.Completed" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="Billing.PaymentStatus.Failed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="Billing.PaymentStatus.Refunded" xml:space="preserve">
+    <value>已退款</value>
+  </data>
+  <data name="Billing.Provider.ESewa" xml:space="preserve">
+    <value>eSewa (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Khalti" xml:space="preserve">
+    <value>Khalti (NPR)</value>
+  </data>
+  <data name="Billing.Provider.Stripe" xml:space="preserve">
+    <value>银行卡 / Stripe (USD)</value>
+  </data>
+  <data name="Billing.Provider.GooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="Billing.Provider.Manual" xml:space="preserve">
+    <value>沙盒测试</value>
+  </data>
+  <data name="Billing.Badge.CurrentPlan" xml:space="preserve">
+    <value>当前套餐</value>
+  </data>
+  <data name="Billing.Badge.Recommended" xml:space="preserve">
+    <value>推荐</value>
+  </data>
+  <data name="Billing.RenewCurrent" xml:space="preserve">
+    <value>续期当前套餐</value>
+  </data>
+  <data name="Billing.ColumnRef" xml:space="preserve">
+    <value>单号</value>
+  </data>
+  <data name="Home.WelcomeNepal" xml:space="preserve">
+    <value>欢迎使用 Rudhra Lekha</value>
+  </data>
+  <data name="Home.LiveBadge" xml:space="preserve">
+    <value>实时</value>
+  </data>
+  <data name="Sync.Entity.Adjustment" xml:space="preserve">
+    <value>余额调整</value>
+  </data>
+  <data name="Lock.Title" xml:space="preserve">
+    <value>设置密码</value>
+  </data>
+  <data name="Lock.SetupHelp" xml:space="preserve">
+    <value>为服务器设置创建密码。每次打开都需要输入。</value>
+  </data>
+  <data name="Lock.EnterHelp" xml:space="preserve">
+    <value>请输入设置密码以继续。</value>
+  </data>
+  <data name="Lock.ConfirmPassword" xml:space="preserve">
+    <value>确认密码</value>
+  </data>
+  <data name="Lock.CurrentPassword" xml:space="preserve">
+    <value>当前密码</value>
+  </data>
+  <data name="Lock.NewPassword" xml:space="preserve">
+    <value>新密码</value>
+  </data>
+  <data name="Lock.Create" xml:space="preserve">
+    <value>创建密码</value>
+  </data>
+  <data name="Lock.Unlock" xml:space="preserve">
+    <value>解锁</value>
+  </data>
+  <data name="Lock.LockNow" xml:space="preserve">
+    <value>立即锁定</value>
+  </data>
+  <data name="Lock.Change" xml:space="preserve">
+    <value>更改密码</value>
+  </data>
+  <data name="Lock.Saved" xml:space="preserve">
+    <value>设置密码已保存。</value>
+  </data>
+  <data name="Lock.TooShort" xml:space="preserve">
+    <value>请至少使用 {0} 个字符。</value>
+  </data>
+  <data name="Lock.Mismatch" xml:space="preserve">
+    <value>两次输入的密码不一致。</value>
+  </data>
+  <data name="Lock.Wrong" xml:space="preserve">
+    <value>密码错误。</value>
+  </data>
+  <data name="Lock.LockedOut" xml:space="preserve">
+    <value>错误次数过多。请在 {0} 秒后重试。</value>
+  </data>
+  <data name="Lock.Forgot" xml:space="preserve">
+    <value>忘记密码？退出登录会清除它，之后可以创建新密码。</value>
+  </data>
+  <data name="Lock.ForgotButton" xml:space="preserve">
+    <value>退出登录并重置</value>
+  </data>
+  <data name="Lock.ForgotMessage" xml:space="preserve">
+    <value>这将退出登录并清除设置密码。您的账簿仍保存在服务器或此设备上。</value>
+  </data>
+  <data name="Server.Title" xml:space="preserve">
+    <value>服务器连接</value>
+  </data>
+  <data name="Server.Default" xml:space="preserve">
+    <value>默认服务器</value>
+  </data>
+  <data name="Server.Active" xml:space="preserve">
+    <value>使用中</value>
+  </data>
+  <data name="Server.Check" xml:space="preserve">
+    <value>检查</value>
+  </data>
+  <data name="Server.CheckAll" xml:space="preserve">
+    <value>检查所有服务器</value>
+  </data>
+  <data name="Server.UseThis" xml:space="preserve">
+    <value>使用此服务器</value>
+  </data>
+  <data name="Server.Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Server.Add" xml:space="preserve">
+    <value>添加服务器</value>
+  </data>
+  <data name="Server.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Server.Address" xml:space="preserve">
+    <value>地址</value>
+  </data>
+  <data name="Server.AddressHelp" xml:space="preserve">
+    <value>例如 https://api.example.com/</value>
+  </data>
+  <data name="Server.SwitchWarning" xml:space="preserve">
+    <value>使用其他服务器会退出登录。请只使用您信任的服务器：它会收到您的登录信息。</value>
+  </data>
+  <data name="Server.SwitchTitle" xml:space="preserve">
+    <value>切换服务器？</value>
+  </data>
+  <data name="Server.SwitchMessage" xml:space="preserve">
+    <value>您将退出登录。之后应用将使用 {0}。</value>
+  </data>
+  <data name="Server.Switched" xml:space="preserve">
+    <value>现在使用 {0}。</value>
+  </data>
+  <data name="Server.ReadOnly" xml:space="preserve">
+    <value>此网页应用使用其配置中的服务器。请在已安装的应用中添加或切换服务器。</value>
+  </data>
+  <data name="Server.Running" xml:space="preserve">
+    <value>API 正在运行</value>
+  </data>
+  <data name="Server.NotRunning" xml:space="preserve">
+    <value>API 未运行</value>
+  </data>
+  <data name="Server.Issues" xml:space="preserve">
+    <value>API 在运行，但有问题</value>
+  </data>
+  <data name="Server.Issue.NeedsSignIn" xml:space="preserve">
+    <value>有响应（需要登录）</value>
+  </data>
+  <data name="Server.Issue.Timeout" xml:space="preserve">
+    <value>未及时响应</value>
+  </data>
+  <data name="Server.Issue.Unreachable" xml:space="preserve">
+    <value>无法连接</value>
+  </data>
+  <data name="Server.Issue.NotReady" xml:space="preserve">
+    <value>数据库未就绪</value>
+  </data>
+  <data name="Server.Issue.RouteMissing" xml:space="preserve">
+    <value>未找到（服务器版本不同？）</value>
+  </data>
+  <data name="Server.Issue.ServerError" xml:space="preserve">
+    <value>服务器错误</value>
+  </data>
+  <data name="Server.Issue.RateLimited" xml:space="preserve">
+    <value>请求过多</value>
+  </data>
+  <data name="Server.Issue.Unexpected" xml:space="preserve">
+    <value>意外的响应</value>
+  </data>
+  <data name="Server.Err.NameRequired" xml:space="preserve">
+    <value>请输入名称。</value>
+  </data>
+  <data name="Server.Err.InvalidAddress" xml:space="preserve">
+    <value>请输入以 https:// 开头的完整地址。</value>
+  </data>
+  <data name="Server.Err.NeedsHttps" xml:space="preserve">
+    <value>除非服务器位于本机或本地网络，否则请使用 https://。</value>
+  </data>
+  <data name="Server.Err.Duplicate" xml:space="preserve">
+    <value>此地址已在列表中。</value>
+  </data>
+  <data name="Server.Err.TooMany" xml:space="preserve">
+    <value>添加新服务器前，请先移除一个。</value>
+  </data>
+  <data name="Server.Err.Unknown" xml:space="preserve">
+    <value>无法更改服务器列表。</value>
+  </data>
+  <data name="Web.Loading" xml:space="preserve">
+    <value>正在打开 Rudhra Lekha…</value>
+  </data>
+  <data name="Web.NeedsScript" xml:space="preserve">
+    <value>请启用 JavaScript 以登录或在浏览器中使用。</value>
+  </data>
+  <data name="Web.SiteLinks" xml:space="preserve">
+    <value>网站链接</value>
+  </data>
+  <data name="Web.Home" xml:space="preserve">
+    <value>首页</value>
+  </data>
+  <data name="Web.Privacy" xml:space="preserve">
+    <value>隐私</value>
+  </data>
+  <data name="Web.Terms" xml:space="preserve">
+    <value>条款</value>
+  </data>
+  <data name="Web.Contact" xml:space="preserve">
+    <value>联系我们</value>
+  </data>
+  <data name="Auth.EmailInvalid" xml:space="preserve">
+    <value>请输入有效的电子邮件地址。</value>
+  </data>
+  <data name="Auth.PasswordRequired" xml:space="preserve">
+    <value>请输入密码。</value>
+  </data>
+  <data name="Auth.ShowPassword" xml:space="preserve">
+    <value>显示密码</value>
+  </data>
+  <data name="Auth.HidePassword" xml:space="preserve">
+    <value>隐藏密码</value>
+  </data>
+  <data name="Auth.ForgotPassword" xml:space="preserve">
+    <value>忘记密码？</value>
+  </data>
+  <data name="Auth.SignUp.ConfirmRequired" xml:space="preserve">
+    <value>请再次输入密码。</value>
+  </data>
+  <data name="Auth.SignUp.RuleLength" xml:space="preserve">
+    <value>8 个字符</value>
+  </data>
+  <data name="Auth.SignUp.RuleDigit" xml:space="preserve">
+    <value>一个数字</value>
+  </data>
+  <data name="Auth.SignUp.RuleLowercase" xml:space="preserve">
+    <value>一个小写字母</value>
+  </data>
+  <data name="Calendar.BsSuffix" xml:space="preserve">
+    <value>BS</value>
+  </data>
+  <data name="Calendar.AdSuffix" xml:space="preserve">
+    <value>公元</value>
+  </data>
+</root>

@@ -1,50 +1,55 @@
 <#
 .SYNOPSIS
-    Builds release artifacts for Lekha Books (API, Web, Windows app, and Android APK/AAB)
-    pointing to the production API. -ApiBaseUrl replaces the address for the apps; the published web app
-    reads Api:BaseUrl from its appsettings.Production.json (or the Api__BaseUrl environment variable).
+    Builds the offline-first Rudhra Lekha Android APK. Use -IncludeWindows for the Windows app
+    or -IncludeServer to publish the API and Web projects with the signed APK download.
 
 .EXAMPLE
     ./scripts/publish-release.ps1 -Version "1.0.0" -BuildNumber 1
 #>
 param(
-    [string]$ApiBaseUrl = "https://api.lekhabooknepal.com/",
-
     [string]$Version = "1.0.0",
     [int]$BuildNumber = 1,
     [switch]$SkipAndroid,
-    [switch]$SkipWindows
+    [switch]$IncludeWindows,
+    [switch]$IncludeServer
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $ApiBaseUrl.EndsWith('/')) { $ApiBaseUrl += '/' }
 
 $outDir = Join-Path $PSScriptRoot "..\artifacts\release-$Version"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-Write-Host "Publishing LekhaBook.Api -> $outDir\api" -ForegroundColor Cyan
-dotnet publish src/LekhaBook.Api/LekhaBook.Api.csproj -c Release -o "$outDir\api"
+$webPublishProperties = @()
+if (-not $SkipAndroid) {
+    Write-Host "Publishing the Android APK" -ForegroundColor Cyan
+    dotnet publish src/RudhraLekha.App/RudhraLekha.App.csproj -f net10.0-android -c Release `
+        -p:ApplicationDisplayVersion="$Version" `
+        -p:ApplicationVersion="$BuildNumber" `
+        -o "$outDir\android"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "Publishing LekhaBook.Web -> $outDir\web" -ForegroundColor Cyan
-dotnet publish src/LekhaBook.Web/LekhaBook.Web.csproj -c Release -o "$outDir\web"
+    $signedApk = (Resolve-Path -LiteralPath "$outDir\android\RudhraLekha-Signed.apk").Path
+    $webPublishProperties += "-p:RudhraLekhaSignedApk=$signedApk"
+    $webPublishProperties += "-p:RudhraLekhaSignedApkVersion=$Version"
+}
 
-if (-not $SkipWindows) {
-    Write-Host "Building LekhaBook.App (Windows) -> $ApiBaseUrl" -ForegroundColor Cyan
-    dotnet publish src/LekhaBook.App/LekhaBook.App.csproj -f net10.0-windows10.0.19041.0 -c Release `
-        -p:ApiBaseUrl="$ApiBaseUrl" `
+if ($IncludeServer) {
+    Write-Host "Publishing RudhraLekha.Api -> $outDir\api" -ForegroundColor Cyan
+    dotnet publish src/RudhraLekha.Api/RudhraLekha.Api.csproj -c Release -o "$outDir\api"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    Write-Host "Publishing RudhraLekha.Web -> $outDir\web" -ForegroundColor Cyan
+    dotnet publish src/RudhraLekha.Web/RudhraLekha.Web.csproj -c Release -o "$outDir\web" @webPublishProperties
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+if ($IncludeWindows) {
+    Write-Host "Publishing the Windows app" -ForegroundColor Cyan
+    dotnet publish src/RudhraLekha.App/RudhraLekha.App.csproj -f net10.0-windows10.0.19041.0 -c Release `
         -p:ApplicationDisplayVersion="$Version" `
         -p:ApplicationVersion="$BuildNumber" `
         -o "$outDir\windows"
-}
-
-if (-not $SkipAndroid) {
-    Write-Host "Building LekhaBook.App (Android AAB) -> $ApiBaseUrl" -ForegroundColor Cyan
-    dotnet publish src/LekhaBook.App/LekhaBook.App.csproj -f net10.0-android -c Release `
-        -p:ApiBaseUrl="$ApiBaseUrl" `
-        -p:ApplicationDisplayVersion="$Version" `
-        -p:ApplicationVersion="$BuildNumber" `
-        -p:AndroidPackageFormat=aab `
-        -o "$outDir\android"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 Write-Host "`nRelease build finished! Artifacts are in: $outDir" -ForegroundColor Green

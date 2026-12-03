@@ -1,0 +1,136 @@
+@page "/signup"
+@using System.ComponentModel.DataAnnotations
+@layout AuthLayout
+@implements IDisposable
+@inject ISessionService Session
+@inject NavigationManager Navigation
+@inject IDeviceUnlock DeviceUnlock
+@inject ISnackbar Snackbar
+
+<PageTitle>@Loc["Auth.SignUp.PageTitle"]</PageTitle>
+
+<MudText Typo="Typo.h5" HtmlTag="h1" Class="mb-1" tabindex="-1">@Loc["Auth.SignUp.Title"]</MudText>
+<MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">@Loc["Auth.SignUp.Subtitle"]</MudText>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@_error</MudAlert>
+}
+
+<form novalidate method="post" @onsubmit="RegisterAsync" @onsubmit:preventDefault="true">
+  <fieldset class="auth-fields" disabled="@(!RendererInfo.IsInteractive)">
+    <MudStack Spacing="3">
+        <div>
+            <MudTextField @bind-Value="_name" Label="@Loc["Auth.SignUp.Name"]" Variant="Variant.Outlined" Immediate="true"
+                          AutoFocus="true" MaxLength="200" Error="@(NameError is not null)"
+                          UserAttributes="@(new() { ["autocomplete"] = "name", ["enterkeyhint"] = "next",
+                              ["aria-required"] = "true", ["aria-describedby"] = "signup-name-feedback" })" />
+            <p id="signup-name-feedback" class="auth-field-feedback error" role="status" hidden="@(NameError is null)">@NameError</p>
+        </div>
+        <div>
+            <MudTextField @bind-Value="_email" Label="@Loc["Common.Email"]" InputType="InputType.Email" Variant="Variant.Outlined"
+                          Immediate="true" Error="@(EmailError is not null)"
+                          UserAttributes="@(new() { ["autocomplete"] = "email", ["enterkeyhint"] = "next", ["inputmode"] = "email",
+                              ["aria-required"] = "true", ["aria-describedby"] = "signup-email-feedback" })" />
+            <p id="signup-email-feedback" class="auth-field-feedback error" role="status" hidden="@(EmailError is null)">@EmailError</p>
+        </div>
+        <div>
+            <MudTextField @bind-Value="_password" Label="@Loc["Common.Password"]" InputType="InputType.Password" Variant="Variant.Outlined"
+                          Immediate="true" Error="@(_submitted && !PasswordValid)"
+                          UserAttributes="@(new() { ["autocomplete"] = "new-password", ["enterkeyhint"] = "next",
+                              ["aria-required"] = "true", ["aria-describedby"] = "signup-password-rules" })" />
+            <p id="signup-password-rules" class="auth-field-feedback @(_submitted && !PasswordValid ? "error" : null)" role="status">@PasswordRules</p>
+        </div>
+        <div>
+            <MudTextField @bind-Value="_confirm" Label="@Loc["Auth.SignUp.ConfirmPassword"]" InputType="InputType.Password" Variant="Variant.Outlined"
+                          Immediate="true" Error="@(ConfirmError is not null)"
+                          UserAttributes="@(new() { ["autocomplete"] = "new-password", ["enterkeyhint"] = "go",
+                              ["aria-required"] = "true", ["aria-describedby"] = "signup-confirm-feedback" })" />
+            <p id="signup-confirm-feedback" class="auth-field-feedback error" role="status" hidden="@(ConfirmError is null)">@ConfirmError</p>
+        </div>
+        @if (_deviceState is { Supported: true, Available: true })
+        {
+            <MudCheckBox T="bool" @bind-Value="_enableDevice" Color="Color.Primary" Label="@Loc["Security.EnableDevice"]" Disabled="_busy" />
+        }
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
+                   FullWidth="true" Disabled="_busy">
+            @if (_busy)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="me-2" />
+            }
+            @Loc["Auth.SignUp.Submit"]
+        </MudButton>
+    </MudStack>
+  </fieldset>
+</form>
+
+<MudText Typo="Typo.body2" Class="mt-5" Align="Align.Center">
+    @Loc["Auth.SignUp.HavePrompt"] <MudLink Href="@SignInHref">@Loc["Auth.SignUp.SignInLink"]</MudLink>
+</MudText>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private string _name = string.Empty;
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string _confirm = string.Empty;
+    private string? _error;
+    private bool _submitted;
+    private bool _busy;
+    private bool _enableDevice;
+    private DeviceUnlockState? _deviceState;
+
+    protected override async Task OnInitializedAsync() => _deviceState = await DeviceUnlock.GetStateAsync();
+
+    private string SignInHref => ReturnUrl is { Length: > 0 } r ? $"signin?returnUrl={Uri.EscapeDataString(r)}" : "signin";
+
+    private string? NameError => _submitted && string.IsNullOrWhiteSpace(_name) ? Loc["Auth.SignUp.NameRequired"].Value : null;
+
+    private string? EmailError => !_submitted ? null
+        : string.IsNullOrWhiteSpace(_email) ? Loc["Auth.SignUp.EmailRequired"].Value
+        : !new EmailAddressAttribute().IsValid(_email.Trim()) ? Loc["Auth.EmailInvalid"].Value : null;
+
+    private bool HasLength => _password is { Length: >= 8 };
+    private bool HasDigit => _password?.Any(char.IsAsciiDigit) == true;
+    private bool HasLowercase => _password?.Any(char.IsAsciiLetterLower) == true;
+    private bool PasswordValid => HasLength && HasDigit && HasLowercase;
+
+    private string PasswordRules => string.Join(" · ",
+        $"{(HasLength ? "✓" : "○")} {Loc["Auth.SignUp.RuleLength"]}",
+        $"{(HasDigit ? "✓" : "○")} {Loc["Auth.SignUp.RuleDigit"]}",
+        $"{(HasLowercase ? "✓" : "○")} {Loc["Auth.SignUp.RuleLowercase"]}");
+
+    private string? ConfirmError => string.IsNullOrEmpty(_confirm)
+        ? _submitted ? Loc["Auth.SignUp.ConfirmRequired"].Value : null
+        : _password != _confirm ? Loc["Auth.SignUp.PasswordMismatch"].Value : null;
+
+    private async Task RegisterAsync()
+    {
+        if (_busy) return;
+        _submitted = true;
+        _error = null;
+        if (NameError is not null || EmailError is not null || !PasswordValid || ConfirmError is not null)
+        {
+            return;
+        }
+
+        _busy = true;
+        var outcome = await Session.RegisterAsync(_name.Trim(), _email.Trim(), _password, SignIn.SafeReturnUrl(ReturnUrl));
+        _error = outcome.Error;
+        _busy = outcome.Ok; // keep the spinner during native opt-in or the web cookie redirect
+        if (outcome.Ok && !outcome.HostNavigated)
+        {
+            _password = _confirm = string.Empty;
+            if (_enableDevice && Session.Me is { } me)
+            {
+                var enabled = await DeviceUnlock.EnableAsync(me.UserId);
+                if (!enabled.Succeeded) Snackbar.Add(enabled.Error ?? Loc["Security.DeviceCancelled"], Severity.Warning);
+            }
+            Navigation.NavigateTo(SignIn.SafeReturnUrl(ReturnUrl));
+        }
+    }
+
+    public void Dispose() => _password = _confirm = string.Empty;
+}

@@ -5,7 +5,7 @@
       "label": "build",
       "type": "process",
       "command": "dotnet",
-      "args": ["build", "${workspaceFolder}/LekhaBook.sln", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "args": ["build", "${workspaceFolder}/src/RudhraLekha.App", "-f", "net10.0-android", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": "$msCompile"
     },
@@ -13,21 +13,21 @@
       "label": "build: api",
       "type": "process",
       "command": "dotnet",
-      "args": ["build", "${workspaceFolder}/src/LekhaBook.Api", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "args": ["build", "${workspaceFolder}/src/RudhraLekha.Api", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
       "problemMatcher": "$msCompile"
     },
     {
       "label": "build: web",
       "type": "process",
       "command": "dotnet",
-      "args": ["build", "${workspaceFolder}/src/LekhaBook.Web", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "args": ["build", "${workspaceFolder}/src/RudhraLekha.Web", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
       "problemMatcher": "$msCompile"
     },
     {
       "label": "test",
       "type": "process",
       "command": "dotnet",
-      "args": ["test", "${workspaceFolder}/LekhaBook.sln"],
+      "args": ["test", "${workspaceFolder}/RudhraLekha.sln"],
       "group": "test",
       "problemMatcher": "$msCompile"
     },
@@ -40,7 +40,7 @@
     {
       "label": "ef:migrate",
       "type": "shell",
-      "command": "dotnet ef database update --project src/LekhaBook.Data.Postgres --startup-project src/LekhaBook.Api",
+      "command": "dotnet ef database update --project src/RudhraLekha.Data.Postgres --startup-project src/RudhraLekha.Api",
       "detail": "Available from phase 3, once the PostgreSQL DbContext and migrations exist.",
       "problemMatcher": []
     }

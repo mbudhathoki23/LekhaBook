@@ -1,0 +1,122 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <!-- Android and Windows build on this PC. iOS needs a Mac (paired from Visual Studio, or built on the Mac),
+         so it is only included when building on macOS or when asked for: dotnet build -p:IncludeIos=true -->
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx')) Or '$(IncludeIos)' == 'true'">$(TargetFrameworks);net10.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <RootNamespace>RudhraLekha.App</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+    <!-- Display name -->
+    <ApplicationTitle>Rudhra Lekha</ApplicationTitle>
+
+    <!-- App Identifier -->
+    <ApplicationId>com.lekhabook.app</ApplicationId>
+
+    <!-- Versions -->
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <!-- Unpackaged Windows app; switch to MSIX for store release (phase 11). -->
+    <WindowsPackageType>None</WindowsPackageType>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- App Icon -->
+    <!-- Use the shared master artwork; MAUI generates each platform's icon sizes. -->
+    <MauiIcon Include="Resources\AppIcon\appicon.svg"
+              ForegroundFile="..\RudhraLekha.UI\wwwroot\branding\rudhra_lekha_mark.png"
+              ForegroundScale="0.75" Color="#FFFFFF" />
+
+    <!-- Splash Screen -->
+    <MauiSplashScreen Include="..\RudhraLekha.UI\wwwroot\branding\rudhra_lekha_mark.png"
+                      Link="Resources\Splash\rudhra_lekha_mark.png"
+                      Color="#FFFFFF" BaseSize="160,160" Resize="true" />
+
+    <!-- Images -->
+    <MauiImage Include="Resources\Images\*" />
+
+    <!-- Custom Fonts -->
+    <MauiFont Include="Resources\Fonts\*" />
+
+    <!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
+    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Versions follow the installed MAUI workload. -->
+    <PackageReference Include="Xamarin.AndroidX.Biometric" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+    <PackageReference Include="Microsoft.Maui.Controls" VersionOverride="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" VersionOverride="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <AndroidPublishApkName>RudhraLekha</AndroidPublishApkName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ApiBaseUrl)' == '' And '$(Configuration)' == 'Release'">
+    <ApiBaseUrl>https://api.lekhabooknepal.com/</ApiBaseUrl>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ApiBaseUrl)' != ''">
+    <AssemblyMetadata Include="RudhraLekha.ApiBaseUrl" Value="$(ApiBaseUrl)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../RudhraLekha.UI/RudhraLekha.UI.csproj" />
+    <ProjectReference Include="../RudhraLekha.Client/RudhraLekha.Client.csproj" />
+    <ProjectReference Include="../RudhraLekha.Data.Sqlite/RudhraLekha.Data.Sqlite.csproj" />
+    <ProjectReference Include="../RudhraLekha.Offline/RudhraLekha.Offline.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$(ApiBaseUrl.StartsWith('http://')) And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidResource Remove="Platforms\Android\Resources\xml\network_security_config.xml" />
+    <AndroidResource Include="Platforms\Android\TestNetwork\network_security_config.xml"
+                     Link="Platforms\Android\Resources\xml\network_security_config.xml" />
+  </ItemGroup>
+
+  <!-- A switch between the test and default network configs must replace the previous resource. -->
+  <Target Name="RefreshNetworkSecurityConfig" BeforeTargets="_ComputeAndroidResourcePaths"
+          Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PropertyGroup>
+      <_NetworkConfigCopy>$(IntermediateOutputPath)res\xml\network_security_config.xml</_NetworkConfigCopy>
+      <_NetworkConfigSource>Platforms\Android\Resources\xml\network_security_config.xml</_NetworkConfigSource>
+      <_NetworkConfigSource Condition="$(ApiBaseUrl.StartsWith('http://'))">Platforms\Android\TestNetwork\network_security_config.xml</_NetworkConfigSource>
+    </PropertyGroup>
+    <GetFileHash Files="$(_NetworkConfigSource)">
+      <Output TaskParameter="Hash" PropertyName="_NetworkConfigWanted" />
+    </GetFileHash>
+    <GetFileHash Files="$(_NetworkConfigCopy)" Condition="Exists('$(_NetworkConfigCopy)')">
+      <Output TaskParameter="Hash" PropertyName="_NetworkConfigHave" />
+    </GetFileHash>
+    <Delete Condition="'$(_NetworkConfigHave)' != '$(_NetworkConfigWanted)'" Files="$(_NetworkConfigCopy);$(_AndroidResFlagFile)" />
+  </Target>
+
+  <!-- Use the release name only for the published APK files. Android signing and install use the package ID. -->
+  <Target Name="SetPublishedAndroidApkNames" AfterTargets="_CalculateAndroidFilesToPublish"
+          Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == '$(ApplicationId).apk'">
+        <RelativePath>$(AndroidPublishApkName).apk</RelativePath>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == '$(ApplicationId)-Signed.apk'">
+        <RelativePath>$(AndroidPublishApkName)-Signed.apk</RelativePath>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,19 +1,19 @@
-# Production multi-stage build for LekhaBook.Web (Blazor Web App, .NET 10)
+# Production multi-stage build for RudhraLekha.Web (Blazor Web App, .NET 10)
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY Directory.Build.props Directory.Packages.props global.json ./
-COPY src/LekhaBook.Domain/LekhaBook.Domain.csproj src/LekhaBook.Domain/
-COPY src/LekhaBook.Contracts/LekhaBook.Contracts.csproj src/LekhaBook.Contracts/
-COPY src/LekhaBook.Application/LekhaBook.Application.csproj src/LekhaBook.Application/
-COPY src/LekhaBook.UI/LekhaBook.UI.csproj src/LekhaBook.UI/
-COPY src/LekhaBook.Client/LekhaBook.Client.csproj src/LekhaBook.Client/
-COPY src/LekhaBook.Web/LekhaBook.Web.csproj src/LekhaBook.Web/
+COPY src/RudhraLekha.Domain/RudhraLekha.Domain.csproj src/RudhraLekha.Domain/
+COPY src/RudhraLekha.Contracts/RudhraLekha.Contracts.csproj src/RudhraLekha.Contracts/
+COPY src/RudhraLekha.Application/RudhraLekha.Application.csproj src/RudhraLekha.Application/
+COPY src/RudhraLekha.UI/RudhraLekha.UI.csproj src/RudhraLekha.UI/
+COPY src/RudhraLekha.Client/RudhraLekha.Client.csproj src/RudhraLekha.Client/
+COPY src/RudhraLekha.Web/RudhraLekha.Web.csproj src/RudhraLekha.Web/
 
-RUN dotnet restore src/LekhaBook.Web/LekhaBook.Web.csproj
+RUN dotnet restore src/RudhraLekha.Web/RudhraLekha.Web.csproj
 
 COPY src/ src/
-RUN dotnet publish src/LekhaBook.Web/LekhaBook.Web.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish src/RudhraLekha.Web/RudhraLekha.Web.csproj -c Release -o /app/publish --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
@@ -29,4 +29,4 @@ ENV Proxy__TrustForwardedHeaders=true
 COPY --from=build /app/publish .
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "LekhaBook.Web.dll"]
+ENTRYPOINT ["dotnet", "RudhraLekha.Web.dll"]

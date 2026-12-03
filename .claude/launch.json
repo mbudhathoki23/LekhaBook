@@ -4,13 +4,13 @@
     {
       "name": "api",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "src/LekhaBook.Api", "--launch-profile", "http"],
+      "runtimeArgs": ["run", "--project", "src/RudhraLekha.Api", "--launch-profile", "http"],
       "port": 5050
     },
     {
       "name": "web",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "src/LekhaBook.Web", "--launch-profile", "http"],
+      "runtimeArgs": ["run", "--project", "src/RudhraLekha.Web", "--launch-profile", "http"],
       "port": 5121
     }
   ]

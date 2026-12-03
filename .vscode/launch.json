@@ -1,15 +1,19 @@
 {
-  // The MAUI app (Android / Windows) is started from the .NET MAUI extension:
-  // pick a target device in the status bar, then Run > Start Debugging on LekhaBook.App.
   "version": "0.2.0",
   "configurations": [
+    {
+      "name": "Rudhra Lekha Offline",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/RudhraLekha.App/RudhraLekha.App.csproj"
+    },
     {
       "name": "API",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build: api",
-      "program": "${workspaceFolder}/src/LekhaBook.Api/bin/Debug/net10.0/LekhaBook.Api.dll",
-      "cwd": "${workspaceFolder}/src/LekhaBook.Api",
+      "program": "${workspaceFolder}/src/RudhraLekha.Api/bin/Debug/net10.0/RudhraLekha.Api.dll",
+      "cwd": "${workspaceFolder}/src/RudhraLekha.Api",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "http://localhost:5050"
@@ -21,8 +25,8 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build: web",
-      "program": "${workspaceFolder}/src/LekhaBook.Web/bin/Debug/net10.0/LekhaBook.Web.dll",
-      "cwd": "${workspaceFolder}/src/LekhaBook.Web",
+      "program": "${workspaceFolder}/src/RudhraLekha.Web/bin/Debug/net10.0/RudhraLekha.Web.dll",
+      "cwd": "${workspaceFolder}/src/RudhraLekha.Web",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "http://localhost:5121"
@@ -39,8 +43,8 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build: web",
-      "program": "${workspaceFolder}/src/LekhaBook.Web/bin/Debug/net10.0/LekhaBook.Web.dll",
-      "cwd": "${workspaceFolder}/src/LekhaBook.Web",
+      "program": "${workspaceFolder}/src/RudhraLekha.Web/bin/Debug/net10.0/RudhraLekha.Web.dll",
+      "cwd": "${workspaceFolder}/src/RudhraLekha.Web",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "http://localhost:5121",

@@ -1,0 +1,347 @@
+@page "/settings/server"
+@implements IDisposable
+@inject IApiServers Servers
+@inject IApiChecker Checker
+@inject ISettingsLock Lock
+@inject ISessionService Session
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<PageTitle>@Loc["Server.Title"] · Rudhra Lekha</PageTitle>
+
+<MudText Typo="Typo.h5" Class="mb-4" tabindex="-1">@Loc["Server.Title"]</MudText>
+
+@if (!_ready)
+{
+    <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+}
+else if (!Lock.IsUnlocked)
+{
+    <SettingsLockPanel OnUnlocked="OnUnlocked" />
+}
+else
+{
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Class="mb-3" Spacing="2">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.NetworkCheck"
+                   Disabled="@(_checking.Count > 0)" OnClick="CheckAllAsync">@Loc["Server.CheckAll"]</MudButton>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Lock" OnClick="LockNow">@Loc["Lock.LockNow"]</MudButton>
+    </MudStack>
+
+    @if (!Servers.CanEdit)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@Loc["Server.ReadOnly"]</MudAlert>
+    }
+    else
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@Loc["Server.SwitchWarning"]</MudAlert>
+    }
+
+    @foreach (var server in Servers.Servers)
+    {
+        var current = server;
+        var isActive = current.Id == Servers.Active.Id;
+        _reports.TryGetValue(current.Id, out var report);
+        <MudPaper Class="pa-4 mb-3" Elevation="1" Style="@(isActive ? "border-left: 4px solid var(--mud-palette-primary);" : null)">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="2">
+                <div>
+                    <MudText Typo="Typo.subtitle1">
+                        <b>@(current.IsBuiltIn ? Loc["Server.Default"] : current.Name)</b>
+                        @if (isActive)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Primary" Class="ms-2">@Loc["Server.Active"]</MudChip>
+                        }
+                    </MudText>
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary" Style="word-break: break-all;">@current.Address</MudText>
+                </div>
+                @if (report is not null)
+                {
+                    <MudChip T="string" Color="@SummaryColor(report)" Icon="@SummaryIcon(report)">@Loc[SummaryKey(report)]</MudChip>
+                }
+            </MudStack>
+
+            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2" Class="mt-3">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.NetworkCheck"
+                           Disabled="@(_checking.Contains(current.Id))" OnClick="() => CheckAsync(current)">@Loc["Server.Check"]</MudButton>
+                @if (Servers.CanEdit && !isActive)
+                {
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="_busy" OnClick="() => UseAsync(current)">@Loc["Server.UseThis"]</MudButton>
+                }
+                @if (Servers.CanEdit && !current.IsBuiltIn)
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Disabled="_busy"
+                               OnClick="() => RemoveAsync(current)">@Loc["Server.Remove"]</MudButton>
+                }
+            </MudStack>
+
+            @if (_checking.Contains(current.Id))
+            {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mt-3" />
+            }
+
+            @if (report is not null)
+            {
+                <MudSimpleTable Dense="true" Class="mt-3" Style="overflow-x: auto;">
+                    <tbody>
+                        @foreach (var r in report.Results)
+                        {
+                            <tr>
+                                <td><MudIcon Icon="@StateIcon(r.State)" Color="@StateColor(r.State)" Size="Size.Small" /></td>
+                                <td><code>@r.Method @r.Path</code></td>
+                                <td style="white-space: nowrap;">@(r.StatusCode?.ToString() ?? "–")</td>
+                                <td style="white-space: nowrap;">@r.Milliseconds ms</td>
+                                <td>@(r.Issue == ApiCheckIssue.None ? string.Empty : Loc["Server.Issue." + r.Issue])</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-1">@report.CheckedAtUtc.ToLocalTime().ToString("HH:mm:ss")</MudText>
+            }
+        </MudPaper>
+    }
+
+    @if (Servers.CanEdit)
+    {
+        <MudPaper Class="pa-4 mb-3" Elevation="1">
+            <MudText Typo="Typo.subtitle1" Class="mb-2">@Loc["Server.Add"]</MudText>
+            <form @onsubmit="AddAsync" @onsubmit:preventDefault="true">
+                <MudStack Spacing="3">
+                    <MudTextField @bind-Value="_newName" Label="@Loc["Server.Name"]" Variant="Variant.Outlined" Immediate="true" MaxLength="40" />
+                    <MudTextField @bind-Value="_newAddress" Label="@Loc["Server.Address"]" HelperText="@Loc["Server.AddressHelp"]"
+                                  Variant="Variant.Outlined" Immediate="true" InputType="InputType.Url"
+                                  UserAttributes="@(new() { ["autocapitalize"] = "none", ["autocorrect"] = "off", ["spellcheck"] = "false" })" />
+                    @if (_addError is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Dense="true" role="alert">@_addError</MudAlert>
+                    }
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy"
+                               StartIcon="@Icons.Material.Filled.Add">@Loc["Server.Add"]</MudButton>
+                </MudStack>
+            </form>
+        </MudPaper>
+    }
+
+    <MudPaper Class="pa-4 mb-3" Elevation="1">
+        <MudText Typo="Typo.subtitle1" Class="mb-2">@Loc["Lock.Change"]</MudText>
+        <form @onsubmit="ChangePasswordAsync" @onsubmit:preventDefault="true">
+            <MudStack Spacing="3">
+                <MudTextField @bind-Value="_current" Label="@Loc["Lock.CurrentPassword"]" InputType="InputType.Password"
+                              Variant="Variant.Outlined" Immediate="true"
+                              UserAttributes="@(new() { ["autocomplete"] = "current-password" })" />
+                <MudTextField @bind-Value="_next" Label="@Loc["Lock.NewPassword"]" InputType="InputType.Password"
+                              Variant="Variant.Outlined" Immediate="true"
+                              UserAttributes="@(new() { ["autocomplete"] = "new-password" })" />
+                <MudTextField @bind-Value="_nextConfirm" Label="@Loc["Lock.ConfirmPassword"]" InputType="InputType.Password"
+                              Variant="Variant.Outlined" Immediate="true"
+                              UserAttributes="@(new() { ["autocomplete"] = "new-password" })" />
+                @if (_changeError is not null)
+                {
+                    <MudAlert Severity="Severity.Error" Dense="true" role="alert">@_changeError</MudAlert>
+                }
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" Disabled="_busy">@Loc["Common.Save"]</MudButton>
+            </MudStack>
+        </form>
+    </MudPaper>
+}
+
+@code {
+    private readonly Dictionary<string, ApiCheckReport> _reports = [];
+    private readonly HashSet<string> _checking = [];
+    private bool _ready;
+    private bool _busy;
+    private string _newName = string.Empty;
+    private string _newAddress = string.Empty;
+    private string? _addError;
+    private string _current = string.Empty;
+    private string _next = string.Empty;
+    private string _nextConfirm = string.Empty;
+    private string? _changeError;
+    private CancellationTokenSource? _cts = new();
+    private Timer? _expiry;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Servers.InitializeAsync();
+        await Lock.HasPasswordAsync();
+        _ready = true;
+        Servers.Changed += OnServersChanged;
+        // Brings the lock screen back when the unlock runs out, even if nobody touches the page.
+        _expiry = new Timer(_ => _ = SafeRefreshAsync(), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
+        if (Lock.IsUnlocked)
+        {
+            _ = CheckAllAsync();
+        }
+    }
+
+    // A timer thread must never throw: the circuit may already be gone when it fires.
+    private async Task SafeRefreshAsync()
+    {
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private void OnServersChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    private async Task OnUnlocked()
+    {
+        StateHasChanged();
+        await CheckAllAsync();
+    }
+
+    private void LockNow()
+    {
+        Lock.Lock();
+        _reports.Clear();
+    }
+
+    private Task CheckAllAsync() => Task.WhenAll(Servers.Servers.Select(CheckAsync));
+
+    private async Task CheckAsync(ApiServer server)
+    {
+        Lock.Touch();
+        if (!_checking.Add(server.Id))
+        {
+            return;
+        }
+
+        StateHasChanged();
+        try
+        {
+            _reports[server.Id] = await Checker.CheckAsync(server, _cts?.Token ?? default);
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was closed.
+        }
+        finally
+        {
+            _checking.Remove(server.Id);
+            if (_cts is not null)
+            {
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task AddAsync()
+    {
+        Lock.Touch();
+        _addError = null;
+        var error = await Servers.AddAsync(_newName, _newAddress);
+        if (error != ApiServerError.None)
+        {
+            _addError = Loc[error is ApiServerError.NotEditable or ApiServerError.Unknown ? "Server.Err.Unknown" : "Server.Err." + error];
+            return;
+        }
+
+        _newName = _newAddress = string.Empty;
+        if (Servers.Servers[^1] is { } added)
+        {
+            await CheckAsync(added);
+        }
+    }
+
+    private async Task RemoveAsync(ApiServer server)
+    {
+        Lock.Touch();
+        _reports.Remove(server.Id);
+        await Servers.RemoveAsync(server.Id);
+    }
+
+    private async Task UseAsync(ApiServer server)
+    {
+        Lock.Touch();
+        // Sign-in tokens belong to one server. Signing out first means they are never sent to the other one.
+        var signedIn = Session.IsSignedIn && !Session.IsLocalMode;
+        if (signedIn)
+        {
+            var confirmed = await Dialogs.ShowMessageBoxAsync(
+                Loc["Server.SwitchTitle"], Loc["Server.SwitchMessage", server.IsBuiltIn ? Loc["Server.Default"] : server.Name],
+                yesText: Loc["Server.UseThis"], cancelText: Loc["Common.Cancel"]);
+            if (confirmed != true)
+            {
+                return;
+            }
+        }
+
+        _busy = true;
+        try
+        {
+            if (signedIn)
+            {
+                await Session.SignOutAsync();
+            }
+
+            if (await Servers.SetActiveAsync(server.Id) == ApiServerError.None)
+            {
+                Snackbar.Add(Loc["Server.Switched", server.IsBuiltIn ? Loc["Server.Default"] : server.Name], Severity.Success);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        Lock.Touch();
+        _changeError = null;
+        if (_next != _nextConfirm)
+        {
+            _changeError = Loc["Lock.Mismatch"];
+            return;
+        }
+
+        var result = await Lock.ChangeAsync(_current, _next);
+        if (result == SettingsLockResult.Ok)
+        {
+            _current = _next = _nextConfirm = string.Empty;
+            Snackbar.Add(Loc["Lock.Saved"], Severity.Success);
+            return;
+        }
+
+        _changeError = result switch
+        {
+            SettingsLockResult.TooShort => Loc["Lock.TooShort", ISettingsLock.MinLength],
+            SettingsLockResult.LockedOut => Loc["Lock.LockedOut", Math.Max(1, (int)Math.Ceiling(Lock.LockedOutFor.TotalSeconds))],
+            _ => Loc["Lock.Wrong"],
+        };
+    }
+
+    private static string SummaryKey(ApiCheckReport report) =>
+        !report.IsRunning ? "Server.NotRunning" : report.AllOk ? "Server.Running" : "Server.Issues";
+
+    private static Color SummaryColor(ApiCheckReport report) =>
+        !report.IsRunning ? Color.Error : report.AllOk ? Color.Success : Color.Warning;
+
+    private static string SummaryIcon(ApiCheckReport report) =>
+        !report.IsRunning ? Icons.Material.Filled.Cancel : report.AllOk ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Warning;
+
+    private static string StateIcon(ApiCheckState state) => state switch
+    {
+        ApiCheckState.Ok => Icons.Material.Filled.CheckCircle,
+        ApiCheckState.Degraded => Icons.Material.Filled.Warning,
+        _ => Icons.Material.Filled.Cancel,
+    };
+
+    private static Color StateColor(ApiCheckState state) => state switch
+    {
+        ApiCheckState.Ok => Color.Success,
+        ApiCheckState.Degraded => Color.Warning,
+        _ => Color.Error,
+    };
+
+    public void Dispose()
+    {
+        Servers.Changed -= OnServersChanged;
+        _expiry?.Dispose();
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = null;
+    }
+}

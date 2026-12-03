@@ -1,5 +1,5 @@
 # Install as .github/workflows/lekhabook-iis.yml in a private VismaProjectDeploy repository.
-name: Deploy LekhaBook to IIS
+name: Deploy RudhraLekha to IIS
 
 on:
   schedule:

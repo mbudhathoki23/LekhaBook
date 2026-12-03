@@ -60,7 +60,7 @@ Enter-to-next-field was **not tested** (it could save a real entry).
 - The sidebar collapses into a hamburger drawer. The header keeps the flag, keyboard, bell and theme icons and the user name, which crowds the bar.
 - The **Parties master–detail layout doesn't adapt:** the list fills the width, the page scrolls sideways, and the ledger pane is off-screen.
 - There is no bottom navigation and no floating "+" button. On the dashboard, "New / Add Sales / Add Purchase / Add More" act as quick actions.
-- Conclusion: Karobar treats the browser as a **desktop** tool, and phones use its native app. LekhaBook must make the phone layout work well in both the browser and the app.
+- Conclusion: Karobar treats the browser as a **desktop** tool, and phones use its native app. RudhraLekha must make the phone layout work well in both the browser and the app.
 
 ## Notifications
 

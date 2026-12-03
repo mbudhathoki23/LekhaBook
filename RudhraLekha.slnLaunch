@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "Rudhra Lekha Offline",
+    "Projects": [
+      {
+        "Path": "src\\RudhraLekha.App\\RudhraLekha.App.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

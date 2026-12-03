@@ -1,7 +1,7 @@
 <Project>
   <!--
     Central package versions. Add new packages here, not in .csproj files.
-    The two MAUI packages are versioned in LekhaBook.App.csproj with
+    The two MAUI packages are versioned in RudhraLekha.App.csproj with
     VersionOverride="$(MauiVersion)" so they always match the installed MAUI workload.
   -->
   <PropertyGroup>

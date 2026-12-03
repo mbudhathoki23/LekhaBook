@@ -1,0 +1,194 @@
+@page "/parties"
+@using RudhraLekha.Domain
+@using RudhraLekha.UI.Formatting
+@inject IDataService Data
+@inject ISessionService Session
+@inject NavigationManager Navigation
+
+<PageTitle>@Loc["Parties.Title"] · Rudhra Lekha</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" tabindex="-1">@Loc["Parties.Title"] @(_parties is null ? "" : $"({_parties.Count})")</MudText>
+    <MudSpacer />
+    @if (CanAdd)
+    {
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.UploadFile" Href="import" Class="me-2">@Loc["Import.Short"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" Href="@NewPartyHref">@Loc["Parties.AddParty"]</MudButton>
+    }
+</div>
+
+@if (_error is not null)
+{
+    <LoadError Message="@_error.Error" Offline="_error.IsNetworkError" What="@Loc["Parties.Title"]" OnRetry="LoadAsync" />
+}
+else if (_parties is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
+}
+else
+{
+    <MudGrid Spacing="2" Class="mb-3">
+        <MudItem xs="6">
+            <MudPaper Class="pa-3 summary-tile" Elevation="1" @onclick="@(() => SetSide("receive"))">
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">@Loc["PartySide.ToReceive"]</MudText>
+                <MudText Typo="Typo.h6" Color="Color.Success">@Money.Format(_parties.Where(p => p.Balance > 0).Sum(p => p.Balance))</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="6">
+            <MudPaper Class="pa-3 summary-tile" Elevation="1" @onclick="@(() => SetSide("give"))">
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">@Loc["PartySide.ToGive"]</MudText>
+                <MudText Typo="Typo.h6" Color="Color.Error">@Money.Format(-_parties.Where(p => p.Balance < 0).Sum(p => p.Balance))</MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <div class="list-toolbar">
+        <MudTextField @bind-Value="_search" Immediate="true" DebounceInterval="200" Placeholder="@Loc["Parties.List.SearchPlaceholder"]"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" Clearable="true" Class="list-search" aria-label="@Loc["Parties.List.SearchAria"]" />
+        <MudSelect T="string" @bind-Value="_type" Label="@Loc["Parties.List.TypeLabel"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Class="list-filter">
+            <MudSelectItem Value="@("all")">@Loc["Parties.List.TypeAll"]</MudSelectItem>
+            <MudSelectItem Value="@("Customer")">@Loc["Parties.List.TypeCustomers"]</MudSelectItem>
+            <MudSelectItem Value="@("Supplier")">@Loc["Parties.List.TypeSuppliers"]</MudSelectItem>
+        </MudSelect>
+        <MudSelect T="string" @bind-Value="_side" Label="@Loc["Common.Balance"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Class="list-filter">
+            <MudSelectItem Value="@("all")">@Loc["Parties.List.BalanceAll"]</MudSelectItem>
+            <MudSelectItem Value="@("receive")">@Loc["PartySide.ToReceive"]</MudSelectItem>
+            <MudSelectItem Value="@("give")">@Loc["PartySide.ToGive"]</MudSelectItem>
+            <MudSelectItem Value="@("settled")">@Loc["PartySide.Settled"]</MudSelectItem>
+        </MudSelect>
+        <MudSelect T="string" @bind-Value="_sort" Label="@Loc["Parties.List.SortLabel"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Class="list-filter">
+            <MudSelectItem Value="@("name")">@Loc["Parties.List.SortNameAsc"]</MudSelectItem>
+            <MudSelectItem Value="@("name-desc")">@Loc["Parties.List.SortNameDesc"]</MudSelectItem>
+            <MudSelectItem Value="@("latest")">@Loc["Parties.List.SortLatest"]</MudSelectItem>
+            <MudSelectItem Value="@("amount-desc")">@Loc["Parties.List.SortAmountDesc"]</MudSelectItem>
+            <MudSelectItem Value="@("amount")">@Loc["Parties.List.SortAmountAsc"]</MudSelectItem>
+        </MudSelect>
+    </div>
+
+    @if (_parties.Count == 0)
+    {
+        <MudPaper Class="pa-6 text-center" Elevation="0" Outlined="true">
+            <MudIcon Icon="@Icons.Material.Filled.People" Size="Size.Large" Class="mud-text-secondary" />
+            <MudText Typo="Typo.subtitle1" Class="mt-2">@Loc["Parties.List.EmptyTitle"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mb-3">@Loc["Parties.List.EmptyBody"]</MudText>
+            @if (CanAdd)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@NewPartyHref">@Loc["Parties.List.EmptyAdd"]</MudButton>
+            }
+        </MudPaper>
+    }
+    else if (!Shown.Any())
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">@Loc["Parties.List.NoMatch"]</MudText>
+    }
+    else
+    {
+        <MudPaper Elevation="1" Class="row-list">
+            @foreach (var party in Shown)
+            {
+                var (label, color) = MasterLabels.PartySide(party.Balance);
+                <a class="row-item" href="@($"parties/{party.Id}")">
+                    <MudAvatar Color="@(party.PartyType == "Supplier" ? Color.Secondary : Color.Primary)" Size="Size.Medium" Variant="Variant.Outlined">
+                        @MasterLabels.Initials(party.Name)
+                    </MudAvatar>
+                    <div class="row-main">
+                        <div class="row-title">@party.Name</div>
+                        <div class="row-sub">@(party.Phone ?? "---") · @(party.PartyType == "Supplier" ? Loc["Parties.Type.Supplier"] : Loc["Parties.Type.Customer"])</div>
+                    </div>
+                    <div class="row-amount">
+                        <MudText Typo="Typo.body1" Color="color" Class="text-nowrap">@Money.Format(Math.Abs(party.Balance))</MudText>
+                        <MudText Typo="Typo.caption" Color="color">@Loc[label]</MudText>
+                    </div>
+                </a>
+            }
+        </MudPaper>
+    }
+}
+
+@code {
+    private List<PartyDto>? _parties;
+    private ApiResult<List<PartyDto>>? _error;
+    private string? _search;
+    private string _type = "all";
+    private string _side = "all";
+    private string _sort = "name";
+
+    [SupplyParameterFromQuery(Name = "balance")]
+    public string? BalanceFilter { get; set; }
+
+    private bool CanAdd =>
+        Session.Can(MasterRules.PartyPermission(PartyType.Customer, EntryAction.Create))
+        || Session.Can(MasterRules.PartyPermission(PartyType.Supplier, EntryAction.Create));
+
+    private string NewPartyHref =>
+        Session.Can(MasterRules.PartyPermission(PartyType.Customer, EntryAction.Create)) ? "parties/new" : "parties/new?type=Supplier";
+
+    private IEnumerable<PartyDto> Shown
+    {
+        get
+        {
+            var query = _parties!.AsEnumerable();
+            if (!string.IsNullOrWhiteSpace(_search))
+            {
+                var s = _search.Trim();
+                query = query.Where(p => p.Name.Contains(s, StringComparison.CurrentCultureIgnoreCase)
+                                         || (p.Phone?.Contains(s, StringComparison.Ordinal) ?? false));
+            }
+
+            if (_type != "all")
+            {
+                query = query.Where(p => p.PartyType == _type);
+            }
+
+            query = _side switch
+            {
+                "receive" => query.Where(p => p.Balance > 0),
+                "give" => query.Where(p => p.Balance < 0),
+                "settled" => query.Where(p => p.Balance == 0),
+                _ => query,
+            };
+
+            return _sort switch
+            {
+                "name-desc" => query.OrderByDescending(p => p.Name, StringComparer.CurrentCultureIgnoreCase),
+                "latest" => query.OrderByDescending(p => p.CreatedAtUtc),
+                "amount-desc" => query.OrderByDescending(p => Math.Abs(p.Balance)),
+                "amount" => query.OrderBy(p => Math.Abs(p.Balance)),
+                _ => query.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase),
+            };
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (BalanceFilter is "receive" or "give" or "settled")
+        {
+            _side = BalanceFilter;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (Session.CurrentCompany is not { } company)
+        {
+            return;
+        }
+
+        _error = null;
+        _parties = null;
+        var result = await Data.GetPartiesAsync(company.CompanyId);
+        if (result.Ok)
+        {
+            _parties = result.Value!;
+        }
+        else
+        {
+            _error = result;
+        }
+    }
+
+    private void SetSide(string side) => _side = _side == side ? "all" : side;
+}

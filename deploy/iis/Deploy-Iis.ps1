@@ -46,7 +46,7 @@ function Get-SiteConfiguration {
             $site = $manager.Sites[$siteName]
             if ($null -eq $site -or $site.State -ne 'Started' -or
                 $sites[$siteName].HostName -notin $site.Bindings.Host) {
-                throw "Expected a started IIS site named $siteName with its LekhaBook hostname binding."
+                throw "Expected a started IIS site named $siteName with its RudhraLekha hostname binding."
             }
             $app = $site.Applications['/']
             $poolName = $app.ApplicationPoolName
@@ -144,10 +144,10 @@ function Wait-ForSites([string]$Revision) {
             if ($api.StatusCode -eq 200 -and ($api.Content | ConvertFrom-Json).status -eq 'ready' -and
                 $web.StatusCode -eq 200 -and $web.Headers['X-LekhaBook-Revision'] -eq $Revision -and
                 $api.Headers['X-LekhaBook-Revision'] -eq $Revision -and
-                $web.Content -match '<title>Lekha Books</title>' -and $web.Content -match '_framework/blazor\.web') {
+                $web.Content -match '<title>Rudhra Lekha</title>' -and $web.Content -match '_framework/blazor\.web') {
                 return
             }
-            $problem = 'The API readiness JSON, LekhaBook Blazor page, or revision header did not match.'
+            $problem = 'The API readiness JSON, RudhraLekha Blazor page, or revision header did not match.'
         } catch {
             $problem = $_.Exception.Message
         }
@@ -238,7 +238,7 @@ try {
     $targets = @(foreach ($site in $previous) {
         $component = $sites[$site.Name].Component
         $appPath = Join-Path $releasePath $component
-        $entryPoint = if ($component -eq 'api') { 'LekhaBook.Api.dll' } else { 'LekhaBook.Web.dll' }
+        $entryPoint = if ($component -eq 'api') { 'RudhraLekha.Api.dll' } else { 'RudhraLekha.Web.dll' }
         foreach ($required in @('web.config', $entryPoint)) {
             if (-not (Test-Path -LiteralPath (Join-Path $appPath $required) -PathType Leaf)) {
                 throw "The published $component is missing $required."
@@ -281,7 +281,7 @@ try {
     }
     Remove-Item -LiteralPath $pendingFile
     if (Test-Path -LiteralPath $initializeFile) { Remove-Item -LiteralPath $initializeFile }
-    Write-DeploymentLog "Deployed $revision. The API is ready and the LekhaBook web page responded."
+    Write-DeploymentLog "Deployed $revision. The API is ready and the RudhraLekha web page responded."
 
     # Retain the active release and the previous IIS roots. The original site folders are outside this tree.
     $keep = @($releasePath) + @($previous | ForEach-Object { Split-Path -Parent $_.Path })

@@ -1,4 +1,4 @@
-# End-to-end workflows to reproduce in LekhaBook
+# End-to-end workflows to reproduce in Rudhra Lekha
 
 Steps follow what Karobar shows. "→" means a click, tap or shortcut.
 

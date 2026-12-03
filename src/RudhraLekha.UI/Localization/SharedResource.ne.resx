@@ -1,0 +1,2657 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">text/microsoft-resx</resheader>
+  <resheader name="version">2.0</resheader>
+  <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</resheader>
+  <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</resheader>
+  <data name="Accounts.Add" xml:space="preserve">
+    <value>नयाँ खाता थप्नुहोस्</value>
+  </data>
+  <data name="Accounts.Detail.CurrentBalance" xml:space="preserve">
+    <value>हालको बाँकी</value>
+  </data>
+  <data name="Accounts.Detail.Deleted" xml:space="preserve">
+    <value>{0} मेटाइयो।</value>
+  </data>
+  <data name="Accounts.Detail.DeleteMessage" xml:space="preserve">
+    <value>{0} वित्तबाट हटाइनेछ।</value>
+  </data>
+  <data name="Accounts.Detail.DeleteTitle" xml:space="preserve">
+    <value>खाता मेटाउने हो?</value>
+  </data>
+  <data name="Accounts.Detail.GenericError" xml:space="preserve">
+    <value>केही गलत भयो।</value>
+  </data>
+  <data name="Accounts.Detail.MoneyIn" xml:space="preserve">
+    <value>रकम भित्र</value>
+  </data>
+  <data name="Accounts.Detail.MoneyOut" xml:space="preserve">
+    <value>रकम बाहिर</value>
+  </data>
+  <data name="Accounts.Detail.Title" xml:space="preserve">
+    <value>खाता</value>
+  </data>
+  <data name="Accounts.Detail.Transactions" xml:space="preserve">
+    <value>प्रविष्टिहरू</value>
+  </data>
+  <data name="Accounts.Form.AccountName" xml:space="preserve">
+    <value>खाताको नाम</value>
+  </data>
+  <data name="Accounts.Form.AccountNumber" xml:space="preserve">
+    <value>खाता नम्बर</value>
+  </data>
+  <data name="Accounts.Form.AsOfLabel" xml:space="preserve">
+    <value>यस मितिसम्म</value>
+  </data>
+  <data name="Accounts.Form.BalanceHelp" xml:space="preserve">
+    <value>तलको मितिमा रहेको बाँकी। खाता ओभरड्राफ्ट भएमा माइनस चिन्ह (-) प्रयोग गर्नुहोस्।</value>
+  </data>
+  <data name="Accounts.Form.BankName" xml:space="preserve">
+    <value>बैंकको नाम</value>
+  </data>
+  <data name="Accounts.Form.BankPlaceholder" xml:space="preserve">
+    <value>जस्तै: Nabil Bank</value>
+  </data>
+  <data name="Accounts.Form.BuiltInAccount" xml:space="preserve">
+    <value>{0} (अन्तर्निर्मित खाता)</value>
+  </data>
+  <data name="Accounts.Form.CashPettyCash" xml:space="preserve">
+    <value>नगद / पेटी क्यास</value>
+  </data>
+  <data name="Accounts.Form.CashPlaceholder" xml:space="preserve">
+    <value>जस्तै: पेटी क्यास</value>
+  </data>
+  <data name="Accounts.Form.DateLockedHelp" xml:space="preserve">
+    <value>सुरु बाँकीको मिति आजकै मात्र राख्न सकिन्छ।</value>
+  </data>
+  <data name="Accounts.Form.EditTitle" xml:space="preserve">
+    <value>खाता सम्पादन गर्नुहोस्</value>
+  </data>
+  <data name="Accounts.Form.HolderName" xml:space="preserve">
+    <value>खाताधनीको नाम</value>
+  </data>
+  <data name="Accounts.Form.KeyboardHint" xml:space="preserve">
+    <value>Enter ले अर्को फिल्डमा सार्छ · Ctrl+S ले सेभ गर्छ · Esc ले रद्द गर्छ</value>
+  </data>
+  <data name="Accounts.Form.OpeningBalanceLabel" xml:space="preserve">
+    <value>हालको खाता बाँकी (Rs.)</value>
+  </data>
+  <data name="Accounts.Form.SavedSnackbar" xml:space="preserve">
+    <value>{0} सेभ गरियो।</value>
+  </data>
+  <data name="Accounts.Form.Saving" xml:space="preserve">
+    <value>सेभ हुँदैछ…</value>
+  </data>
+  <data name="Accounts.Form.TypeLabel" xml:space="preserve">
+    <value>खाताको प्रकार</value>
+  </data>
+  <data name="Accounts.Form.WalletId" xml:space="preserve">
+    <value>वालेट आईडी / फोन</value>
+  </data>
+  <data name="Accounts.Form.WalletName" xml:space="preserve">
+    <value>वालेटको नाम</value>
+  </data>
+  <data name="Accounts.Form.WalletPlaceholder" xml:space="preserve">
+    <value>जस्तै: eSewa</value>
+  </data>
+  <data name="Accounts.List.NoViewPermission" xml:space="preserve">
+    <value>नगद र बैंक खाता हेर्ने अनुमति तपाईंसँग छैन।</value>
+  </data>
+  <data name="Accounts.List.Subject" xml:space="preserve">
+    <value>नगद र बैंक खाताहरू</value>
+  </data>
+  <data name="Accounts.List.Title" xml:space="preserve">
+    <value>वित्त</value>
+  </data>
+  <data name="Accounts.List.TotalBalance" xml:space="preserve">
+    <value>जम्मा बाँकी</value>
+  </data>
+  <data name="AccountType.Bank" xml:space="preserve">
+    <value>बैंक खाता</value>
+  </data>
+  <data name="AccountType.Cash" xml:space="preserve">
+    <value>नगद</value>
+  </data>
+  <data name="AccountType.Cheque" xml:space="preserve">
+    <value>चेक</value>
+  </data>
+  <data name="AccountType.Wallet" xml:space="preserve">
+    <value>वालेट</value>
+  </data>
+  <data name="Attachments.CantShow" xml:space="preserve">
+    <value>देखाउन सकिएन</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>फाइल छान्नुहोस्</value>
+  </data>
+  <data name="Attachments.Deleted" xml:space="preserve">
+    <value>{0} हटाइयो।</value>
+  </data>
+  <data name="Attachments.DeleteFailed" xml:space="preserve">
+    <value>संलग्नक हटाउन सकिएन।</value>
+  </data>
+  <data name="Attachments.DeleteMessage" xml:space="preserve">
+    <value>{0} यो प्रविष्टिबाट हटाइनेछ।</value>
+  </data>
+  <data name="Attachments.DeleteTitle" xml:space="preserve">
+    <value>यो संलग्नक हटाउने हो?</value>
+  </data>
+  <data name="Attachments.Download" xml:space="preserve">
+    <value>डाउनलोड गर्नुहोस्</value>
+  </data>
+  <data name="Attachments.NotUploaded" xml:space="preserve">
+    <value>प्रविष्टि सेभ भयो, तर यी फाइलहरू अपलोड भएनन्: {0}। फेरि थप्न प्रविष्टि खोल्नुहोस्।</value>
+  </data>
+  <data name="Attachments.OpenNamed" xml:space="preserve">
+    <value>{0} खोल्नुहोस्</value>
+  </data>
+  <data name="Attachments.PdfPreviewHelp" xml:space="preserve">
+    <value>यो PDF फाइल हो। यन्त्रमा खोल्न यसलाई डाउनलोड गर्नुहोस्।</value>
+  </data>
+  <data name="Attachments.RemoveNamed" xml:space="preserve">
+    <value>{0} हटाउनुहोस्</value>
+  </data>
+  <data name="Attachments.SavedWithEntry" xml:space="preserve">
+    <value>यी फाइलहरू प्रविष्टिसँगै सेभ हुन्छन्।</value>
+  </data>
+  <data name="Attachments.TakePhoto" xml:space="preserve">
+    <value>फोटो खिच्नुहोस्</value>
+  </data>
+  <data name="Attachments.UnsupportedType" xml:space="preserve">
+    <value>{0} JPEG, PNG, WebP वा PDF फाइल होइन।</value>
+  </data>
+  <data name="Auth.SignIn.CreateAccount" xml:space="preserve">
+    <value>नयाँ खाता खोल्नुहोस्</value>
+  </data>
+  <data name="Auth.SignIn.CredentialsRequired" xml:space="preserve">
+    <value>इमेल र पासवर्ड प्रविष्ट गर्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignIn.LinkExpired" xml:space="preserve">
+    <value>यो साइन इन लिंकको म्याद सकियो। कृपया फेरि साइन इन गर्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignIn.NewPrompt" xml:space="preserve">
+    <value>Rudhra Lekha मा नयाँ हुनुहुन्छ?</value>
+  </data>
+  <data name="Auth.SignIn.PageTitle" xml:space="preserve">
+    <value>साइन इन गर्नुहोस् · Rudhra Lekha</value>
+  </data>
+  <data name="Auth.SignIn.Submit" xml:space="preserve">
+    <value>साइन इन गर्नुहोस्</value>
+  </data>
+  <data name="Auth.SignIn.Subtitle" xml:space="preserve">
+    <value>फेरि स्वागत छ। आफ्ना हिसाब-किताब खोल्न साइन इन गर्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignIn.Title" xml:space="preserve">
+    <value>साइन इन गर्नुहोस्</value>
+  </data>
+  <data name="Auth.SignUp.ConfirmPassword" xml:space="preserve">
+    <value>पासवर्ड पुष्टि गर्नुहोस्</value>
+  </data>
+  <data name="Auth.SignUp.EmailRequired" xml:space="preserve">
+    <value>तपाईंको इमेल प्रविष्ट गर्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignUp.HavePrompt" xml:space="preserve">
+    <value>पहिले नै खाता छ?</value>
+  </data>
+  <data name="Auth.SignUp.Name" xml:space="preserve">
+    <value>तपाईंको नाम</value>
+  </data>
+  <data name="Auth.SignUp.NameRequired" xml:space="preserve">
+    <value>तपाईंको नाम प्रविष्ट गर्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignUp.PageTitle" xml:space="preserve">
+    <value>नयाँ खाता खोल्नुहोस् · Rudhra Lekha</value>
+  </data>
+  <data name="Auth.SignUp.PasswordHelp" xml:space="preserve">
+    <value>कम्तीमा 8 अक्षर, एउटा अंक र एउटा सानो अक्षर हुनुपर्छ।</value>
+  </data>
+  <data name="Auth.SignUp.PasswordMismatch" xml:space="preserve">
+    <value>दुवै पासवर्ड मिलेनन्।</value>
+  </data>
+  <data name="Auth.SignUp.PasswordTooShort" xml:space="preserve">
+    <value>पासवर्ड कम्तीमा 8 अक्षरको हुनुपर्छ।</value>
+  </data>
+  <data name="Auth.SignUp.SignInLink" xml:space="preserve">
+    <value>साइन इन गर्नुहोस्</value>
+  </data>
+  <data name="Auth.SignUp.Submit" xml:space="preserve">
+    <value>नयाँ खाता खोल्नुहोस्</value>
+  </data>
+  <data name="Auth.SignUp.Subtitle" xml:space="preserve">
+    <value>सुरु गर्न निःशुल्क। कर्मचारीहरू पछि थप्न सक्नुहुन्छ।</value>
+  </data>
+  <data name="Auth.SignUp.Title" xml:space="preserve">
+    <value>तपाईंको नयाँ खाता खोल्नुहोस्</value>
+  </data>
+  <data name="Common.Add" xml:space="preserve">
+    <value>थप्नुहोस्</value>
+  </data>
+  <data name="Common.Amount" xml:space="preserve">
+    <value>रकम</value>
+  </data>
+  <data name="Common.Back" xml:space="preserve">
+    <value>पछाडि</value>
+  </data>
+  <data name="Common.Balance" xml:space="preserve">
+    <value>बाँकी</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>रद्द गर्नुहोस्</value>
+  </data>
+  <data name="Common.Category" xml:space="preserve">
+    <value>वर्ग</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>बन्द गर्नुहोस्</value>
+  </data>
+  <data name="Common.Company" xml:space="preserve">
+    <value>कम्पनी</value>
+  </data>
+  <data name="Common.Date" xml:space="preserve">
+    <value>मिति</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>मेटाउनुहोस्</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>सम्पादन गर्नुहोस्</value>
+  </data>
+  <data name="Common.Email" xml:space="preserve">
+    <value>इमेल</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>लोड हुँदैछ…</value>
+  </data>
+  <data name="Common.Name" xml:space="preserve">
+    <value>नाम</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>होइन</value>
+  </data>
+  <data name="Common.Optional" xml:space="preserve">
+    <value>(ऐच्छिक)</value>
+  </data>
+  <data name="Common.Party" xml:space="preserve">
+    <value>पार्टी</value>
+  </data>
+  <data name="Common.Password" xml:space="preserve">
+    <value>पासवर्ड</value>
+  </data>
+  <data name="Common.Phone" xml:space="preserve">
+    <value>फोन</value>
+  </data>
+  <data name="Common.Remarks" xml:space="preserve">
+    <value>विवरण</value>
+  </data>
+  <data name="Common.Required" xml:space="preserve">
+    <value>आवश्यक</value>
+  </data>
+  <data name="Common.Retry" xml:space="preserve">
+    <value>फेरि प्रयास गर्नुहोस्</value>
+  </data>
+  <data name="Common.Role" xml:space="preserve">
+    <value>भूमिका</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>सेभ गर्नुहोस्</value>
+  </data>
+  <data name="Common.Search" xml:space="preserve">
+    <value>खोज्नुहोस्</value>
+  </data>
+  <data name="Common.Status" xml:space="preserve">
+    <value>स्थिति</value>
+  </data>
+  <data name="Common.Total" xml:space="preserve">
+    <value>जम्मा</value>
+  </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>हो</value>
+  </data>
+  <data name="Companies.Create.Address" xml:space="preserve">
+    <value>ठेगाना (ऐच्छिक)</value>
+  </data>
+  <data name="Companies.Create.BusinessName" xml:space="preserve">
+    <value>व्यवसायको नाम</value>
+  </data>
+  <data name="Companies.Create.Intro" xml:space="preserve">
+    <value>तपाईं यसको मालिक हुनुहुनेछ। नगद, चेक, अनलाइन वालेट र सामान्य आम्दानी तथा खर्चका शीर्षकहरू तपाईंका लागि पहिले नै सेटअप गरिन्छ।</value>
+  </data>
+  <data name="Companies.Create.NameRequired" xml:space="preserve">
+    <value>व्यवसायको नाम प्रविष्ट गर्नुहोस्।</value>
+  </data>
+  <data name="Companies.Create.PageTitle" xml:space="preserve">
+    <value>कम्पनी बनाउनुहोस् · Rudhra Lekha</value>
+  </data>
+  <data name="Companies.Create.PanVat" xml:space="preserve">
+    <value>PAN / VAT नम्बर (ऐच्छिक)</value>
+  </data>
+  <data name="Companies.Create.Phone" xml:space="preserve">
+    <value>फोन (ऐच्छिक)</value>
+  </data>
+  <data name="Companies.Create.Submit" xml:space="preserve">
+    <value>कम्पनी बनाउनुहोस्</value>
+  </data>
+  <data name="Companies.Join.Code" xml:space="preserve">
+    <value>निम्तो कोड</value>
+  </data>
+  <data name="Companies.Join.CodeRequired" xml:space="preserve">
+    <value>निम्तो कोड टाँस्नुहोस्।</value>
+  </data>
+  <data name="Companies.Join.Intro" xml:space="preserve">
+    <value>कम्पनीका मालिकले दिएको निम्तो कोड टाँस्नुहोस्। निम्तो पठाइएकै इमेलबाट साइन इन गरेको हुनुपर्छ ({0})।</value>
+  </data>
+  <data name="Companies.Join.PageTitle" xml:space="preserve">
+    <value>कम्पनीमा सामेल हुनुहोस् · Rudhra Lekha</value>
+  </data>
+  <data name="Companies.Join.Submit" xml:space="preserve">
+    <value>सामेल हुनुहोस्</value>
+  </data>
+  <data name="Companies.Join.Title" xml:space="preserve">
+    <value>कम्पनीमा सामेल हुनुहोस्</value>
+  </data>
+  <data name="Errors.NeedConnection" xml:space="preserve">
+    <value>{0} का लागि अहिले इन्टरनेट जडान चाहिन्छ। इन्टरनेटमा जडान गरेर फेरि प्रयास गर्नुहोस्।</value>
+  </data>
+  <data name="Errors.TheseScreens" xml:space="preserve">
+    <value>यी स्क्रिनहरू</value>
+  </data>
+  <data name="Home.BankBalance" xml:space="preserve">
+    <value>बैंक बाँकी</value>
+  </data>
+  <data name="Home.CashInHand" xml:space="preserve">
+    <value>हातमा नगद</value>
+  </data>
+  <data name="Home.QuickEntry" xml:space="preserve">
+    <value>छिटो प्रविष्टि</value>
+  </data>
+  <data name="Home.Title" xml:space="preserve">
+    <value>ड्यासबोर्ड</value>
+  </data>
+  <data name="Home.Totals" xml:space="preserve">
+    <value>ड्यासबोर्डका जम्मा रकमहरू</value>
+  </data>
+  <data name="Home.ThisMonth" xml:space="preserve">
+    <value>यो महिना</value>
+  </data>
+  <data name="Home.Monthly" xml:space="preserve">
+    <value>मासिक</value>
+  </data>
+  <data name="Home.MonthlyHint" xml:space="preserve">
+    <value>गत १२ महिना</value>
+  </data>
+  <data name="Home.Yearly" xml:space="preserve">
+    <value>वार्षिक</value>
+  </data>
+  <data name="Home.YearlyHint" xml:space="preserve">
+    <value>गत ५ आर्थिक वर्ष</value>
+  </data>
+  <data name="Home.TopParties" xml:space="preserve">
+    <value>शीर्ष ५ पार्टी</value>
+  </data>
+  <data name="Home.TopPartiesHint" xml:space="preserve">
+    <value>यो आर्थिक वर्षमा सबैभन्दा बढी कारोबार गरेका पार्टी र तिनीहरूको हालको ब्यालेन्स</value>
+  </data>
+  <data name="Home.MoneyIn" xml:space="preserve">
+    <value>आम्दानी</value>
+  </data>
+  <data name="Home.MoneyOut" xml:space="preserve">
+    <value>खर्च</value>
+  </data>
+  <data name="Home.Net" xml:space="preserve">
+    <value>खुद</value>
+  </data>
+  <data name="Home.Business" xml:space="preserve">
+    <value>कारोबार</value>
+  </data>
+  <data name="Home.FlowsEmpty" xml:space="preserve">
+    <value>यस अवधिमा अहिलेसम्म कुनै प्रविष्टि छैन।</value>
+  </data>
+  <data name="Home.FlowsNote" xml:space="preserve">
+    <value>खाताबीचको सरुवा र ब्यालेन्स समायोजन गणना गरिँदैन।</value>
+  </data>
+  <data name="Language.Label" xml:space="preserve">
+    <value>भाषा</value>
+  </data>
+  <data name="Ledger.ChequeNo" xml:space="preserve">
+    <value>चेक #{0}</value>
+  </data>
+  <data name="Ledger.Credit" xml:space="preserve">
+    <value>क्रेडिट</value>
+  </data>
+  <data name="Ledger.Debit" xml:space="preserve">
+    <value>डेबिट</value>
+  </data>
+  <data name="Ledger.Empty" xml:space="preserve">
+    <value>अहिलेसम्म कुनै प्रविष्टि छैन।</value>
+  </data>
+  <data name="Ledger.GaveAdded" xml:space="preserve">
+    <value>दिइयो / थपियो</value>
+  </data>
+  <data name="Ledger.GotReduced" xml:space="preserve">
+    <value>प्राप्त / घटाइयो</value>
+  </data>
+  <data name="Ledger.OpeningBalance" xml:space="preserve">
+    <value>सुरु बाँकी</value>
+  </data>
+  <data name="Ledger.Particulars" xml:space="preserve">
+    <value>विवरण</value>
+  </data>
+  <data name="Ledger.Transactions" xml:space="preserve">
+    <value>प्रविष्टिहरू</value>
+  </data>
+  <data name="Logo.Alt" xml:space="preserve">
+    <value>कम्पनीको लोगो</value>
+  </data>
+  <data name="Logo.ChooseImage" xml:space="preserve">
+    <value>तस्बिर छान्नुहोस्</value>
+  </data>
+  <data name="Logo.CreateWarning" xml:space="preserve">
+    <value>कम्पनी बनाइयो, तर लोगो अपलोड भएन: {0}</value>
+  </data>
+  <data name="Logo.Failed" xml:space="preserve">
+    <value>लोगो अपडेट गर्न सकिएन।</value>
+  </data>
+  <data name="Logo.Hint" xml:space="preserve">
+    <value>JPEG, PNG वा WebP, अधिकतम 2 MB।</value>
+  </data>
+  <data name="Logo.PickLabel" xml:space="preserve">
+    <value>कम्पनीको लोगो (ऐच्छिक)</value>
+  </data>
+  <data name="Logo.Remove" xml:space="preserve">
+    <value>लोगो हटाउनुहोस्</value>
+  </data>
+  <data name="Logo.Removed" xml:space="preserve">
+    <value>लोगो हटाइयो।</value>
+  </data>
+  <data name="Logo.RemoveMessage" xml:space="preserve">
+    <value>स्टेटमेन्ट र प्रिन्टमा यो देखिने छैन।</value>
+  </data>
+  <data name="Logo.RemoveTitle" xml:space="preserve">
+    <value>कम्पनीको लोगो हटाउने हो?</value>
+  </data>
+  <data name="Logo.TooLarge" xml:space="preserve">
+    <value>{0} 2 MB भन्दा ठूलो छ।</value>
+  </data>
+  <data name="Logo.UnsupportedType" xml:space="preserve">
+    <value>JPEG, PNG वा WebP तस्बिर प्रयोग गर्नुहोस्।</value>
+  </data>
+  <data name="Logo.Updated" xml:space="preserve">
+    <value>लोगो अपडेट गरियो।</value>
+  </data>
+  <data name="MudAlert_Close" xml:space="preserve">
+    <value>बन्द गर्नुहोस्</value>
+  </data>
+  <data name="MudBaseDatePicker_NextMonth" xml:space="preserve">
+    <value>अर्को महिना</value>
+  </data>
+  <data name="MudBaseDatePicker_NextYear" xml:space="preserve">
+    <value>अर्को वर्ष</value>
+  </data>
+  <data name="MudBaseDatePicker_Open" xml:space="preserve">
+    <value>खोल्नुहोस्</value>
+  </data>
+  <data name="MudBaseDatePicker_PrevMonth" xml:space="preserve">
+    <value>अघिल्लो महिना</value>
+  </data>
+  <data name="MudBaseDatePicker_PrevYear" xml:space="preserve">
+    <value>अघिल्लो वर्ष</value>
+  </data>
+  <data name="MudChip_Close" xml:space="preserve">
+    <value>बन्द गर्नुहोस्</value>
+  </data>
+  <data name="MudDataGrid_Clear" xml:space="preserve">
+    <value>साफ गर्नुहोस्</value>
+  </data>
+  <data name="MudDataGrid_Loading" xml:space="preserve">
+    <value>लोड हुँदैछ...</value>
+  </data>
+  <data name="MudDataGridPager_AllItems" xml:space="preserve">
+    <value>सबै</value>
+  </data>
+  <data name="MudDataGridPager_FirstPage" xml:space="preserve">
+    <value>पहिलो पृष्ठ</value>
+  </data>
+  <data name="MudDataGridPager_InfoFormat" xml:space="preserve">
+    <value>{0}-{1} / जम्मा {2}</value>
+  </data>
+  <data name="MudDataGridPager_LastPage" xml:space="preserve">
+    <value>अन्तिम पृष्ठ</value>
+  </data>
+  <data name="MudDataGridPager_NextPage" xml:space="preserve">
+    <value>अर्को पृष्ठ</value>
+  </data>
+  <data name="MudDataGridPager_PreviousPage" xml:space="preserve">
+    <value>अघिल्लो पृष्ठ</value>
+  </data>
+  <data name="MudDataGridPager_RowsPerPage" xml:space="preserve">
+    <value>प्रति पृष्ठ पङ्क्ति:</value>
+  </data>
+  <data name="MudDialog_Close" xml:space="preserve">
+    <value>बन्द गर्नुहोस्</value>
+  </data>
+  <data name="MudInput_Clear" xml:space="preserve">
+    <value>साफ गर्नुहोस्</value>
+  </data>
+  <data name="MudSnackbar_Close" xml:space="preserve">
+    <value>बन्द गर्नुहोस्</value>
+  </data>
+  <data name="MudTable_Loading" xml:space="preserve">
+    <value>लोड हुँदैछ...</value>
+  </data>
+  <data name="MudTablePager_FirstPage" xml:space="preserve">
+    <value>पहिलो पृष्ठ</value>
+  </data>
+  <data name="MudTablePager_LastPage" xml:space="preserve">
+    <value>अन्तिम पृष्ठ</value>
+  </data>
+  <data name="MudTablePager_NextPage" xml:space="preserve">
+    <value>अर्को पृष्ठ</value>
+  </data>
+  <data name="MudTablePager_PreviousPage" xml:space="preserve">
+    <value>अघिल्लो पृष्ठ</value>
+  </data>
+  <data name="Nav.CashAndBank" xml:space="preserve">
+    <value>वित्त</value>
+  </data>
+  <data name="Nav.Dashboard" xml:space="preserve">
+    <value>ड्यासबोर्ड</value>
+  </data>
+  <data name="Nav.Expense" xml:space="preserve">
+    <value>खर्च</value>
+  </data>
+  <data name="Nav.Home" xml:space="preserve">
+    <value>गृहपृष्ठ</value>
+  </data>
+  <data name="Nav.Main" xml:space="preserve">
+    <value>मुख्य</value>
+  </data>
+  <data name="Nav.More" xml:space="preserve">
+    <value>थप</value>
+  </data>
+  <data name="Nav.OpenInNewTab" xml:space="preserve">
+    <value>नयाँ ट्याबमा खोल्नुहोस्</value>
+  </data>
+  <data name="Nav.OtherIncome" xml:space="preserve">
+    <value>अन्य आम्दानी</value>
+  </data>
+  <data name="Nav.Parties" xml:space="preserve">
+    <value>पार्टीहरू</value>
+  </data>
+  <data name="Nav.Reports" xml:space="preserve">
+    <value>प्रतिवेदन</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>सेटिङ</value>
+  </data>
+  <data name="Nav.Staff" xml:space="preserve">
+    <value>कर्मचारी</value>
+  </data>
+  <data name="Nav.Transactions" xml:space="preserve">
+    <value>प्रविष्टि</value>
+  </data>
+  <data name="NotFound.BackToDashboard" xml:space="preserve">
+    <value>ड्यासबोर्डमा फर्कनुहोस्</value>
+  </data>
+  <data name="NotFound.Body" xml:space="preserve">
+    <value>यो स्क्रिन अझै बनेको छैन। धेरै स्क्रिनहरू पछिल्ला चरणमा थपिनेछन्।</value>
+  </data>
+  <data name="NotFound.PageTitle" xml:space="preserve">
+    <value>फेला परेन · Rudhra Lekha</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>अहिलेसम्म उपलब्ध छैन</value>
+  </data>
+  <data name="Parties.AddParty" xml:space="preserve">
+    <value>पार्टी थप्नुहोस्</value>
+  </data>
+  <data name="Parties.Detail.Deleted" xml:space="preserve">
+    <value>{0} मेटाइयो।</value>
+  </data>
+  <data name="Parties.Detail.DeleteText" xml:space="preserve">
+    <value>{0} लाई तपाईंको पार्टी सूचीबाट हटाइनेछ।</value>
+  </data>
+  <data name="Parties.Detail.DeleteTitle" xml:space="preserve">
+    <value>पार्टी मेटाउने हो?</value>
+  </data>
+  <data name="Parties.Detail.PanValue" xml:space="preserve">
+    <value>PAN {0}</value>
+  </data>
+  <data name="Parties.Detail.SomethingWrong" xml:space="preserve">
+    <value>केही गलत भयो।</value>
+  </data>
+  <data name="Parties.EditParty" xml:space="preserve">
+    <value>पार्टी सम्पादन</value>
+  </data>
+  <data name="Parties.Form.AddressLabel" xml:space="preserve">
+    <value>ठेगाना</value>
+  </data>
+  <data name="Parties.Form.AsOfLabel" xml:space="preserve">
+    <value>यस मिति अनुसार</value>
+  </data>
+  <data name="Parties.Form.AsOfLocked" xml:space="preserve">
+    <value>सुरु बाँकीको मिति आज मात्र राख्न सकिन्छ।</value>
+  </data>
+  <data name="Parties.Form.CategoryAddFailed" xml:space="preserve">
+    <value>वर्ग थप्न सकिएन।</value>
+  </data>
+  <data name="Parties.Form.CategoryHelp" xml:space="preserve">
+    <value>एउटा छान्नुहोस्, वा नयाँ नाम टाइप गरी थप्नुहोस्।</value>
+  </data>
+  <data name="Parties.Form.CategoryLabel" xml:space="preserve">
+    <value>पार्टी वर्ग</value>
+  </data>
+  <data name="Parties.Form.KeyboardHint" xml:space="preserve">
+    <value>Enter ले अर्को फिल्डमा जान्छ · Ctrl+S ले सेभ गर्छ · Esc ले रद्द गर्छ</value>
+  </data>
+  <data name="Parties.Form.MoreDetails" xml:space="preserve">
+    <value>थप विवरण</value>
+  </data>
+  <data name="Parties.Form.NameLabel" xml:space="preserve">
+    <value>पूरा नाम *</value>
+  </data>
+  <data name="Parties.Form.NamePlaceholder" xml:space="preserve">
+    <value>पार्टीको नाम लेख्नुहोस्</value>
+  </data>
+  <data name="Parties.Form.OpeningBalanceLabel" xml:space="preserve">
+    <value>सुरु बाँकी (Rs.)</value>
+  </data>
+  <data name="Parties.Form.PanLabel" xml:space="preserve">
+    <value>PAN नम्बर</value>
+  </data>
+  <data name="Parties.Form.PhoneLabel" xml:space="preserve">
+    <value>फोन नम्बर</value>
+  </data>
+  <data name="Parties.Form.PickCategory" xml:space="preserve">
+    <value>सूचीबाट वर्ग छान्नुहोस्।</value>
+  </data>
+  <data name="Parties.Form.SaveAndNew" xml:space="preserve">
+    <value>सेभ गरी नयाँ</value>
+  </data>
+  <data name="Parties.Form.Saved" xml:space="preserve">
+    <value>{0} सेभ गरियो।</value>
+  </data>
+  <data name="Parties.Form.Saving" xml:space="preserve">
+    <value>सेभ हुँदैछ…</value>
+  </data>
+  <data name="Parties.Form.TypeLabel" xml:space="preserve">
+    <value>पार्टीको प्रकार</value>
+  </data>
+  <data name="Parties.List.BalanceAll" xml:space="preserve">
+    <value>सबै बाँकी</value>
+  </data>
+  <data name="Parties.List.EmptyAdd" xml:space="preserve">
+    <value>पहिलो पार्टी थप्नुहोस्</value>
+  </data>
+  <data name="Parties.List.EmptyBody" xml:space="preserve">
+    <value>तपाईंलाई कसले कति तिर्नुपर्छ र तपाईंले कसलाई कति तिर्नुपर्छ भन्ने हिसाब राख्न आफ्ना ग्राहक र आपूर्तिकर्ता थप्नुहोस्।</value>
+  </data>
+  <data name="Parties.List.EmptyTitle" xml:space="preserve">
+    <value>अहिलेसम्म कुनै पार्टी छैन</value>
+  </data>
+  <data name="Parties.List.NoMatch" xml:space="preserve">
+    <value>कुनै पार्टी मेल खाएन।</value>
+  </data>
+  <data name="Parties.List.SearchAria" xml:space="preserve">
+    <value>पार्टीहरू खोज्नुहोस्</value>
+  </data>
+  <data name="Parties.List.SearchPlaceholder" xml:space="preserve">
+    <value>नाम वा फोन खोज्नुहोस्</value>
+  </data>
+  <data name="Parties.List.SortAmountAsc" xml:space="preserve">
+    <value>रकम सानो→ठूलो</value>
+  </data>
+  <data name="Parties.List.SortAmountDesc" xml:space="preserve">
+    <value>रकम ठूलो→सानो</value>
+  </data>
+  <data name="Parties.List.SortLabel" xml:space="preserve">
+    <value>क्रम</value>
+  </data>
+  <data name="Parties.List.SortLatest" xml:space="preserve">
+    <value>सबैभन्दा नयाँ</value>
+  </data>
+  <data name="Parties.List.SortNameAsc" xml:space="preserve">
+    <value>नाम A→Z</value>
+  </data>
+  <data name="Parties.List.SortNameDesc" xml:space="preserve">
+    <value>नाम Z→A</value>
+  </data>
+  <data name="Parties.List.TypeAll" xml:space="preserve">
+    <value>सबै पार्टीहरू</value>
+  </data>
+  <data name="Parties.List.TypeCustomers" xml:space="preserve">
+    <value>ग्राहकहरू</value>
+  </data>
+  <data name="Parties.List.TypeLabel" xml:space="preserve">
+    <value>प्रकार</value>
+  </data>
+  <data name="Parties.List.TypeSuppliers" xml:space="preserve">
+    <value>आपूर्तिकर्ताहरू</value>
+  </data>
+  <data name="Parties.Title" xml:space="preserve">
+    <value>पार्टीहरू</value>
+  </data>
+  <data name="Parties.Type.Customer" xml:space="preserve">
+    <value>ग्राहक</value>
+  </data>
+  <data name="Parties.Type.Supplier" xml:space="preserve">
+    <value>आपूर्तिकर्ता</value>
+  </data>
+  <data name="PartyBalance.Payable" xml:space="preserve">
+    <value>तिर्नुपर्ने</value>
+  </data>
+  <data name="PartyBalance.Receivable" xml:space="preserve">
+    <value>लिनुपर्ने</value>
+  </data>
+  <data name="PartySide.Settled" xml:space="preserve">
+    <value>फछ्र्यौट</value>
+  </data>
+  <data name="PartySide.ToGive" xml:space="preserve">
+    <value>दिने बाँकी</value>
+  </data>
+  <data name="PartySide.ToReceive" xml:space="preserve">
+    <value>लिने बाँकी</value>
+  </data>
+  <data name="Role.Accountant" xml:space="preserve">
+    <value>लेखापाल</value>
+  </data>
+  <data name="Role.Accountant.Description" xml:space="preserve">
+    <value>सबै खाता, प्रतिवेदन र सेटिङ; कर्मचारी व्यवस्थापन छैन।</value>
+  </data>
+  <data name="Role.EntryPerson" xml:space="preserve">
+    <value>इन्ट्री गर्ने व्यक्ति</value>
+  </data>
+  <data name="Role.EntryPerson.Description" xml:space="preserve">
+    <value>आजको मितिमा प्रविष्टि थप्छ र त्यही दिन आफ्नै प्रविष्टि सुधार्न सक्छ।</value>
+  </data>
+  <data name="Role.Manager" xml:space="preserve">
+    <value>प्रबन्धक</value>
+  </data>
+  <data name="Role.Manager.Description" xml:space="preserve">
+    <value>प्रविष्टि र पार्टी थप्न र सम्पादन गर्न सक्छ; मेटाउने, कर्मचारी वा सेटिङमा पहुँच छैन।</value>
+  </data>
+  <data name="Role.Owner" xml:space="preserve">
+    <value>मालिक</value>
+  </data>
+  <data name="Role.Owner.Description" xml:space="preserve">
+    <value>कम्पनी मेटाउने समेत पूर्ण पहुँच।</value>
+  </data>
+  <data name="Role.Partner" xml:space="preserve">
+    <value>साझेदार</value>
+  </data>
+  <data name="Role.Partner.Description" xml:space="preserve">
+    <value>कम्पनी मेटाउने बाहेक सबै कुरा।</value>
+  </data>
+  <data name="Settings.CompanyReadOnly" xml:space="preserve">
+    <value>व्यवसाय सेटिङ परिवर्तन गर्न अनुमति भएका व्यक्तिहरूले मात्र लोगो बदल्न सक्छन्।</value>
+  </data>
+  <data name="Settings.CreateCompany" xml:space="preserve">
+    <value>नयाँ कम्पनी बनाउनुहोस्</value>
+  </data>
+  <data name="Settings.JoinCompany" xml:space="preserve">
+    <value>निम्तो कोडबाट कम्पनीमा सामेल हुनुहोस्</value>
+  </data>
+  <data name="Settings.LanguageHelp" xml:space="preserve">
+    <value>यो यन्त्र वा ब्राउजरमा लागू हुन्छ।</value>
+  </data>
+  <data name="Settings.RunningOn" xml:space="preserve">
+    <value>{0} ({1}) मा चलिरहेको</value>
+  </data>
+  <data name="Settings.SignOut" xml:space="preserve">
+    <value>साइन आउट गर्नुहोस्</value>
+  </data>
+  <data name="Settings.SignOutHelpDevice" xml:space="preserve">
+    <value>यो यन्त्रबाट साइन आउट गर्छ।</value>
+  </data>
+  <data name="Settings.SignOutHelpWeb" xml:space="preserve">
+    <value>यो ब्राउजरबाट साइन आउट गर्छ।</value>
+  </data>
+  <data name="Settings.Staff" xml:space="preserve">
+    <value>कर्मचारी</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>थप</value>
+  </data>
+  <data name="Shell.AddTransaction" xml:space="preserve">
+    <value>नयाँ प्रविष्टि थप्नुहोस्</value>
+  </data>
+  <data name="Shell.BrandHome" xml:space="preserve">
+    <value>Rudhra Lekha गृहपृष्ठ</value>
+  </data>
+  <data name="Shell.Loading" xml:space="preserve">
+    <value>Rudhra Lekha लोड हुँदैछ</value>
+  </data>
+  <data name="Shell.NoCompany" xml:space="preserve">
+    <value>कुनै कम्पनी छैन</value>
+  </data>
+  <data name="Shell.Offline" xml:space="preserve">
+    <value>तपाईं अफलाइन हुनुहुन्छ। हिसाब हेर्न र प्रविष्टि थप्न सकिन्छ; सर्भर भेटिएपछि अपलोड हुन्छ। पार्टी, खाता, कर्मचारी र फोटोका लागि जडान चाहिन्छ।</value>
+  </data>
+  <data name="Shell.Reload" xml:space="preserve">
+    <value>पुन: लोड गर्नुहोस्</value>
+  </data>
+  <data name="Shell.SetUpText" xml:space="preserve">
+    <value>पार्टी, नगद र बैंक रेकर्ड गर्न सुरु गर्न कम्पनी बनाउनुहोस्, वा मालिकबाट पाएको निम्तो कोडबाट कुनै कम्पनीमा सामेल हुनुहोस्।</value>
+  </data>
+  <data name="Shell.SetUpTitle" xml:space="preserve">
+    <value>आफ्नो खाता सेटअप गर्नुहोस्</value>
+  </data>
+  <data name="Shell.SwitchCompany" xml:space="preserve">
+    <value>कम्पनी बदल्नुहोस्</value>
+  </data>
+  <data name="Shell.ToggleMenu" xml:space="preserve">
+    <value>मेनु खोल्नुहोस् वा बन्द गर्नुहोस्</value>
+  </data>
+  <data name="Shell.UnexpectedError" xml:space="preserve">
+    <value>अनपेक्षित त्रुटि भयो।</value>
+  </data>
+  <data name="Staff.Invite.Button" xml:space="preserve">
+    <value>निम्तो दिनुहोस्</value>
+  </data>
+  <data name="Staff.Invite.Copied" xml:space="preserve">
+    <value>कपी भयो।</value>
+  </data>
+  <data name="Staff.Invite.CopyAria" xml:space="preserve">
+    <value>निम्तो कपी गर्नुहोस्</value>
+  </data>
+  <data name="Staff.Invite.CopyFailed" xml:space="preserve">
+    <value>कपी गर्न सकिएन। पाठ चयन गरेर आफैं कपी गर्नुहोस्।</value>
+  </data>
+  <data name="Staff.Invite.Create" xml:space="preserve">
+    <value>निम्तो सिर्जना गर्नुहोस्</value>
+  </data>
+  <data name="Staff.Invite.CreatedFor" xml:space="preserve">
+    <value>{0} का लागि निम्तो सिर्जना गरियो</value>
+  </data>
+  <data name="Staff.Invite.Expires" xml:space="preserve">
+    <value>म्याद सकिने मिति</value>
+  </data>
+  <data name="Staff.Invite.Heading" xml:space="preserve">
+    <value>कसैलाई निम्तो दिनुहोस्</value>
+  </data>
+  <data name="Staff.Invite.NameEmailRequired" xml:space="preserve">
+    <value>नाम र इमेल प्रविष्ट गर्नुहोस्।</value>
+  </data>
+  <data name="Staff.Invite.Pending" xml:space="preserve">
+    <value>पर्खाइमा रहेका निम्तोहरू</value>
+  </data>
+  <data name="Staff.Invite.SendCode" xml:space="preserve">
+    <value>यो कोड पठाउनुहोस्। यो एक पटक मात्र काम गर्छ र {0} मा म्याद सकिन्छ।</value>
+  </data>
+  <data name="Staff.Invite.SignInHint" xml:space="preserve">
+    <value>उनीहरू त्यही इमेलबाट साइन इन गर्छन्, त्यसपछि {0} छान्छन्।</value>
+  </data>
+  <data name="Staff.Member.Custom" xml:space="preserve">
+    <value>कस्टम</value>
+  </data>
+  <data name="Staff.Member.Joined" xml:space="preserve">
+    <value>सामेल भएको मिति</value>
+  </data>
+  <data name="Staff.Member.Manage" xml:space="preserve">
+    <value>{0} व्यवस्थापन गर्नुहोस्</value>
+  </data>
+  <data name="Staff.Member.RemoveAccess" xml:space="preserve">
+    <value>पहुँच हटाउनुहोस्</value>
+  </data>
+  <data name="Staff.Member.Revoked" xml:space="preserve">
+    <value>{0} अब {1} खोल्न सक्दैन।</value>
+  </data>
+  <data name="Staff.Member.You" xml:space="preserve">
+    <value>(तपाईं)</value>
+  </data>
+  <data name="Staff.NoPermission" xml:space="preserve">
+    <value>तपाईंसँग {0} का कर्मचारी हेर्ने अनुमति छैन।</value>
+  </data>
+  <data name="Staff.PageTitle" xml:space="preserve">
+    <value>कर्मचारी · Rudhra Lekha</value>
+  </data>
+  <data name="Staff.Role.Changed" xml:space="preserve">
+    <value>{0} अब {1} भएको छ।</value>
+  </data>
+  <data name="Staff.Role.Make" xml:space="preserve">
+    <value>{0} बनाउनुहोस्</value>
+  </data>
+  <data name="Staff.Status.Active" xml:space="preserve">
+    <value>सक्रिय</value>
+  </data>
+  <data name="Staff.Status.Revoked" xml:space="preserve">
+    <value>रद्द गरिएको</value>
+  </data>
+  <data name="Statement.AccountHolder" xml:space="preserve">
+    <value>खाता धनी</value>
+  </data>
+  <data name="Statement.AccountNumber" xml:space="preserve">
+    <value>खाता नम्बर</value>
+  </data>
+  <data name="Statement.AccountTitle" xml:space="preserve">
+    <value>खाता स्टेटमेन्ट</value>
+  </data>
+  <data name="Statement.Address" xml:space="preserve">
+    <value>ठेगाना</value>
+  </data>
+  <data name="Statement.Pan" xml:space="preserve">
+    <value>PAN नम्बर</value>
+  </data>
+  <data name="Statement.PartyTitle" xml:space="preserve">
+    <value>पार्टी स्टेटमेन्ट</value>
+  </data>
+  <data name="Statement.Period" xml:space="preserve">
+    <value>अवधि</value>
+  </data>
+  <data name="Statement.PeriodValue" xml:space="preserve">
+    <value>{0} देखि {1} सम्म</value>
+  </data>
+  <data name="Statement.Print" xml:space="preserve">
+    <value>स्टेटमेन्ट छाप्नुहोस्</value>
+  </data>
+  <data name="Statement.PrintDate" xml:space="preserve">
+    <value>छापिएको मिति: {0}</value>
+  </data>
+  <data name="Statement.Type" xml:space="preserve">
+    <value>प्रकार</value>
+  </data>
+  <data name="Sync.Error" xml:space="preserve">
+    <value>सिंक त्रुटि</value>
+  </data>
+  <data name="Sync.Offline" xml:space="preserve">
+    <value>अफलाइन</value>
+  </data>
+  <data name="Sync.OfflinePending" xml:space="preserve">
+    <value>अफलाइन · {0} बाँकी</value>
+  </data>
+  <data name="Sync.OnlineSynced" xml:space="preserve">
+    <value>अनलाइन · सिंक भयो</value>
+  </data>
+  <data name="Sync.Pending" xml:space="preserve">
+    <value>{0} बाँकी</value>
+  </data>
+  <data name="Sync.Syncing" xml:space="preserve">
+    <value>सिंक हुँदैछ…</value>
+  </data>
+  <data name="Transactions.Add" xml:space="preserve">
+    <value>नयाँ प्रविष्टि थप्नुहोस्</value>
+  </data>
+  <data name="Transactions.Attachment.SizeBytes" xml:space="preserve">
+    <value>{0} B</value>
+  </data>
+  <data name="Transactions.Attachment.SizeKb" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Transactions.Attachment.SizeMb" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Transactions.Form.AddAttachments" xml:space="preserve">
+    <value>संलग्नक थप्नुहोस्</value>
+  </data>
+  <data name="Transactions.Form.AmountLabel" xml:space="preserve">
+    <value>रकम (Rs.) *</value>
+  </data>
+  <data name="Transactions.Form.AttachmentLimits" xml:space="preserve">
+    <value>अधिकतम 5 फाइल, प्रति फाइल 5 MB: JPEG, PNG, WebP वा PDF।</value>
+  </data>
+  <data name="Transactions.Form.AttachmentMax" xml:space="preserve">
+    <value>प्रविष्टिमा अधिकतम 5 वटा संलग्नक हुन सक्छ।</value>
+  </data>
+  <data name="Transactions.Form.Attachments" xml:space="preserve">
+    <value>संलग्नकहरू</value>
+  </data>
+  <data name="Transactions.Form.AttachmentsSaveFirst" xml:space="preserve">
+    <value>पहिले प्रविष्टि सेभ गर्नुहोस्, त्यसपछि फोटो वा PDF थप्न यसलाई खोल्नुहोस्।</value>
+  </data>
+  <data name="Transactions.Form.BackToList" xml:space="preserve">
+    <value>प्रविष्टिमा फर्कनुहोस्</value>
+  </data>
+  <data name="Transactions.Form.Balance" xml:space="preserve">
+    <value>बाँकी: {0}</value>
+  </data>
+  <data name="Transactions.Form.ChequeDateLabel" xml:space="preserve">
+    <value>चेक मिति</value>
+  </data>
+  <data name="Transactions.Form.ChequeNoLabel" xml:space="preserve">
+    <value>चेक नं.</value>
+  </data>
+  <data name="Transactions.Form.DateLockedHelp" xml:space="preserve">
+    <value>प्रविष्टिको मिति आजकै मात्र राख्न सकिन्छ।</value>
+  </data>
+  <data name="Transactions.Form.DateRequired" xml:space="preserve">
+    <value>मिति आवश्यक छ।</value>
+  </data>
+  <data name="Transactions.Form.EditTitle" xml:space="preserve">
+    <value>{0} सम्पादन गर्नुहोस्</value>
+  </data>
+  <data name="Transactions.Form.FileTooLarge" xml:space="preserve">
+    <value>{0} 5 MB भन्दा ठूलो छ।</value>
+  </data>
+  <data name="Transactions.Form.FromAccount" xml:space="preserve">
+    <value>स्रोत खाता</value>
+  </data>
+  <data name="Transactions.Form.GenericError" xml:space="preserve">
+    <value>केही गलत भयो।</value>
+  </data>
+  <data name="Transactions.Form.KeyboardHint" xml:space="preserve">
+    <value>Enter ले अर्को फिल्डमा सार्छ · Ctrl+S ले सेभ गर्छ · Esc ले रद्द गर्छ</value>
+  </data>
+  <data name="Transactions.Form.NoCreatePermission" xml:space="preserve">
+    <value>यो कम्पनीमा प्रविष्टि थप्ने अनुमति तपाईंसँग छैन।</value>
+  </data>
+  <data name="Transactions.Form.NotEditableHere" xml:space="preserve">
+    <value>यस प्रकारको प्रविष्टि यहाँ अहिलेसम्म सम्पादन गर्न मिल्दैन।</value>
+  </data>
+  <data name="Transactions.Form.PaymentMethod" xml:space="preserve">
+    <value>भुक्तानी माध्यम</value>
+  </data>
+  <data name="Transactions.Form.SaveAndNew" xml:space="preserve">
+    <value>सेभ गरी नयाँ</value>
+  </data>
+  <data name="Transactions.Form.SavedSnackbar" xml:space="preserve">
+    <value>{0} सेभ गरियो: {1}।</value>
+  </data>
+  <data name="Transactions.Form.Saving" xml:space="preserve">
+    <value>सेभ हुँदैछ…</value>
+  </data>
+  <data name="Transactions.Form.ToAccount" xml:space="preserve">
+    <value>गन्तव्य खाता</value>
+  </data>
+  <data name="Transactions.Form.TypeLabel" xml:space="preserve">
+    <value>प्रविष्टिको प्रकार</value>
+  </data>
+  <data name="Transactions.Form.Uploaded" xml:space="preserve">
+    <value>{0} अपलोड गरियो।</value>
+  </data>
+  <data name="Transactions.Form.UploadFailed" xml:space="preserve">
+    <value>अपलोड असफल भयो: {0}</value>
+  </data>
+  <data name="Transactions.Form.VoidedNotice" xml:space="preserve">
+    <value>यो प्रविष्टि रद्द गरिएको छ। यो अब कुनै पनि बाँकीमा गणना हुँदैन।</value>
+  </data>
+  <data name="Transactions.Form.VoidedSnackbar" xml:space="preserve">
+    <value>प्रविष्टि रद्द गरियो।</value>
+  </data>
+  <data name="Transactions.Form.VoidEntry" xml:space="preserve">
+    <value>प्रविष्टि रद्द गर्नुहोस्</value>
+  </data>
+  <data name="Transactions.Form.VoidMessage" xml:space="preserve">
+    <value>यो प्रविष्टि रेकर्डमा रहन्छ, तर अब कुनै पनि बाँकीमा गणना हुँदैन।</value>
+  </data>
+  <data name="Transactions.Form.VoidTitle" xml:space="preserve">
+    <value>यो प्रविष्टि रद्द गर्ने हो?</value>
+  </data>
+  <data name="Transactions.List.AllTypes" xml:space="preserve">
+    <value>सबै प्रकार</value>
+  </data>
+  <data name="Transactions.List.AmountHighLow" xml:space="preserve">
+    <value>रकम ठूलोदेखि सानोसम्म</value>
+  </data>
+  <data name="Transactions.List.AmountLowHigh" xml:space="preserve">
+    <value>रकम सानोदेखि ठूलोसम्म</value>
+  </data>
+  <data name="Transactions.List.Count" xml:space="preserve">
+    <value>संख्या</value>
+  </data>
+  <data name="Transactions.List.EmptyBody" xml:space="preserve">
+    <value>हिसाब राख्न सुरु गर्न आफ्नो पहिलो प्रविष्टि थप्नुहोस्।</value>
+  </data>
+  <data name="Transactions.List.EmptyTitle" xml:space="preserve">
+    <value>अहिलेसम्म कुनै प्रविष्टि छैन</value>
+  </data>
+  <data name="Transactions.List.LatestFirst" xml:space="preserve">
+    <value>नयाँ पहिले</value>
+  </data>
+  <data name="Transactions.List.NoMatch" xml:space="preserve">
+    <value>कुनै प्रविष्टि मेल खाएन।</value>
+  </data>
+  <data name="Transactions.List.OldestFirst" xml:space="preserve">
+    <value>पुरानो पहिले</value>
+  </data>
+  <data name="Transactions.List.SearchAria" xml:space="preserve">
+    <value>प्रविष्टि खोज्नुहोस्</value>
+  </data>
+  <data name="Transactions.List.SearchPlaceholder" xml:space="preserve">
+    <value>प्रकार, विवरण, मिति खोज्नुहोस्</value>
+  </data>
+  <data name="Transactions.List.Sort" xml:space="preserve">
+    <value>क्रम</value>
+  </data>
+  <data name="Transactions.List.Title" xml:space="preserve">
+    <value>प्रविष्टि</value>
+  </data>
+  <data name="Transactions.List.Transfer" xml:space="preserve">
+    <value>स्थानान्तरण</value>
+  </data>
+  <data name="Transactions.List.Type" xml:space="preserve">
+    <value>प्रकार</value>
+  </data>
+  <data name="Transactions.List.Void" xml:space="preserve">
+    <value>रद्द</value>
+  </data>
+  <data name="Transactions.Type.Expense" xml:space="preserve">
+    <value>खर्च</value>
+  </data>
+  <data name="TxnType.AddMoney" xml:space="preserve">
+    <value>रकम थप्नुहोस्</value>
+  </data>
+  <data name="TxnType.OtherIncome" xml:space="preserve">
+    <value>अन्य आम्दानी</value>
+  </data>
+  <data name="TxnType.PartyAdjustAdd" xml:space="preserve">
+    <value>बाँकी थपियो</value>
+  </data>
+  <data name="TxnType.PartyAdjustReduce" xml:space="preserve">
+    <value>बाँकी घटाइयो</value>
+  </data>
+  <data name="TxnType.PaymentIn" xml:space="preserve">
+    <value>भुक्तानी प्राप्त</value>
+  </data>
+  <data name="TxnType.PaymentOut" xml:space="preserve">
+    <value>भुक्तानी दिइयो</value>
+  </data>
+  <data name="TxnType.ReduceMoney" xml:space="preserve">
+    <value>रकम घटाउनुहोस्</value>
+  </data>
+  <data name="TxnType.TransferMoney" xml:space="preserve">
+    <value>रकम सार्नुहोस्</value>
+  </data>
+  <data name="Web.Error.Heading" xml:space="preserve">
+    <value>तपाईंको अनुरोध प्रशोधन गर्दा त्रुटि भयो।</value>
+  </data>
+  <data name="Web.Error.RequestId" xml:space="preserve">
+    <value>अनुरोध ID:</value>
+  </data>
+  <data name="Web.Error.Title" xml:space="preserve">
+    <value>त्रुटि</value>
+  </data>
+  <data name="Web.Reconnect.Failed" xml:space="preserve">
+    <value>फेरि जडान हुन सकेन।&lt;br /&gt;कृपया फेरि प्रयास गर्नुहोस् वा पृष्ठ पुन: लोड गर्नुहोस्।</value>
+  </data>
+  <data name="Web.Reconnect.Paused" xml:space="preserve">
+    <value>सर्भरले सत्र रोकेको छ।</value>
+  </data>
+  <data name="Web.Reconnect.Rejoining" xml:space="preserve">
+    <value>सर्भरमा फेरि जडान गर्दैछ...</value>
+  </data>
+  <data name="Web.Reconnect.Resume" xml:space="preserve">
+    <value>पुन: सुरु</value>
+  </data>
+  <data name="Web.Reconnect.ResumeFailed" xml:space="preserve">
+    <value>सत्र फेरि सुरु गर्न सकिएन।&lt;br /&gt;कृपया फेरि प्रयास गर्नुहोस् वा पृष्ठ पुन: लोड गर्नुहोस्।</value>
+  </data>
+  <data name="Web.Reconnect.Retry" xml:space="preserve">
+    <value>फेरि प्रयास</value>
+  </data>
+  <data name="Web.Reconnect.RetryAfter" xml:space="preserve">
+    <value> सेकेन्डपछि फेरि प्रयास गरिनेछ।</value>
+  </data>
+  <data name="Web.Reconnect.RetryBefore" xml:space="preserve">
+    <value>पुन: जडान असफल भयो... </value>
+  </data>
+  <data name="Calendar.Label" xml:space="preserve">
+    <value>मिति पात्रो</value>
+  </data>
+  <data name="Calendar.Bs" xml:space="preserve">
+    <value>नेपाली मिति (वि.सं.)</value>
+  </data>
+  <data name="Calendar.Ad" xml:space="preserve">
+    <value>अंग्रेजी मिति (ई.सं.)</value>
+  </data>
+  <data name="Calendar.Help" xml:space="preserve">
+    <value>यो कम्पनीमा मिति कसरी देखिने र टाइप गरिने। सुरक्षित प्रविष्टिहरू बदलिँदैनन्।</value>
+  </data>
+  <data name="Calendar.Saved" xml:space="preserve">
+    <value>मिति पात्रो परिवर्तन भयो।</value>
+  </data>
+  <data name="Calendar.Failed" xml:space="preserve">
+    <value>मिति पात्रो परिवर्तन गर्न सकिएन।</value>
+  </data>
+  <data name="Calendar.Open" xml:space="preserve">
+    <value>पात्रो खोल्नुहोस्</value>
+  </data>
+  <data name="Calendar.PreviousMonth" xml:space="preserve">
+    <value>अघिल्लो महिना</value>
+  </data>
+  <data name="Calendar.NextMonth" xml:space="preserve">
+    <value>अर्को महिना</value>
+  </data>
+  <data name="Calendar.Year" xml:space="preserve">
+    <value>वर्ष</value>
+  </data>
+  <data name="Calendar.Month" xml:space="preserve">
+    <value>महिना</value>
+  </data>
+  <data name="Calendar.Today" xml:space="preserve">
+    <value>आज</value>
+  </data>
+  <data name="Calendar.AdDate" xml:space="preserve">
+    <value>ई.सं. {0}</value>
+  </data>
+  <data name="Calendar.OutsideRange" xml:space="preserve">
+    <value>ई.सं. मिति, नेपाली पात्रोको दायराबाहिर</value>
+  </data>
+  <data name="Calendar.InvalidBs" xml:space="preserve">
+    <value>नेपाली मिति yyyy/mm/dd ढाँचामा लेख्नुहोस्।</value>
+  </data>
+  <data name="Calendar.Month1" xml:space="preserve">
+    <value>वैशाख</value>
+  </data>
+  <data name="Calendar.Month2" xml:space="preserve">
+    <value>जेठ</value>
+  </data>
+  <data name="Calendar.Month3" xml:space="preserve">
+    <value>असार</value>
+  </data>
+  <data name="Calendar.Month4" xml:space="preserve">
+    <value>साउन</value>
+  </data>
+  <data name="Calendar.Month5" xml:space="preserve">
+    <value>भदौ</value>
+  </data>
+  <data name="Calendar.Month6" xml:space="preserve">
+    <value>असोज</value>
+  </data>
+  <data name="Calendar.Month7" xml:space="preserve">
+    <value>कात्तिक</value>
+  </data>
+  <data name="Calendar.Month8" xml:space="preserve">
+    <value>मंसिर</value>
+  </data>
+  <data name="Calendar.Month9" xml:space="preserve">
+    <value>पुस</value>
+  </data>
+  <data name="Calendar.Month10" xml:space="preserve">
+    <value>माघ</value>
+  </data>
+  <data name="Calendar.Month11" xml:space="preserve">
+    <value>फागुन</value>
+  </data>
+  <data name="Calendar.Month12" xml:space="preserve">
+    <value>चैत</value>
+  </data>
+  <data name="Calendar.Weekday0" xml:space="preserve">
+    <value>आइत</value>
+  </data>
+  <data name="Calendar.Weekday1" xml:space="preserve">
+    <value>सोम</value>
+  </data>
+  <data name="Calendar.Weekday2" xml:space="preserve">
+    <value>मंगल</value>
+  </data>
+  <data name="Calendar.Weekday3" xml:space="preserve">
+    <value>बुध</value>
+  </data>
+  <data name="Calendar.Weekday4" xml:space="preserve">
+    <value>बिही</value>
+  </data>
+  <data name="Calendar.Weekday5" xml:space="preserve">
+    <value>शुक्र</value>
+  </data>
+  <data name="Calendar.Weekday6" xml:space="preserve">
+    <value>शनि</value>
+  </data>
+  <data name="Validation.Required" xml:space="preserve">
+    <value>{0} आवश्यक छ।</value>
+  </data>
+  <data name="Validation.TooLong" xml:space="preserve">
+    <value>{0} बढीमा {1} अक्षरको हुन सक्छ।</value>
+  </data>
+  <data name="Validation.PartyType" xml:space="preserve">
+    <value>ग्राहक वा आपूर्तिकर्ता छान्नुहोस्।</value>
+  </data>
+  <data name="Validation.Email" xml:space="preserve">
+    <value>मान्य इमेल ठेगाना लेख्नुहोस्।</value>
+  </data>
+  <data name="Validation.Pan" xml:space="preserve">
+    <value>PAN मा अंक मात्र हुनुपर्छ, बढीमा {0} वटा।</value>
+  </data>
+  <data name="Validation.PartyOpening" xml:space="preserve">
+    <value>सुरु बाँकी शून्यभन्दा बढी र दशमलवपछि बढीमा २ अंकको हुनुपर्छ। तपाईंले तिर्नुपर्ने रकमका लागि "दिने बाँकी" छान्नुहोस्।</value>
+  </data>
+  <data name="Validation.OpeningSide" xml:space="preserve">
+    <value>लिने बाँकी वा दिने बाँकी छान्नुहोस्।</value>
+  </data>
+  <data name="Validation.MoneyType" xml:space="preserve">
+    <value>बैंक खाता, वालेट वा नगद छान्नुहोस्।</value>
+  </data>
+  <data name="Validation.Decimals" xml:space="preserve">
+    <value>दशमलवपछि बढीमा २ अंक भएको रकम लेख्नुहोस्।</value>
+  </data>
+  <data name="Validation.Phone" xml:space="preserve">
+    <value>फोनमा अंक, खाली ठाउँ, +, - र कोष्ठक मात्र राख्न सकिन्छ।</value>
+  </data>
+  <data name="Validation.TransactionType" xml:space="preserve">
+    <value>प्रविष्टिको प्रकार छान्नुहोस्।</value>
+  </data>
+  <data name="Validation.Amount" xml:space="preserve">
+    <value>रकम ० भन्दा बढी र दशमलवपछि बढीमा २ अंकको हुनुपर्छ।</value>
+  </data>
+  <data name="Validation.Account" xml:space="preserve">
+    <value>खाता छान्नुहोस्।</value>
+  </data>
+  <data name="Validation.Field.FullName" xml:space="preserve">
+    <value>पूरा नाम</value>
+  </data>
+  <data name="Validation.Field.Name" xml:space="preserve">
+    <value>नाम</value>
+  </data>
+  <data name="Validation.Field.CategoryName" xml:space="preserve">
+    <value>वर्गको नाम</value>
+  </data>
+  <data name="Validation.Field.Address" xml:space="preserve">
+    <value>ठेगाना</value>
+  </data>
+  <data name="Validation.Field.AccountHolderName" xml:space="preserve">
+    <value>खाताधनीको नाम</value>
+  </data>
+  <data name="Validation.Field.AccountNumber" xml:space="preserve">
+    <value>खाता नम्बर</value>
+  </data>
+  <data name="Validation.Field.Remarks" xml:space="preserve">
+    <value>विवरण</value>
+  </data>
+  <data name="Validation.Field.ChequeNo" xml:space="preserve">
+    <value>चेक नं.</value>
+  </data>
+  <data name="Share.Button" xml:space="preserve">
+    <value>सेयर गर्नुहोस्</value>
+  </data>
+  <data name="Share.Title" xml:space="preserve">
+    <value>विवरण सेयर गर्नुहोस्</value>
+  </data>
+  <data name="Share.Intro" xml:space="preserve">
+    <value>लिङ्क पाउने जो कोहीले साइन इन नगरी यो विवरण हेर्न सक्छ, लिङ्कको म्याद नसकिएसम्म वा तपाईंले बन्द नगरेसम्म।</value>
+  </data>
+  <data name="Share.Expires" xml:space="preserve">
+    <value>लिङ्क चल्ने अवधि</value>
+  </data>
+  <data name="Share.Days" xml:space="preserve">
+    <value>{0} दिन</value>
+  </data>
+  <data name="Share.IncludeFiles" xml:space="preserve">
+    <value>बिल र भौचरका फोटो समावेश गर्नुहोस्</value>
+  </data>
+  <data name="Share.Create" xml:space="preserve">
+    <value>लिङ्क बनाउनुहोस्</value>
+  </data>
+  <data name="Share.LinkLabel" xml:space="preserve">
+    <value>प्रतिवेदन लिङ्क</value>
+  </data>
+  <data name="Share.OnceNote" xml:space="preserve">
+    <value>यो लिङ्क अहिले मात्र देखिन्छ। बन्द गर्नुअघि पठाउनुहोस् वा कपी गर्नुहोस्।</value>
+  </data>
+  <data name="Share.WhatsAppTo" xml:space="preserve">
+    <value>{0} लाई WhatsApp गर्नुहोस्</value>
+  </data>
+  <data name="Share.WhatsAppForward" xml:space="preserve">
+    <value>WhatsApp मा फर्वार्ड गर्नुहोस्</value>
+  </data>
+  <data name="Share.Email" xml:space="preserve">
+    <value>इमेलबाट पठाउनुहोस्</value>
+  </data>
+  <data name="Share.Copy" xml:space="preserve">
+    <value>सन्देश कपी गर्नुहोस्</value>
+  </data>
+  <data name="Share.Copied" xml:space="preserve">
+    <value>सन्देश कपी भयो।</value>
+  </data>
+  <data name="Share.CopyFailed" xml:space="preserve">
+    <value>कपी गर्न सकिएन। लिङ्क छानेर कपी गर्नुहोस्।</value>
+  </data>
+  <data name="Share.Active" xml:space="preserve">
+    <value>अहिले चलिरहेका लिङ्कहरू</value>
+  </data>
+  <data name="Share.LinkDates" xml:space="preserve">
+    <value>बनेको {0} · सकिने {1}</value>
+  </data>
+  <data name="Share.Stop" xml:space="preserve">
+    <value>सेयर बन्द गर्नुहोस्</value>
+  </data>
+  <data name="Share.Stopped" xml:space="preserve">
+    <value>लिङ्क अब चल्दैन।</value>
+  </data>
+  <data name="Share.Subject" xml:space="preserve">
+    <value>{1} बाट {0} को विवरण</value>
+  </data>
+  <data name="Share.Message" xml:space="preserve">
+    <value>{0}
+{1} को विवरण
+यहाँ हेर्नुहोस्: {2}
+लिङ्क {3} सम्म चल्छ।
+Rudhra Lekha मा साइन इन: {4}</value>
+  </data>
+  <data name="Share.Open.PageTitle" xml:space="preserve">
+    <value>सेयर गरिएको विवरण</value>
+  </data>
+  <data name="Share.Open.NotYours" xml:space="preserve">
+    <value>यो विवरण तपाईंले खोल्न सक्ने व्यवसायमा छैन, वा लिङ्क अब चल्दैन।</value>
+  </data>
+  <data name="Share.Open.ViewPublic" xml:space="preserve">
+    <value>प्रतिवेदन हेर्नुहोस्</value>
+  </data>
+  <data name="Share.Open.Dashboard" xml:space="preserve">
+    <value>ड्यासबोर्डमा जानुहोस्</value>
+  </data>
+  <data name="PublicReport.Preview" xml:space="preserve">
+    <value>Rudhra Lekha बाट सेयर गरिएको हेर्न मात्र मिल्ने विवरण।</value>
+  </data>
+  <data name="PublicReport.GoneTitle" xml:space="preserve">
+    <value>यो लिङ्क अब चल्दैन</value>
+  </data>
+  <data name="PublicReport.Gone" xml:space="preserve">
+    <value>यसको म्याद सकियो वा बन्द गरियो। पठाउनेसँग नयाँ लिङ्क माग्नुहोस्।</value>
+  </data>
+  <data name="PublicReport.TryLaterTitle" xml:space="preserve">
+    <value>प्रतिवेदन लोड गर्न सकिएन</value>
+  </data>
+  <data name="PublicReport.TryLater" xml:space="preserve">
+    <value>केही मिनेटपछि फेरि प्रयास गर्नुहोस्।</value>
+  </data>
+  <data name="PublicReport.SignIn" xml:space="preserve">
+    <value>Rudhra Lekha मा साइन इन गर्नुहोस्</value>
+  </data>
+  <data name="PublicReport.Closing" xml:space="preserve">
+    <value>अन्तिम मौज्दात</value>
+  </data>
+  <data name="PublicReport.Owes" xml:space="preserve">
+    <value>{0} ले {1} लाई तिर्न बाँकी छ।</value>
+  </data>
+  <data name="PublicReport.FromBooks" xml:space="preserve">
+    <value>अङ्कहरू {0} को हिसाब किताबबाट लिइएका हुन्।</value>
+  </data>
+  <data name="PublicReport.Print" xml:space="preserve">
+    <value>प्रिन्ट वा PDF सेभ गर्नुहोस्</value>
+  </data>
+  <data name="PublicReport.Csv" xml:space="preserve">
+    <value>Excel का लागि डाउनलोड (CSV)</value>
+  </data>
+  <data name="PublicReport.OpenInApp" xml:space="preserve">
+    <value>Rudhra Lekha मा खोल्नुहोस्</value>
+  </data>
+  <data name="PublicReport.SignInToOpen" xml:space="preserve">
+    <value>Rudhra Lekha मा खोल्न साइन इन गर्नुहोस्</value>
+  </data>
+  <data name="PublicReport.Expires" xml:space="preserve">
+    <value>यो लिङ्क {0} सम्म चल्छ।</value>
+  </data>
+  <data name="PublicReport.Details" xml:space="preserve">
+    <value>थप विवरण</value>
+  </data>
+  <data name="Import.Title" xml:space="preserve">
+    <value>डाटा आयात</value>
+  </data>
+  <data name="Import.Short" xml:space="preserve">
+    <value>आयात</value>
+  </data>
+  <data name="Import.Intro" xml:space="preserve">
+    <value>अर्को एपबाट पार्टी र प्रविष्टि ल्याउनुहोस्। पङ्क्ति जाँचेर आयात थिच्नुअघि केही पनि सेभ हुँदैन।</value>
+  </data>
+  <data name="Import.NoPermission" xml:space="preserve">
+    <value>तपाईंसँग पार्टी वा प्रविष्टि थप्ने अनुमति छैन।</value>
+  </data>
+  <data name="Import.KindLabel" xml:space="preserve">
+    <value>के आयात गर्दै हुनुहुन्छ?</value>
+  </data>
+  <data name="Import.Kind.Parties" xml:space="preserve">
+    <value>पार्टी र तिनको मौज्दात</value>
+  </data>
+  <data name="Import.Kind.Entries" xml:space="preserve">
+    <value>धेरै पार्टी वा शीर्षकका प्रविष्टि</value>
+  </data>
+  <data name="Import.Kind.Statement" xml:space="preserve">
+    <value>एउटा पार्टी वा खाताको विवरण</value>
+  </data>
+  <data name="Import.KindHelp.Parties" xml:space="preserve">
+    <value>ग्राहक वा आपूर्तिकर्ताको सूची। मौज्दात पार्टीको सुरु मौज्दात बन्छ।</value>
+  </data>
+  <data name="Import.KindHelp.Entries" xml:space="preserve">
+    <value>डे बुक वा सबै कारोबारको प्रतिवेदन। वास्तवमा सरेको रकम मात्र थप्नुहोस्: उधारो बिक्री र खरिद अहिले आयात हुँदैन।</value>
+  </data>
+  <data name="Import.KindHelp.Statement" xml:space="preserve">
+    <value>पार्टी खाता वा बैंक स्टेटमेन्ट। फाइल छानेपछि कसको हो भनी रोज्नुहोस्।</value>
+  </data>
+  <data name="Import.ChooseFile" xml:space="preserve">
+    <value>फाइल छान्नुहोस्</value>
+  </data>
+  <data name="Import.FileHint" xml:space="preserve">
+    <value>CSV, Excel (.xlsx), HTML वा PDF, बढीमा 5 MB। स्क्यान गरिएको PDF पढ्न सकिँदैन।</value>
+  </data>
+  <data name="Import.Reading" xml:space="preserve">
+    <value>फाइल पढ्दै</value>
+  </data>
+  <data name="Import.CouldNotRead" xml:space="preserve">
+    <value>फाइल पढ्न सकिएन।</value>
+  </data>
+  <data name="Import.FileTooLarge" xml:space="preserve">
+    <value>फाइल 5 MB भन्दा ठूलो छ।</value>
+  </data>
+  <data name="Import.Truncated" xml:space="preserve">
+    <value>पहिलो {0} पङ्क्ति मात्र पढियो। बाँकी आयात गर्न फाइल टुक्र्याउनुहोस्।</value>
+  </data>
+  <data name="Import.PdfCheck" xml:space="preserve">
+    <value>PDF का स्तम्भ पृष्ठको बनावटबाट अनुमान गरिन्छ। आयात गर्नुअघि पङ्क्ति राम्ररी जाँच्नुहोस्।</value>
+  </data>
+  <data name="Import.BalanceWarning" xml:space="preserve">
+    <value>सुरु मौज्दातमा पुराना प्रविष्टि पहिले नै समावेश हुन्छन्। ती प्रविष्टि पनि आयात गरे मौज्दातमा दोहोरो गनिन्छ।</value>
+  </data>
+  <data name="Import.Sheet" xml:space="preserve">
+    <value>पाना वा तालिका</value>
+  </data>
+  <data name="Import.HeaderRow" xml:space="preserve">
+    <value>शीर्षक पङ्क्ति</value>
+  </data>
+  <data name="Import.NoHeader" xml:space="preserve">
+    <value>शीर्षक छैन</value>
+  </data>
+  <data name="Import.RowNumber" xml:space="preserve">
+    <value>पङ्क्ति {0}: {1}</value>
+  </data>
+  <data name="Import.Calendar" xml:space="preserve">
+    <value>फाइलका मिति</value>
+  </data>
+  <data name="Import.Detect" xml:space="preserve">
+    <value>स्वतः पत्ता लगाउने</value>
+  </data>
+  <data name="Import.DateOrder" xml:space="preserve">
+    <value>दिन र महिनाको क्रम</value>
+  </data>
+  <data name="Import.DayFirst" xml:space="preserve">
+    <value>पहिले दिन (31/12)</value>
+  </data>
+  <data name="Import.MonthFirst" xml:space="preserve">
+    <value>पहिले महिना (12/31)</value>
+  </data>
+  <data name="Import.StatementOf" xml:space="preserve">
+    <value>यो कसको विवरण हो?</value>
+  </data>
+  <data name="Import.DefaultAccount" xml:space="preserve">
+    <value>पङ्क्तिमा नभए भुक्तानी विधि</value>
+  </data>
+  <data name="Import.DefaultExpense" xml:space="preserve">
+    <value>नमिले खर्च शीर्षक</value>
+  </data>
+  <data name="Import.DefaultIncome" xml:space="preserve">
+    <value>नमिले आम्दानी शीर्षक</value>
+  </data>
+  <data name="Import.DefaultType" xml:space="preserve">
+    <value>प्रकार नभएका पङ्क्तिको प्रकार</value>
+  </data>
+  <data name="Import.DefaultTypeAuto" xml:space="preserve">
+    <value>प्रत्येक पङ्क्तिबाट पत्ता लगाउने</value>
+  </data>
+  <data name="Import.DefaultPartyType" xml:space="preserve">
+    <value>फाइलमा नभए पार्टीको प्रकार</value>
+  </data>
+  <data name="Import.NewPartyType" xml:space="preserve">
+    <value>नयाँ पार्टी थप्ने प्रकार</value>
+  </data>
+  <data name="Import.AddMissing" xml:space="preserve">
+    <value>खातामा नभएका पार्टी थप्ने</value>
+  </data>
+  <data name="Import.Swap" xml:space="preserve">
+    <value>आएको र गएको रकम साट्ने</value>
+  </data>
+  <data name="Import.Columns" xml:space="preserve">
+    <value>स्तम्भ</value>
+  </data>
+  <data name="Import.ColumnsHelp" xml:space="preserve">
+    <value>प्रत्येक स्तम्भमा के छ जाँच्नुहोस्।</value>
+  </data>
+  <data name="Import.Column" xml:space="preserve">
+    <value>स्तम्भ {0}</value>
+  </data>
+  <data name="Import.Field.Skip" xml:space="preserve">
+    <value>आयात नगर्ने</value>
+  </data>
+  <data name="Import.Field.PartyType" xml:space="preserve">
+    <value>ग्राहक वा आपूर्तिकर्ता</value>
+  </data>
+  <data name="Import.Field.Type" xml:space="preserve">
+    <value>प्रविष्टिको प्रकार</value>
+  </data>
+  <data name="Import.Field.ToAccount" xml:space="preserve">
+    <value>रकम जाने खाता</value>
+  </data>
+  <data name="Import.TypeWords" xml:space="preserve">
+    <value>फाइलमा लेखिएका प्रकार</value>
+  </data>
+  <data name="Import.Preview" xml:space="preserve">
+    <value>पूर्वावलोकन</value>
+  </data>
+  <data name="Import.Show" xml:space="preserve">
+    <value>देखाउने पङ्क्ति</value>
+  </data>
+  <data name="Import.ShowAll" xml:space="preserve">
+    <value>सबै ({0})</value>
+  </data>
+  <data name="Import.Status.Ready" xml:space="preserve">
+    <value>तयार: {0}</value>
+  </data>
+  <data name="Import.Status.Duplicate" xml:space="preserve">
+    <value>पहिले नै छ: {0}</value>
+  </data>
+  <data name="Import.Status.Skipped" xml:space="preserve">
+    <value>छाडिएका: {0}</value>
+  </data>
+  <data name="Import.Status.Error" xml:space="preserve">
+    <value>समस्या: {0}</value>
+  </data>
+  <data name="Import.NewParties" xml:space="preserve">
+    <value>पहिले थपिने नयाँ पार्टी: {0}</value>
+  </data>
+  <data name="Import.What" xml:space="preserve">
+    <value>विवरण</value>
+  </data>
+  <data name="Import.SelectRow" xml:space="preserve">
+    <value>पङ्क्ति {0} आयात गर्ने</value>
+  </data>
+  <data name="Import.Ready" xml:space="preserve">
+    <value>तयार</value>
+  </data>
+  <data name="Import.Saved" xml:space="preserve">
+    <value>सेभ भयो</value>
+  </data>
+  <data name="Import.ShowMore" xml:space="preserve">
+    <value>थप देखाउने ({0})</value>
+  </data>
+  <data name="Import.Button" xml:space="preserve">
+    <value>{0} पङ्क्ति आयात गर्ने</value>
+  </data>
+  <data name="Import.Another" xml:space="preserve">
+    <value>अर्को फाइल छान्ने</value>
+  </data>
+  <data name="Import.Stop" xml:space="preserve">
+    <value>रोक्ने</value>
+  </data>
+  <data name="Import.Saving" xml:space="preserve">
+    <value>सेभ गर्दै</value>
+  </data>
+  <data name="Import.SavingCount" xml:space="preserve">
+    <value>{1} मध्ये {0} सेभ गर्दै</value>
+  </data>
+  <data name="Import.Result" xml:space="preserve">
+    <value>सेभ भएका: {0}। असफल: {1}।</value>
+  </data>
+  <data name="Import.Stopped" xml:space="preserve">
+    <value>आयात पूरा हुनुअघि रोकियो। जारी राख्न आयात बटन फेरि थिच्नुहोस्; सेभ भएका पङ्क्ति दोहोरिँदैनन्।</value>
+  </data>
+  <data name="Import.ConfirmTitle" xml:space="preserve">
+    <value>यी पङ्क्ति आयात गर्ने?</value>
+  </data>
+  <data name="Import.ConfirmMessage" xml:space="preserve">
+    <value>{2} मा {0} पङ्क्ति र {1} नयाँ पार्टी थपिनेछन्। आयात भएका प्रविष्टि एक-एक गरी मात्र बदल्न वा हटाउन सकिन्छ।</value>
+  </data>
+  <data name="Import.ConfirmParties" xml:space="preserve">
+    <value>{1} मा {0} पार्टी थपिनेछन्।</value>
+  </data>
+  <data name="Import.Row.NotData" xml:space="preserve">
+    <value>डाटा पङ्क्ति होइन</value>
+  </data>
+  <data name="Import.Row.Opening" xml:space="preserve">
+    <value>सुरु मौज्दात: पार्टी वा खातामा राख्नुहोस्</value>
+  </data>
+  <data name="Import.Row.PartyExists" xml:space="preserve">
+    <value>यो नामको पार्टी पहिले नै छ</value>
+  </data>
+  <data name="Import.Row.EntryExists" xml:space="preserve">
+    <value>पहिले नै प्रविष्ट भएजस्तो</value>
+  </data>
+  <data name="Import.Row.Invalid" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Import.Row.BadAmount" xml:space="preserve">
+    <value>रकम पढ्न सकिएन: {0}</value>
+  </data>
+  <data name="Import.Row.NoAmount" xml:space="preserve">
+    <value>रकम छैन</value>
+  </data>
+  <data name="Import.Row.BothDirections" xml:space="preserve">
+    <value>आएको र गएको दुवै रकम भरिएको छ</value>
+  </data>
+  <data name="Import.Row.NoDate" xml:space="preserve">
+    <value>मिति छैन</value>
+  </data>
+  <data name="Import.Row.BadDate" xml:space="preserve">
+    <value>मिति पढ्न सकिएन: {0}</value>
+  </data>
+  <data name="Import.Row.FutureDate" xml:space="preserve">
+    <value>मिति भविष्यको छ</value>
+  </data>
+  <data name="Import.Row.NoType" xml:space="preserve">
+    <value>प्रकार नभएका पङ्क्तिका लागि प्रकार छान्नुहोस्</value>
+  </data>
+  <data name="Import.Row.UnknownType" xml:space="preserve">
+    <value>अपरिचित प्रकार: {0}</value>
+  </data>
+  <data name="Import.Row.Unsupported" xml:space="preserve">
+    <value>अहिले आयात गर्न मिल्दैन: {0}</value>
+  </data>
+  <data name="Import.Row.LeftOut" xml:space="preserve">
+    <value>तपाईंले छाड्नुभएको: {0}</value>
+  </data>
+  <data name="Import.Row.NoParty" xml:space="preserve">
+    <value>पार्टीको नाम छैन</value>
+  </data>
+  <data name="Import.Row.NoPartyNamed" xml:space="preserve">
+    <value>{0} नामको पार्टी छैन</value>
+  </data>
+  <data name="Import.Row.NewParty" xml:space="preserve">
+    <value>पार्टी {0} थपिनेछ</value>
+  </data>
+  <data name="Import.Row.NoAccountNamed" xml:space="preserve">
+    <value>{0} नामको खाता छैन। पहिले वित्तमा थप्नुहोस्।</value>
+  </data>
+  <data name="Import.Row.ChooseAccount" xml:space="preserve">
+    <value>भुक्तानी विधि छान्नुहोस्</value>
+  </data>
+  <data name="Import.Row.ChooseCategory" xml:space="preserve">
+    <value>पूर्वनिर्धारित शीर्षक छान्नुहोस्</value>
+  </data>
+  <data name="Import.Row.ChooseStatement" xml:space="preserve">
+    <value>यो कसको विवरण हो छान्नुहोस्</value>
+  </data>
+  <data name="Import.Row.NoDirection" xml:space="preserve">
+    <value>रकम आयो कि गयो थाहा भएन</value>
+  </data>
+  <data name="Import.Row.DirectionClash" xml:space="preserve">
+    <value>प्रकार र रकमको स्तम्भ मिलेनन्</value>
+  </data>
+  <data name="Import.Row.StatementTransfer" xml:space="preserve">
+    <value>रकम ट्रान्सफर: प्रविष्टि आयात वा हातले थप्नुहोस्</value>
+  </data>
+  <data name="Import.Row.SameAccount" xml:space="preserve">
+    <value>दुवैतिर एउटै खाता छ</value>
+  </data>
+  <data name="Import.Row.RemarksShortened" xml:space="preserve">
+    <value>कैफियत छोट्याइनेछ</value>
+  </data>
+  <data name="Attachments.ScanDocument" xml:space="preserve">
+    <value>कागजात स्क्यान गर्नुहोस्</value>
+  </data>
+  <data name="Attachments.CaptureFailed" xml:space="preserve">
+    <value>फोटो खिच्न सकिएन। क्यामेरा खाली छ र Rudhra Lekha लाई अनुमति दिइएको छ कि जाँच गर्नुहोस्।</value>
+  </data>
+  <data name="Attachments.ScanFailed" xml:space="preserve">
+    <value>कागजात स्क्यान गर्न सकिएन। स्क्यानर खुला र जडान भएको छ कि जाँच गर्नुहोस्।</value>
+  </data>
+  <data name="Security.Title" xml:space="preserve">
+    <value>साइन इन र सुरक्षा</value>
+  </data>
+  <data name="Security.AuthenticatorCode" xml:space="preserve">
+    <value>अथेन्टिकेटर कोड</value>
+  </data>
+  <data name="Security.CodeRequired" xml:space="preserve">
+    <value>मान्य छ अङ्कको कोड दिनुहोस् वा रिकभरी कोड प्रयोग गर्नुहोस्।</value>
+  </data>
+  <data name="Security.CodesLeft" xml:space="preserve">
+    <value>बाँकी रिकभरी कोड: {0}</value>
+  </data>
+  <data name="Security.DeviceCancelled" xml:space="preserve">
+    <value>फोन प्रमाणीकरण रद्द भयो वा सफल भएन। फेरि प्रयास गर्नुहोस् वा खाताको पासवर्ड प्रयोग गर्नुहोस्।</value>
+  </data>
+  <data name="Security.DeviceHelp" xml:space="preserve">
+    <value>फोनको फिङ्गरप्रिन्ट, पिन, प्याटर्न वा पासवर्डबाट प्रमाणित गरेपछि सुरक्षित खाता स्वतः खोल्नुहोस्।</value>
+  </data>
+  <data name="Security.DevicePrompt" xml:space="preserve">
+    <value>फोनबाट प्रमाणित गर्नुहोस्</value>
+  </data>
+  <data name="Security.DeviceStorageError" xml:space="preserve">
+    <value>यो साइन इन विकल्प सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</value>
+  </data>
+  <data name="Security.DeviceTitle" xml:space="preserve">
+    <value>फोन अनलक र स्वचालित साइन इन</value>
+  </data>
+  <data name="Security.DeviceUnavailable" xml:space="preserve">
+    <value>फोनको सेटिङमा स्क्रिन लक राखेर फेरि प्रयास गर्नुहोस्।</value>
+  </data>
+  <data name="Security.Disable" xml:space="preserve">
+    <value>दुई-चरण प्रमाणीकरण बन्द गर्नुहोस्</value>
+  </data>
+  <data name="Security.DisableConfirm" xml:space="preserve">
+    <value>यो खाताको थप साइन इन कोड बन्द गर्ने?</value>
+  </data>
+  <data name="Security.DisableDevice" xml:space="preserve">
+    <value>फोन अनलक बन्द गर्नुहोस्</value>
+  </data>
+  <data name="Security.Enabled" xml:space="preserve">
+    <value>दुई-चरण प्रमाणीकरण सक्रिय छ।</value>
+  </data>
+  <data name="Security.EnableDevice" xml:space="preserve">
+    <value>स्वचालित साइन इनका लागि फोन अनलक प्रयोग गर्नुहोस्</value>
+  </data>
+  <data name="Security.ManagementCode" xml:space="preserve">
+    <value>अथेन्टिकेटर वा प्रयोग नभएको रिकभरी कोड</value>
+  </data>
+  <data name="Security.ManualKey" xml:space="preserve">
+    <value>वा अथेन्टिकेटर एपमा यो सेटअप कि प्रविष्ट गर्नुहोस्:</value>
+  </data>
+  <data name="Security.NewCodes" xml:space="preserve">
+    <value>नयाँ रिकभरी कोड बनाउनुहोस्</value>
+  </data>
+  <data name="Security.NewCodesConfirm" xml:space="preserve">
+    <value>नयाँ रिकभरी कोडले अघिल्ला सबै कोड बदल्छन्। जारी राख्ने?</value>
+  </data>
+  <data name="Security.QrAlt" xml:space="preserve">
+    <value>अथेन्टिकेटर सेटअपको क्यूआर कोड</value>
+  </data>
+  <data name="Security.RecoveryCode" xml:space="preserve">
+    <value>रिकभरी कोड</value>
+  </data>
+  <data name="Security.SaveCodes" xml:space="preserve">
+    <value>यो पृष्ठ छोड्नुअघि यी रिकभरी कोड सुरक्षित राख्नुहोस्। प्रत्येक कोड एक पटक मात्र चल्छ। यी कोड फेरि देखिने छैनन्।</value>
+  </data>
+  <data name="Security.SavedCodes" xml:space="preserve">
+    <value>मैले यी कोड सुरक्षित राखें</value>
+  </data>
+  <data name="Security.ScanHelp" xml:space="preserve">
+    <value>अथेन्टिकेटर एपबाट यो क्यूआर स्क्यान गरी हालको छ अङ्कको कोड दिनुहोस्।</value>
+  </data>
+  <data name="Security.SetUp" xml:space="preserve">
+    <value>अथेन्टिकेटर एप सेटअप गर्नुहोस्</value>
+  </data>
+  <data name="Security.TwoFactorHelp" xml:space="preserve">
+    <value>Google Authenticator, Microsoft Authenticator, Authy वा अन्य TOTP एप प्रयोग गर्नुहोस्। नयाँ साइन इनमा पासवर्ड र कोड चाहिन्छ।</value>
+  </data>
+  <data name="Security.TwoFactorTitle" xml:space="preserve">
+    <value>अथेन्टिकेटर एपबाट प्रमाणीकरण</value>
+  </data>
+  <data name="Security.Unlock" xml:space="preserve">
+    <value>फोनबाट अनलक गर्नुहोस्</value>
+  </data>
+  <data name="Security.UseAuthenticator" xml:space="preserve">
+    <value>अथेन्टिकेटर कोड प्रयोग गर्नुहोस्</value>
+  </data>
+  <data name="Security.UsePassword" xml:space="preserve">
+    <value>खाताको पासवर्ड प्रयोग गर्नुहोस्</value>
+  </data>
+  <data name="Security.UseRecovery" xml:space="preserve">
+    <value>रिकभरी कोड प्रयोग गर्नुहोस्</value>
+  </data>
+  <data name="Security.Verify" xml:space="preserve">
+    <value>प्रमाणित गरी जारी राख्नुहोस्</value>
+  </data>
+  <data name="Security.VerifyHelp" xml:space="preserve">
+    <value>अथेन्टिकेटर एपको हालको कोड वा प्रयोग नभएको एउटा रिकभरी कोड दिनुहोस्।</value>
+  </data>
+  <data name="Security.VerifyTitle" xml:space="preserve">
+    <value>साइन इन प्रमाणित गर्नुहोस्</value>
+  </data>
+  <data name="Transactions.Duplicate.Title" xml:space="preserve">
+    <value>सम्भावित दोहोरो प्रविष्टि</value>
+  </data>
+  <data name="Transactions.Duplicate.Message" xml:space="preserve">
+    <value>यही पक्ष, मिति र रकम भएको प्रविष्टि पहिले नै दर्ता छ। मिल्ने प्रविष्टि हेर्नुहोस् वा यो छुट्टै कारोबार हो भने अगाडि बढ्नुहोस्।</value>
+  </data>
+  <data name="Transactions.Duplicate.Back" xml:space="preserve">
+    <value>प्रविष्टिमा फर्कनुहोस्</value>
+  </data>
+  <data name="Transactions.Duplicate.Review" xml:space="preserve">
+    <value>मिल्ने प्रविष्टि हेर्नुहोस्</value>
+  </data>
+  <data name="Transactions.Duplicate.Hide" xml:space="preserve">
+    <value>मिल्ने प्रविष्टि लुकाउनुहोस्</value>
+  </data>
+  <data name="Transactions.Duplicate.Continue" xml:space="preserve">
+    <value>अगाडि बढ्नुहोस् र सुरक्षित गर्नुहोस्</value>
+  </data>
+  <data name="Shell.Back" xml:space="preserve">
+    <value>पछाडि</value>
+  </data>
+  <data name="Reports.NoPermission" xml:space="preserve">
+    <value>यो हेर्ने अनुमति तपाईंसँग छैन।</value>
+  </data>
+  <data name="Reports.Print" xml:space="preserve">
+    <value>प्रिन्ट / PDF</value>
+  </data>
+  <data name="Reports.Csv" xml:space="preserve">
+    <value>Excel (CSV)</value>
+  </data>
+  <data name="Reports.Period" xml:space="preserve">
+    <value>अवधि</value>
+  </data>
+  <data name="Reports.Period.Today" xml:space="preserve">
+    <value>आज</value>
+  </data>
+  <data name="Reports.Period.ThisMonth" xml:space="preserve">
+    <value>यो महिना</value>
+  </data>
+  <data name="Reports.Period.LastMonth" xml:space="preserve">
+    <value>गत महिना</value>
+  </data>
+  <data name="Reports.Period.ThisFiscalYear" xml:space="preserve">
+    <value>यो आर्थिक वर्ष</value>
+  </data>
+  <data name="Reports.Period.AllTime" xml:space="preserve">
+    <value>सबै समय</value>
+  </data>
+  <data name="Reports.Period.Custom" xml:space="preserve">
+    <value>मिति आफैँ छान्नुहोस्</value>
+  </data>
+  <data name="Reports.From" xml:space="preserve">
+    <value>देखि मिति</value>
+  </data>
+  <data name="Reports.To" xml:space="preserve">
+    <value>सम्म मिति</value>
+  </data>
+  <data name="Reports.Empty" xml:space="preserve">
+    <value>यस अवधिमा कुनै प्रविष्टि छैन।</value>
+  </data>
+  <data name="Reports.Closing" xml:space="preserve">
+    <value>अन्तिम मौज्दात</value>
+  </data>
+  <data name="Reports.Amount" xml:space="preserve">
+    <value>रकम</value>
+  </data>
+  <data name="Reports.FromAccount" xml:space="preserve">
+    <value>बाट</value>
+  </data>
+  <data name="Reports.ToAccount" xml:space="preserve">
+    <value>मा</value>
+  </data>
+  <data name="Reports.Adjustment" xml:space="preserve">
+    <value>समायोजन</value>
+  </data>
+  <data name="Reports.AllCash" xml:space="preserve">
+    <value>सबै नगद खाता</value>
+  </data>
+  <data name="Reports.ChooseParty" xml:space="preserve">
+    <value>विवरण हेर्न पार्टी छान्नुहोस्।</value>
+  </data>
+  <data name="Reports.NoParties" xml:space="preserve">
+    <value>देखाउने पार्टी छैन।</value>
+  </data>
+  <data name="Reports.NoAccounts" xml:space="preserve">
+    <value>यस प्रकारको खाता अहिलेसम्म छैन।</value>
+  </data>
+  <data name="Reports.AllPartyTypes" xml:space="preserve">
+    <value>सबै पार्टी</value>
+  </data>
+  <data name="Reports.AllBalances" xml:space="preserve">
+    <value>सबै बाँकी</value>
+  </data>
+  <data name="Reports.AllCategories" xml:space="preserve">
+    <value>सबै वर्ग</value>
+  </data>
+  <data name="Reports.Group.Transactions" xml:space="preserve">
+    <value>प्रविष्टि</value>
+  </data>
+  <data name="Reports.Group.Parties" xml:space="preserve">
+    <value>पार्टी</value>
+  </data>
+  <data name="Reports.Group.IncomeExpense" xml:space="preserve">
+    <value>आम्दानी र खर्च</value>
+  </data>
+  <data name="Reports.Group.Business" xml:space="preserve">
+    <value>नगद र बैंक</value>
+  </data>
+  <data name="Reports.DayBook" xml:space="preserve">
+    <value>दैनिक खाता</value>
+  </data>
+  <data name="Reports.DayBook.Help" xml:space="preserve">
+    <value>एक दिनमा लेखिएका सबै प्रविष्टि</value>
+  </data>
+  <data name="Reports.AllEntries" xml:space="preserve">
+    <value>सबै प्रविष्टि</value>
+  </data>
+  <data name="Reports.AllEntries.Help" xml:space="preserve">
+    <value>अवधिभरका प्रविष्टि, प्रकार अनुसार</value>
+  </data>
+  <data name="Reports.PartyStatement" xml:space="preserve">
+    <value>पार्टी विवरण</value>
+  </data>
+  <data name="Reports.PartyStatement.Help" xml:space="preserve">
+    <value>एउटा पार्टीका प्रविष्टि र बाँकी</value>
+  </data>
+  <data name="Reports.AllParties" xml:space="preserve">
+    <value>सबै पार्टी</value>
+  </data>
+  <data name="Reports.AllParties.Help" xml:space="preserve">
+    <value>प्रत्येक पार्टीको लिनुपर्ने र दिनुपर्ने</value>
+  </data>
+  <data name="Reports.IncomeExpense" xml:space="preserve">
+    <value>आम्दानी र खर्च</value>
+  </data>
+  <data name="Reports.IncomeExpense.Help" xml:space="preserve">
+    <value>वर्ग अनुसार जम्मा</value>
+  </data>
+  <data name="Reports.Cash" xml:space="preserve">
+    <value>हातमा नगद</value>
+  </data>
+  <data name="Reports.Cash.Help" xml:space="preserve">
+    <value>नगद र खुद्रा नगदको विवरण</value>
+  </data>
+  <data name="Reports.Bank" xml:space="preserve">
+    <value>बैंक विवरण</value>
+  </data>
+  <data name="Reports.Bank.Help" xml:space="preserve">
+    <value>बैंक, वालेट र चेक खाता</value>
+  </data>
+  <data name="Categories.Add" xml:space="preserve">
+    <value>वर्ग थप्नुहोस्</value>
+  </data>
+  <data name="Categories.Added" xml:space="preserve">
+    <value>{0} थपियो।</value>
+  </data>
+  <data name="Categories.Name" xml:space="preserve">
+    <value>वर्गको नाम</value>
+  </data>
+  <data name="Categories.ByCategory" xml:space="preserve">
+    <value>वर्ग अनुसार</value>
+  </data>
+  <data name="Categories.NewExpense" xml:space="preserve">
+    <value>खर्च थप्नुहोस्</value>
+  </data>
+  <data name="Categories.NewIncome" xml:space="preserve">
+    <value>आम्दानी थप्नुहोस्</value>
+  </data>
+  <data name="Adjust.PartyButton" xml:space="preserve">
+    <value>बाँकी मिलान</value>
+  </data>
+  <data name="Adjust.AccountButton" xml:space="preserve">
+    <value>रकम थप / घट</value>
+  </data>
+  <data name="Adjust.AddBalance" xml:space="preserve">
+    <value>बाँकी थप्ने (लिनुपर्ने बढ्छ)</value>
+  </data>
+  <data name="Adjust.ReduceBalance" xml:space="preserve">
+    <value>बाँकी घटाउने (लिनुपर्ने घट्छ)</value>
+  </data>
+  <data name="Adjust.AddMoney" xml:space="preserve">
+    <value>रकम थप्ने</value>
+  </data>
+  <data name="Adjust.ReduceMoney" xml:space="preserve">
+    <value>रकम घटाउने</value>
+  </data>
+  <data name="Adjust.NewBalance" xml:space="preserve">
+    <value>सेभ गरेपछिको बाँकी: {0}</value>
+  </data>
+  <data name="Adjust.Saved" xml:space="preserve">
+    <value>बाँकी मिलान भयो।</value>
+  </data>
+  <data name="Sync.NotUploaded" xml:space="preserve">
+    <value>{0} अपलोड भएन</value>
+  </data>
+  <data name="Sync.ProblemsTitle" xml:space="preserve">
+    <value>अपलोड नभएका परिवर्तन</value>
+  </data>
+  <data name="Sync.Discard" xml:space="preserve">
+    <value>हटाउनुहोस्</value>
+  </data>
+  <data name="Offline.ContinueLocal" xml:space="preserve">
+    <value>अफलाइन जारी राख्नुहोस् (निःशुल्क स्थानीय मोड)</value>
+  </data>
+  <data name="Offline.ContinueLocalHint" xml:space="preserve">
+    <value>इन्टरनेट बिना नै यो उपकरणमा Rudhra Lekha प्रयोग गर्नुहोस्। कुनै पनि समयमा अनलाइन क्लाउड सिंकमा अपग्रेड गर्नुहोस्।</value>
+  </data>
+  <data name="Download.AndroidApk" xml:space="preserve">
+    <value>एन्ड्रोइड एप डाउनलोड गर्नुहोस्</value>
+  </data>
+  <data name="Offline.SetupTitle" xml:space="preserve">
+    <value>अफलाइन खाता सुरु गर्नुहोस्</value>
+  </data>
+  <data name="Offline.DefaultBusinessPlaceholder" xml:space="preserve">
+    <value>मेरो व्यवसाय</value>
+  </data>
+  <data name="Offline.StartNow" xml:space="preserve">
+    <value>अफलाइन सुरु गर्नुहोस्</value>
+  </data>
+  <data name="Offline.LocalAccountTitle" xml:space="preserve">
+    <value>अफलाइन स्थानीय मोड (यो उपकरण मात्र)</value>
+  </data>
+  <data name="Offline.LeaveLocal" xml:space="preserve">
+    <value>अफलाइन मोडबाट निस्कनुहोस्</value>
+  </data>
+  <data name="Offline.LeaveLocalHelp" xml:space="preserve">
+    <value>साइन-इन स्क्रिनमा फर्कन्छ। तपाईंका अफलाइन खाताहरू यो उपकरणमा सुरक्षित रहन्छन्।</value>
+  </data>
+  <data name="Shell.LocalModeBanner" xml:space="preserve">
+    <value>अफलाइन स्थानीय मोड — खाताहरू यो उपकरणमा मात्र सुरक्षित छन्। क्लाउड ब्याकअप र बहु-उपकरण सिंकको लागि अपग्रेड गर्नुहोस्।</value>
+  </data>
+  <data name="Sync.LocalOnlyChip" xml:space="preserve">
+    <value>स्थानीय मात्र · अपग्रेड</value>
+  </data>
+  <data name="Sync.PageTitle" xml:space="preserve">
+    <value>क्लाउड सिंक</value>
+  </data>
+  <data name="Sync.LocalOnlyHeading" xml:space="preserve">
+    <value>तपाईं अफलाइन स्थानीय मोडमा हुनुहुन्छ</value>
+  </data>
+  <data name="Sync.LocalOnlyBody" xml:space="preserve">
+    <value>तपाईंको डाटा यो उपकरणमा स्थानीय रूपमा सुरक्षित छ। क्लाउड ब्याकअप, बहु-उपकरण सिंक र कर्मचारी थप्न जुनसुकै बेला अनलाइन मोडमा अपग्रेड गर्नुहोस्।</value>
+  </data>
+  <data name="Sync.StatusOnline" xml:space="preserve">
+    <value>क्लाउडमा जडान भयो</value>
+  </data>
+  <data name="Sync.StatusOffline" xml:space="preserve">
+    <value>अफलाइन काम भइरहेको छ</value>
+  </data>
+  <data name="Sync.PendingSummary" xml:space="preserve">
+    <value>{0} परिवर्तन सिंक हुन बाँकी छ</value>
+  </data>
+  <data name="Sync.LastSynced" xml:space="preserve">
+    <value>अन्तिम सिंक: {0}</value>
+  </data>
+  <data name="Sync.SyncNow" xml:space="preserve">
+    <value>अहिले सिंक गर्नुहोस्</value>
+  </data>
+  <data name="Sync.NoProblems" xml:space="preserve">
+    <value>सबै परिवर्तन ठीक छन्। कुनै सिंक विवाद छैन।</value>
+  </data>
+  <data name="Upgrade.PageTitle" xml:space="preserve">
+    <value>अनलाइन मोडमा अपग्रेड गर्नुहोस्</value>
+  </data>
+  <data name="Upgrade.Title" xml:space="preserve">
+    <value>अनलाइन क्लाउड मोडमा अपग्रेड गर्नुहोस्</value>
+  </data>
+  <data name="Upgrade.Subtitle" xml:space="preserve">
+    <value>तपाईंका सबै अवस्थित अफलाइन प्रविष्टि, पार्टी, खाता र रसिद सुरक्षित राख्दै स्वचालित क्लाउड सिंक, वेब पहुँच र टिम अनुमति अनलक गर्नुहोस्।</value>
+  </data>
+  <data name="Upgrade.Button" xml:space="preserve">
+    <value>अनलाइनमा अपग्रेड</value>
+  </data>
+  <data name="Upgrade.AppOnly" xml:space="preserve">
+    <value>तपाईं पहिले नै अनलाइन वेब पोर्टल प्रयोग गर्दै हुनुहुन्छ।</value>
+  </data>
+  <data name="Upgrade.AlreadyOnline" xml:space="preserve">
+    <value>तपाईंको खाता पहिले नै स्वचालित अफलाइन + अनलाइन सिंक सहित अनलाइन क्लाउड मोडमा जडान छ।</value>
+  </data>
+  <data name="Upgrade.SuccessTitle" xml:space="preserve">
+    <value>अनलाइन क्लाउड मोडमा स्वागत छ!</value>
+  </data>
+  <data name="Upgrade.SuccessSummary" xml:space="preserve">
+    <value>{0} व्यवसाय, {1} प्रविष्टि र {2} संलग्नक सुरक्षित रूपमा क्लाउडमा सारियो। तपाईं अझै पनि जुनसुकै बेला अफलाइन काम गर्न सक्नुहुन्छ।</value>
+  </data>
+  <data name="Upgrade.GoToBooks" xml:space="preserve">
+    <value>मेरो खाता खोल्नुहोस्</value>
+  </data>
+  <data name="Upgrade.DeviceDataTitle" xml:space="preserve">
+    <value>यो उपकरणबाट सार्न तयार डाटा</value>
+  </data>
+  <data name="Upgrade.CountCompanies" xml:space="preserve">
+    <value>{0} व्यवसाय</value>
+  </data>
+  <data name="Upgrade.CountParties" xml:space="preserve">
+    <value>{0} पार्टी</value>
+  </data>
+  <data name="Upgrade.CountAccounts" xml:space="preserve">
+    <value>{0} खाता</value>
+  </data>
+  <data name="Upgrade.CountEntries" xml:space="preserve">
+    <value>{0} प्रविष्टि</value>
+  </data>
+  <data name="Upgrade.CountAttachments" xml:space="preserve">
+    <value>{0} संलग्नक</value>
+  </data>
+  <data name="Upgrade.PlanLocalTitle" xml:space="preserve">
+    <value>अफलाइन स्थानीय मोड (हालको)</value>
+  </data>
+  <data name="Upgrade.PlanLocal1" xml:space="preserve">
+    <value>यो उपकरणमा १००% अफलाइन चल्छ</value>
+  </data>
+  <data name="Upgrade.PlanLocal2" xml:space="preserve">
+    <value>उपकरणमा म्यानुअल JSON ब्याकअप</value>
+  </data>
+  <data name="Upgrade.PlanLocal3" xml:space="preserve">
+    <value>फोन हराएमा स्वचालित क्लाउड ब्याकअप हुँदैन</value>
+  </data>
+  <data name="Upgrade.PlanLocal4" xml:space="preserve">
+    <value>एउटा उपकरण मात्र, कर्मचारी अनुमति छैन</value>
+  </data>
+  <data name="Upgrade.PlanCloudTitle" xml:space="preserve">
+    <value>अनलाइन क्लाउड मोड</value>
+  </data>
+  <data name="Upgrade.PlanCloud1" xml:space="preserve">
+    <value>अफलाइन पनि चल्छ र अनलाइन हुँदा स्वतः सिंक हुन्छ</value>
+  </data>
+  <data name="Upgrade.PlanCloud2" xml:space="preserve">
+    <value>रियल-टाइम क्लाउड ब्याकअप र बहु-उपकरण पहुँच (फोन + पीसी + वेब)</value>
+  </data>
+  <data name="Upgrade.PlanCloud3" xml:space="preserve">
+    <value>अनुमति सहित लेखापाल, प्रबन्धक र प्रविष्टि कर्मचारी निमन्त्रणा</value>
+  </data>
+  <data name="Upgrade.PlanCloud4" xml:space="preserve">
+    <value>व्हाट्सएप र इमेल मार्फत लाइभ स्टेटमेन्ट लिंक सेयर गर्नुहोस्</value>
+  </data>
+  <data name="Upgrade.NeedInternet" xml:space="preserve">
+    <value>आफ्ना अफलाइन खाताहरूलाई अनलाइन क्लाउड मोडमा अपग्रेड गर्न इन्टरनेट जडान गर्नुहोस्।</value>
+  </data>
+  <data name="Upgrade.TabNewAccount" xml:space="preserve">
+    <value>नयाँ अनलाइन खाता बनाउनुहोस्</value>
+  </data>
+  <data name="Upgrade.TabExistingAccount" xml:space="preserve">
+    <value>अवस्थित खातामा साइन इन</value>
+  </data>
+  <data name="Upgrade.SubmitNew" xml:space="preserve">
+    <value>खाता बनाउनुहोस् र अफलाइन डाटा अपलोड गर्नुहोस्</value>
+  </data>
+  <data name="Upgrade.SubmitExisting" xml:space="preserve">
+    <value>साइन इन गर्नुहोस् र अफलाइन डाटा अपलोड गर्नुहोस्</value>
+  </data>
+  <data name="Upgrade.Starting" xml:space="preserve">
+    <value>अपग्रेड तयार गरिँदै छ…</value>
+  </data>
+  <data name="Upgrade.Failed" xml:space="preserve">
+    <value>अपग्रेड पूरा हुन सकेन। तपाईंको अफलाइन डाटा यो उपकरणमा अझै सुरक्षित छ।</value>
+  </data>
+  <data name="Upgrade.SettingsCardTitle" xml:space="preserve">
+    <value>अनलाइन क्लाउड मोडमा अपग्रेड गर्नुहोस्</value>
+  </data>
+  <data name="Upgrade.SettingsCardBody" xml:space="preserve">
+    <value>आफ्ना अफलाइन खाताहरू क्लाउडमा ब्याकअप गर्नुहोस्, फोन र पीसीमा सिंक गर्नुहोस् र कर्मचारी थप्नुहोस्।</value>
+  </data>
+  <data name="Upgrade.StaffRequiresOnlineTitle" xml:space="preserve">
+    <value>कर्मचारी र अनुमतिहरूको लागि अनलाइन क्लाउड मोड आवश्यक छ</value>
+  </data>
+  <data name="Upgrade.StaffRequiresOnlineBody" xml:space="preserve">
+    <value>लेखापाल, प्रबन्धक र प्रविष्टि कर्मचारी निमन्त्रणा गर्न आफ्ना अफलाइन खाताहरूलाई अनलाइन क्लाउड खातामा अपग्रेड गर्नुहोस्।</value>
+  </data>
+  <data name="Settings.DarkMode" xml:space="preserve">
+    <value>डार्क मोड</value>
+  </data>
+  <data name="Backup.Title" xml:space="preserve">
+    <value>स्थानीय ब्याकअप र पुनर्स्थापना</value>
+  </data>
+  <data name="Backup.Help" xml:space="preserve">
+    <value>सुरक्षाको लागि यो व्यवसायलाई JSON ब्याकअप फाइलको रूपमा निर्यात गर्नुहोस्।</value>
+  </data>
+  <data name="Backup.Export" xml:space="preserve">
+    <value>ब्याकअप निर्यात (.json)</value>
+  </data>
+  <data name="Backup.Restore" xml:space="preserve">
+    <value>ब्याकअपबाट पुनर्स्थापना</value>
+  </data>
+  <data name="Backup.Exported" xml:space="preserve">
+    <value>ब्याकअप फाइल सुरक्षित गरियो।</value>
+  </data>
+  <data name="Backup.Restored" xml:space="preserve">
+    <value>यो उपकरणमा "{0}" पुनर्स्थापना गरियो।</value>
+  </data>
+  <data name="Backup.Failed" xml:space="preserve">
+    <value>ब्याकअप फाइल प्रशोधन गर्न सकिएन।</value>
+  </data>
+  <data name="Billing.Title" xml:space="preserve">
+    <value>योजना र बिलिङ</value>
+  </data>
+  <data name="Billing.Subtitle" xml:space="preserve">
+    <value>आफ्नो अनलाइन क्लाउड सदस्यता व्यवस्थापन गर्नुहोस् र eSewa, Khalti वा कार्ड (Stripe) बाट भुक्तानी गर्नुहोस्।</value>
+  </data>
+  <data name="Billing.LocalModeHeading" xml:space="preserve">
+    <value>अफलाइन स्थानीय मोड सधैं निःशुल्क छ</value>
+  </data>
+  <data name="Billing.LocalModeBody" xml:space="preserve">
+    <value>१४-दिने निःशुल्क क्लाउड परीक्षण सुरु गर्न र क्लाउड ब्याकअप, वेब पहुँच र कर्मचारी खाता अनलक गर्न पहिले अनलाइन क्लाउड मोडमा अपग्रेड गर्नुहोस्।</value>
+  </data>
+  <data name="Billing.ActiveUntil" xml:space="preserve">
+    <value>{0} दिन बाँकी · {1} सम्म सक्रिय</value>
+  </data>
+  <data name="Billing.ExpiredMessage" xml:space="preserve">
+    <value>तपाईंको अनलाइन क्लाउड योजना समाप्त भयो। क्लाउड सिंक र टिम सुविधा जारी राख्न तल नवीकरण गर्नुहोस्।</value>
+  </data>
+  <data name="Billing.MaxCompanies" xml:space="preserve">
+    <value>{0} व्यवसाय सम्म</value>
+  </data>
+  <data name="Billing.MaxStaff" xml:space="preserve">
+    <value>प्रति व्यवसाय {0} कर्मचारी सम्म</value>
+  </data>
+  <data name="Billing.OwnerOnly" xml:space="preserve">
+    <value>मालिक खाता मात्र</value>
+  </data>
+  <data name="Billing.ChooseCycle" xml:space="preserve">
+    <value>बिलिङ अवधि</value>
+  </data>
+  <data name="Billing.YearlySave" xml:space="preserve">
+    <value>वार्षिक (~३०% बचत)</value>
+  </data>
+  <data name="Billing.Monthly" xml:space="preserve">
+    <value>मासिक</value>
+  </data>
+  <data name="Billing.ChooseProvider" xml:space="preserve">
+    <value>भुक्तानी माध्यम</value>
+  </data>
+  <data name="Billing.SandboxTest" xml:space="preserve">
+    <value>स्यान्डबक्स परीक्षण सक्रियता</value>
+  </data>
+  <data name="Billing.PerYear" xml:space="preserve">
+    <value>वर्ष</value>
+  </data>
+  <data name="Billing.PerMonth" xml:space="preserve">
+    <value>महिना</value>
+  </data>
+  <data name="Billing.SubscribeNow" xml:space="preserve">
+    <value>सदस्यता / नवीकरण गर्नुहोस्</value>
+  </data>
+  <data name="Billing.NoProviderConfigured" xml:space="preserve">
+    <value>यस सर्भरमा अझै कुनै भुक्तानी गेटवे सक्रिय छैन। सर्भर सेटिङमा eSewa, Khalti वा Stripe सेटअप गर्नुहोस्।</value>
+  </data>
+  <data name="Billing.HistoryTitle" xml:space="preserve">
+    <value>भुक्तानी इतिहास</value>
+  </data>
+  <data name="Billing.ColumnPlan" xml:space="preserve">
+    <value>योजना</value>
+  </data>
+  <data name="Billing.ColumnProvider" xml:space="preserve">
+    <value>माध्यम</value>
+  </data>
+  <data name="Billing.LoadFailed" xml:space="preserve">
+    <value>सदस्यता स्थिति लोड गर्न सकिएन।</value>
+  </data>
+  <data name="Billing.CheckoutFailed" xml:space="preserve">
+    <value>भुक्तानी सुरु गर्न सकिएन।</value>
+  </data>
+  <data name="Billing.PaymentCancelled" xml:space="preserve">
+    <value>भुक्तानी रद्द गरियो। तपाईंको खाताबाट रकम काटिएको छैन।</value>
+  </data>
+  <data name="Billing.Verifying" xml:space="preserve">
+    <value>तपाईंको भुक्तानी प्रमाणित गरिँदै छ…</value>
+  </data>
+  <data name="Billing.ActivatedSuccess" xml:space="preserve">
+    <value>सदस्यता सक्रिय भयो!</value>
+  </data>
+  <data name="Billing.VerifyFailed" xml:space="preserve">
+    <value>भुक्तानी प्रमाणित हुन सकेन।</value>
+  </data>
+  <data name="Billing.BackToBilling" xml:space="preserve">
+    <value>बिलिङमा फर्कनुहोस्</value>
+  </data>
+  <data name="Billing.CheckPayment" xml:space="preserve">
+    <value>भुक्तानी जाँच्नुहोस्</value>
+  </data>
+  <data name="Billing.PaidByOwner" xml:space="preserve">
+    <value>{0} को योजना यसको मालिकको हो। तपाईंले यहाँ किनेको योजना तपाईंका आफ्नै व्यवसायमा मात्र लागू हुन्छ।</value>
+  </data>
+  <data name="Billing.PayForOwn" xml:space="preserve">
+    <value>मलाई मेरा आफ्नै व्यवसायका लागि योजना चाहिन्छ</value>
+  </data>
+  <data name="Shell.ViewOnly" xml:space="preserve">
+    <value>प्लानका कारण यो व्यवसाय हेर्न मात्र मिल्ने अवस्थामा छ। हेर्न र निर्यात गर्न अझै सकिन्छ। बिलिङमा प्लान नवीकरण वा अपग्रेड गरेपछि यो हट्छ।</value>
+  </data>
+  <data name="Shell.ViewOnlyFrom" xml:space="preserve">
+    <value>यहाँ परिवर्तन गर्न दिने प्लान सकिएको छ। {0} सम्म परिवर्तन गर्न सक्नुहुन्छ; त्यसपछि व्यवसाय हेर्न मात्र मिल्छ।</value>
+  </data>
+  <data name="Billing.StaffViewOnlyFrom" xml:space="preserve">
+    <value>तपाईंको प्लानमा कर्मचारी खाता छैन। तपाईंका कर्मचारीले {0} सम्म परिवर्तन गर्न सक्छन्; त्यसपछि हेर्न मात्र सक्छन्।</value>
+  </data>
+  <data name="Billing.Plan.Trial" xml:space="preserve">
+    <value>१४-दिने क्लाउड परीक्षण</value>
+  </data>
+  <data name="Billing.Plan.Pro" xml:space="preserve">
+    <value>प्रो क्लाउड</value>
+  </data>
+  <data name="Billing.Plan.Business" xml:space="preserve">
+    <value>बिजनेस टिम</value>
+  </data>
+  <data name="Billing.Plan.ProMonthly" xml:space="preserve">
+    <value>प्रो क्लाउड (मासिक)</value>
+  </data>
+  <data name="Billing.Plan.ProYearly" xml:space="preserve">
+    <value>प्रो क्लाउड (वार्षिक)</value>
+  </data>
+  <data name="Billing.Plan.BusinessMonthly" xml:space="preserve">
+    <value>बिजनेस टिम (मासिक)</value>
+  </data>
+  <data name="Billing.Plan.BusinessYearly" xml:space="preserve">
+    <value>बिजनेस टिम (वार्षिक)</value>
+  </data>
+  <data name="Billing.Status.Trialing" xml:space="preserve">
+    <value>परीक्षण</value>
+  </data>
+  <data name="Billing.Status.Active" xml:space="preserve">
+    <value>सक्रिय</value>
+  </data>
+  <data name="Billing.Status.Expired" xml:space="preserve">
+    <value>म्याद सकिएको</value>
+  </data>
+  <data name="Billing.Status.Cancelled" xml:space="preserve">
+    <value>रद्द गरिएको</value>
+  </data>
+  <data name="Billing.PaymentStatus.Pending" xml:space="preserve">
+    <value>प्रतीक्षारत</value>
+  </data>
+  <data name="Billing.PaymentStatus.Completed" xml:space="preserve">
+    <value>सम्पन्न</value>
+  </data>
+  <data name="Billing.PaymentStatus.Failed" xml:space="preserve">
+    <value>असफल</value>
+  </data>
+  <data name="Billing.PaymentStatus.Refunded" xml:space="preserve">
+    <value>फिर्ता गरिएको</value>
+  </data>
+  <data name="Billing.Provider.ESewa" xml:space="preserve">
+    <value>eSewa (ने.रु.)</value>
+  </data>
+  <data name="Billing.Provider.Khalti" xml:space="preserve">
+    <value>Khalti (ने.रु.)</value>
+  </data>
+  <data name="Billing.Provider.Stripe" xml:space="preserve">
+    <value>कार्ड / Stripe (USD)</value>
+  </data>
+  <data name="Billing.Provider.GooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="Billing.Provider.Manual" xml:space="preserve">
+    <value>स्यान्डबक्स परीक्षण</value>
+  </data>
+  <data name="Billing.Badge.CurrentPlan" xml:space="preserve">
+    <value>हालको योजना</value>
+  </data>
+  <data name="Billing.Badge.Recommended" xml:space="preserve">
+    <value>सिफारिस गरिएको</value>
+  </data>
+  <data name="Billing.RenewCurrent" xml:space="preserve">
+    <value>हालको योजना थप्नुहोस्</value>
+  </data>
+  <data name="Billing.ColumnRef" xml:space="preserve">
+    <value>सन्दर्भ नं.</value>
+  </data>
+  <data name="Home.WelcomeNepal" xml:space="preserve">
+    <value>Rudhra Lekha मा स्वागत छ</value>
+  </data>
+  <data name="Home.LiveBadge" xml:space="preserve">
+    <value>लाइभ</value>
+  </data>
+  <data name="Sync.Entity.Adjustment" xml:space="preserve">
+    <value>मौज्दात समायोजन</value>
+  </data>
+  <data name="Lock.Title" xml:space="preserve">
+    <value>सेटिङ पासवर्ड</value>
+  </data>
+  <data name="Lock.SetupHelp" xml:space="preserve">
+    <value>सर्भर सेटिङका लागि पासवर्ड बनाउनुहोस्। यो खोल्दा हरेक पटक चाहिन्छ।</value>
+  </data>
+  <data name="Lock.EnterHelp" xml:space="preserve">
+    <value>जारी राख्न सेटिङ पासवर्ड हाल्नुहोस्।</value>
+  </data>
+  <data name="Lock.ConfirmPassword" xml:space="preserve">
+    <value>पासवर्ड पुष्टि गर्नुहोस्</value>
+  </data>
+  <data name="Lock.CurrentPassword" xml:space="preserve">
+    <value>हालको पासवर्ड</value>
+  </data>
+  <data name="Lock.NewPassword" xml:space="preserve">
+    <value>नयाँ पासवर्ड</value>
+  </data>
+  <data name="Lock.Create" xml:space="preserve">
+    <value>पासवर्ड बनाउनुहोस्</value>
+  </data>
+  <data name="Lock.Unlock" xml:space="preserve">
+    <value>खोल्नुहोस्</value>
+  </data>
+  <data name="Lock.LockNow" xml:space="preserve">
+    <value>अहिले लक गर्नुहोस्</value>
+  </data>
+  <data name="Lock.Change" xml:space="preserve">
+    <value>पासवर्ड बदल्नुहोस्</value>
+  </data>
+  <data name="Lock.Saved" xml:space="preserve">
+    <value>सेटिङ पासवर्ड सुरक्षित गरियो।</value>
+  </data>
+  <data name="Lock.TooShort" xml:space="preserve">
+    <value>कम्तीमा {0} अक्षर प्रयोग गर्नुहोस्।</value>
+  </data>
+  <data name="Lock.Mismatch" xml:space="preserve">
+    <value>पासवर्ड मेल खाएनन्।</value>
+  </data>
+  <data name="Lock.Wrong" xml:space="preserve">
+    <value>गलत पासवर्ड।</value>
+  </data>
+  <data name="Lock.LockedOut" xml:space="preserve">
+    <value>धेरै गलत प्रयास भए। {0} सेकेन्डपछि फेरि प्रयास गर्नुहोस्।</value>
+  </data>
+  <data name="Lock.Forgot" xml:space="preserve">
+    <value>पासवर्ड बिर्सनुभयो? साइन आउट गर्दा यो हट्छ र नयाँ बनाउन सकिन्छ।</value>
+  </data>
+  <data name="Lock.ForgotButton" xml:space="preserve">
+    <value>साइन आउट गरी रिसेट गर्नुहोस्</value>
+  </data>
+  <data name="Lock.ForgotMessage" xml:space="preserve">
+    <value>यसले तपाईंलाई साइन आउट गर्छ र सेटिङ पासवर्ड हटाउँछ। तपाईंको हिसाबकिताब सर्भरमा वा यो उपकरणमा सुरक्षित रहन्छ।</value>
+  </data>
+  <data name="Server.Title" xml:space="preserve">
+    <value>सर्भर जडान</value>
+  </data>
+  <data name="Server.Default" xml:space="preserve">
+    <value>पूर्वनिर्धारित सर्भर</value>
+  </data>
+  <data name="Server.Active" xml:space="preserve">
+    <value>प्रयोगमा</value>
+  </data>
+  <data name="Server.Check" xml:space="preserve">
+    <value>जाँच्नुहोस्</value>
+  </data>
+  <data name="Server.CheckAll" xml:space="preserve">
+    <value>सबै सर्भर जाँच्नुहोस्</value>
+  </data>
+  <data name="Server.UseThis" xml:space="preserve">
+    <value>यो सर्भर प्रयोग गर्नुहोस्</value>
+  </data>
+  <data name="Server.Remove" xml:space="preserve">
+    <value>हटाउनुहोस्</value>
+  </data>
+  <data name="Server.Add" xml:space="preserve">
+    <value>सर्भर थप्नुहोस्</value>
+  </data>
+  <data name="Server.Name" xml:space="preserve">
+    <value>नाम</value>
+  </data>
+  <data name="Server.Address" xml:space="preserve">
+    <value>ठेगाना</value>
+  </data>
+  <data name="Server.AddressHelp" xml:space="preserve">
+    <value>उदाहरण: https://api.example.com/</value>
+  </data>
+  <data name="Server.SwitchWarning" xml:space="preserve">
+    <value>अर्को सर्भर प्रयोग गर्दा तपाईं साइन आउट हुनुहुन्छ। आफूले विश्वास गर्ने सर्भर मात्र प्रयोग गर्नुहोस्: यसले तपाईंको साइन-इन प्राप्त गर्छ।</value>
+  </data>
+  <data name="Server.SwitchTitle" xml:space="preserve">
+    <value>सर्भर बदल्ने?</value>
+  </data>
+  <data name="Server.SwitchMessage" xml:space="preserve">
+    <value>तपाईं साइन आउट हुनुहुनेछ। त्यसपछि एपले {0} प्रयोग गर्छ।</value>
+  </data>
+  <data name="Server.Switched" xml:space="preserve">
+    <value>अब {0} प्रयोग भइरहेको छ।</value>
+  </data>
+  <data name="Server.ReadOnly" xml:space="preserve">
+    <value>यो वेब एपले आफ्नो कन्फिगरेसनमा रहेको सर्भर प्रयोग गर्छ। सर्भर थप्न वा बदल्न स्थापना गरिएको एप प्रयोग गर्नुहोस्।</value>
+  </data>
+  <data name="Server.Running" xml:space="preserve">
+    <value>API चलिरहेको छ</value>
+  </data>
+  <data name="Server.NotRunning" xml:space="preserve">
+    <value>API चलिरहेको छैन</value>
+  </data>
+  <data name="Server.Issues" xml:space="preserve">
+    <value>API चल्छ, तर समस्या छन्</value>
+  </data>
+  <data name="Server.Issue.NeedsSignIn" xml:space="preserve">
+    <value>जवाफ दिन्छ (साइन-इन चाहिन्छ)</value>
+  </data>
+  <data name="Server.Issue.Timeout" xml:space="preserve">
+    <value>समयमै जवाफ आएन</value>
+  </data>
+  <data name="Server.Issue.Unreachable" xml:space="preserve">
+    <value>जडान हुन सकेन</value>
+  </data>
+  <data name="Server.Issue.NotReady" xml:space="preserve">
+    <value>डेटाबेस तयार छैन</value>
+  </data>
+  <data name="Server.Issue.RouteMissing" xml:space="preserve">
+    <value>फेला परेन (सर्भरको संस्करण फरक हुन सक्छ?)</value>
+  </data>
+  <data name="Server.Issue.ServerError" xml:space="preserve">
+    <value>सर्भर त्रुटि</value>
+  </data>
+  <data name="Server.Issue.RateLimited" xml:space="preserve">
+    <value>धेरै अनुरोध</value>
+  </data>
+  <data name="Server.Issue.Unexpected" xml:space="preserve">
+    <value>अप्रत्याशित जवाफ</value>
+  </data>
+  <data name="Server.Err.NameRequired" xml:space="preserve">
+    <value>नाम हाल्नुहोस्।</value>
+  </data>
+  <data name="Server.Err.InvalidAddress" xml:space="preserve">
+    <value>https:// बाट सुरु हुने पूरा ठेगाना हाल्नुहोस्।</value>
+  </data>
+  <data name="Server.Err.NeedsHttps" xml:space="preserve">
+    <value>सर्भर यही पीसी वा तपाईंको स्थानीय नेटवर्कमा नभए https:// प्रयोग गर्नुहोस्।</value>
+  </data>
+  <data name="Server.Err.Duplicate" xml:space="preserve">
+    <value>यो ठेगाना सूचीमा पहिले नै छ।</value>
+  </data>
+  <data name="Server.Err.TooMany" xml:space="preserve">
+    <value>अर्को थप्नुअघि एउटा सर्भर हटाउनुहोस्।</value>
+  </data>
+  <data name="Server.Err.Unknown" xml:space="preserve">
+    <value>सर्भर सूची बदल्न सकिएन।</value>
+  </data>
+  <data name="Web.Loading" xml:space="preserve">
+    <value>Rudhra Lekha खुल्दैछ…</value>
+  </data>
+  <data name="Web.NeedsScript" xml:space="preserve">
+    <value>साइन इन गर्न वा ब्राउजरमा काम गर्न JavaScript सक्षम गर्नुहोस्।</value>
+  </data>
+  <data name="Web.SiteLinks" xml:space="preserve">
+    <value>साइटका लिङ्कहरू</value>
+  </data>
+  <data name="Web.Home" xml:space="preserve">
+    <value>गृहपृष्ठ</value>
+  </data>
+  <data name="Web.Privacy" xml:space="preserve">
+    <value>गोपनीयता</value>
+  </data>
+  <data name="Web.Terms" xml:space="preserve">
+    <value>सर्तहरू</value>
+  </data>
+  <data name="Web.Contact" xml:space="preserve">
+    <value>सम्पर्क</value>
+  </data>
+  <data name="Auth.EmailInvalid" xml:space="preserve">
+    <value>मान्य इमेल ठेगाना लेख्नुहोस्।</value>
+  </data>
+  <data name="Auth.PasswordRequired" xml:space="preserve">
+    <value>आफ्नो पासवर्ड लेख्नुहोस्।</value>
+  </data>
+  <data name="Auth.ShowPassword" xml:space="preserve">
+    <value>पासवर्ड देखाउनुहोस्</value>
+  </data>
+  <data name="Auth.HidePassword" xml:space="preserve">
+    <value>पासवर्ड लुकाउनुहोस्</value>
+  </data>
+  <data name="Auth.ForgotPassword" xml:space="preserve">
+    <value>पासवर्ड बिर्सनुभयो?</value>
+  </data>
+  <data name="Auth.SignUp.ConfirmRequired" xml:space="preserve">
+    <value>पासवर्ड फेरि लेख्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignUp.RuleLength" xml:space="preserve">
+    <value>८ वर्ण</value>
+  </data>
+  <data name="Auth.SignUp.RuleDigit" xml:space="preserve">
+    <value>एउटा अङ्क</value>
+  </data>
+  <data name="Auth.SignUp.RuleLowercase" xml:space="preserve">
+    <value>एउटा सानो अङ्ग्रेजी अक्षर</value>
+  </data>
+  <data name="Calendar.BsSuffix" xml:space="preserve">
+    <value>वि.सं.</value>
+  </data>
+  <data name="Calendar.AdSuffix" xml:space="preserve">
+    <value>ई.सं.</value>
+  </data>
+</root>

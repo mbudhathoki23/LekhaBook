@@ -51,9 +51,9 @@ Read from the ✓/✗ styling of each item. Entry Person was also checked agains
   - Has **no** access to Manage Accounts (not even View Account), **no reports at all** (including homepage stats), and no staff management.
 - **Sales Person / Stock Manager:** create and view in their own area only (sales and customers; purchase, items and suppliers).
 
-## What LekhaBook should take from this
+## What Rudhra Lekha should take from this
 
 - Use a **per-module CRUD permission set** with role templates that can be customized per user. That is more flexible than the fixed 5-role table in AGENT_PLAN § 4.2.
 - "**Lock Transaction Date**" (stop back-dating) and "**Manage Party Adjustments**" are useful controls for a data-entry workforce. Add them.
-- Don't copy the Entry Person default for settings: in LekhaBook, numbering and settings edits should belong to Accountant and above.
+- Don't copy the Entry Person default for settings: in RudhraLekha, numbering and settings edits should belong to Accountant and above.
 - Entry Person sees no balances or reports in Karobar. AGENT_PLAN § 4.2 currently gives Data Entry "balances + own entries", so decide which behavior we want. A data-entry user on a phone usually needs to see a party's balance while taking a payment.

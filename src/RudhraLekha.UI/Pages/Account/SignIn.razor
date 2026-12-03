@@ -1,0 +1,249 @@
+@page "/signin"
+@using System.ComponentModel.DataAnnotations
+@layout AuthLayout
+@implements IDisposable
+@inject ISessionService Session
+@inject NavigationManager Navigation
+@inject IDeviceUnlock DeviceUnlock
+@inject ISnackbar Snackbar
+
+<PageTitle>@Loc["Auth.SignIn.PageTitle"]</PageTitle>
+
+<MudText Typo="Typo.h5" HtmlTag="h1" Class="mb-1" tabindex="-1">@Loc[_requiresTwoFactor ? "Security.VerifyTitle" : "Auth.SignIn.Title"]</MudText>
+<MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">@Loc[_requiresTwoFactor ? "Security.VerifyHelp" : "Auth.SignIn.Subtitle"]</MudText>
+
+@if (Error == "expired")
+{
+    <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">@Loc["Auth.SignIn.LinkExpired"]</MudAlert>
+}
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@_error</MudAlert>
+}
+
+@if (Session.IsLocked && !_usePassword)
+{
+    <MudText Class="mb-3">@Loc["Security.DeviceHelp"]</MudText>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="_busy"
+               StartIcon="@Icons.Material.Filled.Fingerprint" OnClick="UnlockAsync">@Loc["Security.Unlock"]</MudButton>
+    <MudButton Variant="Variant.Text" Class="mt-3" FullWidth="true" Disabled="_busy" OnClick="UseAccountPassword">@Loc["Security.UsePassword"]</MudButton>
+}
+else
+{
+<form novalidate method="post" @onsubmit="SignInAsync" @onsubmit:preventDefault="true">
+  <fieldset class="auth-fields" disabled="@(!RendererInfo.IsInteractive)">
+    <MudStack Spacing="3">
+        @if (!_requiresTwoFactor)
+        {
+        <div>
+            <MudTextField @bind-Value="_email" Label="@Loc["Common.Email"]" InputType="InputType.Email" Variant="Variant.Outlined"
+                          Immediate="true" AutoFocus="true" Error="@(EmailError is not null)"
+                          UserAttributes="@(new() { ["autocomplete"] = "username", ["enterkeyhint"] = "next", ["inputmode"] = "email",
+                              ["aria-required"] = "true", ["aria-describedby"] = "signin-email-feedback" })" />
+            <p id="signin-email-feedback" class="auth-field-feedback error" role="status" hidden="@(EmailError is null)">@EmailError</p>
+        </div>
+        <div>
+            <MudTextField @bind-Value="_password" Label="@Loc["Common.Password"]" InputType="@(_showPassword ? InputType.Text : InputType.Password)" Variant="Variant.Outlined"
+                          Immediate="true" Error="@(PasswordError is not null)"
+                          Adornment="Adornment.End" AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                          AdornmentAriaLabel="@Loc[_showPassword ? "Auth.HidePassword" : "Auth.ShowPassword"]" OnAdornmentClick="TogglePassword"
+                          UserAttributes="@(new() { ["autocomplete"] = "current-password", ["enterkeyhint"] = "go",
+                              ["aria-required"] = "true", ["aria-describedby"] = "signin-password-feedback" })" />
+            <p id="signin-password-feedback" class="auth-field-feedback error" role="status" hidden="@(PasswordError is null)">@PasswordError</p>
+        </div>
+            @if (!Session.SupportsLocalMode)
+            {
+                <a class="auth-recovery" href="/contact#account-recovery" target="_top">@Loc["Auth.ForgotPassword"]</a>
+            }
+            @if (_deviceState is { Supported: true, Available: true })
+            {
+                <MudCheckBox T="bool" @bind-Value="_enableDevice" Color="Color.Primary" Label="@Loc["Security.EnableDevice"]" Disabled="_busy" />
+            }
+        }
+        else
+        {
+            <MudText Typo="Typo.body2">@_email</MudText>
+            <MudTextField @bind-Value="_code" Label="@Loc[_useRecovery ? "Security.RecoveryCode" : "Security.AuthenticatorCode"]"
+                          Immediate="true" Required="true" AutoFocus="true" MaxLength="32" Variant="Variant.Outlined"
+                          UserAttributes="@(new() { ["autocomplete"] = "one-time-code", ["inputmode"] = _useRecovery ? "text" : "numeric" })" />
+            <MudButton Variant="Variant.Text" OnClick="ToggleRecovery" Disabled="_busy">@Loc[_useRecovery ? "Security.UseAuthenticator" : "Security.UseRecovery"]</MudButton>
+            <MudButton Variant="Variant.Text" OnClick="RestartSignIn" Disabled="_busy">@Loc["Common.Cancel"]</MudButton>
+        }
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
+                   FullWidth="true" Disabled="_busy">
+            @if (_busy)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="me-2" />
+            }
+            @Loc[_requiresTwoFactor ? "Security.Verify" : "Auth.SignIn.Submit"]
+        </MudButton>
+    </MudStack>
+  </fieldset>
+</form>
+}
+
+<MudText Typo="Typo.body2" Class="mt-5" Align="Align.Center">
+    @Loc["Auth.SignIn.NewPrompt"] <MudLink Href="@SignUpHref">@Loc["Auth.SignIn.CreateAccount"]</MudLink>
+</MudText>
+
+@if (Session.SupportsLocalMode && !Session.IsLocked)
+{
+    <MudDivider Class="my-5" />
+    @if (!_showOfflineSetup)
+    {
+        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" FullWidth="true" Size="Size.Large"
+                   StartIcon="@Icons.Material.Filled.WifiOff" Disabled="_busy"
+                   OnClick="() => _showOfflineSetup = true">
+            @Loc["Offline.ContinueLocal"]
+        </MudButton>
+        <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2" Align="Align.Center">
+            @Loc["Offline.ContinueLocalHint"]
+        </MudText>
+    }
+    else
+    {
+        <form @onsubmit="StartOfflineAsync" @onsubmit:preventDefault="true">
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.subtitle1">@Loc["Offline.SetupTitle"]</MudText>
+                <MudTextField @bind-Value="_offlineBusinessName" Label="@Loc["Companies.Create.BusinessName"]"
+                              Variant="Variant.Outlined" Immediate="true" AutoFocus="true" MaxLength="200"
+                              Placeholder="@Loc["Offline.DefaultBusinessPlaceholder"]" />
+                <MudRadioGroup T="string" @bind-Value="_offlineCalendar" Name="offline-calendar">
+                    <MudRadio Value="@("BS")" Color="Color.Primary">@Loc["Calendar.Bs"]</MudRadio>
+                    <MudRadio Value="@("AD")" Color="Color.Primary">@Loc["Calendar.Ad"]</MudRadio>
+                </MudRadioGroup>
+                <MudStack Row="true" Spacing="2">
+                    <MudButton Variant="Variant.Text" OnClick="() => _showOfflineSetup = false" Disabled="_busy">@Loc["Common.Cancel"]</MudButton>
+                    <MudSpacer />
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Secondary"
+                               StartIcon="@Icons.Material.Filled.WifiOff" Disabled="_busy">
+                        @Loc["Offline.StartNow"]
+                    </MudButton>
+                </MudStack>
+            </MudStack>
+        </form>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Error { get; set; }
+
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private bool _showPassword;
+    private bool _submitted;
+    private string? _error;
+    private bool _busy;
+    private bool _requiresTwoFactor;
+    private bool _useRecovery;
+    private bool _usePassword;
+    private bool _enableDevice;
+    private string _code = string.Empty;
+    private DeviceUnlockState? _deviceState;
+    private bool _showOfflineSetup;
+    private string _offlineBusinessName = string.Empty;
+    private string _offlineCalendar = "BS";
+
+    protected override async Task OnInitializedAsync() => _deviceState = await DeviceUnlock.GetStateAsync();
+
+    private string SignUpHref => ReturnUrl is { Length: > 0 } r ? $"signup?returnUrl={Uri.EscapeDataString(r)}" : "signup";
+
+    private string? EmailError => !_submitted || _requiresTwoFactor ? null
+        : string.IsNullOrWhiteSpace(_email) ? Loc["Auth.SignUp.EmailRequired"].Value
+        : !new EmailAddressAttribute().IsValid(_email.Trim()) ? Loc["Auth.EmailInvalid"].Value : null;
+
+    private string? PasswordError => _submitted && !_requiresTwoFactor && string.IsNullOrEmpty(_password)
+        ? Loc["Auth.PasswordRequired"].Value : null;
+
+    private void TogglePassword() => _showPassword = !_showPassword;
+
+    private async Task SignInAsync()
+    {
+        if (_busy) return;
+        _submitted = true;
+        _error = null;
+        if (EmailError is not null || PasswordError is not null) return;
+
+        var code = _useRecovery ? _code.Trim().Replace(" ", string.Empty, StringComparison.Ordinal) : AuthenticatorSetup.NormalizeCode(_code);
+        if (_requiresTwoFactor && (string.IsNullOrWhiteSpace(code) || (!_useRecovery && (code.Length != 6 || !code.All(char.IsAsciiDigit)))))
+        {
+            _error = Loc["Security.CodeRequired"];
+            return;
+        }
+
+        _busy = true;
+        var outcome = await Session.SignInAsync(_email.Trim(), _password, SafeReturnUrl(ReturnUrl),
+            _requiresTwoFactor && !_useRecovery ? code : null,
+            _requiresTwoFactor && _useRecovery ? code : null);
+        if (outcome.RequiresTwoFactor)
+        {
+            _requiresTwoFactor = true;
+            _code = string.Empty;
+            _error = null;
+            _busy = false;
+            return;
+        }
+        _error = outcome.Error;
+        _busy = outcome.Ok; // keep the spinner during native opt-in or the web cookie redirect
+        if (outcome.Ok && !outcome.HostNavigated)
+        {
+            _password = _code = string.Empty;
+            if (_enableDevice && Session.Me is { } me)
+            {
+                var enabled = await DeviceUnlock.EnableAsync(me.UserId);
+                if (!enabled.Succeeded) Snackbar.Add(enabled.Error ?? Loc["Security.DeviceCancelled"], Severity.Warning);
+            }
+            Navigation.NavigateTo(SafeReturnUrl(ReturnUrl));
+        }
+    }
+
+    private async Task UnlockAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            var result = await Session.UnlockAsync();
+            _error = result.Error;
+            if (result.Ok) Navigation.NavigateTo(SafeReturnUrl(ReturnUrl));
+        }
+        finally { _busy = false; }
+    }
+
+    private void UseAccountPassword() { _usePassword = true; _error = null; }
+    private void ToggleRecovery() { _useRecovery = !_useRecovery; _code = string.Empty; _error = null; }
+    private void RestartSignIn() { _requiresTwoFactor = _useRecovery = _showPassword = _submitted = false; _password = _code = string.Empty; _error = null; }
+
+    private async Task StartOfflineAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            var outcome = await Session.StartLocalModeAsync(_offlineBusinessName, _offlineCalendar);
+            if (!outcome.Ok)
+            {
+                _error = outcome.Error;
+                return;
+            }
+
+            Navigation.NavigateTo("dashboard");
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+    public void Dispose() => _password = _code = string.Empty;
+
+    /// <summary>Only same-app relative paths, never another site.</summary>
+    internal static string SafeReturnUrl(string? returnUrl) =>
+        returnUrl is { Length: > 0 } r && !r.Contains("//", StringComparison.Ordinal) && !r.Contains(':') && !r.StartsWith('/') && !r.StartsWith('\\')
+            ? r
+            : "dashboard";
+}

@@ -1,4 +1,4 @@
-# Automatic HTTPS TLS reverse proxy for Lekha Books (Decision D4)
+# Automatic HTTPS TLS reverse proxy for Rudhra Lekha (Decision D4)
 
 {$API_DOMAIN} {
     encode gzip zstd

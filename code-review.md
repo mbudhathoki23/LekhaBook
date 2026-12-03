@@ -1,10 +1,10 @@
-# Code Review — LekhaBooks
+# Code Review — Rudhra Lekha
 
 *Reviewed 2026-11-25 · .NET 10 (LTS), Blazor UI shared across Android, iOS, Windows and the browser · sampled ~50 of ~100 files*
 
 ## Summary
 
-This is a well-structured .NET 10 solution implementing a mobile-first bookkeeping app (LekhaBooks) with shared Blazor UI for Android, iOS, Windows and web. The codebase follows modern .NET architecture with clear separation of concerns and has been successfully built and tested. The codebase is in good shape with a few sharp edges that can be improved for maintainability and robustness.
+This is a well-structured .NET 10 solution implementing Rudhra Lekha, a mobile-first bookkeeping app with shared Blazor UI for Android, iOS, Windows and web. The codebase follows modern .NET architecture with clear separation of concerns and has been successfully built and tested. The codebase is in good shape with a few sharp edges that can be improved for maintainability and robustness.
 
 ## Top priorities
 
@@ -16,12 +16,12 @@ This is a well-structured .NET 10 solution implementing a mobile-first bookkeepi
 
 ### Architecture & structure
 
-The project follows a well-defined layered architecture with clear boundaries between UI, application, domain, and data layers. The UI is a Razor Class Library (LekhaBook.UI) that depends only on interfaces, making it truly shareable between MAUI and web hosts. The data layer is correctly split into SQLite (LekhaBook.Data.Sqlite) and PostgreSQL (LekhaBook.Data.Postgres) contexts that share the same domain model. The domain layer contains pure business rules without EF dependencies, which is excellent for testability.
+The project follows a well-defined layered architecture with clear boundaries between UI, application, domain, and data layers. The UI is a Razor Class Library (RudhraLekha.UI) that depends only on interfaces, making it truly shareable between MAUI and web hosts. The data layer is correctly split into SQLite (RudhraLekha.Data.Sqlite) and PostgreSQL (RudhraLekha.Data.Postgres) contexts that share the same domain model. The domain layer contains pure business rules without EF dependencies, which is excellent for testability.
 
 The domain layer is well-structured with clear boundaries:
-- **LekhaBook.Domain** contains entities, enums, and business rules (no EF)
-- **LekhaBook.Application** contains use cases and validation (FluentValidation)
-- **LekhaBook.Data** contains EF Core configurations that depend only on Domain
+- **RudhraLekha.Domain** contains entities, enums, and business rules (no EF)
+- **RudhraLekha.Application** contains use cases and validation (FluentValidation)
+- **RudhraLekha.Data** contains EF Core configurations that depend only on Domain
 
 However, there's a minor duplication risk in the data layer where both SQLite and PostgreSQL contexts exist but share the same model. This is acceptable given the different database requirements, but documentation should clarify the separation.
 

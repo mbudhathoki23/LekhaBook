@@ -10,7 +10,7 @@ $temp = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName
 $staging = Join-Path $temp "lekhabook-iis-$([guid]::NewGuid())"
 New-Item -ItemType Directory -Path $staging | Out-Null
 try {
-    foreach ($component in @{ api = 'LekhaBook.Api'; web = 'LekhaBook.Web' }.GetEnumerator()) {
+    foreach ($component in @{ api = 'RudhraLekha.Api'; web = 'RudhraLekha.Web' }.GetEnumerator()) {
         $project = Join-Path $repo "src/$($component.Value)/$($component.Value).csproj"
         $publish = Join-Path $staging $component.Key
         dotnet publish $project -c Release -p:UseAppHost=false -o $publish

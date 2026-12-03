@@ -1,0 +1,117 @@
+@using RudhraLekha.Web.Services
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Hosting
+@using Microsoft.Extensions.Hosting
+@inject IWebHostEnvironment Env
+<!DOCTYPE html>
+<html lang="@_lang" dir="@(RudhraLekha.UI.Localization.Languages.IsRightToLeft(_lang) ? "rtl" : "ltr")">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <base href="/" />
+    @if (PageRenderMode is not InteractiveServerRenderMode { Prerender: true })
+    {
+        <title>@Title</title>
+    }
+    @if (_page is { } details)
+    {
+        <meta name="description" content="@details.Description" />
+        <link rel="canonical" href="@(PublicSite.Origin + _path)" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="@PublicSite.Brand" />
+        <meta property="og:title" content="@Title" />
+        <meta property="og:description" content="@details.Description" />
+        <meta property="og:url" content="@(PublicSite.Origin + _path)" />
+        <meta property="og:image" content="@(PublicSite.Origin + "/_content/RudhraLekha.UI/branding/rudhra_lekha_icon.png")" />
+    }
+    else
+    {
+        <meta name="robots" content="noindex" />
+    }
+    <meta name="application-name" content="Rudhra Lekha" />
+    <meta name="theme-color" content="#3949AB" />
+    <link rel="icon" type="image/x-icon" href="@Assets["_content/RudhraLekha.UI/branding/favicon.ico"]" />
+    <link rel="apple-touch-icon" href="@Assets["_content/RudhraLekha.UI/branding/apple_touch_icon.png"]" />
+    <link rel="stylesheet" href="@Assets["public-site.css"]" />
+    @if (PageRenderMode is not null)
+    {
+        <ResourcePreloader />
+        <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" />
+        <link rel="stylesheet" href="@Assets["_content/RudhraLekha.UI/app.css"]" />
+        <link rel="stylesheet" href="@Assets["RudhraLekha.Web.styles.css"]" />
+        <ImportMap />
+    }
+    <HeadOutlet @rendermode="PageRenderMode" />
+</head>
+
+<body class="@(PageRenderMode is null ? "public-site" : null)">
+    @if (PageRenderMode is InteractiveServerRenderMode { Prerender: false })
+    {
+        <div class="site-loading" role="status">@Loc["Web.Loading"]</div>
+    }
+    @if (PageRenderMode is not null)
+    {
+        <noscript><p class="site-noscript">@Loc["Web.NeedsScript"] <a href="/download">@Loc["Download.AndroidApk"]</a></p></noscript>
+    }
+    <Routes @rendermode="PageRenderMode" InitialRefreshToken="@_refreshToken" BrowserBinding="@_binding" />
+    @if (PageRenderMode is not null)
+    {
+        <ReconnectModal />
+        <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+        <script src="@Assets["_framework/blazor.web.js"]"></script>
+        @if (BlockDevTools)
+        {
+            <script type="module" src="@Assets["_content/RudhraLekha.UI/js/productionGuard.js"]"></script>
+        }
+    }
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = null!;
+
+    private string? _refreshToken;
+    private string? _binding;
+    private string _lang = RudhraLekha.UI.Localization.Languages.English;
+    private string _path = "/";
+    private PublicPageDetails? _page;
+
+    private bool IsAuthPage => _path is "/signin" or "/signup";
+
+    private IComponentRenderMode? PageRenderMode => HttpContext.AcceptsInteractiveRouting()
+        // Only anonymous auth pages can prerender without refreshing a token or using browser storage.
+        ? new InteractiveServerRenderMode(prerender: IsAuthPage && _refreshToken is null)
+        : null;
+
+    private string Title => IsAuthPage
+        ? Loc[_path == "/signin" ? "Auth.SignIn.PageTitle" : "Auth.SignUp.PageTitle"].Value
+        : _page is { } page && page.Title != PublicSite.Brand
+            ? $"{page.Title} | {PublicSite.Brand}"
+        : HttpContext.Response.StatusCode == StatusCodes.Status404NotFound || _path == "/not-found"
+            ? $"Page not found | {PublicSite.Brand}"
+            : PublicSite.Brand;
+
+    private bool BlockDevTools =>
+#if !DEBUG
+        true;
+#else
+        !Env.IsDevelopment();
+#endif
+
+    protected override async Task OnInitializedAsync()
+    {
+        _path = PublicSite.NormalizePath(HttpContext.Request.Path.Value);
+        _page = PublicSite.ForPath(_path);
+        _lang = RudhraLekha.UI.Localization.Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
+        if (!HttpContext.AcceptsInteractiveRouting()) return;
+
+        // Read during the plain HTTP request (the only time HttpContext is reliable) and handed to the
+        // circuit as encrypted component parameters.
+        _refreshToken = await HttpContext.GetTokenAsync(CookieAuthenticationDefaults.AuthenticationScheme, "refresh_token");
+        _binding = WebSignIn.CurrentBinding(HttpContext);
+    }
+}

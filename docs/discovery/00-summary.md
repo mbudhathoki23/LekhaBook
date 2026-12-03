@@ -75,7 +75,7 @@ Header: language (English / नेपाली) · keyboard shortcuts · notific
 
 > ✅ **Approved by the user on 2026-11-23.** The changes in § 5 have been applied to AGENT_PLAN.md.
 
-| Module | Karobar has | LekhaBook v1 |
+| Module | Karobar has | RudhraLekha v1 |
 |---|---|---|
 | Parties (customer/supplier, opening balance, category, address, email, PAN, photo) | ✔ | **In** |
 | Party ledger with running balance, search, sort, filters | ✔ | **In** |

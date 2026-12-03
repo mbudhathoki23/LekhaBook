@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 
-namespace LekhaBook.Testing;
+namespace RudhraLekha.Testing;
 
 // Linked into every test project that needs PostgreSQL.
 

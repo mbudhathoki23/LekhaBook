@@ -1,6 +1,6 @@
-# Gaps in the reference app that LekhaBook should improve
+# Gaps in the reference app that Rudhra Lekha should improve
 
-| # | Observation in Karobar web | LekhaBook approach |
+| # | Observation in Karobar web | Rudhra Lekha approach |
 |---|---|---|
 | G1 | Phone-width browser layout overflows sideways, and the party ledger is unreachable | Mobile-first layouts: list → full-screen detail on phones, master–detail only at ≥ 960 px; bottom nav and a "+" button |
 | G2 | Attachments accept png/jpg/jpeg only | Also accept PDF; several attachments per entry; compress on device |

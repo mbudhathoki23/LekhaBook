@@ -1,0 +1,24 @@
+{
+  "solution": {
+    "path": "RudhraLekha.sln",
+    "projects": [
+      "src\\RudhraLekha.Api\\RudhraLekha.Api.csproj",
+      "src\\RudhraLekha.Application\\RudhraLekha.Application.csproj",
+      "src\\RudhraLekha.Contracts\\RudhraLekha.Contracts.csproj",
+      "src\\RudhraLekha.Data\\RudhraLekha.Data.csproj",
+      "src\\RudhraLekha.Data.Postgres\\RudhraLekha.Data.Postgres.csproj",
+      "src\\RudhraLekha.Data.Sqlite\\RudhraLekha.Data.Sqlite.csproj",
+      "src\\RudhraLekha.Domain\\RudhraLekha.Domain.csproj",
+      "src\\RudhraLekha.UI\\RudhraLekha.UI.csproj",
+      "src\\RudhraLekha.Client\\RudhraLekha.Client.csproj",
+      "src\\RudhraLekha.Offline\\RudhraLekha.Offline.csproj",
+      "src\\RudhraLekha.Web\\RudhraLekha.Web.csproj",
+      "tests\\RudhraLekha.Api.IntegrationTests\\RudhraLekha.Api.IntegrationTests.csproj",
+      "tests\\RudhraLekha.Application.Tests\\RudhraLekha.Application.Tests.csproj",
+      "tests\\RudhraLekha.Data.Tests\\RudhraLekha.Data.Tests.csproj",
+      "tests\\RudhraLekha.Domain.Tests\\RudhraLekha.Domain.Tests.csproj",
+      "tests\\RudhraLekha.Sync.Tests\\RudhraLekha.Sync.Tests.csproj",
+      "tests\\RudhraLekha.UI.Tests\\RudhraLekha.UI.Tests.csproj"
+    ]
+  }
+}

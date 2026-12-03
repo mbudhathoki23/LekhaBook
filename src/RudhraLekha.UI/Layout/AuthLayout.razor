@@ -1,0 +1,71 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject ISessionService Session
+@inject ILanguageService Language
+@inject NavigationManager Navigation
+@* Layout for sign-in and sign-up: no navigation, centred card. Signed-in users go to the app. *@
+
+@* The wrapper sets the reading direction (Arabic is right to left) and the language for font choice. *@
+<MudRTLProvider RightToLeft="@Languages.IsRightToLeft(Language.CurrentCode)" lang="@Language.CurrentCode">
+<MudThemeProvider Theme="AppTheme.Theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="auth-page" @key="_languageVersion">
+    <div class="auth-language">
+        <LanguageSwitcher />
+    </div>
+    <div class="auth-card">
+        <div class="auth-brand">
+            <img src="_content/RudhraLekha.UI/branding/rudhra_lekha_logo.png" alt="Rudhra Lekha" width="264" height="56" />
+        </div>
+        <WelcomeClockBanner Compact="true" />
+        @if (!RendererInfo.IsInteractive)
+        {
+            <p class="auth-connection" role="status">@Loc["Web.Loading"]</p>
+        }
+        @if (Session.IsInitialized)
+        {
+            @Body
+        }
+        else
+        {
+            <div class="d-flex justify-center pa-6"><MudProgressCircular Indeterminate="true" Color="Color.Primary" /></div>
+        }
+        @if (!Session.SupportsLocalMode)
+        {
+            <a class="auth-download" href="/download" target="_top">@Loc["Download.AndroidApk"]</a>
+            <nav class="auth-public-links" aria-label="@Loc["Web.SiteLinks"]">
+                <a href="/" target="_top">@Loc["Web.Home"]</a>
+                <a href="/privacy" target="_top">@Loc["Web.Privacy"]</a>
+                <a href="/terms" target="_top">@Loc["Web.Terms"]</a>
+                <a href="/contact" target="_top">@Loc["Web.Contact"]</a>
+            </nav>
+        }
+    </div>
+</div>
+
+</MudRTLProvider>
+
+@code {
+    private int _languageVersion;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Language.Changed += OnLanguageChanged;
+        await Session.InitializeAsync();
+        if (Session.IsSignedIn)
+        {
+            Navigation.NavigateTo("dashboard");
+        }
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => _ = InvokeAsync(() =>
+    {
+        _languageVersion++;
+        StateHasChanged();
+    });
+
+    public void Dispose() => Language.Changed -= OnLanguageChanged;
+}

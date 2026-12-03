@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Company>LekhaBook</Company>
-    <Product>Lekha Books</Product>
+    <Company>Rudhra Lekha</Company>
+    <Product>Rudhra Lekha</Product>
   </PropertyGroup>
 </Project>

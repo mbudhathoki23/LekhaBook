@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Shared with RudhraLekha.Data.Tests: holds ConnectionStrings:LekhaBook for development. -->
+    <UserSecretsId>lekhabook-dev</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+    <!-- Reading files to import (D26). -->
+    <PackageReference Include="AngleSharp" />
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../RudhraLekha.Application/RudhraLekha.Application.csproj" />
+    <ProjectReference Include="../RudhraLekha.Data.Postgres/RudhraLekha.Data.Postgres.csproj" />
+  </ItemGroup>
+
+</Project>

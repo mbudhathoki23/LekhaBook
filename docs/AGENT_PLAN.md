@@ -1,7 +1,7 @@
-# LekhaBook: Agent Execution Plan
+# Rudhra Lekha Agent Execution Plan
 
 > **Who this is for:** a coding agent working in this repository.
-> **What it delivers:** LekhaBook, a mobile-first bookkeeping app for **Party ledgers, Bank accounts and Petty Cash**, with photo or file proof attached to entries.
+> Rudhra Lekha is a mobile-first bookkeeping app for **party ledgers, bank accounts and petty cash**, with photos or files attached to entries.
 > **How it is built:** Blazor UI shared across Android, iOS, Windows and the browser. It works offline on a local SQLite database and auto-syncs with an online PostgreSQL server through an API.
 > **Reference product:** https://my.karobarapp.com/ (Karobar). We copy its **workflow and usability**. We never copy its branding, logo, text, images or code.
 
@@ -138,28 +138,28 @@ Mask personal data in screenshots: blur or crop names and phone numbers.
 
 ## 3. Solution architecture
 
-### 3.1 Projects (one `LekhaBook.sln`)
+### 3.1 Projects (one `RudhraLekha.sln`)
 
 ```
-LekhaBook.sln
+RudhraLekha.sln
 ├─ src/
-│  ├─ LekhaBook.Domain/          # Entities, enums, business rules (no EF, no UI), net10.0
-│  ├─ LekhaBook.Contracts/       # DTOs + sync contracts shared by API and clients
-│  ├─ LekhaBook.Application/     # Use-cases/services (PostTransaction, GetLedger…), validation (FluentValidation)
-│  ├─ LekhaBook.Data/            # EF Core model shared by both databases + balance queries (depends on Domain only)
-│  ├─ LekhaBook.Data.Sqlite/     # EF Core SQLite DbContext + local repositories + outbox (client side)
-│  ├─ LekhaBook.Data.Postgres/   # EF Core Npgsql DbContext + migrations (server side)
-│  ├─ LekhaBook.UI/              # Razor Class Library: ALL pages, components, layouts, JS (enter-nav), CSS
-│  ├─ LekhaBook.Client/          # API client + session (ISessionService, ICompanyApi) for both hosts; hosts plug in token/settings storage
-│  ├─ LekhaBook.Api/             # ASP.NET Core Web API: auth, sync, attachments, reports
-│  ├─ LekhaBook.Web/             # Blazor Web App host for browsers (uses LekhaBook.UI)
-│  └─ LekhaBook.App/             # .NET MAUI Blazor Hybrid host: Android, iOS, Windows (uses LekhaBook.UI)
+│  ├─ RudhraLekha.Domain/          # Entities, enums, business rules (no EF, no UI), net10.0
+│  ├─ RudhraLekha.Contracts/       # DTOs + sync contracts shared by API and clients
+│  ├─ RudhraLekha.Application/     # Use-cases/services (PostTransaction, GetLedger…), validation (FluentValidation)
+│  ├─ RudhraLekha.Data/            # EF Core model shared by both databases + balance queries (depends on Domain only)
+│  ├─ RudhraLekha.Data.Sqlite/     # EF Core SQLite DbContext + local repositories + outbox (client side)
+│  ├─ RudhraLekha.Data.Postgres/   # EF Core Npgsql DbContext + migrations (server side)
+│  ├─ RudhraLekha.UI/              # Razor Class Library: ALL pages, components, layouts, JS (enter-nav), CSS
+│  ├─ RudhraLekha.Client/          # API client + session (ISessionService, ICompanyApi) for both hosts; hosts plug in token/settings storage
+│  ├─ RudhraLekha.Api/             # ASP.NET Core Web API: auth, sync, attachments, reports
+│  ├─ RudhraLekha.Web/             # Blazor Web App host for browsers (uses RudhraLekha.UI)
+│  └─ RudhraLekha.App/             # .NET MAUI Blazor Hybrid host: Android, iOS, Windows (uses RudhraLekha.UI)
 ├─ tests/
-│  ├─ LekhaBook.Domain.Tests/
-│  ├─ LekhaBook.Application.Tests/
-│  ├─ LekhaBook.Data.Tests/      # migrations on real SQLite + PostgreSQL; SQL sums = domain balances
-│  ├─ LekhaBook.Sync.Tests/      # two simulated devices + server, conflict scenarios
-│  └─ LekhaBook.Api.IntegrationTests/  # Testcontainers PostgreSQL
+│  ├─ RudhraLekha.Domain.Tests/
+│  ├─ RudhraLekha.Application.Tests/
+│  ├─ RudhraLekha.Data.Tests/      # migrations on real SQLite + PostgreSQL; SQL sums = domain balances
+│  ├─ RudhraLekha.Sync.Tests/      # two simulated devices + server, conflict scenarios
+│  └─ RudhraLekha.Api.IntegrationTests/  # Testcontainers PostgreSQL
 ├─ docs/ (this plan, discovery, decisions)
 ├─ docker-compose.yml           # postgres:17 + pgadmin for local dev
 ├─ Directory.Build.props        # nullable, warnings-as-errors, LangVersion
@@ -171,11 +171,11 @@ LekhaBook.sln
 
 ### 3.2 Hosting abstraction (makes the browser work like the app)
 
-`LekhaBook.UI` must depend **only on interfaces**, never on SQLite, MAUI or HttpClient directly:
+`RudhraLekha.UI` must depend **only on interfaces**, never on SQLite, MAUI or HttpClient directly:
 
-| Interface | MAUI app (`LekhaBook.App`) | Browser (`LekhaBook.Web`) |
+| Interface | MAUI app (`RudhraLekha.App`) | Browser (`RudhraLekha.Web`) |
 |---|---|---|
-| `IDataService` (parties, accounts, transactions, reports) | Local SQLite through `Data.Sqlite`, plus the outbox | HTTP calls to `LekhaBook.Api` |
+| `IDataService` (parties, accounts, transactions, reports) | Local SQLite through `Data.Sqlite`, plus the outbox | HTTP calls to `RudhraLekha.Api` |
 | `IAttachmentService` (capture, pick, store, get) | MAUI `MediaPicker` (camera/gallery) and `FilePicker`, saved to app data, upload queued | `<InputFile accept="image/*,application/pdf" capture="environment">` with direct upload |
 | `IConnectivityService` | MAUI `Connectivity` | `navigator.onLine` through JS interop |
 | `ISessionService` (current user, company, token, PIN lock) | `SecureStorage` | Auth cookie or token in memory |
@@ -204,7 +204,7 @@ The same Razor pages run in both hosts. Only the DI registrations differ.
 - `Company`: Id, Name, Address, Phone, PAN/VAT no., FiscalYearStartMonth, Calendar (BS/AD), Currency (NPR), **TimeZoneId** (default `Asia/Kathmandu`, used for "today")
 - `CompanyMember` (server-only, D11): CompanyId, UserId, DisplayName, Role, CustomPermissions (text[]; null = role template), Status (Active/Revoked). Exactly one Owner per company (partial unique index).
 - `Invitation` (server-only): CompanyId, normalized email, DisplayName, Role, CustomPermissions, **SHA-256 of the token** (the token itself is shown once), 7-day expiry, single use. In v1 the inviter passes the token on; email delivery comes later.
-- Implemented in `LekhaBook.Domain/Permissions.cs`, `Membership.cs`, `AccessRules.cs` (EntryRules, StaffRules, CompanyClock).
+- Implemented in `RudhraLekha.Domain/Permissions.cs`, `Membership.cs`, `AccessRules.cs` (EntryRules, StaffRules, CompanyClock).
 
 ### 4.2 Roles and permissions
 
@@ -288,7 +288,7 @@ Types:
 
 Type names and labels match what Karobar users already use ([discovery workflows](discovery/workflows.md)). Credit sales and purchases (invoices) are out of v1 scope. The `Account` model already allows adding them later.
 
-A party or category is identified by the From/To account itself, so transactions have no separate `PartyId` or `CategoryId` columns. `Adjustment` is a seeded system account per company. The rules are implemented and tested in `LekhaBook.Domain/PostingRules.cs` and `Balances.cs`.
+A party or category is identified by the From/To account itself, so transactions have no separate `PartyId` or `CategoryId` columns. `Adjustment` is a seeded system account per company. The rules are implemented and tested in `RudhraLekha.Domain/PostingRules.cs` and `Balances.cs`.
 
 Store each transaction as **one row with From and To accounts**. That gives you double entry without a journal-lines table, which keeps sync and conflicts simple. Exact labels and screens follow the Phase 1 findings.
 
@@ -387,7 +387,7 @@ Store each transaction as **one row with From and To accounts**. That gives you 
 
 ### 8.3 Enter-key navigation (like a Windows app)
 
-Build a JS module `wwwroot/js/enterNav.js` in `LekhaBook.UI` and attach it to every form with a `<EnterNavForm>` wrapper component:
+Build a JS module `wwwroot/js/enterNav.js` in `RudhraLekha.UI` and attach it to every form with a `<EnterNavForm>` wrapper component:
 
 - **Enter** moves focus to the next focusable, enabled, visible field in DOM order.
 - **Shift+Enter** moves to the previous field.
@@ -415,7 +415,7 @@ Field order on a Payment In / Payment Out form (same as Karobar, [discovery 02](
 - `IStringLocalizer` resources for English and Nepali (`.resx`). Language switch in Settings.
 - Amounts use NPR with Indian/Nepali digit grouping (`1,23,456.00`), and optionally Devanagari digits.
 - Dates in BS or AD per the company setting (see [§ 5.5](#55-dates)).
-- **Status (D18, brought forward from phase 10):** English and Nepali are in `LekhaBook.UI/Localization` (`SharedResource.resx`, `SharedResource.ne.resx`). Screens use `@Loc["Key"]`. The picker is in Settings and on the sign-in page. BS dates are in too (D20): per-company BS or AD, with a miti date field and calendar. Still open for phase 10: server or API error messages, which stay English.
+- **Status (D18, brought forward from phase 10):** English and Nepali are in `RudhraLekha.UI/Localization` (`SharedResource.resx`, `SharedResource.ne.resx`). Screens use `@Loc["Key"]`. The picker is in Settings and on the sign-in page. BS dates are in too (D20): per-company BS or AD, with a miti date field and calendar. Still open for phase 10: server or API error messages, which stay English.
 
 ### 8.6 Accessibility and polish
 
@@ -461,15 +461,15 @@ Use the default unless the user says otherwise. Record each final choice in `doc
 | Phase | Work | Exit criteria |
 |---|---|---|
 | **1. Discovery** ✅ | [§ 1](#phase-1-discover-the-reference-app-with-microsoft-edge-read-only) | User approves `docs/discovery/00-summary.md` and the v1 scope. **Done 2026-11-23.** Items not covered are listed in the summary's checklist; check them in a test business later |
-| **2. Skeleton** 🟡 | Solution and projects from [§ 3.1](#31-projects-one-lekhabooksln), `global.json`, central packages, docker-compose Postgres, `.vscode` launch/tasks, README run steps, CI workflow (build + test) | `dotnet build` passes; the API, Web and Windows app all launch from VS **and** VS Code; the Android emulator shows the shared home page. **Status 2026-11-23:** solution builds (0 warnings), `/health` test passes, Web renders at phone + desktop sizes, Windows app opens on the dashboard, **Android emulator (API 36, `LekhaBook_Pixel`) shows the shared home page** with correct system-bar insets, and the sync chip switches to Offline when the network is cut. **Still open:** launching from VS/VS Code by hand, first CI run, docker-compose (Docker not installed on the dev PC) |
-| **3. Domain and data** ✅ | Entities, EF configurations, Postgres migrations, SQLite `EnsureCreated`/migrations, seed data | Domain tests for the debit/credit and balance rules pass; migrations apply to a fresh Postgres. **Done 2026-11-24:** 44 domain tests pass; migrations apply to a fresh PostgreSQL 18.3 and to SQLite, and SQL balances equal the domain calculator on both (`LekhaBook.Data.Tests`, 4/4); the app creates its device database on the Android emulator; Android Release build installs and starts. CI runs the PostgreSQL test against a service container. The developer's persistent dev database (README "Local database") is still to be set up before phase 4 needs it |
+| **2. Skeleton** 🟡 | Solution and projects from [§ 3.1](#31-projects-one-rudhralekhasln), `global.json`, central packages, docker-compose Postgres, `.vscode` launch/tasks, README run steps, CI workflow (build + test) | `dotnet build` passes; the API, Web and Windows app all launch from VS **and** VS Code; the Android emulator shows the shared home page. **Status 2026-11-23:** solution builds (0 warnings), `/health` test passes, Web renders at phone + desktop sizes, Windows app opens on the dashboard, **Android emulator (API 36, `LekhaBook_Pixel`) shows the shared home page** with correct system-bar insets, and the sync chip switches to Offline when the network is cut. **Still open:** launching from VS/VS Code by hand, first CI run, docker-compose (Docker not installed on the dev PC) |
+| **3. Domain and data** ✅ | Entities, EF configurations, Postgres migrations, SQLite `EnsureCreated`/migrations, seed data | Domain tests for the debit/credit and balance rules pass; migrations apply to a fresh Postgres. **Done 2026-11-24:** 44 domain tests pass; migrations apply to a fresh PostgreSQL 18.3 and to SQLite, and SQL balances equal the domain calculator on both (`RudhraLekha.Data.Tests`, 4/4); the app creates its device database on the Android emulator; Android Release build installs and starts. CI runs the PostgreSQL test against a service container. The developer's persistent dev database (README "Local database") is still to be set up before phase 4 needs it |
 | **4a. Auth and tenancy (server)** ✅ | Identity, bearer/refresh tokens, companies, invites, roles, permission policies | Integration tests: a user without membership gets 403 (every `{companyId}` route); revoked member gets 403; a customized permission overrides the role template; no permission escalation (grants or managing someone with more access); invites are single-use tokens checked against the (unconfirmed) invited email; token refresh isn't rate-limited. Entry rules (Entry Person: own entries, same day; Lock Transaction Date) are **unit-tested** in `AccessRulesTests`. **Done 2026-11-24** (70 domain + 4 data + 11 API tests) |
 | **4b. Auth and tenancy (UI)** ✅ | Sign-in / sign-up screens, token storage (MAUI `SecureStorage`; web: HttpOnly cookie + per-circuit tokens, D13), create company, company switcher, staff + invite screens, **one device database per user** (`lekhabook_<userId>.db`) | Sign in on web and Android; create a company; switch companies; invite + accept; app refuses a revoked company. **Done 2026-11-24** against the throwaway test database: web sign-up → create company → invite → second user signs up via the invite link (return URL kept through the cookie redirect) → joins as Entry Person (no Staff access) → switches companies (choice survives reload) → owner revokes → company disappears (web, after reload). Android: sign-in via 10.0.2.2, per-user DB file created, stays signed in after restart and after an **offline** restart (cached profile + offline banner). Windows: app starts on the sign-in screen (SecureStorage read OK). 9 session/DI tests, incl. offline start with an expired token. **Not verified:** Windows sign-in / token save; revocation on Android; iOS; `Asia/Kathmandu` resolution on Android (no app code path uses it yet) |
 | *(moved)* | **Integration** checks for the entry rules (Entry Person can't edit others' entries or after the same day; Lock Transaction Date rejects back-dated entries) | Land with the first transaction write endpoint (phase 6 web CRUD / phase 8 sync push), using `EntryRules` |
 | **5. Masters UI** ✅ | Party, Bank and Cash account list and form pages (responsive, enter-nav) | Works in the browser and the Android emulator; the keyboard-only flow completes a party creation. **Done 2026-11-24** (D14: both hosts use the API until phase 8). API: parties, party categories, money accounts and their ledgers, with per-type party permissions, company-scoped lookups, idempotent creates (client ids), server versions on every write (seeded accounts included) and audit rows. UI: Parties list (search, type/balance filters, sort, To Receive/To Give totals) → detail with ledger → add/edit; Cash & Bank list (total balance, masked account numbers) → detail → add/edit (Bank, Wallet, **Cash/petty cash**); dashboard tiles show real totals; `EnterNavForm` + `enterNav.js` (Enter/Shift+Enter, Enter-on-last or Ctrl+S saves, Esc cancels, radio groups as one stop, `enterkeyhint` next/done, `inputmode` decimal/tel, amounts select on focus, first invalid field focused after a failed save). Verified: keyboard-only party and account creation in the browser (desktop), phone layout at 375 px, Android soft keyboard **Next** walks the form and saves, offline shows a "needs a connection" message. 124 tests (78 domain, 21 application, 4 data, 21 API). **Deferred:** BS dates (phase 10; AD picker for now), party photo, party import (since built as D26), category management screen (categories are added inline from the party form), desktop master–detail layout and global Alt/Shift shortcuts (phase 10) |
 | **6. Transactions UI** 🟡 | Quick-add sheet, all transaction types, Save & New, edit/void with audit | Ledger balances match a hand-calculated test sheet (add to tests). **Status 2026-11-26:** the sheet is an API test (`TransactionTests`) and passes. Payment In, Payment Out, Expense, Other Income and Transfer Money can be added, edited and voided, with posting and entry rules enforced on the server (D15). In the browser, all five types were added with the keyboard, and Payment In with Enter alone after fixing a case where Enter into a pre-filled picker reopened its list; edit and void were checked with the mouse. **Still open:** screens for Add/Reduce Money and party adjustments, the quick-add sheet (the app-bar "+" opens the form), voucher numbering, "+ Add new" party inline, a check on a phone |
 | **7. Attachments** | Camera, gallery and file on MAUI and browser; compression; upload queue; viewer | Photo taken on Android offline appears on the web after reconnect |
-| **8. Sync engine** 🟡 | Outbox, push/pull, provisional voucher numbers, conflicts, revocation wipe, status chip | `LekhaBook.Sync.Tests`: 2 devices offline edit the same party and the same transaction, then reconnect, with the expected results from [§ 6.3](#63-conflict-rules); no duplicates after retrying a push; **concurrent pushes from 2 devices to one company, with a pull in between, lose no rows**. **Status 2026-11-26:** server push and pull work and are tested (D17); the device has a first sync loop. **Still open:** the app never queues changes in the outbox, conflicts are reported but there is no review screen, no voucher numbers, the revocation wipe is untested end to end, the two-device scenarios are not written, and the device sync loop has not been run since the server changed |
+| **8. Sync engine** 🟡 | Outbox, push/pull, provisional voucher numbers, conflicts, revocation wipe, status chip | `RudhraLekha.Sync.Tests`: 2 devices offline edit the same party and the same transaction, then reconnect, with the expected results from [§ 6.3](#63-conflict-rules); no duplicates after retrying a push; **concurrent pushes from 2 devices to one company, with a pull in between, lose no rows**. **Status 2026-11-26:** server push and pull work and are tested (D17); the device has a first sync loop. **Still open:** the app never queues changes in the outbox, conflicts are reported but there is no review screen, no voucher numbers, the revocation wipe is untested end to end, the two-device scenarios are not written, and the device sync loop has not been run since the server changed |
 | **9. Reports** 🟡 | Party statement, cash book, bank book, day book, dashboard; PDF export and share | Report totals equal the domain balance functions in tests. **Status 2026-11-26:** dashboard money in and out, monthly, yearly and top-5 parties are done (D22). **Still open:** party statement, cash book, bank book, day book, the server `reports/` endpoints, PDF export and share. Started at the user's request while phases 6 and 8 are still 🟡 Party and account statements can now be shared as public links with print-to-PDF and CSV export (D24). **Update 2026-11-27:** party, cash, bank, day book, all-entries, all-parties and income/expense report screens are in, with print and CSV, and their totals are tested against the domain balances. The server `reports/` endpoints and generated PDF files are still open. |
 | **10. Polish** | Nepali localization, BS dates, touch/desktop mode toggle, dark mode, empty states, shortcuts help | Manual checklist at 4 viewport sizes; Lighthouse accessibility ≥ 90 on Web. Re-check fast Enter-key entry on a deployed or throttled web host (50–300 ms round trips): phase 5 fixed a MudAutocomplete focus-steal race (`SelectOnActivation`/`OpenOnFocus` off) at localhost latency only |
 | **11. Release** | Android signed AAB, iOS (needs a Mac with Xcode and an Apple developer account), Windows MSIX, API deployment per D4 | The user installs and uses it on a real Android phone and an iPhone with airplane-mode testing |
@@ -479,7 +479,7 @@ Use the default unless the user says otherwise. Record each final choice in `doc
 ## 12. Opening the project in Visual Studio and VS Code
 
 **Visual Studio 2026 (v18), with the ".NET MAUI" and "ASP.NET and web development" workloads:**
-- Open `LekhaBook.sln`. Use **multiple startup projects**: `LekhaBook.Api` + `LekhaBook.Web`, or `LekhaBook.Api` + `LekhaBook.App` (Android emulator or Windows Machine).
+- Open `RudhraLekha.sln`. Use **multiple startup projects**: `RudhraLekha.Api` + `RudhraLekha.Web`, or `RudhraLekha.Api` + `RudhraLekha.App` (Android emulator or Windows Machine).
 
 **VS Code:**
 - Extensions (put them in `.vscode/extensions.json`): C# Dev Kit, .NET MAUI, and optionally Docker and PostgreSQL.
@@ -490,9 +490,9 @@ Use the default unless the user says otherwise. Record each final choice in `doc
 
 ```powershell
 docker compose up -d
-dotnet run --project src/LekhaBook.Api
-dotnet run --project src/LekhaBook.Web
-dotnet build src/LekhaBook.App -t:Run -f net10.0-android
+dotnet run --project src/RudhraLekha.Api
+dotnet run --project src/RudhraLekha.Web
+dotnet build src/RudhraLekha.App -t:Run -f net10.0-android
 ```
 
 **Prerequisites in the README:** .NET 10 SDK, `dotnet workload install maui`, Android SDK/emulator, Docker Desktop; for iOS, a Mac with Xcode (pair it from Visual Studio, or build on the Mac).
@@ -504,7 +504,7 @@ dotnet build src/LekhaBook.App -t:Run -f net10.0-android
 - **Unit:** domain rules, BS↔AD conversion, voucher numbering, permission matrix.
 - **Integration:** API with Testcontainers PostgreSQL: auth, tenancy isolation, sync push/pull idempotency.
 - **Sync simulation:** in-memory SQLite "devices" against a test server; scripted offline/online sequences.
-- **UI:** bUnit for components (enter-nav wrapper, forms); Playwright (Edge) end-to-end against `LekhaBook.Web` at phone and desktop viewports.
+- **UI:** bUnit for components (enter-nav wrapper, forms); Playwright (Edge) end-to-end against `RudhraLekha.Web` at phone and desktop viewports.
 - **Manual device checklist:** airplane mode → add 3 entries with photos → kill the app → reopen → go online → verify on the web.
 
 ---

@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-    One-time local PostgreSQL setup for Lekha Books development.
+    One-time local PostgreSQL setup for Rudhra Lekha development.
 
 .DESCRIPTION
     1. Optionally creates the `lekhabook` login role (psql asks for the `postgres` password).
     2. Asks for the `lekhabook` password (hidden) and saves the connection string as a user secret
-       shared by LekhaBook.Api and LekhaBook.Data.Tests. Nothing is written to the repository.
+       shared by RudhraLekha.Api and RudhraLekha.Data.Tests. Nothing is written to the repository.
 
 .EXAMPLE
     ./scripts/set-dev-database.ps1
@@ -22,7 +22,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$apiProject = Join-Path $PSScriptRoot '..\src\LekhaBook.Api\LekhaBook.Api.csproj' | Resolve-Path
+$apiProject = Join-Path $PSScriptRoot '..\src\RudhraLekha.Api\RudhraLekha.Api.csproj' | Resolve-Path
 
 $secure = Read-Host "Password for the '$Username' role" -AsSecureString
 $password = [System.Net.NetworkCredential]::new('', $secure).Password

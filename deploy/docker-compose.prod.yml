@@ -1,4 +1,4 @@
-# Production stack for Lekha Books (VPS deployment per Decision D4)
+# Production stack for Rudhra Lekha (VPS deployment per Decision D4)
 # Usage:
 #   cp deploy/.env.example deploy/.env   # set real passwords & domains
 #   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
