@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../RudhraLekha.UI/RudhraLekha.UI.csproj" />
+    <ProjectReference Include="../RudhraLekha.Client/RudhraLekha.Client.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RudhraLekhaSignedApk)' != ''">
+    <Content Include="$(RudhraLekhaSignedApk)" Link="downloads/RudhraLekha-Signed.apk" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="WriteAndroidDownloadVersion" AfterTargets="Publish"
+          Condition="'$(RudhraLekhaSignedApk)' != '' and '$(RudhraLekhaSignedApkVersion)' != ''">
+    <WriteLinesToFile File="$(PublishDir)downloads/android-version.txt" Lines="$(RudhraLekhaSignedApkVersion)" Overwrite="true" />
+  </Target>
+</Project>

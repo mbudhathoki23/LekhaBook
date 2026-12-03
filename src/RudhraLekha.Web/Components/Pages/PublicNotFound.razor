@@ -1,0 +1,24 @@
+@page "/not-found"
+@attribute [ExcludeFromInteractiveRouting]
+@layout PublicLayout
+
+<article class="site-article">
+    <h1>Page not found</h1>
+    <p>The address may have changed. Visit the home page or sign in to open your books.</p>
+    <div class="site-actions">
+        <a class="site-button primary" href="/">Go to the home page</a>
+        <a class="site-button" href="/signin">Sign in</a>
+    </div>
+</article>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (HttpContext?.Response.HasStarted == false)
+        {
+            HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+    }
+}

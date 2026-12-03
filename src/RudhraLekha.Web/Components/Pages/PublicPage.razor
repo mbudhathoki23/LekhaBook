@@ -1,0 +1,180 @@
+@page "/"
+@page "/about"
+@page "/pricing"
+@page "/privacy"
+@page "/terms"
+@page "/contact"
+@page "/faq"
+@page "/download"
+@attribute [ExcludeFromInteractiveRouting]
+@layout PublicLayout
+@using RudhraLekha.Web.Services
+@using RudhraLekha.Domain
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
+@inject AndroidRelease Android
+
+@switch (Path)
+{
+    case "/":
+        <div class="site-hero">
+            <div>
+                <h1>Your business books, in one place</h1>
+                <p class="site-lead">Track customer balances, receipts, and expenses with Rudhra Lekha. Keep working offline on Android, or sign in to manage your books on the web.</p>
+                <div class="site-actions">
+                    <a class="site-button primary" href="/signup">Create an account</a>
+                    <a class="site-button" href="/download">Get the Android app</a>
+                </div>
+            </div>
+            <figure class="site-ledger">
+                <figcaption>Sample customer ledger</figcaption>
+                <table>
+                    <thead><tr><th scope="col">Entry</th><th scope="col">Amount</th></tr></thead>
+                    <tbody>
+                        <tr><td>Opening balance</td><td>NPR 12,000</td></tr>
+                        <tr><td>Sale</td><td>+ NPR 4,500</td></tr>
+                        <tr><td>Payment received</td><td>− NPR 6,000</td></tr>
+                    </tbody>
+                    <tfoot><tr><th scope="row">Balance due</th><td>NPR 10,500</td></tr></tfoot>
+                </table>
+            </figure>
+        </div>
+        <section class="site-features" aria-labelledby="features-heading">
+            <h2 id="features-heading">Made for everyday bookkeeping</h2>
+            <div class="site-grid">
+                <div><h3>Party ledgers</h3><p>See what customers owe and what you owe suppliers. Record receipts and payments as they happen.</p></div>
+                <div><h3>BS and AD dates</h3><p>Keep books in Bikram Sambat or Gregorian dates, with reports for the period you choose.</p></div>
+                <div><h3>Work offline</h3><p>The Android app saves changes on your device. With a cloud account, sync when you reconnect.</p></div>
+            </div>
+        </section>
+        break;
+    case "/pricing":
+        <article class="site-article wide">
+            <h1>Pricing</h1>
+            <div class="site-grid two-columns">
+                <section><h2>Offline Android</h2><p class="site-lead">NPR 0</p><p>Keep party ledgers, record transactions, and back up your local books. Select <strong>Continue Offline</strong> in the app.</p><a href="/download">Download for Android</a></section>
+                <section><h2>Cloud and web</h2><p class="site-lead">@BillingCatalog.TrialDays-day free trial</p><p>Use a cloud account for browser access, device sync, and shared statements. Choose Business Team for staff access.</p><a href="/signup">Create an account</a></section>
+            </div>
+            <table class="site-prices">
+                <caption>Paid cloud plans</caption>
+                <thead><tr><th scope="col">Plan</th><th scope="col">Billing</th><th scope="col">Price</th></tr></thead>
+                <tbody>
+                    @foreach (var plan in BillingCatalog.PaidPlans)
+                    {
+                        <tr><th scope="row">@plan.Name</th><td>@plan.BillingCycle</td><td>NPR @plan.PriceNpr.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </article>
+        break;
+    case "/download":
+        <article class="site-article">
+            <h1>Download for Android</h1>
+            <p class="site-lead">Keep books on your Android device. Sign in to a cloud account when you want to sync.</p>
+            @if (ApkAvailable || Android.StoreUrl is not null)
+            {
+                <div class="site-actions">
+                    @if (ApkAvailable)
+                    {
+                        <a class="site-button primary" href="/download/android" data-enhance-nav="false">Download APK</a>
+                    }
+                    @if (Android.StoreUrl is { } store)
+                    {
+                        <a class="site-button" href="@store.AbsoluteUri">Get it on Google Play</a>
+                    }
+                </div>
+            }
+            @if (ApkAvailable)
+            {
+                <dl class="release-details">
+                    @if (Android.Version is { Length: > 0 } version)
+                    {
+                        <dt>Version</dt><dd>@version</dd>
+                    }
+                    @if (Android.Bytes is { } bytes)
+                    {
+                        <dt>Size</dt><dd>@((bytes / 1_000_000d).ToString("F1", System.Globalization.CultureInfo.InvariantCulture)) MB</dd>
+                    }
+                    @if (Android.Sha256 is { Length: > 0 } checksum)
+                    {
+                        <dt>SHA-256</dt><dd><code>@checksum</code></dd>
+                    }
+                </dl>
+                <h2>Install the APK</h2>
+                <ol>
+                    <li>Download the APK on your Android device and open the downloaded file.</li>
+                    <li>If Android asks, allow installs from the browser or file manager you used, then select <strong>Install</strong>.</li>
+                    <li>Open Rudhra Lekha and select <strong>Continue Offline</strong> or sign in for cloud sync.</li>
+                </ol>
+            }
+            else if (Android.StoreUrl is null)
+            {
+                <p>The Android download is currently unavailable.</p>
+            }
+            <p>On iPhone, iPad, or a computer, <a href="/signin">use Rudhra Lekha in your browser</a>.</p>
+        </article>
+        break;
+    case "/about":
+        <article class="site-article">
+            <h1>About Rudhra Lekha</h1>
+            <p class="site-lead">Bookkeeping for small businesses in Nepal.</p>
+            <p>Rudhra Lekha brings customer and supplier ledgers, income and expenses, cash and bank accounts, and statement reports together. You can keep your books in BS or AD and use the Android app offline.</p>
+            <p><a href="/faq">Read common questions</a></p>
+        </article>
+        break;
+    case "/contact":
+        <article class="site-article">
+            <h1>Contact</h1>
+            @if (SupportEmail is { } email)
+            {
+                <p>For help with your account or the app, email <a href="@($"mailto:{email}")">@email</a>.</p>
+            }
+            else
+            {
+                <p>For product support, visit the <a href="https://github.com/mbudhathoki23/LekhaBook/issues">Rudhra Lekha issue tracker</a>. Keep passwords and private business records out of public posts.</p>
+            }
+            <p><a href="/faq">Check the frequently asked questions</a></p>
+            <h2 id="account-recovery">Help with a forgotten password</h2>
+            <p>Contact support for account recovery. Share your sign-in email only through a private support channel.</p>
+        </article>
+        break;
+    case "/privacy":
+        <article class="site-article">
+            <h1>Privacy</h1>
+            <h2>Offline and cloud books</h2>
+            <p>In offline mode, books are stored on your device. When you use a cloud account, Rudhra Lekha processes your sign-in details and the business data you save or sync so you can access them across devices.</p>
+            <h2>Browser storage and shared reports</h2>
+            <p>The site uses cookies for sign-in, browser validation, and language preferences. If you create a public report link, anyone with the active link can see the report. You can stop the link in the app.</p>
+            <h2>Questions about your data</h2>
+            <p>Use the <a href="/contact">contact page</a> to ask about access, correction, export, or deletion.</p>
+        </article>
+        break;
+    case "/terms":
+        <article class="site-article">
+            <h1>Terms of use</h1>
+            <h2>Accounts and records</h2>
+            <p>Keep your credentials private and only add or share business records you have permission to handle. Keep separate backups of important records.</p>
+            <h2>Bookkeeping and tax</h2>
+            <p>Check your entries and reports before relying on them for filings. Ask your accountant which PAN, VAT, or Inland Revenue Department (IRD) requirements apply to your business.</p>
+            <h2>Cloud plans</h2>
+            <p>Review the plan, included features, and price shown in Billing before subscribing.</p>
+            <p><a href="/contact">Contact support about these terms</a></p>
+        </article>
+        break;
+    case "/faq":
+        <article class="site-article">
+            <h1>Frequently asked questions</h1>
+            <details><summary>Can I work without the internet?</summary><p>Yes. On Android, choose Continue Offline. The web app requires a connection.</p></details>
+            <details><summary>When do my entries sync?</summary><p>The Android app saves changes locally first. While connected, changes can sync through the API for your cloud account.</p></details>
+            <details><summary>Can I use Nepali dates?</summary><p>Yes. You can select Bikram Sambat or Gregorian dates.</p></details>
+            <details><summary>Who can see a shared statement?</summary><p>Anyone with the active report link can view it. Stop the link from the app to remove public access.</p></details>
+        </article>
+        break;
+}
+
+@code {
+    private string Path => PublicSite.NormalizePath(new Uri(Navigation.Uri).AbsolutePath);
+    private bool ApkAvailable => Android.LocalPath is not null || Android.ExternalUrl is not null;
+    private string? SupportEmail => System.Net.Mail.MailAddress.TryCreate(Configuration["PublicSite:SupportEmail"], out var address)
+        ? address.Address : null;
+}
