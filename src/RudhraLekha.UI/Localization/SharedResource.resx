@@ -2612,4 +2612,7 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Security.PhoneSaved" xml:space="preserve">
     <value>Phone number saved.</value>
   </data>
+  <data name="Settings.Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
 </root>

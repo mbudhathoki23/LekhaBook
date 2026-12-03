@@ -20,9 +20,9 @@
     <!-- App Identifier -->
     <ApplicationId>com.lekhabook.app</ApplicationId>
 
-    <!-- Versions -->
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- Versions: from VERSION and the build number (Directory.Build.props) -->
+    <ApplicationDisplayVersion>$(VersionPrefix)</ApplicationDisplayVersion>
+    <ApplicationVersion>$([System.Math]::Max(1, $(RudhraBuildNumber)))</ApplicationVersion>
 
     <!-- Unpackaged Windows app; switch to MSIX for store release (phase 11). -->
     <WindowsPackageType>None</WindowsPackageType>

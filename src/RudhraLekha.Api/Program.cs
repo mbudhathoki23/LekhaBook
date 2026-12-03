@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using RudhraLekha.Api.Endpoints;
 using RudhraLekha.Api.Security;
 using RudhraLekha.Data.Postgres;
+using RudhraLekha.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -192,6 +193,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.UsePlanReadOnly();
+
+app.MapGet("/api/version", () => Results.Ok(new { version = AppVersion.Current })).AllowAnonymous();
 
 app.MapGet("/", () => Results.Ok(new
 {

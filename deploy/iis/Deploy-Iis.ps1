@@ -233,8 +233,10 @@ try {
     Write-DeploymentLog "Preparing commit $revision."
 
     $apiSettings = Read-State (Join-Path $root 'api-settings.json') | ConvertFrom-Json
-    $initialize = (-not $current) -and (Test-Path -LiteralPath $initializeFile)
-    $apiSettings.Database.MigrateOnStartup = $initialize
+    $version = if (Test-Path -LiteralPath (Join-Path $releasePath 'version.txt')) { (Read-State (Join-Path $releasePath 'version.txt')).Trim() } else { 'unknown' }
+    # Every rollout updates the database (decision D41): the API applies pending migrations when it starts,
+    # before it reports ready, so a failed migration fails the rollout and both IIS paths are restored.
+    $apiSettings.Database.MigrateOnStartup = $true
     $targets = @(foreach ($site in $previous) {
         $component = $sites[$site.Name].Component
         $appPath = Join-Path $releasePath $component
@@ -270,10 +272,6 @@ try {
     try {
         Set-SitePaths $targets
         Wait-ForSites $revision
-        if ($initialize) {
-            $apiSettings.Database.MigrateOnStartup = $false
-            Save-State (Join-Path $releasePath 'api/appsettings.Production.json') ($apiSettings | ConvertTo-Json -Depth 30)
-        }
         Save-State $currentFile $digest
     } catch {
         Restore-PendingDeployment
@@ -281,7 +279,7 @@ try {
     }
     Remove-Item -LiteralPath $pendingFile
     if (Test-Path -LiteralPath $initializeFile) { Remove-Item -LiteralPath $initializeFile }
-    Write-DeploymentLog "Deployed $revision. The API is ready and the RudhraLekha web page responded."
+    Write-DeploymentLog "Deployed version $version ($revision). The database is up to date, the API is ready and the RudhraLekha web page responded."
 
     # Retain the active release and the previous IIS roots. The original site folders are outside this tree.
     $keep = @($releasePath) + @($previous | ForEach-Object { Split-Path -Parent $_.Path })

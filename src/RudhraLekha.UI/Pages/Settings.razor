@@ -138,6 +138,7 @@
         <MudListItem T="string" Icon="@Icons.Material.Filled.GroupAdd" Href="invite">@Loc["Settings.JoinCompany"]</MudListItem>
     }
 </MudList>
+<MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-4" Align="Align.Center" data-app-version="true">@Loc["Settings.Version", AppVersion.Current]</MudText>
 
 <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Logout" OnClick="SignOutAsync"
            Disabled="_busy">@(Session.IsLocalMode ? Loc["Offline.LeaveLocal"] : Loc["Settings.SignOut"])</MudButton>

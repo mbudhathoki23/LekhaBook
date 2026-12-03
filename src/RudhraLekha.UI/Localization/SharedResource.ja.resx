@@ -2684,4 +2684,7 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Security.PhoneSaved" xml:space="preserve">
     <value>電話番号を保存しました。</value>
   </data>
+  <data name="Settings.Version" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
 </root>

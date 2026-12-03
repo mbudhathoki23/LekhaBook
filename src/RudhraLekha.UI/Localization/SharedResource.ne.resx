@@ -2684,4 +2684,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Security.PhoneSaved" xml:space="preserve">
     <value>फोन नम्बर सुरक्षित गरियो।</value>
   </data>
+  <data name="Settings.Version" xml:space="preserve">
+    <value>संस्करण {0}</value>
+  </data>
 </root>

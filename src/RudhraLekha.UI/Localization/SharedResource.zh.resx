@@ -2684,4 +2684,7 @@
   <data name="Security.PhoneSaved" xml:space="preserve">
     <value>手机号已保存。</value>
   </data>
+  <data name="Settings.Version" xml:space="preserve">
+    <value>版本 {0}</value>
+  </data>
 </root>

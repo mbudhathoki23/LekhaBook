@@ -2684,4 +2684,7 @@
   <data name="Security.PhoneSaved" xml:space="preserve">
     <value>تم حفظ رقم الهاتف.</value>
   </data>
+  <data name="Settings.Version" xml:space="preserve">
+    <value>الإصدار {0}</value>
+  </data>
 </root>

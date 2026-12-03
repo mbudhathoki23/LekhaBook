@@ -8,4 +8,16 @@
     <Company>Rudhra Lekha</Company>
     <Product>Rudhra Lekha</Product>
   </PropertyGroup>
+
+  <!--
+    One version for every project (decision D41): MAJOR.MINOR comes from the VERSION file, edited by hand
+    for a feature release; the last number is the build number, the count of commits (scripts/get-version.ps1).
+    Release scripts pass it as -p:RudhraBuildNumber=N. A plain dev build is MAJOR.MINOR.0.
+  -->
+  <PropertyGroup>
+    <RudhraMajorMinor Condition="Exists('$(MSBuildThisFileDirectory)VERSION')">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</RudhraMajorMinor>
+    <RudhraMajorMinor Condition="'$(RudhraMajorMinor)' == ''">1.0</RudhraMajorMinor>
+    <RudhraBuildNumber Condition="'$(RudhraBuildNumber)' == ''">0</RudhraBuildNumber>
+    <VersionPrefix>$(RudhraMajorMinor).$(RudhraBuildNumber)</VersionPrefix>
+  </PropertyGroup>
 </Project>

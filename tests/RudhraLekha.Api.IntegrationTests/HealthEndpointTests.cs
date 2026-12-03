@@ -73,4 +73,21 @@ public sealed class HealthEndpointTests(WebApplicationFactory<Program> factory)
         var js = await swaggerJs.Content.ReadAsStringAsync();
         Assert.Contains("/openapi/v1.json", js);
     }
+
+    [Fact]
+    public async Task Version_is_public_and_matches_the_build()
+    {
+        using var client = factory
+            .WithTestSettings(new()
+            {
+                ["ConnectionStrings:LekhaBook"] = "Host=localhost;Port=1;Database=unused;Username=unused",
+                ["Database:MigrateOnStartup"] = "false",
+            })
+            .CreateClient();
+
+        var body = await client.GetFromJsonAsync<Dictionary<string, string>>("/api/version");
+
+        Assert.Equal(RudhraLekha.Domain.AppVersion.Current, body!["version"]);
+        Assert.Matches(@"^\d+\.\d+\.\d+$", body["version"]);
+    }
 }
