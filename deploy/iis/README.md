@@ -9,7 +9,7 @@ For legacy IIS deployments, manually run the CI workflow on `main` with `publish
 
 ## One-time VM setup
 
-1. Confirm both existing IIS sites are started with their hostname bindings. Give each site a dedicated 64-bit app pool with **No Managed Code** and **ApplicationPoolIdentity**. Install the [.NET 10 Hosting Bundle](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/iis/hosting-bundle?view=aspnetcore-10.0) and IIS Management Scripts and Tools if they are absent.
+1. Confirm both existing IIS sites are started with their hostname bindings. Give each site a dedicated 64-bit app pool with **No Managed Code** and **ApplicationPoolIdentity**. Install the [.NET 10 Hosting Bundle](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/iis/hosting-bundle?view=aspnetcore-10.0) and IIS Management Scripts and Tools if they are absent. Also install the IIS **WebSocket Protocol** feature (`Install-WindowsFeature Web-WebSockets`, or Turn Windows features on or off → IIS → World Wide Web Services → Application Development Features → WebSocket Protocol) and keep Cloudflare **Network → WebSockets** on. Without them the Blazor circuit falls back to long polling, which adds a request round trip to every UI event.
 2. Provision a PostgreSQL database and role for Rudhra Lekha. Keep its Npgsql connection string on the VM. For an existing database, apply the API's application and Identity migrations before the first rollout. For a new empty database, the installer can apply both sets of migrations during the first rollout.
 3. Copy this directory to the VM. From an elevated 64-bit Windows PowerShell session in that directory, run the installer and enter the PostgreSQL connection string at the masked prompt.
 

@@ -1,6 +1,7 @@
 @using System.Globalization
 @using RudhraLekha.Domain
-@implements IDisposable
+@implements IAsyncDisposable
+@inject IJSRuntime JS
 
 <section class="welcome-banner @(Compact ? "compact" : "")" aria-label="@Loc["Home.WelcomeNepal"]">
     <div class="welcome-sheen" aria-hidden="true"></div>
@@ -23,13 +24,13 @@
     </div>
 
     <div class="welcome-clock" dir="ltr" aria-live="off">
-        <div class="clock-time">
-            <span class="clock-unit" @key="@($"h-{_now.Hour}")">@_now.ToString("hh", CultureInfo.InvariantCulture)</span>
+        <div class="clock-time" @ref="_clockEl">
+            <span class="clock-unit" data-clock="h">@_initial.ToString("hh", CultureInfo.InvariantCulture)</span>
             <span class="clock-colon" aria-hidden="true">:</span>
-            <span class="clock-unit" @key="@($"m-{_now.Minute}")">@_now.ToString("mm", CultureInfo.InvariantCulture)</span>
+            <span class="clock-unit" data-clock="m">@_initial.ToString("mm", CultureInfo.InvariantCulture)</span>
             <span class="clock-colon" aria-hidden="true">:</span>
-            <span class="clock-unit clock-seconds" @key="@($"s-{_now.Second}")">@_now.ToString("ss", CultureInfo.InvariantCulture)</span>
-            <span class="clock-ampm">@_now.ToString("tt", CultureInfo.InvariantCulture)</span>
+            <span class="clock-unit clock-seconds" data-clock="s">@_initial.ToString("ss", CultureInfo.InvariantCulture)</span>
+            <span class="clock-ampm" data-clock="ap">@_initial.ToString("tt", CultureInfo.InvariantCulture)</span>
         </div>
         <div class="clock-day">@WeekdayText</div>
     </div>
@@ -45,6 +46,14 @@
     public DateTimeOffset? FixedNow { get; set; }
 
     private DateTimeOffset _now;
+
+    // The time text is rendered once. The browser keeps it ticking (wwwroot/js/clockTick.js), so the
+    // server circuit is not re-rendered every second. Only the date and weekday need a server
+    // refresh, once at midnight.
+    private DateTimeOffset _initial;
+    private ElementReference _clockEl;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _ticker;
     private CancellationTokenSource? _cts;
 
     private DateOnly TodayAd => DateOnly.FromDateTime(_now.DateTime);
@@ -77,22 +86,42 @@
 
     protected override void OnInitialized()
     {
-        _now = FixedNow ?? CurrentNepalOrLocalTime();
+        _now = _initial = FixedNow ?? CurrentNepalOrLocalTime();
 
         if (FixedNow is null)
         {
             _cts = new CancellationTokenSource();
-            _ = TickAsync(_cts.Token);
+            _ = MidnightRefreshAsync(_cts.Token);
         }
     }
 
-    private async Task TickAsync(CancellationToken ct)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        if (!firstRender || FixedNow is not null)
+        {
+            return;
+        }
+
         try
         {
-            while (await timer.WaitForNextTickAsync(ct))
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/clockTick.js");
+            _ticker = await _module.InvokeAsync<IJSObjectReference>("start", _clockEl, _initial.Offset.TotalMinutes);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or OperationCanceledException or ObjectDisposedException)
+        {
+        }
+    }
+
+    // Refreshes the date text once, just after local midnight.
+    private async Task MidnightRefreshAsync(CancellationToken ct)
+    {
+        try
+        {
+            while (!ct.IsCancellationRequested)
             {
+                var now = CurrentNepalOrLocalTime();
+                var nextMidnight = new DateTimeOffset(now.Date.AddDays(1), now.Offset);
+                await Task.Delay(nextMidnight - now + TimeSpan.FromSeconds(1), ct);
                 _now = CurrentNepalOrLocalTime();
                 await InvokeAsync(StateHasChanged);
             }
@@ -107,9 +136,26 @@
 
     private static DateTimeOffset CurrentNepalOrLocalTime() => DateTimeOffset.Now;
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
         _cts?.Cancel();
         _cts?.Dispose();
+
+        try
+        {
+            if (_ticker is not null)
+            {
+                await _ticker.InvokeVoidAsync("dispose");
+                await _ticker.DisposeAsync();
+            }
+
+            if (_module is not null)
+            {
+                await _module.DisposeAsync();
+            }
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
+        {
+        }
     }
 }
