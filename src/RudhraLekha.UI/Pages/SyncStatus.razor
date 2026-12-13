@@ -72,7 +72,7 @@
                             </div>
                             <MudStack Row="true" Spacing="1">
                                 @* A conflict would only repeat: the entry changed on the server. Discard takes that version. *@
-                                @if (!issue.Error.StartsWith("Conflict", StringComparison.Ordinal))
+                                @if (!issue.Error.StartsWith("Conflict", StringComparison.OrdinalIgnoreCase))
                                 {
                                     <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary"
                                                Disabled="_busy" OnClick="() => RetryAsync(issue.Id)">
@@ -89,7 +89,7 @@
                 }
             </MudStack>
         }
-        else
+        else if (Feedback.Severity == Severity.Success)
         {
             <MudAlert Severity="Severity.Success" Dense="true">@Loc["Sync.NoProblems"]</MudAlert>
         }
@@ -99,6 +99,10 @@
 @code {
     private IReadOnlyList<SyncIssueDto> _issues = [];
     private bool _busy;
+    private bool _disposed;
+    private int _loadNumber;
+
+    private SyncFeedback Feedback => SyncFeedback.Describe(Sync, Connectivity.IsOnline, Session.IsLocalMode, Loc);
 
     protected override async Task OnInitializedAsync()
     {
@@ -109,45 +113,31 @@
 
     private async Task LoadIssuesAsync()
     {
-        _issues = await Sync.GetIssuesAsync();
+        var load = ++_loadNumber;
+        var issues = await Sync.GetIssuesAsync();
+        if (!_disposed && load == _loadNumber) _issues = issues;
     }
 
-    private async Task SyncNowAsync()
+    private Task SyncNowAsync() => RunAsync(() => Sync.SyncNowAsync(), announce: true);
+
+    private Task RetryAsync(long id) => RunAsync(() => Sync.RetryIssueAsync(id));
+
+    private Task DiscardAsync(long id) => RunAsync(() => Sync.DiscardIssueAsync(id));
+
+    private async Task RunAsync(Func<Task> action, bool announce = false)
     {
+        if (_busy || _disposed) return;
         _busy = true;
         try
         {
-            await Sync.SyncNowAsync();
+            await action();
+            if (_disposed) return;
             await LoadIssuesAsync();
-            Snackbar.Add(Loc["Sync.OnlineSynced"], Severity.Success);
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-
-    private async Task RetryAsync(long id)
-    {
-        _busy = true;
-        try
-        {
-            await Sync.RetryIssueAsync(id);
-            await LoadIssuesAsync();
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-
-    private async Task DiscardAsync(long id)
-    {
-        _busy = true;
-        try
-        {
-            await Sync.DiscardIssueAsync(id);
-            await LoadIssuesAsync();
+            if (announce && !_disposed)
+            {
+                var result = Feedback;
+                Snackbar.Add(result.Label, result.Severity);
+            }
         }
         finally
         {
@@ -185,6 +175,7 @@
 
     public void Dispose()
     {
+        _disposed = true;
         Sync.StateChanged -= OnChanged;
         Connectivity.OnlineChanged -= OnOnlineChanged;
     }

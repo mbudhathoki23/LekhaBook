@@ -1,12 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
 using RudhraLekha.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace RudhraLekha.Api.IntegrationTests;
 
@@ -28,6 +28,65 @@ public sealed class SyncApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         var response = await user.Http.PostAsJsonAsync($"{url}/sync/push", new PushRequest(items));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<PushResponse>())!.Results;
+    }
+
+    [PostgresFact]
+    public async Task Deleted_accounts_are_missing_online_but_sync_can_replay_the_delete_without_a_second_audit()
+    {
+        var (owner, companyId) = await api.NewCompanyAsync();
+        var url = $"/api/companies/{companyId}";
+        var party = Guid.CreateVersion7();
+        var bank = Guid.CreateVersion7();
+        var created = await PushAsync(owner, url,
+            Item("Party", "Create", new SavePartyRequest("Buyer", "Customer", Id: party)),
+            Item("MoneyAccount", "Create", new SaveMoneyAccountRequest("Bank", "Bank", Id: bank)));
+        Assert.All(created, r => Assert.True(r.Ok, r.Error));
+
+        foreach (var path in new[] { $"parties/{party}", $"accounts/{bank}" })
+        {
+            Assert.Equal(HttpStatusCode.NoContent, (await owner.Http.DeleteAsync($"{url}/{path}")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await owner.Http.DeleteAsync($"{url}/{path}")).StatusCode);
+        }
+
+        var replay = await PushAsync(owner, url,
+            Item("Party", "Delete", new SyncDeletePayload(party), created[0].Version!.Value),
+            Item("MoneyAccount", "Delete", new SyncDeletePayload(bank), created[1].Version!.Value));
+        Assert.All(replay, r => Assert.True(r.Ok, r.Error));
+        using var scope = api.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PostgresDbContext>();
+        var deleted = await db.AuditLogs.Where(a => a.CompanyId == companyId && a.Action == "Delete").ToListAsync();
+        Assert.Equal(2, deleted.Count);
+        Assert.Contains(deleted, a => a.EntityId == party);
+        Assert.Contains(deleted, a => a.EntityId == bank);
+        Assert.All(deleted, a =>
+        {
+            Assert.NotNull(a.BeforeJson);
+            Assert.Null(a.AfterJson);
+        });
+    }
+
+    [PostgresFact]
+    public async Task Category_creation_preserves_the_online_and_sync_audit_formats()
+    {
+        var (owner, companyId) = await api.NewCompanyAsync();
+        var url = $"/api/companies/{companyId}";
+        var online = new SaveCategoryRequest("Freight", "Expense", Guid.CreateVersion7());
+        var offline = new SaveCategoryRequest("Returns", "Income", Guid.CreateVersion7());
+        var response = await owner.Http.PostAsJsonAsync($"{url}/categories", online);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal($"{url}/categories/{online.Id}", response.Headers.Location!.OriginalString);
+        var result = Assert.Single(await PushAsync(owner, url, Item("Category", "Create", offline)));
+        Assert.True(result.Ok, result.Error);
+
+        using var scope = api.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PostgresDbContext>();
+        var audit = await db.AuditLogs.Where(a => a.CompanyId == companyId && a.Action == "Create")
+            .ToDictionaryAsync(a => a.EntityId, a => a.AfterJson);
+        using var onlineJson = JsonDocument.Parse(audit[online.Id]!);
+        Assert.Equal(["Name", "Type"], onlineJson.RootElement.EnumerateObject().Select(p => p.Name).Order());
+        using var offlineJson = JsonDocument.Parse(audit[offline.Id]!);
+        Assert.Equal("Income", offlineJson.RootElement.GetProperty("Type").GetString());
+        Assert.Equal(0m, offlineJson.RootElement.GetProperty("OpeningBalance").GetDecimal());
     }
 
     [PostgresFact]

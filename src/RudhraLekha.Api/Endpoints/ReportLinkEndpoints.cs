@@ -1,14 +1,14 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using RudhraLekha.Api.Security;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace RudhraLekha.Api.Endpoints;
 
@@ -20,8 +20,6 @@ namespace RudhraLekha.Api.Endpoints;
 public static class ReportLinkEndpoints
 {
     public const string RateLimitPolicy = "public-reports";
-
-    private static readonly string[] ServedFileTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
     public static void MapReportLinkEndpoints(this IEndpointRouteBuilder app)
     {
@@ -186,7 +184,8 @@ public static class ReportLinkEndpoints
         var isParty = account.Type == AccountType.Party;
 
         return TypedResults.Ok(new PublicReportDto(
-            company.Name, company.Address, company.Phone, company.Pan, company.LogoStorageKey is not null,
+            company.Name, company.Address, company.Phone, company.Pan,
+            company.LogoStorageKey is not null && UploadRules.IsLogoType(company.LogoContentType),
             company.Calendar.ToString(),
             account.Name,
             isParty ? account.PartyType?.ToString() : null,
@@ -219,6 +218,7 @@ public static class ReportLinkEndpoints
         if (await FindLinkAsync(db, token, clock) is not { } shared
             || shared.Company.LogoStorageKey is not { } key
             || shared.Company.LogoContentType is not { } contentType
+            || !UploadRules.IsLogoType(contentType)
             || FileStore.StoragePath(shared.Company.Id, key) is not { } path
             || !File.Exists(path))
         {
@@ -306,7 +306,7 @@ public static class ReportLinkEndpoints
             .Where(a => a.CompanyId == shared.Link.CompanyId && !a.IsDeleted && a.TransactionId != null && ids.Contains(a.TransactionId.Value))
             .OrderBy(a => a.CreatedAtUtc).ThenBy(a => a.Id)
             .ToListAsync();
-        return attachments.Where(a => ServedFileTypes.Contains(a.ContentType, StringComparer.OrdinalIgnoreCase)).ToList();
+        return attachments.Where(a => UploadRules.IsAttachmentType(a.ContentType)).ToList();
     }
 
     private static async Task<Account?> FindAccountAsync(PostgresDbContext db, Guid companyId, Guid accountId)

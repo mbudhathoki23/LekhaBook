@@ -1,12 +1,12 @@
 using System.Globalization;
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using MudBlazor.Services;
 using RudhraLekha.Contracts;
 using RudhraLekha.UI.Formatting;
 using RudhraLekha.UI.Localization;
 using RudhraLekha.UI.Pages;
 using RudhraLekha.UI.Services;
-using Microsoft.Extensions.DependencyInjection;
-using MudBlazor.Services;
 
 namespace RudhraLekha.UI.Tests;
 
@@ -152,27 +152,6 @@ public sealed class BillingUiTests : TestContext
         [
             new(Guid.CreateVersion7(), "ProYearly", "ESewa", "Pending", 2499m, "NPR", "LB-20261201-TEST", null, new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc), null),
         ]);
-
-    private sealed class FakeSession(bool isLocalMode, string role = "Owner", string calendar = "BS") : ISessionService
-    {
-        public int RefreshCalls { get; private set; }
-        public bool IsInitialized => true;
-        public bool IsSignedIn => true;
-        public bool IsOffline => false;
-        public bool IsLocalMode => isLocalMode;
-        public MeResponse? Me => new(Guid.CreateVersion7(), "owner@example.test", "Owner", [CurrentCompany!]);
-        public CompanySummary? CurrentCompany => new(Guid.CreateVersion7(), "Himalaya Traders", role, [], calendar);
-        public string? UserName => "Owner";
-        public string? CompanyName => "Himalaya Traders";
-        public event EventHandler? Changed { add { } remove { } }
-        public Task InitializeAsync() => Task.CompletedTask;
-        public Task<SignInOutcome> SignInAsync(string email, string password, string? returnUrl, string? twoFactorCode = null, string? recoveryCode = null) => throw new NotSupportedException();
-        public Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl, string? phone = null) => throw new NotSupportedException();
-        public Task SignOutAsync() => Task.CompletedTask;
-        public Task SelectCompanyAsync(Guid companyId) => Task.CompletedTask;
-        public Task RefreshAsync() { RefreshCalls++; return Task.CompletedTask; }
-        public bool Can(string permission) => true;
-    }
 
     private sealed class FakeBillingApi(BillingStatusResponse status) : IBillingApi
     {

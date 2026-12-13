@@ -1,8 +1,7 @@
-using RudhraLekha.Data;
-using RudhraLekha.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.DependencyInjection;
+using RudhraLekha.Domain;
 
 namespace RudhraLekha.Data.Postgres;
 
@@ -89,7 +88,7 @@ public sealed class PostgresDbContext(DbContextOptions<PostgresDbContext> option
             e.Property(x => x.Amount).HasPrecision(18, 2);
             e.Property(x => x.Currency).HasMaxLength(8);
             e.Property(x => x.TransactionRef).HasMaxLength(100);
-            e.Property(x => x.ProviderRef).HasMaxLength(256);
+            e.Property(x => x.ProviderRef).HasMaxLength(PaymentTransaction.ProviderRefMaxLength);
             e.Property(x => x.FailureReason).HasMaxLength(500);
             e.HasOne<Subscription>().WithMany().HasForeignKey(x => x.SubscriptionId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => x.TransactionRef).IsUnique();

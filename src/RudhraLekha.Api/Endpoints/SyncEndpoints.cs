@@ -1,11 +1,10 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using RudhraLekha.Api.Security;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
 
 namespace RudhraLekha.Api.Endpoints;
 
@@ -16,13 +15,9 @@ namespace RudhraLekha.Api.Endpoints;
 /// </summary>
 public static class SyncEndpoints
 {
-    private const int MaxPushItems = 200;
     private const int MaxPullRows = 1000;
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter() },
-    };
+    private static readonly JsonSerializerOptions Json = SyncProtocol.CreateJsonOptions();
 
     public static void MapSyncEndpoints(this IEndpointRouteBuilder app)
     {
@@ -38,9 +33,9 @@ public static class SyncEndpoints
         Guid companyId, PushRequest request, CompanyAccess access, PostgresDbContext db, IConfiguration config,
         TimeProvider clock, ILoggerFactory logs)
     {
-        if (request.Items is null || request.Items.Count > MaxPushItems)
+        if (request.Items is null || request.Items.Count > SyncProtocol.MaxPushItems)
         {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["items"] = [$"Send at most {MaxPushItems} items."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["items"] = [$"Send at most {SyncProtocol.MaxPushItems} items."] });
         }
 
         var member = await access.RequireMemberAsync();
@@ -81,72 +76,72 @@ public static class SyncEndpoints
     {
         switch (item?.EntityType, item?.Operation)
         {
-            case ("Transaction", "Create"):
+            case (SyncEntityType.Transaction, SyncOperation.Create):
                 var create = Read<CreateTransactionRequest>(item);
                 // Without its own id a retried push would add the entry twice.
                 return create.Id is null || create.Id == Guid.Empty
                     ? WriteResult.Invalid("id", "A new entry needs an id.")
                     : await writer.CreateTransactionAsync(create);
 
-            case ("Transaction", "Update"):
+            case (SyncEntityType.Transaction, SyncOperation.Update):
                 var update = Read<SyncUpdatePayload>(item);
                 return update.Entry is null
                     ? WriteResult.Invalid("entry", "The change is missing.")
                     : await writer.UpdateTransactionAsync(update.Id, update.Entry, item.BaseVersion);
 
-            case ("Transaction", "Void"):
+            case (SyncEntityType.Transaction, SyncOperation.Void):
                 return await writer.VoidTransactionAsync(Read<SyncVoidPayload>(item).Id, item.BaseVersion);
 
-            case ("PartyCategory", "Create"):
+            case (SyncEntityType.PartyCategory, SyncOperation.Create):
                 var category = Read<SavePartyCategoryRequest>(item);
                 return category.Id is null || category.Id == Guid.Empty
                     ? WriteResult.Invalid("id", "A new category needs an id.")
                     : await writer.CreateCategoryAsync(category);
 
-            case ("Party", "Create"):
+            case (SyncEntityType.Party, SyncOperation.Create):
                 var partyCreate = Read<SavePartyRequest>(item);
                 return partyCreate.Id is null || partyCreate.Id == Guid.Empty
                     ? WriteResult.Invalid("id", "A new party needs an id.")
                     : await writer.CreatePartyAsync(partyCreate);
 
-            case ("Party", "Update"):
+            case (SyncEntityType.Party, SyncOperation.Update):
                 var partyUpdate = Read<SyncPartyUpdatePayload>(item);
                 return partyUpdate.Party is null
                     ? WriteResult.Invalid("party", "The change is missing.")
                     : await writer.UpdatePartyAsync(partyUpdate.Id, partyUpdate.Party, item.BaseVersion);
 
-            case ("Party", "Delete"):
+            case (SyncEntityType.Party, SyncOperation.Delete):
                 return await writer.DeletePartyAsync(Read<SyncDeletePayload>(item).Id, item.BaseVersion);
 
-            case ("MoneyAccount", "Create"):
+            case (SyncEntityType.MoneyAccount, SyncOperation.Create):
                 var accountCreate = Read<SaveMoneyAccountRequest>(item);
                 return accountCreate.Id is null || accountCreate.Id == Guid.Empty
                     ? WriteResult.Invalid("id", "A new account needs an id.")
                     : await writer.CreateMoneyAccountAsync(accountCreate);
 
-            case ("MoneyAccount", "Update"):
+            case (SyncEntityType.MoneyAccount, SyncOperation.Update):
                 var accountUpdate = Read<SyncMoneyAccountUpdatePayload>(item);
                 return accountUpdate.Account is null
                     ? WriteResult.Invalid("account", "The change is missing.")
                     : await writer.UpdateMoneyAccountAsync(accountUpdate.Id, accountUpdate.Account, item.BaseVersion);
 
-            case ("MoneyAccount", "Delete"):
+            case (SyncEntityType.MoneyAccount, SyncOperation.Delete):
                 return await writer.DeleteMoneyAccountAsync(Read<SyncDeletePayload>(item).Id, item.BaseVersion);
 
-            case ("Category", "Create"):
+            case (SyncEntityType.Category, SyncOperation.Create):
                 var head = Read<SaveCategoryRequest>(item);
                 return head.Id == Guid.Empty
                     ? WriteResult.Invalid("id", "A new category needs an id.")
-                    : await writer.CreateHeadCategoryAsync(head);
+                    : await writer.CreateHeadCategoryAsync(head, CategoryAudit.FullAccount);
 
-            case ("Adjustment", "Create"):
+            case (SyncEntityType.Adjustment, SyncOperation.Create):
                 var adj = Read<SyncAdjustmentPayload>(item);
                 return adj.Adjustment is null || adj.Adjustment.Id == Guid.Empty
                     ? WriteResult.Invalid("id", "An adjustment needs an id.")
                     : await writer.CreateAdjustmentAsync(adj.AccountId, adj.Adjustment);
 
-            case ("Attachment", "Delete"):
-                return await writer.DeleteAttachmentAsync(Read<SyncDeletePayload>(item).Id);
+            case (SyncEntityType.Attachment, SyncOperation.Delete):
+                return await writer.DeleteAttachmentAsync(Read<SyncDeletePayload>(item).Id, replayDeleted: true);
 
             default:
                 // Attachments in particular: their rows come only from the upload endpoint, which names the file.
@@ -173,7 +168,7 @@ public static class SyncEndpoints
     /// <summary>
     /// Every member gets the whole company's rows: balances computed on a device must be complete (plan § 4.2).
     /// </summary>
-    private static async Task<Ok<PullResponse>> Pull(Guid companyId, PostgresDbContext db, long since = 0, int take = 500)
+    private static async Task<Ok<PullResponse>> Pull(Guid companyId, PostgresDbContext db, long since = 0, int take = SyncProtocol.DefaultPullSize)
     {
         take = Math.Clamp(take, 1, MaxPullRows);
 
@@ -185,10 +180,10 @@ public static class SyncEndpoints
             .SingleOrDefaultAsync();
 
         var rows = new List<PulledRow>();
-        await AddAsync(rows, db.Accounts, "Account", companyId, since, latest, take);
-        await AddAsync(rows, db.PartyCategories, "PartyCategory", companyId, since, latest, take);
-        await AddAsync(rows, db.Transactions, "Transaction", companyId, since, latest, take);
-        await AddAsync(rows, db.Attachments, "Attachment", companyId, since, latest, take);
+        await AddAsync(rows, db.Accounts, SyncEntityType.Account, companyId, since, latest, take);
+        await AddAsync(rows, db.PartyCategories, SyncEntityType.PartyCategory, companyId, since, latest, take);
+        await AddAsync(rows, db.Transactions, SyncEntityType.Transaction, companyId, since, latest, take);
+        await AddAsync(rows, db.Attachments, SyncEntityType.Attachment, companyId, since, latest, take);
 
         // One page across all tables, so the cursor never passes a row that wasn't sent.
         var page = rows.OrderBy(r => r.Version).Take(take).ToList();

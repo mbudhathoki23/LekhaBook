@@ -1,3 +1,4 @@
+@using RudhraLekha.Domain
 @inject IBookExtrasApi Books
 @inject ISnackbar Snackbar
 
@@ -8,7 +9,7 @@
         {
             <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3" role="alert">@_error</MudAlert>
         }
-        <MudTextField @bind-Value="_name" Label="@Loc["Categories.Name"]" Immediate="true" AutoFocus="true" MaxLength="100"
+        <MudTextField @bind-Value="_name" Label="@Loc["Categories.Name"]" Immediate="true" AutoFocus="true" MaxLength="BookFieldLimits.CategoryName"
                       Variant="Variant.Outlined" />
     </DialogContent>
     <DialogActions>
@@ -36,8 +37,18 @@
     [Parameter, EditorRequired]
     public string CategoryType { get; set; } = "Expense";
 
+    [Parameter]
+    public Func<bool>? IsCurrent { get; set; }
+
     private async Task SaveAsync()
     {
+        if (_busy || string.IsNullOrWhiteSpace(_name)) return;
+        if (IsCurrent?.Invoke() == false)
+        {
+            MudDialog.Cancel();
+            return;
+        }
+
         (_busy, _error) = (true, null);
         var result = await Books.AddCategoryAsync(CompanyId, new SaveCategoryRequest(_name.Trim(), CategoryType, _id));
         _busy = false;

@@ -1,14 +1,14 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using RudhraLekha.Client;
 using RudhraLekha.Contracts;
 using RudhraLekha.UI.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace RudhraLekha.Application.Tests;
 
-public sealed class SessionServiceTests
+public sealed partial class SessionServiceTests
 {
     private static readonly MeResponse Me = new(
         Guid.CreateVersion7(), "ram@example.test", "Ram",
@@ -75,6 +75,68 @@ public sealed class SessionServiceTests
         Assert.False(session.IsOffline);
         Assert.Equal("Ram Kirana", session.CompanyName);
         Assert.True(session.Can("staff.view"));
+    }
+
+    [Theory]
+    [InlineData("not complete")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("{\"companies\":[null]}")]
+    public async Task Damaged_profile_does_not_crash_offline_start_or_clear_saved_sign_in(string profile)
+    {
+        var settings = new MemorySettings();
+        settings.Values["session.me"] = profile;
+        var (session, store, _) = Build(_ => throw new HttpRequestException("No network"), settings);
+        store.Saved = Tokens();
+
+        await session.InitializeAsync();
+
+        Assert.True(session.IsInitialized);
+        Assert.False(session.IsSignedIn);
+        Assert.Null(session.CurrentCompany);
+        Assert.False(store.Cleared);
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("{}")]
+    public async Task Invalid_online_profile_does_not_replace_the_cached_profile(string profile)
+    {
+        var settings = new MemorySettings();
+        settings.Values["session.me"] = "previous";
+        var (session, store, _) = Build(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(profile, Encoding.UTF8, "application/json"),
+        }, settings);
+        store.Saved = Tokens();
+
+        await session.InitializeAsync();
+
+        Assert.False(session.IsSignedIn);
+        Assert.Equal("previous", settings.Values["session.me"]);
+        Assert.False(store.Cleared);
+    }
+
+    [Fact]
+    public async Task A_confirmed_revocation_persists_across_an_offline_restart_and_only_affects_its_user()
+    {
+        var (session, tokens, settings) = Build(_ => Json(Me));
+        tokens.Saved = Tokens();
+        await session.InitializeAsync();
+        var company = Me.Companies.Single().CompanyId;
+        await session.ForgetCompanyAsync(Guid.CreateVersion7(), company);
+        Assert.Equal(company, session.CurrentCompany!.CompanyId);
+
+        await session.ForgetCompanyAsync(Me.UserId, company);
+        Assert.Null(session.CurrentCompany);
+        Assert.True(session.IsSignedIn);
+        var (restarted, saved, _) = Build(_ => throw new HttpRequestException("Offline"), settings);
+        saved.Saved = Tokens();
+        await restarted.InitializeAsync();
+
+        Assert.True(restarted.IsSignedIn);
+        Assert.Null(restarted.CurrentCompany);
+        Assert.Empty(restarted.Me!.Companies);
     }
 
     [Fact]
@@ -196,7 +258,7 @@ public sealed class SessionServiceTests
     {
         var store = new MemoryTokenStore();
         settings ??= new MemorySettings();
-        var http = new HttpClient(new FakeHandler(handler)) { BaseAddress = new Uri("http://localhost:5050/") };
+        var http = new HttpClient(new FakeHandler(request => Task.FromResult(handler(request)))) { BaseAddress = new Uri("http://localhost:5050/") };
         var api = new RudhraLekhaApi(http, store, TimeProvider.System);
         return (new SessionService(api, store, settings, [], localProvider: local), store, settings);
     }
@@ -204,7 +266,9 @@ public sealed class SessionServiceTests
     private sealed class SavedLocalCompany(CompanySummary company) : ILocalSessionProvider
     {
         public Guid LocalUserId { get; } = Guid.CreateVersion7();
-        public Task<IReadOnlyList<CompanySummary>> ListCompaniesAsync() => Task.FromResult<IReadOnlyList<CompanySummary>>([company]);
+        public Task<IReadOnlyList<CompanySummary>>? Pending { get; set; }
+        public Task<IReadOnlyList<CompanySummary>> ListCompaniesAsync() =>
+            Pending ?? Task.FromResult<IReadOnlyList<CompanySummary>>([company]);
         public Task<bool> HasSavedCompanyAsync(Guid companyId) => Task.FromResult(companyId == company.CompanyId);
         public Task<CompanySummary> CreateCompanyAsync(CreateCompanyRequest request) => throw new NotSupportedException();
     }
@@ -214,10 +278,10 @@ public sealed class SessionServiceTests
         Content = new StringContent(JsonSerializer.Serialize(body, new JsonSerializerOptions(JsonSerializerDefaults.Web)), Encoding.UTF8, "application/json"),
     };
 
-    private sealed class FakeHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    private sealed class FakeHandler(Func<HttpRequestMessage, Task<HttpResponseMessage>> respond) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(respond(request));
+            respond(request);
     }
 
     private sealed class MemoryTokenStore : ITokenStore

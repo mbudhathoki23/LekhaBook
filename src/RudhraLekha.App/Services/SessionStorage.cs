@@ -65,7 +65,7 @@ public sealed class SecureTokenStore : ITokenStore
 
     public async Task<bool> SaveAsync(ApiTokens tokens, string? returnUrl)
     {
-        await SecureStorage.Default.SetAsync(Key, JsonSerializer.Serialize(tokens));
+        await UpdateAsync(tokens);
         return false; // the caller navigates
     }
 

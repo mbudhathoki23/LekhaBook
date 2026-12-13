@@ -119,7 +119,7 @@ public sealed class SessionService : ISessionService
             return new(login.Error, RequiresTwoFactor: login.RequiresTwoFactor);
         }
 
-        return await CompleteSignInAsync(login.Value!, returnUrl, "Signed in, but your profile couldn't be loaded. Please try again.");
+        return await CompleteSignInAsync(returnUrl, "Signed in, but your profile couldn't be loaded. Please try again.");
     }
 
     public async Task<SignInOutcome> UnlockAsync()
@@ -163,26 +163,8 @@ public sealed class SessionService : ISessionService
         await _initLock.WaitAsync();
         try
         {
-            // Open the local offline SQLite database first.
-            foreach (var listener in _listeners)
-            {
-                await listener.OnUserChangedAsync(_localProvider.LocalUserId);
-            }
-
-            var companies = await _localProvider.ListCompaniesAsync();
-            if (companies.Count == 0)
-            {
-                var name = string.IsNullOrWhiteSpace(businessName) ? "My Business" : businessName.Trim();
-                await _localProvider.CreateCompanyAsync(new CreateCompanyRequest(name, Calendar: calendar));
-                companies = await _localProvider.ListCompaniesAsync();
-            }
-
-            IsLocalMode = true;
-            IsOffline = false;
-            IsLocked = false;
-            Me = new MeResponse(_localProvider.LocalUserId, string.Empty, "Offline User", companies);
-            var lastId = Guid.TryParse(await _settings.GetAsync(LastCompanyKey), out var id) ? id : (Guid?)null;
-            CurrentCompany = companies.FirstOrDefault(c => c.CompanyId == lastId) ?? companies.FirstOrDefault();
+            var name = string.IsNullOrWhiteSpace(businessName) ? "My Business" : businessName.Trim();
+            await RestoreLocalModeUnlockedAsync(new CreateCompanyRequest(name, Calendar: calendar));
             await _settings.SetAsync(LocalModeKey, "1");
             if (CurrentCompany is not null)
             {
@@ -212,7 +194,7 @@ public sealed class SessionService : ISessionService
         {
             // No "signed out" state in between: the screen that asked stays open.
             _api.SetTokens(null);
-            await _tokens.ClearAsync();
+            await _api.ClearStoredTokensAsync();
             await _settings.SetAsync(CachedMeKey, null);
             if (_deviceUnlock is not null)
             {
@@ -280,20 +262,39 @@ public sealed class SessionService : ISessionService
             && await _localProvider.HasSavedCompanyAsync(companyId);
     }
 
-    private async Task RestoreLocalModeUnlockedAsync()
+    private async Task RestoreLocalModeUnlockedAsync(CreateCompanyRequest? firstCompany = null)
     {
-        foreach (var listener in _listeners)
+        var provider = _localProvider ?? throw new InvalidOperationException("Offline local mode is unavailable.");
+        await NotifyUserChangedAsync(provider.LocalUserId);
+        var companies = await provider.ListCompaniesAsync();
+        if (companies.Count == 0 && firstCompany is not null)
         {
-            await listener.OnUserChangedAsync(_localProvider!.LocalUserId);
+            await provider.CreateCompanyAsync(firstCompany);
+            companies = await provider.ListCompaniesAsync();
         }
 
-        var companies = await _localProvider!.ListCompaniesAsync();
         IsLocalMode = true;
         IsOffline = false;
         IsLocked = false;
-        Me = new MeResponse(_localProvider.LocalUserId, string.Empty, "Offline User", companies);
-        var lastId = Guid.TryParse(await _settings.GetAsync(LastCompanyKey), out var id) ? id : (Guid?)null;
-        CurrentCompany = companies.FirstOrDefault(c => c.CompanyId == lastId) ?? companies.FirstOrDefault();
+        Me = new MeResponse(provider.LocalUserId, string.Empty, "Offline User", companies);
+        CurrentCompany = await PreferredCompanyAsync(companies);
+    }
+
+    private async Task<CompanySummary?> PreferredCompanyAsync(IReadOnlyList<CompanySummary> companies, Guid? current = null)
+    {
+        var wanted = current ?? (Guid.TryParse(await _settings.GetAsync(LastCompanyKey), out var id) ? id : (Guid?)null);
+        return SelectPreferredCompany(companies, wanted);
+    }
+
+    private static CompanySummary? SelectPreferredCompany(IReadOnlyList<CompanySummary> companies, Guid? wanted) =>
+        companies.Count == 0 ? null : companies.FirstOrDefault(c => c.CompanyId == wanted) ?? companies[0];
+
+    private async Task NotifyUserChangedAsync(Guid? userId)
+    {
+        foreach (var listener in _listeners)
+        {
+            await listener.OnUserChangedAsync(userId);
+        }
     }
 
     public async Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl, string? phone = null)
@@ -332,26 +333,30 @@ public sealed class SessionService : ISessionService
         }
 
         await _api.SendAsync<bool>(HttpMethod.Put, "/api/me", new UpdateMeRequest(displayName.Trim(), phone));
-        return await CompleteSignInAsync(login.Value!, returnUrl, "Account created, but your profile couldn't be loaded. Please sign in.");
+        return await CompleteSignInAsync(returnUrl, "Account created, but your profile couldn't be loaded. Please sign in.");
     }
 
-    private async Task<SignInOutcome> CompleteSignInAsync(ApiTokens tokens, string? returnUrl, string profileError)
+    private async Task<SignInOutcome> CompleteSignInAsync(string? returnUrl, string profileError)
     {
-        if (!await LoadProfileAsync(allowCached: false))
+        var login = _api.Current;
+        if (login is null || !await LoadProfileAsync(allowCached: false) || login != _api.Current || Me is not { } profile)
         {
+            // A failed profile fetch must not leave a usable login behind or cancel a newer login.
+            if (login is not null) _api.TryEndSession(login);
             return new(profileError);
         }
 
         IsLocked = false;
         IsLocalMode = false;
         await _settings.SetAsync(LocalModeKey, null);
-        if (_deviceUnlock is not null && !await _deviceUnlock.IsEnabledForAsync(Me!.UserId))
+        if (_deviceUnlock is not null && !await _deviceUnlock.IsEnabledForAsync(profile.UserId))
         {
             // A different account must explicitly opt in on this device after its own sign-in.
             await _deviceUnlock.ForgetAsync();
         }
 
-        var navigated = await _tokens.SaveAsync(tokens, returnUrl);
+        if (login != _api.Current) return new(profileError);
+        var navigated = await _api.SaveCurrentTokensAsync(returnUrl);
         Changed?.Invoke(this, EventArgs.Empty);
         return new(null, navigated);
     }
@@ -365,19 +370,36 @@ public sealed class SessionService : ISessionService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public async Task RefreshAsync()
+    public async Task ForgetCompanyAsync(Guid userId, Guid companyId)
     {
-        if (!IsSignedIn)
+        if (IsLocalMode || Me is not { } profile || profile.UserId != userId
+            || !profile.Companies.Any(c => c.CompanyId == companyId))
         {
             return;
         }
 
+        // The 403 is authoritative even if the network fails before another profile request.
+        Me = profile with { Companies = profile.Companies.Where(c => c.CompanyId != companyId).ToList() };
+        if (CurrentCompany?.CompanyId == companyId)
+        {
+            CurrentCompany = Me.Companies.Count > 0 ? Me.Companies[0] : null;
+        }
+
+        await _settings.SetAsync(CachedMeKey, JsonSerializer.Serialize(Me, RudhraLekhaApi.Json));
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public async Task RefreshAsync()
+    {
+        if (Me is not { } profile) return;
+
         if (IsLocalMode && _localProvider is not null)
         {
             var companies = await _localProvider.ListCompaniesAsync();
-            Me = Me! with { Companies = companies };
+            if (!IsLocalMode || !ReferenceEquals(profile, Me)) return;
+            Me = profile with { Companies = companies };
             var wanted = CurrentCompany?.CompanyId;
-            CurrentCompany = companies.FirstOrDefault(c => c.CompanyId == wanted) ?? companies.FirstOrDefault();
+            CurrentCompany = SelectPreferredCompany(companies, wanted);
             Changed?.Invoke(this, EventArgs.Empty);
             return;
         }
@@ -394,25 +416,18 @@ public sealed class SessionService : ISessionService
     /// <summary>Loads /api/me. Returns false if there is no profile (signed out).</summary>
     private async Task<bool> LoadProfileAsync(bool allowCached)
     {
-        var previousUser = Me?.UserId;
-        var me = await _api.GetAsync<MeResponse>("/api/me");
+        if (_api.Current is not { } session) return false;
+        var previous = Me;
+        // Revocation replaces the profile within the same session. Discard any older reply.
+        bool IsCurrent() => session == _api.Current && ReferenceEquals(previous, Me);
 
-        if (me.Ok)
+        var response = await _api.GetAsync<MeResponse>("/api/me");
+        if (!IsCurrent()) return false;
+        var offline = response.IsNetworkError && allowCached;
+        if (!response.Ok && !offline)
         {
-            Me = me.Value;
-            IsOffline = false;
-            await _settings.SetAsync(CachedMeKey, JsonSerializer.Serialize(Me, RudhraLekhaApi.Json));
-        }
-        else if (me.IsNetworkError && allowCached && await _settings.GetAsync(CachedMeKey) is { } json)
-        {
-            Me = JsonSerializer.Deserialize<MeResponse>(json, RudhraLekhaApi.Json);
-            IsOffline = true;
-        }
-        else
-        {
-            // A rejected refresh already signed out via OnSessionExpired (tokens are gone then);
-            // only clear here for a 401 that happened with tokens still in place.
-            if (me.StatusCode == 401 && _api.HasTokens)
+            // A rejected refresh already signed out via OnSessionExpired. Only clear here for a separate 401.
+            if (response.StatusCode == 401 && _api.HasTokens)
             {
                 await ClearSessionAsync(clearStoredTokens: true);
             }
@@ -420,20 +435,43 @@ public sealed class SessionService : ISessionService
             return false;
         }
 
-        // Keep the last company if the user still belongs to it; otherwise fall back to the first.
-        var lastId = Guid.TryParse(await _settings.GetAsync(LastCompanyKey), out var id) ? id : (Guid?)null;
-        var wanted = CurrentCompany?.CompanyId ?? lastId;
-        CurrentCompany = Me!.Companies.FirstOrDefault(c => c.CompanyId == wanted) ?? Me.Companies.FirstOrDefault();
-
-        if (previousUser != Me.UserId)
+        var profile = offline ? await CachedProfileAsync() : response.Value;
+        if (profile?.Companies is null || profile.UserId == Guid.Empty
+            || profile.Companies.Any(c => c?.Permissions is null || c.CompanyId == Guid.Empty))
         {
-            foreach (var listener in _listeners)
-            {
-                await listener.OnUserChangedAsync(Me.UserId);
-            }
+            return false;
+        }
+
+        var selected = await PreferredCompanyAsync(profile.Companies, CurrentCompany?.CompanyId);
+        if (!IsCurrent()) return false;
+        Me = profile;
+        CurrentCompany = selected;
+        IsOffline = offline;
+        if (!offline)
+        {
+            await _settings.SetAsync(CachedMeKey, JsonSerializer.Serialize(profile, RudhraLekhaApi.Json));
+        }
+
+        if (previous?.UserId != profile.UserId && session == _api.Current)
+        {
+            await NotifyUserChangedAsync(profile.UserId);
         }
 
         return true;
+    }
+
+    private async Task<MeResponse?> CachedProfileAsync()
+    {
+        if (await _settings.GetAsync(CachedMeKey) is not { } json) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<MeResponse>(json, RudhraLekhaApi.Json);
+        }
+        catch (JsonException)
+        {
+            // A later online start can replace a damaged profile using the still-valid saved credentials.
+            return null;
+        }
     }
 
     private async Task ClearSessionAsync(bool clearStoredTokens)
@@ -451,10 +489,7 @@ public sealed class SessionService : ISessionService
 
         if (wasSignedIn)
         {
-            foreach (var listener in _listeners)
-            {
-                await listener.OnUserChangedAsync(null);
-            }
+            await NotifyUserChangedAsync(null);
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -465,7 +500,7 @@ public sealed class SessionService : ISessionService
             {
                 await _deviceUnlock.ForgetAsync();
             }
-            await _tokens.ClearAsync();
+            await _api.ClearStoredTokensAsync();
         }
     }
 }

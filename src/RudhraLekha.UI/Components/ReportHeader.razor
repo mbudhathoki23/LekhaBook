@@ -3,6 +3,7 @@
 @inject ISessionService Session
 @inject IPlatformInfo Platform
 @inject IJSRuntime JS
+@inject ISnackbar Snackbar
 @implements IAsyncDisposable
 
 @* The top of every report: back to the list, title, period, print and CSV. *@
@@ -20,7 +21,7 @@
             @if (Csv is not null && Platform.Platform is "Web" or "Windows")
             {
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download" Class="report-csv"
-                           OnClick="DownloadAsync">@Loc["Reports.Csv"]</MudButton>
+                           Disabled="_downloading" OnClick="DownloadAsync">@Loc["Reports.Csv"]</MudButton>
             }
         </MudStack>
     }
@@ -48,6 +49,9 @@
 
 @code {
     private IJSObjectReference? _module;
+    private bool _downloading;
+    private bool _disposed;
+    private SessionSelection? Owner => SessionSelection.Current(Session);
 
     [Parameter, EditorRequired]
     public string Title { get; set; } = string.Empty;
@@ -109,21 +113,46 @@
 
     private async Task DownloadAsync()
     {
-        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/download.js");
-        await _module.InvokeVoidAsync("saveText", $"{FileName}-{Today:yyyy-MM-dd}.csv", Csv!());
-    }
+        if (_downloading || _disposed || !CanExport || Csv is not { } build) return;
 
-    public async ValueTask DisposeAsync()
-    {
-        if (_module is not null)
+        // Snapshot the selected period, filters and rows before the asynchronous browser import.
+        if (Owner is not { } owner) return;
+        var report = FileName;
+        var file = $"{report}-{Today:yyyy-MM-dd}.csv";
+        var content = build();
+        _downloading = true;
+        try
         {
-            try
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/download.js");
+            if (_disposed)
             {
-                await _module.DisposeAsync();
+                await DisposeAsync();
+                return;
             }
-            catch (JSDisconnectedException)
+
+            if (owner == Owner && CanExport && Csv == build && FileName == report)
             {
+                await _module.InvokeVoidAsync("saveText", file, content);
             }
         }
+        catch (Exception ex) when (ex is JSException or OperationCanceledException)
+        {
+            if (!_disposed && owner == Owner && FileName == report)
+            {
+                Snackbar.Add(Loc["Common.DownloadFailed"], Severity.Error);
+            }
+        }
+        finally
+        {
+            _downloading = false;
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        var module = _module;
+        _module = null;
+        return module.ReleaseAsync();
     }
 }

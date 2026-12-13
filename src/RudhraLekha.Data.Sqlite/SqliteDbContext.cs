@@ -1,18 +1,43 @@
-using RudhraLekha.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.Extensions.DependencyInjection;
+using RudhraLekha.Contracts;
 
 namespace RudhraLekha.Data.Sqlite;
 
 /// <summary>Device database: the shared model plus device-only sync tables.</summary>
 public sealed class SqliteDbContext(DbContextOptions<SqliteDbContext> options) : RudhraLekhaDbContext(options)
 {
+    /// <summary>Bound to this context when it opens. The active sign-in can change during an operation.</summary>
+    internal Guid? OwnerId { get; init; }
+
+    internal bool IsOwnedBy(Guid userId) => OwnerId is null || OwnerId == userId;
+
     public DbSet<OutboxItem> Outbox => Set<OutboxItem>();
 
     public DbSet<LocalAttachmentFile> LocalAttachmentFiles => Set<LocalAttachmentFile>();
 
     public DbSet<SyncCheckpoint> SyncCheckpoints => Set<SyncCheckpoint>();
+
+    /// <summary>Remove the revoked company's rows in reverse dependency order on a fresh device context.</summary>
+    public async Task<(List<string> Receipts, string? LogoKey)> DeleteCompanyCacheAsync(Guid companyId, CancellationToken ct = default)
+    {
+        await using var transaction = await Database.BeginTransactionAsync(ct);
+        var logoKey = await Companies.Where(c => c.Id == companyId).Select(c => c.LogoStorageKey).SingleOrDefaultAsync(ct);
+        var attachmentIds = Attachments.Where(a => a.CompanyId == companyId).Select(a => a.Id);
+        var files = LocalAttachmentFiles.Where(f => attachmentIds.Contains(f.AttachmentId));
+        var paths = await files.Select(f => f.LocalPath).ToListAsync(ct);
+        await files.ExecuteDeleteAsync(ct);
+        await Outbox.Where(o => o.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        await Attachments.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        await Transactions.Where(t => t.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        await Accounts.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        await PartyCategories.Where(c => c.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        await AuditLogs.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        await SyncCheckpoints.Where(s => s.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        await Companies.Where(c => c.Id == companyId).ExecuteDeleteAsync(ct);
+        await transaction.CommitAsync(ct);
+        return (paths, logoKey);
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,6 +75,9 @@ public sealed class SqliteDbContext(DbContextOptions<SqliteDbContext> options) :
 /// </summary>
 public sealed class OutboxItem
 {
+    // Transient. Queue numbers start again in each user's database on a shared device.
+    internal Guid? ClaimedByUserId { get; set; }
+
     public long Id { get; set; }
 
     public Guid CompanyId { get; set; }
@@ -71,6 +99,8 @@ public sealed class OutboxItem
     public int Attempts { get; set; }
 
     public string? LastError { get; set; }
+
+    public (string Type, Guid Id) RecordKey() => (SyncEntityType.RowType(EntityType), EntityId);
 }
 
 public enum UploadStatus
@@ -110,11 +140,16 @@ public sealed class UserDatabaseFactory(string directory) : IDbContextFactory<Sq
     public static readonly Guid LocalOfflineUserId = new("00000000-0000-7000-8000-000000000001");
 
     private readonly Lock _gate = new();
-    private DbContextOptions<SqliteDbContext>? _options;
+    private sealed record OpenDatabase(Guid UserId, DbContextOptions<SqliteDbContext> Options)
+    {
+        public SqliteDbContext Create() => new(Options) { OwnerId = UserId };
+    }
+
+    private volatile OpenDatabase? _current;
 
     public string DirectoryPath => directory;
 
-    public Guid? UserId { get; private set; }
+    public Guid? UserId => _current?.UserId;
 
     public static string FileName(Guid userId) => $"lekhabook_{userId:N}.db";
 
@@ -127,35 +162,43 @@ public sealed class UserDatabaseFactory(string directory) : IDbContextFactory<Sq
     {
         lock (_gate)
         {
-            UserId = userId;
-            _options = userId is { } id
-                ? BuildOptions(id)
-                : null;
-        }
+            _current = null;
+            if (userId is not { } id)
+            {
+                return;
+            }
 
-        if (_options is not null)
-        {
             Directory.CreateDirectory(directory);
-            using var db = CreateDbContext();
+            var next = new OpenDatabase(id, BuildOptions(id));
+            using var db = next.Create();
             db.Database.Migrate();
+            _current = next;
         }
     }
 
-    /// <summary>Opens a short-lived context for a specific user's database (used during Offline → Online migration).</summary>
+    /// <summary>Opens a short-lived context for a specific user during offline migration.</summary>
     public SqliteDbContext CreateDbContextForUser(Guid userId)
     {
         Directory.CreateDirectory(directory);
-        var db = new SqliteDbContext(BuildOptions(userId));
-        db.Database.Migrate();
-        return db;
+        var db = new OpenDatabase(userId, BuildOptions(userId)).Create();
+        try
+        {
+            db.Database.Migrate();
+            return db;
+        }
+        catch
+        {
+            db.Dispose();
+            throw;
+        }
     }
 
     public SqliteDbContext CreateDbContext() =>
-        new(_options ?? throw new InvalidOperationException("No user is signed in, so there is no device database."));
+        _current?.Create() ?? throw new InvalidOperationException("No user is signed in, so there is no device database.");
 
     private DbContextOptions<SqliteDbContext> BuildOptions(Guid userId) =>
         new DbContextOptionsBuilder<SqliteDbContext>()
-            .UseSqlite($"Data Source={FilePathFor(userId)}")
+            .UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = FilePathFor(userId) }.ToString())
             .Options;
 }
 

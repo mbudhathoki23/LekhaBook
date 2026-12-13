@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
-using Microsoft.EntityFrameworkCore;
 
 namespace RudhraLekha.Api.Endpoints;
 
@@ -84,15 +84,43 @@ public static class BillingPayments
 
         var payment = await db.PaymentTransactions.AsNoTracking().SingleAsync(p => p.Id == paymentId, ct);
 
-        // The update locks the subscription until commit, so it is read after any other payment has been applied.
-        await db.Subscriptions.Where(s => s.Id == payment.SubscriptionId)
-            .ExecuteUpdateAsync(u => u.SetProperty(s => s.UpdatedAtUtc, nowUtc), ct);
-        var subscription = await db.Subscriptions.SingleAsync(s => s.Id == payment.SubscriptionId, ct);
-        BillingCatalog.ApplyPaidPlan(subscription, payment.Plan, payment.Provider, nowUtc);
-
-        await db.SaveChangesAsync(ct);
+        await ApplyPlanAsync(db, payment, nowUtc, ct);
         await tx.CommitAsync(ct);
         return true;
+    }
+
+    // The enabled sandbox is the only path that creates and completes an order in the same transaction.
+    internal static async Task CompleteSandboxAsync(PostgresDbContext db, PaymentTransaction payment, DateTime nowUtc, CancellationToken ct)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        payment.Status = PaymentStatus.Completed;
+        payment.ProviderRef = $"SANDBOX-{Guid.CreateVersion7():N}";
+        payment.CompletedAtUtc = nowUtc;
+        db.PaymentTransactions.Add(payment);
+        await ApplyPlanAsync(db, payment, nowUtc, ct);
+        await tx.CommitAsync(ct);
+    }
+
+    private static async Task ApplyPlanAsync(PostgresDbContext db, PaymentTransaction payment, DateTime nowUtc, CancellationToken ct)
+    {
+        // The checkout may have read a trial before another payment committed. Always apply to the locked row.
+        var subscription = await LockSubscriptionAsync(db, payment.UserId, nowUtc, ct);
+        if (subscription.Id != payment.SubscriptionId)
+        {
+            throw new InvalidOperationException("The order belongs to a different subscription.");
+        }
+
+        db.Attach(subscription);
+        BillingCatalog.ApplyPaidPlan(subscription, payment.Plan, payment.Provider, nowUtc);
+        await db.SaveChangesAsync(ct);
+    }
+
+    internal static async Task<Subscription> LockSubscriptionAsync(
+        PostgresDbContext db, Guid userId, DateTime nowUtc, CancellationToken ct = default)
+    {
+        var subscriptions = db.Subscriptions.Where(s => s.UserId == userId);
+        await subscriptions.ExecuteUpdateAsync(u => u.SetProperty(s => s.UpdatedAtUtc, nowUtc), ct);
+        return await subscriptions.AsNoTracking().SingleAsync(ct);
     }
 
     /// <summary>Activates recent orders that were paid although the customer's browser never came back.</summary>
@@ -101,14 +129,14 @@ public static class BillingPayments
         PostgresDbContext db, IHttpClientFactory http, IConfiguration config, TimeProvider clock, ILogger log, CancellationToken ct)
     {
         var since = clock.GetUtcNow().UtcDateTime - RecheckWindow;
-        var recent = await db.PaymentTransactions.AsNoTracking()
-            .Where(p => p.Status == PaymentStatus.Pending && p.CreatedAtUtc >= since)
-            .OrderByDescending(p => p.CreatedAtUtc)
+        var recent = db.PaymentTransactions.AsNoTracking()
+            .Where(p => p.Status == PaymentStatus.Pending && p.CreatedAtUtc >= since);
+        var pending = await recent.Select(p => p.UserId).Distinct()
+            .SelectMany(userId => recent.Where(p => p.UserId == userId)
+                .OrderByDescending(p => p.CreatedAtUtc).ThenByDescending(p => p.Id).Take(RechecksPerUser))
+            .OrderByDescending(p => p.CreatedAtUtc).ThenByDescending(p => p.Id)
+            .Take(RechecksPerRound)
             .ToListAsync(ct);
-        var pending = recent.GroupBy(p => p.UserId)
-            .SelectMany(mine => mine.Take(RechecksPerUser))
-            .OrderByDescending(p => p.CreatedAtUtc)
-            .Take(RechecksPerRound);
 
         var activated = 0;
         foreach (var payment in pending)
@@ -156,6 +184,7 @@ public static class BillingPayments
         var status = Text(root, "status");
         var paid = status == "COMPLETE"
             && Text(root, "transaction_uuid") == payment.TransactionRef
+            && (!root.TryGetProperty("product_code", out _) || Text(root, "product_code") == esewa.ProductCode)
             && Number(root, "total_amount") == payment.Amount;
         return new(paid ? GatewayState.Paid : GatewayState.NotPaid, paid ? Text(root, "ref_id") : null, status);
     }
@@ -179,7 +208,9 @@ public static class BillingPayments
 
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         var status = Text(doc.RootElement, "status");
-        var paid = status == "Completed" && Number(doc.RootElement, "total_amount") == MinorUnits(payment.Amount);
+        var paid = status == "Completed"
+            && Text(doc.RootElement, "pidx") == payment.ProviderRef
+            && Number(doc.RootElement, "total_amount") == MinorUnits(payment.Amount);
 
         // The pidx stays as the stored reference: the return page is looked up by it, including on a reload.
         return new(paid ? GatewayState.Paid : GatewayState.NotPaid, Status: status);
@@ -208,8 +239,9 @@ public static class BillingPayments
             Status: Text(doc.RootElement, "payment_status"));
     }
 
-    private static string? Text(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+    internal static string? Text(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value)
+            && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
     private static decimal? Number(JsonElement element, string name)
     {
@@ -220,7 +252,7 @@ public static class BillingPayments
 
         return value.ValueKind switch
         {
-            JsonValueKind.Number => value.GetDecimal(),
+            JsonValueKind.Number when value.TryGetDecimal(out var number) => number,
             JsonValueKind.String when decimal.TryParse(
                 value.GetString()!.Replace(",", string.Empty), NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) => parsed,
             _ => null,

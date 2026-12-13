@@ -35,20 +35,24 @@ public sealed class CompanyApi(RudhraLekhaApi api) : ICompanyApi
     public Task<ApiResult<CompanySummary>> AcceptInvitationAsync(string token) =>
         api.SendAsync<CompanySummary>(HttpMethod.Post, "/api/invitations/accept", new AcceptInvitationRequest(token.Trim()));
 
-    public Task<ApiResult<CompanyDetails>> GetCompanyAsync(Guid companyId) =>
-        api.GetAsync<CompanyDetails>($"/api/companies/{companyId}");
-
-    public Task<ApiResult<AttachmentFile>> GetLogoAsync(Guid companyId) =>
-        api.GetFileAsync($"/api/companies/{companyId}/logo");
-
-    public async Task<ApiResult<bool>> UploadLogoAsync(Guid companyId, Stream fileStream, string fileName, string contentType)
+    public async Task<ApiResult<CompanyDetails>> GetCompanyAsync(Guid companyId)
     {
-        using var content = new MultipartFormDataContent();
-        var fileContent = new StreamContent(fileStream);
-        fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
-        content.Add(fileContent, "file", fileName);
-        return await api.SendContentAsync<bool>(HttpMethod.Put, $"/api/companies/{companyId}/logo", content);
+        var result = await api.GetAsync<CompanyDetails>($"/api/companies/{companyId}");
+        return result.Ok && result.Value?.CompanyId != companyId
+            ? RudhraLekhaApi.InvalidResponse<CompanyDetails>() : result;
     }
+
+    public async Task<ApiResult<AttachmentFile>> GetLogoAsync(Guid companyId)
+    {
+        var result = await api.GetFileAsync($"/api/companies/{companyId}/logo");
+        return result.Value is { } file && (!UploadRules.IsLogoType(file.ContentType)
+            || file.Content.LongLength is 0 or > UploadRules.MaxLogoBytes)
+            ? RudhraLekhaApi.InvalidResponse<AttachmentFile>() : result;
+    }
+
+    public Task<ApiResult<bool>> UploadLogoAsync(Guid companyId, Stream fileStream, string fileName, string contentType) =>
+        api.UploadAsync<bool>(HttpMethod.Put, $"/api/companies/{companyId}/logo", fileStream, fileName,
+            contentType, UploadRules.MaxLogoBytes);
 
     public Task<ApiResult<bool>> DeleteLogoAsync(Guid companyId) =>
         api.SendAsync<bool>(HttpMethod.Delete, $"/api/companies/{companyId}/logo", null);

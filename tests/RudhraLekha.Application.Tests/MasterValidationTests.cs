@@ -1,4 +1,3 @@
-using RudhraLekha.Application;
 using RudhraLekha.Contracts;
 using RudhraLekha.Domain;
 using RudhraLekha.UI.Formatting;
@@ -7,6 +6,31 @@ namespace RudhraLekha.Application.Tests;
 
 public sealed class MasterValidationTests
 {
+    [Theory]
+    [InlineData("Income")]
+    [InlineData("Expense")]
+    public void Category_name_limits_apply_after_trimming_and_keep_the_first_error(string type)
+    {
+        var request = new SaveCategoryRequest(" " + new string('a', 100) + " ", type, Guid.CreateVersion7());
+        Assert.Empty(MasterValidation.Validate(request));
+        var invalid = request with { Type = "Bank" };
+        Assert.Equal("Choose Expense or Income.", Assert.Single(MasterValidation.Validate(invalid)["type"]));
+        var errors = MasterValidation.Validate(invalid with { Name = new string('a', 101) });
+        Assert.Equal("Enter a name of up to 100 characters.", Assert.Single(Assert.Single(errors).Value));
+    }
+
+    [Fact]
+    public void Party_email_and_address_must_fit_their_database_columns()
+    {
+        var email = new string('a', 60) + "@" + new string('b', 60) + "." + new string('c', 60) + "." + new string('d', 17);
+        Assert.Equal(200, email.Length);
+        var party = new SavePartyRequest("Customer", "Customer", Email: email, Address: new string('x', 300));
+        Assert.Empty(MasterValidation.Validate(party));
+        var errors = MasterValidation.Validate(party with { Email = email + "x", Address = party.Address + "x" });
+        Assert.Contains("email", errors.Keys);
+        Assert.Contains("address", errors.Keys);
+    }
+
     [Theory]
     [InlineData("0", "Rs. 0.00")]
     [InlineData("999.5", "Rs. 999.50")]

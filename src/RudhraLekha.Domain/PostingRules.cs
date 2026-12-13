@@ -41,6 +41,22 @@ public static class PostingRules
         return (rule.From, rule.To);
     }
 
+    /// <summary>The party side used to match duplicate payments and adjustments, or null for money-only entries.</summary>
+    public static Guid? PartyId(TransactionType type, Guid from, Guid to) => RolesFor(type) switch
+    {
+        (AccountRole.Party, _) => from,
+        (_, AccountRole.Party) => to,
+        _ => null,
+    };
+
+    public static TransactionType AdjustmentType(bool isParty, bool increase) => (isParty, increase) switch
+    {
+        (true, true) => TransactionType.PartyAdjustAdd,
+        (true, false) => TransactionType.PartyAdjustReduce,
+        (false, true) => TransactionType.AddMoney,
+        (false, false) => TransactionType.ReduceMoney,
+    };
+
     public static bool Fits(AccountRole role, Account account) => role switch
     {
         AccountRole.Party => account.Type == AccountType.Party,

@@ -83,18 +83,16 @@ public sealed class ApiAttachmentService(RudhraLekhaApi api) : IAttachmentServic
     public Task<ApiResult<AttachmentFile>> GetContentAsync(Guid companyId, Guid attachmentId, CancellationToken ct = default) =>
         api.GetFileAsync($"{Company(companyId)}/attachments/{attachmentId}");
 
-    public async Task<ApiResult<AttachmentDto>> UploadAttachmentAsync(Guid companyId, Stream fileStream, string fileName, string contentType, Guid? transactionId = null, CancellationToken ct = default)
-    {
-        using var content = new MultipartFormDataContent();
-        var fileContent = new StreamContent(fileStream);
-        fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
-        content.Add(fileContent, "file", fileName);
-        if (transactionId.HasValue)
-        {
-            content.Add(new StringContent(transactionId.Value.ToString()), "transactionId");
-        }
-        return await api.SendContentAsync<AttachmentDto>(HttpMethod.Post, $"{Company(companyId)}/attachments", content);
-    }
+    public Task<ApiResult<AttachmentDto>> UploadAttachmentAsync(
+        Guid companyId, Stream fileStream, string fileName, string contentType, Guid? transactionId = null, CancellationToken ct = default) =>
+        api.UploadAsync<AttachmentDto>(HttpMethod.Post, $"{Company(companyId)}/attachments", fileStream, fileName,
+            contentType, UploadRules.MaxAttachmentBytes, transactionId, ct: ct);
+
+    /// <summary>Retry a device receipt under its original id even if a previous HTTP reply never arrived.</summary>
+    public Task<ApiResult<AttachmentDto>> UploadReceiptAsync(Guid companyId, Guid transactionId, Guid attachmentId,
+        Stream stream, string name, string contentType, CancellationToken ct = default) =>
+        api.UploadAsync<AttachmentDto>(HttpMethod.Post, $"{Company(companyId)}/attachments", stream, name,
+            contentType, UploadRules.MaxAttachmentBytes, transactionId, attachmentId, ct);
 
     public Task<ApiResult<List<AttachmentDto>>> GetAttachmentsAsync(Guid companyId, Guid? transactionId = null, CancellationToken ct = default)
     {

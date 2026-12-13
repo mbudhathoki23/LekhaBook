@@ -1,8 +1,6 @@
-using RudhraLekha.UI.Services;
-using Microsoft.Maui.ApplicationModel;
-using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Graphics.Platform;
-using Microsoft.Maui.Media;
+using RudhraLekha.Contracts;
+using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.App.Services;
 
@@ -24,27 +22,33 @@ public sealed class MauiDocumentCapture : IDocumentCapture
 
     public async Task<CapturedDocument?> TakePhotoAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var permission = await Permissions.RequestAsync<Permissions.Camera>();
+        ct.ThrowIfCancellationRequested();
         if (permission != PermissionStatus.Granted)
         {
             throw new UnauthorizedAccessException("The camera permission was not granted.");
         }
 
         var photo = await MediaPicker.Default.CapturePhotoAsync();
+        ct.ThrowIfCancellationRequested();
         if (photo is null)
         {
             return null;
         }
 
         await using var source = await photo.OpenReadAsync();
+        ct.ThrowIfCancellationRequested();
         return Shrink(source, Path.ChangeExtension(photo.FileName, ".jpg"), PhotoMaxPixels);
     }
 
     public Task<CapturedDocument?> ScanPageAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
 #if WINDOWS
         // WIA's dialog is modal and needs the UI thread, which is where Blazor event handlers run.
         var jpeg = WiaScanner.ScanPage();
+        ct.ThrowIfCancellationRequested();
         if (jpeg is null)
         {
             return Task.FromResult<CapturedDocument?>(null);
@@ -68,12 +72,12 @@ public sealed class MauiDocumentCapture : IDocumentCapture
     private static CapturedDocument Shrink(Stream source, string fileName, float maxPixels)
     {
         var image = PlatformImage.FromStream(source, ImageFormat.Jpeg);
-        var scaled = Math.Max(image.Width, image.Height) > maxPixels
+        using var scaled = Math.Max(image.Width, image.Height) > maxPixels
             ? image.Downsize(maxPixels, disposeOriginal: true)
             : image;
 
         using var output = new MemoryStream();
         scaled.Save(output, ImageFormat.Jpeg, JpegQuality);
-        return new CapturedDocument(fileName, "image/jpeg", output.ToArray());
+        return new CapturedDocument(fileName, UploadRules.Jpeg, output.ToArray());
     }
 }

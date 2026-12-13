@@ -3,29 +3,26 @@
 @page "/reports/bank"
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
-@inject IDataService Data
-@inject ICompanyApi Companies
-@inject ISessionService Session
-@inject NavigationManager Navigation
+@inherits ReportPage
 
 @* Statements over a period: one party, the cash boxes (one or all together), or a bank, wallet or cheque account. *@
 <PageTitle>@Title · Rudhra Lekha</PageTitle>
 
-@if (!Report.IsAllowed(Session))
+@if (!CanRead)
 {
     <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
     return;
 }
 
-<ReportHeader Title="@Title" Preset="_preset" Range="_range" Today="_periods?.Today ?? default"
-              FiscalYearStartMonth="_periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod"
-              Csv="@(_view is null ? null : BuildCsv)" FileName="@($"{Report.Key.ToLowerInvariant()}-statement")" />
+<ReportHeader Title="@Title" Preset="Preset" Range="Period" Today="Periods?.Today ?? default"
+              FiscalYearStartMonth="Periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod"
+              Csv="@(Ready && _view is not null ? BuildCsv : null)" FileName="@($"{Report.Key.ToLowerInvariant()}-statement")" />
 
-@if (_error is not null)
+@if (LoadFailure is not null)
 {
-    <LoadError Message="@_error" Offline="_offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
 }
-else if (_choices is null)
+else if (!Ready || _choices is null)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
 }
@@ -38,6 +35,7 @@ else
     @if (IsParty)
     {
         <MudAutocomplete T="Choice" Value="_selected" ValueChanged="SelectAsync" Label="@Loc["Common.Party"]" SearchFunc="Search"
+                         AdornmentAriaLabel="@Loc["Common.Party"]"
                          ToStringFunc="c => c?.Name" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-3 no-print"
                          MaxItems="50" Style="max-width: 420px" />
     }
@@ -103,22 +101,18 @@ else
 }
 
 @code {
+    protected override bool CanRead => Report.IsAllowed(Session);
+
     private List<Choice>? _choices;
     private Choice? _selected;
     private StatementView? _view;
     private List<(string Account, LedgerDto Ledger)> _ledgers = [];
-    private CompanyPeriods? _periods;
-    private PeriodPreset _preset;
-    private ReportRange _range;
-    private string? _error;
-    private bool _offline;
-    private string? _loadedPath;
 
-    private string Kind => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+    private int _selectionNumber;
 
-    private bool IsParty => Kind == "reports/party-statement";
+    private bool IsParty => Path == "reports/party-statement";
 
-    private ReportLink Report => Kind switch
+    private ReportLink Report => Path switch
     {
         "reports/cash" => ReportCatalog.CashStatement,
         "reports/bank" => ReportCatalog.BankStatement,
@@ -131,31 +125,14 @@ else
 
     private string CreditTitle => IsParty ? Loc["Ledger.GotReduced"] : Loc["Accounts.Detail.MoneyOut"];
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task ReadReportAsync(Selection page)
     {
-        if (Kind != _loadedPath)
-        {
-            _loadedPath = Kind;
-            await LoadAsync();
-        }
-    }
-
-    private async Task LoadAsync()
-    {
-        if (Session.CurrentCompany is not { } company || !Report.IsAllowed(Session))
-        {
-            return;
-        }
-
-        (_error, _choices, _selected, _view, _ledgers) = (null, null, null, null, []);
-        _periods = await CompanyPeriods.LoadAsync(Companies, company.CompanyId);
-        _preset = PeriodPreset.ThisMonth;
-        _range = ReportPeriods.For(_preset, _periods.Today, Session.Calendar(), _periods.FiscalYearStartMonth);
+        (_choices, _selected, _view, _ledgers) = (null, null, null, []);
 
         if (IsParty)
         {
-            var parties = await Data.GetPartiesAsync(company.CompanyId);
-            if (!Loaded(parties))
+            var parties = await Data.GetPartiesAsync(page.CompanyId);
+            if (!Loaded(page, parties))
             {
                 return;
             }
@@ -164,15 +141,15 @@ else
             return;
         }
 
-        var accounts = await Data.GetMoneyAccountsAsync(company.CompanyId);
-        if (!Loaded(accounts))
+        var accounts = await Data.GetMoneyAccountsAsync(page.CompanyId);
+        if (!Loaded(page, accounts))
         {
             return;
         }
 
-        var wanted = accounts.Value!.Where(a => (a.Type == "Cash") == (Kind == "reports/cash")).ToList();
+        var wanted = accounts.Value!.Where(a => (a.Type == "Cash") == (Path == "reports/cash")).ToList();
         _choices = wanted.Select(a => new Choice(a.Id, a.Name, [(a.Id, a.Name)])).ToList();
-        if (Kind == "reports/cash" && wanted.Count > 1)
+        if (Path == "reports/cash" && wanted.Count > 1)
         {
             _choices.Insert(0, new Choice(Guid.Empty, Loc["Reports.AllCash"], wanted.Select(a => (a.Id, a.Name)).ToList()));
         }
@@ -185,8 +162,9 @@ else
 
     private async Task SelectAsync(Choice? choice)
     {
+        var number = ++_selectionNumber;
         (_selected, _view, _ledgers) = (choice, null, []);
-        if (choice is null || Session.CurrentCompany is not { } company)
+        if (choice is null || Current is not { } page || !CanRead)
         {
             return;
         }
@@ -195,9 +173,9 @@ else
         foreach (var (id, name) in choice.Accounts)
         {
             var ledger = IsParty
-                ? await Data.GetPartyLedgerAsync(company.CompanyId, id)
-                : await Data.GetAccountLedgerAsync(company.CompanyId, id);
-            if (!Loaded(ledger))
+                ? await Data.GetPartyLedgerAsync(page.CompanyId, id)
+                : await Data.GetAccountLedgerAsync(page.CompanyId, id);
+            if (number != _selectionNumber || !Loaded(page, ledger))
             {
                 return;
             }
@@ -205,35 +183,20 @@ else
             ledgers.Add((name, ledger.Value!));
         }
 
-        if (_selected != choice)
-        {
-            return; // another one was picked while this one loaded
-        }
-
         _ledgers = ledgers;
         Compute();
-    }
-
-    private bool Loaded<T>(ApiResult<T> result)
-    {
-        if (!result.Ok)
-        {
-            (_error, _offline) = (result.Error, result.IsNetworkError);
-        }
-
-        return result.Ok;
     }
 
     private void Compute() => _view = _ledgers.Count switch
     {
         0 => null,
-        1 => Statements.Slice(_ledgers[0].Ledger, _range),
-        _ => Statements.Combine(_ledgers, _range),
+        1 => Statements.Slice(_ledgers[0].Ledger, Period),
+        _ => Statements.Combine(_ledgers, Period),
     };
 
-    private void SetPeriod((PeriodPreset Preset, ReportRange Range) period)
+    protected override void SetPeriod((PeriodPreset Preset, ReportRange Range) period)
     {
-        (_preset, _range) = period;
+        base.SetPeriod(period);
         Compute();
     }
 

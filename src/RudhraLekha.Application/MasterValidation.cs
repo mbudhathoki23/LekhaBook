@@ -16,14 +16,14 @@ public delegate string ValidationText(string key, params object[] args);
 /// </summary>
 public static class MasterValidation
 {
-    public const int NameMax = 200;
+    public const int NameMax = BookFieldLimits.Name;
     public const int PhoneMax = 30;
-    public const int EmailMax = 256;
-    public const int AddressMax = 500;
+    public const int EmailMax = BookFieldLimits.Email;
+    public const int AddressMax = BookFieldLimits.Address;
     public const int PanMax = 15;
-    public const int AccountNumberMax = 50;
-    public const int RemarksMax = 500;
-    public const int ChequeNoMax = 40; // the database column
+    public const int AccountNumberMax = BookFieldLimits.AccountNumber;
+    public const int RemarksMax = BookFieldLimits.Remarks;
+    public const int ChequeNoMax = BookFieldLimits.ChequeNo;
 
     /// <summary>The English wording of every message and field name. The UI's resource files use the same keys.</summary>
     public static readonly IReadOnlyDictionary<string, string> Messages = new Dictionary<string, string>
@@ -53,6 +53,23 @@ public static class MasterValidation
 
     /// <summary>Account types a user can add on the Finance screen (Cheque is built in).</summary>
     public static readonly AccountType[] AddableMoneyTypes = [AccountType.Bank, AccountType.Wallet, AccountType.Cash];
+
+    public static Dictionary<string, string[]> CompanyContactErrors(string? phone, string? address, string? pan)
+    {
+        var errors = new Dictionary<string, string[]>();
+        Check("phone", phone, BookFieldLimits.Phone);
+        Check("address", address, BookFieldLimits.Address);
+        Check("pan", pan, BookFieldLimits.Pan);
+        return errors;
+
+        void Check(string field, string? value, int limit)
+        {
+            if (value?.Trim().Length > limit)
+            {
+                errors[field] = [$"Enter at most {limit} characters."];
+            }
+        }
+    }
 
     public static Dictionary<string, string[]> Validate(SavePartyRequest r, ValidationText? text = null)
     {
@@ -112,9 +129,26 @@ public static class MasterValidation
     public static Dictionary<string, string[]> Validate(SavePartyCategoryRequest r, ValidationText? text = null)
     {
         var errors = new Dictionary<string, string[]>();
-        Required(errors, text ?? English, "name", r.Name, NameMax, "CategoryName");
+        Required(errors, text ?? English, "name", r.Name, BookFieldLimits.PartyCategoryName, "CategoryName");
         return errors;
     }
+
+    public static Dictionary<string, string[]> Validate(SaveCategoryRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > BookFieldLimits.CategoryName)
+        {
+            return new() { ["name"] = [$"Enter a name of up to {BookFieldLimits.CategoryName} characters."] };
+        }
+
+        return ParseCategoryType(request.Type) is null ? new() { ["type"] = ["Choose Expense or Income."] } : [];
+    }
+
+    public static AccountType? ParseCategoryType(string? value) => value switch
+    {
+        nameof(AccountType.Expense) => AccountType.Expense,
+        nameof(AccountType.Income) => AccountType.Income,
+        _ => null,
+    };
 
     public static Dictionary<string, string[]> Validate(CreateTransactionRequest r, ValidationText? text = null)
     {

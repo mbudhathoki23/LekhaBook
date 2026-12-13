@@ -1,5 +1,5 @@
-using RudhraLekha.Domain;
 using Microsoft.EntityFrameworkCore;
+using RudhraLekha.Domain;
 
 namespace RudhraLekha.Data;
 
@@ -13,8 +13,7 @@ public static class BalanceQueries
     public static async Task<decimal> GetBalanceAsync(
         this RudhraLekhaDbContext db, Account account, CancellationToken cancellationToken = default)
     {
-        var live = db.Transactions.AsNoTracking()
-            .Where(t => t.CompanyId == account.CompanyId && !t.IsDeleted && t.Status == TransactionStatus.Posted);
+        var live = db.PostedTransactions(account.CompanyId);
         var debits = await live.Where(t => t.ToAccountId == account.Id).SumAsync(t => t.Amount, cancellationToken);
         var credits = await live.Where(t => t.FromAccountId == account.Id).SumAsync(t => t.Amount, cancellationToken);
         return Balances.SignedOpening(account) + debits - credits;
@@ -29,8 +28,7 @@ public static class BalanceQueries
             .Select(a => new { a.Id, a.OpeningBalance, a.OpeningSide })
             .ToListAsync(cancellationToken);
 
-        var live = db.Transactions.AsNoTracking()
-            .Where(t => t.CompanyId == companyId && !t.IsDeleted && t.Status == TransactionStatus.Posted);
+        var live = db.PostedTransactions(companyId);
 
         var debits = await live.GroupBy(t => t.ToAccountId)
             .Select(g => new { AccountId = g.Key, Total = g.Sum(t => t.Amount) })

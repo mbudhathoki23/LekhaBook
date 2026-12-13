@@ -1,6 +1,5 @@
-using RudhraLekha.Data;
-using RudhraLekha.Domain;
 using Microsoft.EntityFrameworkCore;
+using RudhraLekha.Domain;
 
 namespace RudhraLekha.Data.Tests;
 
@@ -29,6 +28,61 @@ internal static class DatabaseChecks
         {
             await ValuesRoundTripAsync(db, books);
         }
+
+        await using (var db = newContext())
+        {
+            await QueriesRespectCompanyAndVisibilityAsync(db, books);
+        }
+    }
+
+    private static async Task QueriesRespectCompanyAndVisibilityAsync(RudhraLekhaDbContext db, SampleBooks.Result books)
+    {
+        var companyId = books.Company.Id;
+        var other = await SampleBooks.SeedAsync(db);
+        var customer = books.Named("Ram Traders");
+        var bank = books.Named("NIC Asia");
+        var fuel = books.Named("Fuel");
+        var commission = books.Named("Commission");
+        Assert.Equal(customer.Id, Assert.Single(await db.GetPartiesAsync(companyId, [PartyType.Customer])).Id);
+        Assert.Empty(await db.GetPartiesAsync(companyId, []));
+        Assert.Equal(bank.Id, (await db.AdjustmentAccountAsync(companyId, bank.Id))!.Id);
+        Assert.Null(await db.AdjustmentAccountAsync(other.Company.Id, bank.Id));
+        Assert.Null(await db.AdjustmentAccountAsync(companyId, fuel.Id));
+        Assert.Equal(books.Named(CompanySeeder.AdjustmentAccountName).Id, await db.AdjustmentSystemIdAsync(companyId));
+
+        var payment = books.Transactions.Single(t => t.Type == TransactionType.PaymentIn && t.Status == TransactionStatus.Posted);
+        var candidate = new Transaction
+        {
+            Type = payment.Type,
+            CompanyId = companyId,
+            Date = payment.Date,
+            Amount = payment.Amount,
+            FromAccountId = customer.Id,
+            ToAccountId = payment.ToAccountId,
+            VoucherNo = "candidate",
+        };
+        Assert.Null(await db.PostingErrorsAsync(candidate));
+        var matches = await db.FindDuplicatesAsync(candidate, customer.Id, [TransactionType.PaymentIn]);
+        Assert.Equal(payment.Id, Assert.Single(matches).Id);
+        Assert.Empty(await db.FindDuplicatesAsync(candidate, customer.Id, [TransactionType.PaymentOut]));
+        Assert.Empty(await db.FindDuplicatesAsync(payment, customer.Id, [TransactionType.PaymentIn]));
+        candidate.FromAccountId = other.Named("Ram Traders").Id;
+        Assert.Contains("fromAccountId", (await db.PostingErrorsAsync(candidate))!.Keys);
+
+        // Disabled categories reserve the name but cannot be chosen. Deleted rows do neither.
+        await db.Accounts.Where(a => a.Id == fuel.Id).ExecuteUpdateAsync(u => u.SetProperty(a => a.IsActive, false));
+        await db.Accounts.Where(a => a.Id == commission.Id || a.Id == bank.Id)
+            .ExecuteUpdateAsync(u => u.SetProperty(a => a.IsDeleted, true));
+
+        var active = await db.ActiveCategoriesAsync(companyId);
+        Assert.NotEmpty(active);
+        Assert.All(active, a => Assert.Equal(companyId, a.CompanyId));
+        Assert.DoesNotContain(active, a => a.Id == fuel.Id || a.Id == commission.Id);
+        Assert.True(await db.CategoryNameInUseAsync(companyId, AccountType.Expense, "fUEL"));
+        Assert.False(await db.CategoryNameInUseAsync(companyId, AccountType.Income, "Commission"));
+        Assert.True(await db.CategoryNameInUseAsync(other.Company.Id, AccountType.Income, "Commission"));
+        Assert.False(await db.MoneyAccounts(companyId).AnyAsync(a => a.Id == bank.Id));
+        Assert.True(await db.MoneyAccounts(companyId, includeDeleted: true).AnyAsync(a => a.Id == bank.Id));
     }
 
     /// <summary>Statements and single-account balances (used by the party and account screens) agree with the domain.</summary>

@@ -12,6 +12,7 @@
 @code {
     private ElementReference _root;
     private IJSObjectReference? _module;
+    private bool _disposed;
     private bool _focusErrorAfterRender;
     private bool _focusFirstAfterRender;
 
@@ -27,20 +28,35 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (_disposed) return;
+        try
         {
-            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/enterNav.js");
-            await _module.InvokeVoidAsync("attach", _root, AutoFocus);
+            if (firstRender)
+            {
+                var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/enterNav.js");
+                if (_disposed)
+                {
+                    await module.ReleaseAsync();
+                    return;
+                }
+
+                _module = module;
+                await module.InvokeVoidAsync("attach", _root, AutoFocus);
+            }
+            else if (_focusErrorAfterRender && _module is not null)
+            {
+                _focusErrorAfterRender = false;
+                await _module.InvokeVoidAsync("focusFirstError", _root);
+            }
+            else if (_focusFirstAfterRender && _module is not null)
+            {
+                _focusFirstAfterRender = false;
+                await FocusFirstAsync();
+            }
         }
-        else if (_focusErrorAfterRender && _module is not null)
+        catch (Exception ex) when (BrowserInterop.IsUnavailable(ex))
         {
-            _focusErrorAfterRender = false;
-            await _module.InvokeVoidAsync("focusFirstError", _root);
-        }
-        else if (_focusFirstAfterRender && _module is not null)
-        {
-            _focusFirstAfterRender = false;
-            await FocusFirstAsync();
+            // The browser can navigate away before the first render completes.
         }
     }
 
@@ -61,21 +77,11 @@
     /// </summary>
     public void FocusFirstErrorAfterRender() => _focusErrorAfterRender = true;
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        if (_module is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _module.InvokeVoidAsync("detach", _root);
-            await _module.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The browser tab or app is closing; nothing to clean up.
-        }
+        _disposed = true;
+        var module = _module;
+        _module = null;
+        return module.ReleaseAsync("detach", _root);
     }
 }

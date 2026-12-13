@@ -1,0 +1,82 @@
+@implements IDisposable
+@inject ISessionService Session
+@inject IAttachmentService Attachments
+@inject AttachmentContentCache Cache
+@inject IDocumentCapture Capture
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<MudPaper Class="transaction-entry-panel transaction-attachments" Elevation="0" Outlined="true">
+    <div class="transaction-section-title">
+        <MudIcon Icon="@Icons.Material.Filled.AttachFile" Size="Size.Small" aria-hidden="true" />
+        <MudText Typo="Typo.subtitle2" HtmlTag="h2">@Loc["Transactions.Form.Attachments"]</MudText>
+    </div>
+    @if (IsNew && _staged.Count > 0)
+    {
+        <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mb-1">@Loc["Attachments.SavedWithEntry"]</MudText>
+        @foreach (var staged in _staged)
+        {
+            <div class="attachment-row">
+                <div class="attachment-info">
+                    <MudText Typo="Typo.body2" Class="attachment-name">@staged.FileName</MudText>
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">@FileSize(staged.Content.LongLength)</MudText>
+                </div>
+                <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" Disabled="@Busy"
+                               aria-label="@Loc["Attachments.RemoveNamed", staged.FileName]" OnClick="() => _staged.Remove(staged)" />
+            </div>
+        }
+    }
+    @foreach (var attachment in _attachments)
+    {
+        <div class="attachment-row" @key="attachment.Id">
+            <AttachmentImage CompanyId="CompanyId" Attachment="attachment" Size="72" />
+            <div class="attachment-info">
+                <MudText Typo="Typo.body2" Class="attachment-name">@attachment.FileName</MudText>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">@FileSize(attachment.SizeBytes)</MudText>
+            </div>
+            @if (CanEdit)
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" Disabled="@Busy"
+                               aria-label="@Loc["Attachments.RemoveNamed", attachment.FileName]" OnClick="() => DeleteAttachmentAsync(attachment)" />
+            }
+        </div>
+    }
+    @if (IsNew || CanEdit)
+    {
+        <div class="attachment-pickers">
+            <div>
+                <label for="attachment-files" class="attachment-label">@Loc["Attachments.ChooseFiles"]</label>
+                <InputFile id="attachment-files" OnChange="OnFilesSelected" multiple
+                           disabled="@Busy"
+                           accept="@UploadRules.AttachmentAccept" aria-label="@Loc["Transactions.Form.AddAttachments"]" />
+            </div>
+            @if (Capture.Capabilities.NativeCamera)
+            {
+                <div>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.PhotoCamera" Disabled="@Busy"
+                               OnClick="TakePhotoAsync">@Loc["Attachments.TakePhoto"]</MudButton>
+                </div>
+            }
+            else
+            {
+                <div>
+                    <label for="attachment-camera" class="attachment-label">@Loc["Attachments.TakePhoto"]</label>
+                    <InputFile id="attachment-camera" OnChange="OnFilesSelected" accept="image/*" capture="environment"
+                               disabled="@Busy" />
+                </div>
+            }
+            @if (Capture.Capabilities.Scanner)
+            {
+                <div>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.DocumentScanner" Disabled="@Busy"
+                               OnClick="ScanAsync">@Loc["Attachments.ScanDocument"]</MudButton>
+                </div>
+            }
+        </div>
+        <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-1">@Loc["Transactions.Form.AttachmentLimits"]</MudText>
+    }
+    @if (_uploading)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mt-2" />
+    }
+</MudPaper>

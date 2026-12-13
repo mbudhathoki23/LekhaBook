@@ -23,6 +23,7 @@
         if (CompanyId != _loadedFor)
         {
             _loadedFor = CompanyId;
+            _dataUrl = null;
             await Refresh();
         }
     }
@@ -37,7 +38,8 @@
             return; // a newer load started while this one was waiting
         }
 
-        _dataUrl = result.Ok ? FileDataUrl.From(result.Value!.ContentType, result.Value.Content) : null;
+        _dataUrl = result.Ok && result.Value is { } file && UploadRules.IsLogoType(file.ContentType)
+            ? FileDataUrl.From(file.ContentType, file.Content) : null;
         StateHasChanged();
     }
 }

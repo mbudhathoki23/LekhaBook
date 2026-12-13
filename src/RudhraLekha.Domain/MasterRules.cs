@@ -6,6 +6,11 @@ namespace RudhraLekha.Domain;
 /// </summary>
 public static class MasterRules
 {
+    public static string AdjustmentViewPermission(Account account) =>
+        account.Type == AccountType.Party
+            ? PartyViewPermission(account.PartyType ?? PartyType.Customer)
+            : Permission.AccountsView;
+
     /// <summary>The grant for <paramref name="action"/> on a party of <paramref name="type"/>; view uses <see cref="PartyViewPermission"/>.</summary>
     public static string PartyPermission(PartyType type, EntryAction action) => (type, action) switch
     {
@@ -20,6 +25,17 @@ public static class MasterRules
 
     public static string PartyViewPermission(PartyType type) =>
         type == PartyType.Customer ? Permission.CustomersView : Permission.SuppliersView;
+
+    /// <summary>
+    /// When the form omits the date, a changed opening takes today's date. An unchanged opening keeps its
+    /// original date. Both the permission check and the saved row must use this same decision.
+    /// </summary>
+    public static (DateOnly AsOf, bool Changed) ResolveOpening(
+        DateOnly? previous, DateOnly? requested, bool amountOrSideChanged, DateOnly today)
+    {
+        var date = requested ?? (amountOrSideChanged ? today : previous ?? today);
+        return (date, amountOrSideChanged || previous != date);
+    }
 
     /// <summary>Checks adding a party. <paramref name="companyToday"/> comes from <see cref="CompanyClock"/>.</summary>
     public static string? CheckCreateParty(CompanyMember member, PartyType type, decimal opening, DateOnly? openingAsOf, DateOnly companyToday)

@@ -56,66 +56,40 @@ public static class ImportPlanner
             .DistinctBy(p => p.Word)
             .ToDictionary(p => p.Word, p => p.Key);
 
-    private sealed record Named(Guid Id, string Name);
-
     /// <summary>One planning run: the lookups, and what earlier rows have already used.</summary>
     private sealed class Builder
     {
         private readonly IReadOnlyList<IReadOnlyList<string>> _rows;
         private readonly ImportOptions _options;
-        private readonly ImportBooks _books;
-        private readonly ImportDateOrder _order;
+        private readonly DateOnly _today;
+        private readonly ImportAccounts _accounts;
+        private readonly ImportMatches _matches;
+        private readonly ImportSheet _sheet;
         private readonly string? _header;
 
         private readonly List<ImportRow> _result = [];
-        private readonly List<SavePartyRequest> _newParties = [];
         private readonly List<string> _unknownTypes = [];
-
-        private readonly Dictionary<string, Named> _parties = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, Named> _accounts = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, CategoryDto> _categories = new(StringComparer.OrdinalIgnoreCase);
-
-        // Entries already in the books, counted, so two identical rows need two identical entries to both be duplicates.
-        private readonly Dictionary<(DateOnly, TransactionType, decimal, Guid, Guid), int> _existing = [];
-        private readonly Dictionary<(DateOnly, decimal, Guid Account, bool In), int> _existingByAccount = [];
+        private readonly HashSet<string> _seenTypes = new(StringComparer.OrdinalIgnoreCase);
 
         public Builder(IReadOnlyList<IReadOnlyList<string>> rows, ImportOptions options, ImportBooks books)
         {
-            (_rows, _options, _books) = (rows, options, books);
+            (_rows, _options, _today) = (rows, options, books.Today);
+            _accounts = new ImportAccounts(options, books);
+            _matches = new ImportMatches(books, options);
             _header = options.HeaderRow >= 0 && options.HeaderRow < rows.Count ? Joined(rows[options.HeaderRow]) : null;
-            _order = options.DateOrder != ImportDateOrder.Auto
-                ? options.DateOrder
-                : ImportValues.DetectOrder(rows.Skip(options.HeaderRow + 1).Select(r => Cell(r, ImportField.Date)));
-
-            foreach (var party in books.Parties)
-            {
-                _parties.TryAdd(Key(party.Name), new Named(party.Id, party.Name));
-            }
-
-            foreach (var account in books.Accounts)
-            {
-                _accounts.TryAdd(Key(account.Name), new Named(account.Id, account.Name));
-            }
-
-            foreach (var category in books.Categories)
-            {
-                _categories.TryAdd($"{category.Type}:{Key(category.Name)}", category);
-            }
-
-            foreach (var entry in books.Entries.Where(e => e.Status == nameof(TransactionStatus.Posted)))
-            {
-                if (!Enum.TryParse<TransactionType>(entry.Type, out var type))
-                {
-                    continue;
-                }
-
-                Count(_existing, (entry.Date, type, entry.Amount, entry.FromAccountId, entry.ToAccountId));
-                Count(_existingByAccount, (entry.Date, entry.Amount, entry.ToAccountId, true));
-                Count(_existingByAccount, (entry.Date, entry.Amount, entry.FromAccountId, false));
-            }
+            _sheet = new ImportSheet(rows, options);
         }
 
-        public ImportPlan Plan() => new(_result, _newParties, _unknownTypes);
+        public ImportPlan Plan()
+        {
+            _matches.MatchRemaining();
+            foreach (var row in _result)
+            {
+                row.Selected = row.Status == ImportRowStatus.Ready;
+            }
+
+            return new ImportPlan(_result, _accounts.NewParties, _unknownTypes);
+        }
 
         public void Add(int index)
         {
@@ -141,18 +115,16 @@ public static class ImportPlanner
             {
                 AddEntry(row, cells);
             }
-
-            row.Selected = row.Status == ImportRowStatus.Ready;
         }
 
         // ---------------- Parties ----------------
 
         private void AddParty(ImportRow row, IReadOnlyList<string> cells)
         {
-            var name = Cell(cells, ImportField.Name);
+            var name = _sheet.Cell(cells, ImportField.Name);
             if (name.Length == 0 || TotalWords.Contains(ImportValues.Normalize(name)))
             {
-                Skip(row, "Import.Row.NotData");
+                row.Skip("Import.Row.NotData");
                 return;
             }
 
@@ -163,9 +135,9 @@ public static class ImportPlanner
             }
 
             DateOnly? asOf = null;
-            if (Cell(cells, ImportField.Date) is { Length: > 0 } dateText)
+            if (_sheet.Cell(cells, ImportField.Date) is { Length: > 0 } dateText)
             {
-                if (!TryDate(row, dateText, out var date))
+                if (!_sheet.TryDate(row, dateText, out var date))
                 {
                     return;
                 }
@@ -173,7 +145,7 @@ public static class ImportPlanner
                 asOf = date;
             }
 
-            var type = ImportValues.Normalize(Cell(cells, ImportField.PartyType)) switch
+            var type = ImportValues.Normalize(_sheet.Cell(cells, ImportField.PartyType)) switch
             {
                 "customer" or "ग्राहक" => Domain.PartyType.Customer,
                 "supplier" or "vendor" or "आपूर्तिकर्ता" => Domain.PartyType.Supplier,
@@ -183,10 +155,10 @@ public static class ImportPlanner
             var request = new SavePartyRequest(
                 name,
                 type.ToString(),
-                CleanPhone(Cell(cells, ImportField.Phone)),
-                MasterValidation.Clean(Cell(cells, ImportField.Email)),
-                MasterValidation.Clean(Cell(cells, ImportField.Address)),
-                MasterValidation.Clean(Cell(cells, ImportField.Pan)),
+                CleanPhone(_sheet.Cell(cells, ImportField.Phone)),
+                MasterValidation.Clean(_sheet.Cell(cells, ImportField.Email)),
+                MasterValidation.Clean(_sheet.Cell(cells, ImportField.Address)),
+                MasterValidation.Clean(_sheet.Cell(cells, ImportField.Pan)),
                 OpeningBalance: opening,
                 OpeningSide: MasterValidation.OpeningSideName(side),
                 OpeningAsOf: asOf,
@@ -199,9 +171,9 @@ public static class ImportPlanner
 
             if (MasterValidation.Validate(request, _options.Text) is { Count: > 0 } errors)
             {
-                Fail(row, "Import.Row.Invalid", string.Join(" ", errors.Values.SelectMany(v => v)));
+                row.Fail("Import.Row.Invalid", string.Join(" ", errors.Values.SelectMany(v => v)));
             }
-            else if (!_parties.TryAdd(Key(name), new Named(request.Id!.Value, name)))
+            else if (!_accounts.TryAddParty(request))
             {
                 row.Status = ImportRowStatus.Duplicate;
                 row.Note = new ImportNote("Import.Row.PartyExists");
@@ -211,9 +183,9 @@ public static class ImportPlanner
         private bool TryOpening(ImportRow row, IReadOnlyList<string> cells, out decimal opening, out BalanceSide side)
         {
             (opening, side) = (0, BalanceSide.Debit);
-            var receive = Cell(cells, ImportField.ToReceive);
-            var give = Cell(cells, ImportField.ToGive);
-            var balance = Cell(cells, ImportField.Balance);
+            var receive = _sheet.Cell(cells, ImportField.ToReceive);
+            var give = _sheet.Cell(cells, ImportField.ToGive);
+            var balance = _sheet.Cell(cells, ImportField.Balance);
 
             decimal signed = 0;
             foreach (var (text, sign) in new[] { (receive, 1), (give, -1) })
@@ -225,7 +197,7 @@ public static class ImportPlanner
 
                 if (!ImportValues.TryAmount(text, out var amount))
                 {
-                    return Fail(row, "Import.Row.BadAmount", text);
+                    return row.Fail("Import.Row.BadAmount", text);
                 }
 
                 signed += sign * amount.Value;
@@ -248,7 +220,7 @@ public static class ImportPlanner
 
                 if (!ImportValues.TryAmount(balance, out var amount))
                 {
-                    return Fail(row, "Import.Row.BadAmount", balance);
+                    return row.Fail("Import.Row.BadAmount", balance);
                 }
 
                 var negative = givenSide != 0 ? givenSide < 0 : amount.DrCr == 'C' || amount.Negative;
@@ -264,28 +236,28 @@ public static class ImportPlanner
 
         private void AddEntry(ImportRow row, IReadOnlyList<string> cells)
         {
-            var dateText = Cell(cells, ImportField.Date);
-            var typeText = Cell(cells, ImportField.Type);
+            var dateText = _sheet.Cell(cells, ImportField.Date);
+            var typeText = _sheet.Cell(cells, ImportField.Type);
             var hash = typeText.IndexOf('#'); // "Payment In #12" carries the voucher number
             if (hash > 0)
             {
                 typeText = typeText[..hash].Trim();
             }
 
-            var remarks = Cell(cells, ImportField.Remarks);
-            if (new[] { typeText, remarks, Cell(cells, ImportField.Name), dateText }
+            var remarks = _sheet.Cell(cells, ImportField.Remarks);
+            if (new[] { typeText, remarks, _sheet.Cell(cells, ImportField.Name), dateText }
                 .Any(v => OpeningWords.Contains(ImportValues.Normalize(v))))
             {
-                Skip(row, "Import.Row.Opening");
+                row.Skip("Import.Row.Opening");
                 return;
             }
 
             // A total line has no date; "जम्मा" on a dated row means a deposit, not a total.
             if (dateText.Length == 0
-                    ? !HasAmount(cells) || cells.Take(3).Any(v => TotalWords.Contains(ImportValues.Normalize(v)))
+                    ? !_sheet.HasAmount(cells) || cells.Take(3).Any(v => TotalWords.Contains(ImportValues.Normalize(v)))
                     : TotalWords.Contains(ImportValues.Normalize(dateText)))
             {
-                Skip(row, "Import.Row.NotData");
+                row.Skip("Import.Row.NotData");
                 return;
             }
 
@@ -298,23 +270,23 @@ public static class ImportPlanner
 
             if (dateText.Length == 0)
             {
-                Fail(row, "Import.Row.NoDate");
+                row.Fail("Import.Row.NoDate");
                 return;
             }
 
-            if (!TryDate(row, dateText, out var date))
+            if (!_sheet.TryDate(row, dateText, out var date))
             {
                 return;
             }
 
             row.Date = date;
-            if (date > _books.Today)
+            if (date > _today)
             {
-                Fail(row, "Import.Row.FutureDate");
+                row.Fail("Import.Row.FutureDate");
                 return;
             }
 
-            if (!TryMoney(row, cells, out var amount, out var moneyIn))
+            if (!_sheet.TryMoney(row, cells, out var amount, out var moneyIn))
             {
                 return;
             }
@@ -322,7 +294,7 @@ public static class ImportPlanner
             row.Amount = amount;
             if (!PostingRules.IsValidAmount(amount))
             {
-                Fail(row, "Import.Row.BadAmount", amount);
+                row.Fail("Import.Row.BadAmount", amount);
                 return;
             }
 
@@ -346,43 +318,43 @@ public static class ImportPlanner
         private void AddListedEntry(
             ImportRow row, IReadOnlyList<string> cells, DateOnly date, decimal amount, bool? moneyIn, TransactionType? type)
         {
-            var name = Cell(cells, ImportField.Name);
-            var category = Cell(cells, ImportField.Category);
+            var name = _sheet.Cell(cells, ImportField.Name);
+            var category = _sheet.Cell(cells, ImportField.Category);
             type ??= moneyIn switch
             {
                 true => name.Length > 0 ? PaymentIn : OtherIncome,
                 false => name.Length > 0 ? PaymentOut : Expense,
-                null when _categories.ContainsKey($"Expense:{Key(category)}") => Expense,
-                null when _categories.ContainsKey($"Income:{Key(category)}") => OtherIncome,
+                null when _accounts.HasCategory("Expense", category) => Expense,
+                null when _accounts.HasCategory("Income", category) => OtherIncome,
                 null => null,
             };
 
             if (type is not { } chosen)
             {
-                Fail(row, "Import.Row.NoType");
+                row.Fail("Import.Row.NoType");
                 return;
             }
 
             row.Type = chosen;
-            Named? from;
-            Named? to;
+            ImportAccount? from;
+            ImportAccount? to;
             string? extraRemark = null;
             if (chosen == TransferMoney)
             {
-                from = MoneyAccount(row, Cell(cells, ImportField.Account));
-                to = from is null ? null : MoneyAccount(row, Cell(cells, ImportField.ToAccount));
+                from = _accounts.MoneyAccount(row, _sheet.Cell(cells, ImportField.Account));
+                to = from is null ? null : _accounts.MoneyAccount(row, _sheet.Cell(cells, ImportField.ToAccount));
             }
             else
             {
-                var money = MoneyAccount(row, Cell(cells, ImportField.Account));
+                var money = _accounts.MoneyAccount(row, _sheet.Cell(cells, ImportField.Account));
                 if (money is null)
                 {
                     return;
                 }
 
                 var other = chosen is PaymentIn or PaymentOut
-                    ? Party(row, name)
-                    : Head(row, category.Length > 0 ? category : name, chosen == Expense, out extraRemark);
+                    ? _accounts.Party(row, name)
+                    : _accounts.Head(row, category.Length > 0 ? category : name, chosen == Expense, out extraRemark);
                 (from, to) = chosen is PaymentOut or Expense ? (money, other) : (other, money);
             }
 
@@ -391,7 +363,7 @@ public static class ImportPlanner
                 return;
             }
 
-            MarkDuplicate(row, _existing, (date, chosen, amount, from.Id, to.Id));
+            _matches.MatchEntry(row, date, chosen, amount, from.Id, to.Id);
         }
 
         /// <summary>A line of one account's statement: the chosen account is always one side.</summary>
@@ -400,7 +372,7 @@ public static class ImportPlanner
         {
             if (type == TransferMoney)
             {
-                Skip(row, "Import.Row.StatementTransfer");
+                row.Skip("Import.Row.StatementTransfer");
                 return;
             }
 
@@ -408,64 +380,56 @@ public static class ImportPlanner
             moneyIn ??= type is { } given ? IsMoneyIn(given) : null;
             if (moneyIn is not { } isIn)
             {
-                Fail(row, "Import.Row.NoDirection");
+                row.Fail("Import.Row.NoDirection");
                 return;
             }
 
             if (type is { } stated && IsMoneyIn(stated) != isIn)
             {
-                Fail(row, "Import.Row.DirectionClash");
+                row.Fail("Import.Row.DirectionClash");
                 return;
             }
 
-            if (_options.StatementAccountId is not { } statementId)
-            {
-                Fail(row, "Import.Row.ChooseStatement");
-                return;
-            }
-
-            Named? from;
-            Named? to;
+            ImportAccount? from;
+            ImportAccount? to;
             string? extraRemark = null;
             var byAccountOnly = false;
-            if (_books.Parties.FirstOrDefault(p => p.Id == statementId) is { } party)
+            if (_accounts.StatementParty is { } party)
             {
-                if (MoneyAccount(row, Cell(cells, ImportField.Account)) is not { } money)
+                if (_accounts.MoneyAccount(row, _sheet.Cell(cells, ImportField.Account)) is not { } money)
                 {
                     return;
                 }
 
-                var self = new Named(party.Id, party.Name);
                 row.Type = isIn ? PaymentIn : PaymentOut;
-                (from, to) = isIn ? (self, money) : (money, self);
+                (from, to) = isIn ? (party, money) : (money, party);
             }
-            else if (_books.Accounts.FirstOrDefault(a => a.Id == statementId) is { } account)
+            else if (_accounts.StatementAccount is { } account)
             {
-                var self = new Named(account.Id, account.Name);
-                var name = Cell(cells, ImportField.Name);
-                Named? other;
+                var name = _sheet.Cell(cells, ImportField.Name);
+                ImportAccount? other;
 
                 // A name that is no known party is only a payer's name on a bank statement, unless parties may be added.
                 var usesParty = type is PaymentIn or PaymentOut
-                    || (type is null && name.Length > 0 && (_parties.ContainsKey(Key(name)) || _options.AddMissingParties));
+                    || (type is null && name.Length > 0 && (_accounts.HasParty(name) || _options.AddMissingParties));
                 if (usesParty)
                 {
                     row.Type = isIn ? PaymentIn : PaymentOut;
-                    other = Party(row, name);
+                    other = _accounts.Party(row, name);
                 }
                 else
                 {
                     row.Type = isIn ? OtherIncome : Expense;
-                    var category = Cell(cells, ImportField.Category);
-                    other = Head(row, category.Length > 0 ? category : name, !isIn, out extraRemark);
+                    var category = _sheet.Cell(cells, ImportField.Category);
+                    other = _accounts.Head(row, category.Length > 0 ? category : name, !isIn, out extraRemark);
                     byAccountOnly = true;
                 }
 
-                (from, to) = isIn ? (other, self) : (self, other);
+                (from, to) = isIn ? (other, account) : (account, other);
             }
             else
             {
-                Fail(row, "Import.Row.ChooseStatement");
+                row.Fail("Import.Row.ChooseStatement");
                 return;
             }
 
@@ -476,20 +440,19 @@ public static class ImportPlanner
 
             if (byAccountOnly)
             {
-                // The category of an already entered line may differ, so match on the account, day, amount and direction.
-                MarkDuplicate(row, _existingByAccount, (date, amount, statementId, isIn));
+                _matches.DeferStatement(row, date, amount, isIn);
             }
             else
             {
-                MarkDuplicate(row, _existing, (date, row.Type!.Value, amount, from.Id, to.Id));
+                _matches.MatchEntry(row, date, row.Type!.Value, amount, from.Id, to.Id);
             }
         }
 
         private bool Finish(
             ImportRow row, IReadOnlyList<string> cells, TransactionType type, DateOnly date, decimal amount,
-            Named from, Named to, string? extraRemark)
+            ImportAccount from, ImportAccount to, string? extraRemark)
         {
-            var remarks = string.Join(" · ", new[] { extraRemark, Cell(cells, ImportField.Remarks) }
+            var remarks = string.Join(" · ", new[] { extraRemark, _sheet.Cell(cells, ImportField.Remarks) }
                 .Where(v => !string.IsNullOrWhiteSpace(v)));
             if (remarks.Length > MasterValidation.RemarksMax)
             {
@@ -500,7 +463,7 @@ public static class ImportPlanner
             var request = new CreateTransactionRequest(
                 type.ToString(), date, amount, from.Id, to.Id,
                 MasterValidation.Clean(remarks),
-                MasterValidation.Clean(Cell(cells, ImportField.ChequeNo) is var cheque && ImportValues.IsBlank(cheque) ? null : cheque),
+                MasterValidation.Clean(_sheet.Cell(cells, ImportField.ChequeNo) is var cheque && ImportValues.IsBlank(cheque) ? null : cheque),
                 Id: Guid.CreateVersion7());
 
             row.Entry = request;
@@ -509,26 +472,15 @@ public static class ImportPlanner
 
             if (from.Id == to.Id)
             {
-                return Fail(row, "Import.Row.SameAccount");
+                return row.Fail("Import.Row.SameAccount");
             }
 
             if (MasterValidation.Validate(request, _options.Text) is { Count: > 0 } errors)
             {
-                return Fail(row, "Import.Row.Invalid", string.Join(" ", errors.Values.SelectMany(v => v)));
+                return row.Fail("Import.Row.Invalid", string.Join(" ", errors.Values.SelectMany(v => v)));
             }
 
             return true;
-        }
-
-        private static void MarkDuplicate<TKey>(ImportRow row, Dictionary<TKey, int> counts, TKey key)
-            where TKey : notnull
-        {
-            if (counts.TryGetValue(key, out var left) && left > 0)
-            {
-                counts[key] = left - 1;
-                row.Status = ImportRowStatus.Duplicate;
-                row.Note = new ImportNote("Import.Row.EntryExists");
-            }
         }
 
         // ---------------- Cells ----------------
@@ -544,7 +496,7 @@ public static class ImportPlanner
                 Remember(text);
                 if (choice is null)
                 {
-                    Skip(row, "Import.Row.LeftOut", text);
+                    row.Skip("Import.Row.LeftOut", text);
                     return false;
                 }
 
@@ -567,11 +519,11 @@ public static class ImportPlanner
             Remember(text);
             if (Unsupported.Contains(word) || _options.TypeNames.ContainsKey(word))
             {
-                Skip(row, "Import.Row.Unsupported", text);
+                row.Skip("Import.Row.Unsupported", text);
             }
             else
             {
-                Fail(row, "Import.Row.UnknownType", text);
+                row.Fail("Import.Row.UnknownType", text);
             }
 
             return false;
@@ -579,206 +531,11 @@ public static class ImportPlanner
 
         private void Remember(string typeWord)
         {
-            if (!_unknownTypes.Contains(typeWord, StringComparer.OrdinalIgnoreCase))
+            if (_seenTypes.Add(typeWord))
             {
                 _unknownTypes.Add(typeWord);
             }
         }
-
-        private bool TryDate(ImportRow row, string text, out DateOnly date) =>
-            ImportValues.TryDate(text, _options.Calendar, _order, out date) || Fail(row, "Import.Row.BadDate", text);
-
-        private bool HasAmount(IReadOnlyList<string> cells) =>
-            new[] { ImportField.Amount, ImportField.MoneyIn, ImportField.MoneyOut }
-                .Any(f => !ImportValues.IsBlank(Cell(cells, f)));
-
-        /// <summary>
-        /// The amount, and the direction when the file says it: separate in and out columns, or a minus sign or
-        /// Dr/Cr in a single amount column.
-        /// </summary>
-        private bool TryMoney(ImportRow row, IReadOnlyList<string> cells, out decimal amount, out bool? moneyIn)
-        {
-            (amount, moneyIn) = (0, null);
-            var read = new Dictionary<ImportField, ImportAmount>();
-            foreach (var field in new[] { ImportField.MoneyIn, ImportField.MoneyOut, ImportField.Amount })
-            {
-                var text = Cell(cells, field);
-                if (ImportValues.IsBlank(text))
-                {
-                    continue;
-                }
-
-                if (!ImportValues.TryAmount(text, out var value))
-                {
-                    return Fail(row, "Import.Row.BadAmount", text);
-                }
-
-                if (value.Value != 0)
-                {
-                    read[field] = value;
-                }
-            }
-
-            if (read.ContainsKey(ImportField.MoneyIn) && read.ContainsKey(ImportField.MoneyOut))
-            {
-                return Fail(row, "Import.Row.BothDirections");
-            }
-
-            if (read.TryGetValue(ImportField.MoneyIn, out var money))
-            {
-                (amount, moneyIn) = (money.Value, !money.Negative);
-            }
-            else if (read.TryGetValue(ImportField.MoneyOut, out money))
-            {
-                (amount, moneyIn) = (money.Value, money.Negative);
-            }
-            else if (read.TryGetValue(ImportField.Amount, out money))
-            {
-                amount = money.Value;
-                moneyIn = money.DrCr switch
-                {
-                    'C' => true,
-                    'D' => false,
-                    _ => money.Negative ? false : SignedAmounts ? true : null,
-                };
-            }
-            else
-            {
-                return Fail(row, "Import.Row.NoAmount");
-            }
-
-            if (_options.SwapInOut)
-            {
-                moneyIn = !moneyIn;
-            }
-
-            return true;
-        }
-
-        private bool? _signedAmounts;
-
-        /// <summary>An amount column with some negative values is signed, so the positive ones are money in.</summary>
-        private bool SignedAmounts => _signedAmounts ??= _rows.Skip(_options.HeaderRow + 1)
-            .Any(r => ImportValues.TryAmount(Cell(r, ImportField.Amount), out var a) && a.Negative);
-
-        private Named? MoneyAccount(ImportRow row, string name)
-        {
-            if (name.Length > 0)
-            {
-                if (_accounts.TryGetValue(Key(name), out var account))
-                {
-                    return account;
-                }
-
-                Fail(row, "Import.Row.NoAccountNamed", name);
-                return null;
-            }
-
-            if (_books.Accounts.FirstOrDefault(a => a.Id == _options.DefaultMoneyAccountId) is { } fallback)
-            {
-                return new Named(fallback.Id, fallback.Name);
-            }
-
-            Fail(row, "Import.Row.ChooseAccount");
-            return null;
-        }
-
-        private Named? Party(ImportRow row, string name)
-        {
-            if (name.Length == 0)
-            {
-                Fail(row, "Import.Row.NoParty");
-                return null;
-            }
-
-            if (_parties.TryGetValue(Key(name), out var party))
-            {
-                if (_newParties.Any(p => p.Id == party.Id))
-                {
-                    row.NewPartyId = party.Id;
-                    row.Note ??= new ImportNote("Import.Row.NewParty", party.Name);
-                }
-
-                return party;
-            }
-
-            if (!_options.AddMissingParties)
-            {
-                Fail(row, "Import.Row.NoPartyNamed", name);
-                return null;
-            }
-
-            var request = new SavePartyRequest(name, _options.DefaultPartyType.ToString(), Id: Guid.CreateVersion7());
-            if (MasterValidation.Validate(request, _options.Text) is { Count: > 0 } errors)
-            {
-                Fail(row, "Import.Row.Invalid", string.Join(" ", errors.Values.SelectMany(v => v)));
-                return null;
-            }
-
-            _newParties.Add(request);
-            var added = new Named(request.Id!.Value, name);
-            _parties[Key(name)] = added;
-            row.NewPartyId = added.Id;
-            row.Note = new ImportNote("Import.Row.NewParty", name);
-            return added;
-        }
-
-        /// <summary>
-        /// The expense or income head named by the row, else the chosen default; a name that matched no head is kept
-        /// in the remarks.
-        /// </summary>
-        private Named? Head(ImportRow row, string name, bool expense, out string? extraRemark)
-        {
-            extraRemark = null;
-            var type = expense ? "Expense" : "Income";
-            if (_categories.TryGetValue($"{type}:{Key(name)}", out var head))
-            {
-                return new Named(head.Id, head.Name);
-            }
-
-            var defaultId = expense ? _options.DefaultExpenseId : _options.DefaultIncomeId;
-            if (_books.Categories.FirstOrDefault(c => c.Id == defaultId && c.Type == type) is not { } fallback)
-            {
-                Fail(row, "Import.Row.ChooseCategory");
-                return null;
-            }
-
-            extraRemark = name.Length > 0 ? name : null;
-            return new Named(fallback.Id, fallback.Name);
-        }
-
-        private string Cell(IReadOnlyList<string> cells, ImportField field)
-        {
-            for (var i = 0; i < _options.Columns.Count && i < cells.Count; i++)
-            {
-                if (_options.Columns[i] == field)
-                {
-                    return cells[i].Trim();
-                }
-            }
-
-            return string.Empty;
-        }
-
-        private static void Skip(ImportRow row, string key, params object[] args)
-        {
-            row.Status = ImportRowStatus.Skipped;
-            row.Note = new ImportNote(key, args);
-        }
-
-        private static bool Fail(ImportRow row, string key, params object[] args)
-        {
-            row.Status = ImportRowStatus.Error;
-            row.Note = new ImportNote(key, args);
-            return false;
-        }
-
-        private static void Count<TKey>(Dictionary<TKey, int> counts, TKey key)
-            where TKey : notnull =>
-            counts[key] = counts.GetValueOrDefault(key) + 1;
-
-        /// <summary>Names match ignoring case and extra spaces.</summary>
-        private static string Key(string name) => string.Join(' ', name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
         private static string Joined(IReadOnlyList<string> cells) => string.Join('|', cells.Select(c => c.Trim()));
 

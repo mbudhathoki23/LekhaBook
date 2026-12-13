@@ -19,6 +19,8 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RudhraLekha.Api/RudhraLekha.Api.csproj" />
     <ProjectReference Include="../../src/RudhraLekha.Offline/RudhraLekha.Offline.csproj" />
+    <!-- Both hosts expose a top-level Program. Keep the API as the default WebApplicationFactory entry point. -->
+    <ProjectReference Include="../../src/RudhraLekha.Web/RudhraLekha.Web.csproj" Aliases="WebHost" />
   </ItemGroup>
 
   <ItemGroup>

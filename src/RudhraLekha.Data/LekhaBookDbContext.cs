@@ -1,7 +1,7 @@
-using RudhraLekha.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using RudhraLekha.Domain;
 
 namespace RudhraLekha.Data;
 
@@ -55,13 +55,13 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
         modelBuilder.Entity<Company>(e =>
         {
             e.ToTable("Companies");
-            e.Property(x => x.Name).HasMaxLength(200);
-            e.Property(x => x.Phone).HasMaxLength(32);
-            e.Property(x => x.Email).HasMaxLength(200);
-            e.Property(x => x.Address).HasMaxLength(300);
-            e.Property(x => x.Pan).HasMaxLength(20);
-            e.Property(x => x.Currency).HasMaxLength(3);
-            e.Property(x => x.TimeZoneId).HasMaxLength(64);
+            e.Property(x => x.Name).HasMaxLength(BookFieldLimits.Name);
+            e.Property(x => x.Phone).HasMaxLength(BookFieldLimits.Phone);
+            e.Property(x => x.Email).HasMaxLength(BookFieldLimits.Email);
+            e.Property(x => x.Address).HasMaxLength(BookFieldLimits.Address);
+            e.Property(x => x.Pan).HasMaxLength(BookFieldLimits.Pan);
+            e.Property(x => x.Currency).HasMaxLength(BookFieldLimits.Currency);
+            e.Property(x => x.TimeZoneId).HasMaxLength(BookFieldLimits.TimeZoneId);
             e.Property(x => x.LogoStorageKey).HasMaxLength(64);
             e.Property(x => x.LogoContentType).HasMaxLength(32);
         });
@@ -70,20 +70,20 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
         {
             e.ToTable("PartyCategories");
             ConfigureSyncEntity(e);
-            e.Property(x => x.Name).HasMaxLength(100);
+            e.Property(x => x.Name).HasMaxLength(BookFieldLimits.PartyCategoryName);
         });
 
         modelBuilder.Entity<Account>(e =>
         {
             e.ToTable("Accounts");
             ConfigureSyncEntity(e);
-            e.Property(x => x.Name).HasMaxLength(200);
-            e.Property(x => x.Phone).HasMaxLength(32);
-            e.Property(x => x.Email).HasMaxLength(200);
-            e.Property(x => x.Address).HasMaxLength(300);
-            e.Property(x => x.Pan).HasMaxLength(20);
-            e.Property(x => x.AccountHolderName).HasMaxLength(200);
-            e.Property(x => x.AccountNumber).HasMaxLength(50);
+            e.Property(x => x.Name).HasMaxLength(BookFieldLimits.Name);
+            e.Property(x => x.Phone).HasMaxLength(BookFieldLimits.Phone);
+            e.Property(x => x.Email).HasMaxLength(BookFieldLimits.Email);
+            e.Property(x => x.Address).HasMaxLength(BookFieldLimits.Address);
+            e.Property(x => x.Pan).HasMaxLength(BookFieldLimits.Pan);
+            e.Property(x => x.AccountHolderName).HasMaxLength(BookFieldLimits.Name);
+            e.Property(x => x.AccountNumber).HasMaxLength(BookFieldLimits.AccountNumber);
             e.HasOne<PartyCategory>().WithMany().HasForeignKey(x => x.PartyCategoryId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.CompanyId, x.Type, x.Name });
         });
@@ -92,9 +92,9 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
         {
             e.ToTable("Transactions");
             ConfigureSyncEntity(e);
-            e.Property(x => x.VoucherNo).HasMaxLength(40);
-            e.Property(x => x.Remarks).HasMaxLength(500);
-            e.Property(x => x.ChequeNo).HasMaxLength(40);
+            e.Property(x => x.VoucherNo).HasMaxLength(BookFieldLimits.VoucherNo);
+            e.Property(x => x.Remarks).HasMaxLength(BookFieldLimits.Remarks);
+            e.Property(x => x.ChequeNo).HasMaxLength(BookFieldLimits.ChequeNo);
             e.HasOne<Account>().WithMany().HasForeignKey(x => x.FromAccountId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Account>().WithMany().HasForeignKey(x => x.ToAccountId).OnDelete(DeleteBehavior.Restrict);
 
@@ -109,7 +109,7 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
         {
             e.ToTable("Attachments");
             ConfigureSyncEntity(e);
-            e.Property(x => x.FileName).HasMaxLength(260);
+            e.Property(x => x.FileName).HasMaxLength(BookFieldLimits.AttachmentName);
             e.Property(x => x.ContentType).HasMaxLength(100);
             e.Property(x => x.StorageKey).HasMaxLength(500);
             e.HasOne<Transaction>().WithMany().HasForeignKey(x => x.TransactionId).OnDelete(DeleteBehavior.Restrict);

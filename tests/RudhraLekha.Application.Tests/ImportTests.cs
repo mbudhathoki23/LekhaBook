@@ -194,6 +194,25 @@ public class ImportTests
         Assert.Equal([false, true], plan.Rows.Select(r => r.Selected));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void One_payment_cannot_also_hide_an_unrelated_deposit_on_the_same_statement(bool exactFirst)
+    {
+        string[] payment = ["2026-11-03", "Payment In", "Ram Traders", "40"];
+        string[] income = ["2026-11-03", "Income", "", "40"];
+        var books = Books(Existing(TransactionType.PaymentIn, new(2026, 11, 3), 40, Ram, Bank));
+        var plan = Plan(ImportKind.Statement,
+            [["Date", "Type", "Party", "Deposit"], exactFirst ? payment : income, exactFirst ? income : payment],
+            books, o => o with { StatementAccountId = Bank });
+
+        Assert.Equal(2, plan.Rows.Count);
+        Assert.Equal(ImportRowStatus.Duplicate, plan.Rows.Single(r => r.Type == TransactionType.PaymentIn).Status);
+        var deposit = plan.Rows.Single(r => r.Type == TransactionType.OtherIncome);
+        Assert.Equal(ImportRowStatus.Ready, deposit.Status);
+        Assert.True(deposit.Selected);
+    }
+
     [Fact]
     public void A_party_statement_turns_debit_into_money_given_and_credit_into_money_got()
     {
@@ -318,6 +337,78 @@ public class ImportTests
         Assert.Single(parties);
         Assert.Equal(plan.Rows.Select(r => r.Entry!.Id!.Value), entries);
         Assert.All(plan.Rows, r => Assert.True(r.Saved));
+    }
+
+    [Fact]
+    public async Task Stopping_after_creating_a_party_defers_its_entry_and_resumes_without_another_party_save()
+    {
+        var plan = Plan(ImportKind.Entries, [["Date", "Type", "Party", "Amount"], ["2026-11-01", "Payment In", "Hari", "1"]]);
+        using var stop = new CancellationTokenSource();
+        var parties = 0;
+        var entries = 0;
+
+        Task<ImportReply> Party(SavePartyRequest request)
+        {
+            parties++;
+            stop.Cancel();
+            return Task.FromResult(new ImportReply());
+        }
+
+        Task<ImportReply> Entry(CreateTransactionRequest request)
+        {
+            entries++;
+            return Task.FromResult(new ImportReply());
+        }
+
+        Assert.Equal(1, plan.PendingPartyCount());
+        Assert.False(await ImportRunner.RunAsync(plan, Party, Entry, () => { }, stop.Token));
+        Assert.Equal(0, plan.PendingPartyCount());
+        Assert.Equal(0, entries);
+        Assert.False(plan.Rows[0].Saved);
+        Assert.True(await ImportRunner.RunAsync(plan, Party, Entry, () => { }));
+        Assert.Equal(1, parties);
+        Assert.Equal(1, entries);
+        Assert.True(plan.Rows[0].Saved);
+    }
+
+    [Fact]
+    public async Task A_full_import_indexes_new_parties_in_one_pass_and_posts_in_file_order()
+    {
+        var rows = Enumerable.Range(1, ImportLimits.MaxRows - 1)
+            .Select(n => new[] { "2026-11-01", "Payment In", $"Customer {n}", "1" })
+            .Prepend(["Date", "Type", "Party", "Amount"]).ToArray();
+        var plan = Plan(ImportKind.Entries, rows);
+        var parties = new CountedParties(plan.NewParties);
+        var entries = new List<Guid>();
+        Assert.Equal(ImportLimits.MaxRows - 1, parties.Count);
+        await ImportRunner.RunAsync(plan with { NewParties = parties },
+            _ => Task.FromResult(new ImportReply()),
+            r =>
+            {
+                entries.Add(r.FromAccountId);
+                return Task.FromResult(new ImportReply());
+            }, () => { });
+
+        Assert.Equal(plan.NewParties.Select(p => p.Id!.Value), entries);
+        Assert.Equal(parties.Count, parties.Reads);
+    }
+
+    private sealed class CountedParties(IReadOnlyList<SavePartyRequest> parties) : IReadOnlyList<SavePartyRequest>
+    {
+        public int Reads { get; private set; }
+        public int Count => parties.Count;
+        public SavePartyRequest this[int index] => parties[index];
+
+        public IEnumerator<SavePartyRequest> GetEnumerator()
+        {
+            foreach (var party in parties)
+            {
+                Reads++;
+                yield return party;
+            }
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     [Fact]

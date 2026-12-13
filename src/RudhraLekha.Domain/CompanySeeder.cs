@@ -20,22 +20,28 @@ public static class CompanySeeder
             New("Cash", AccountType.Cash, isSystem: true),
             New("Cheque", AccountType.Cheque, isSystem: true),
             New("Online Wallet", AccountType.Wallet, isSystem: false),
-            New(AdjustmentAccountName, AccountType.System, isSystem: true),
+            AdjustmentAccount(companyId, nowUtc, createdBy),
         };
         accounts.AddRange(ExpenseHeads.Select(name => New(name, AccountType.Expense, isSystem: false)));
         accounts.AddRange(IncomeHeads.Select(name => New(name, AccountType.Income, isSystem: false)));
         return accounts;
 
-        Account New(string name, AccountType type, bool isSystem) => new()
-        {
-            CompanyId = companyId,
-            Name = name,
-            Type = type,
-            IsSystem = isSystem,
-            CreatedAtUtc = nowUtc,
-            UpdatedAtUtc = nowUtc,
-            CreatedBy = createdBy,
-            UpdatedBy = createdBy,
-        };
+        Account New(string name, AccountType type, bool isSystem) =>
+            Seed(companyId, nowUtc, createdBy, name, type, isSystem);
     }
+
+    public static Account AdjustmentAccount(Guid companyId, DateTime nowUtc, Guid? createdBy = null) =>
+        Seed(companyId, nowUtc, createdBy, AdjustmentAccountName, AccountType.System, isSystem: true);
+
+    private static Account Seed(Guid companyId, DateTime nowUtc, Guid? createdBy, string name, AccountType type, bool isSystem) => new()
+    {
+        CompanyId = companyId,
+        Name = name,
+        Type = type,
+        IsSystem = isSystem,
+        CreatedAtUtc = nowUtc,
+        UpdatedAtUtc = nowUtc,
+        CreatedBy = createdBy,
+        UpdatedBy = createdBy,
+    };
 }

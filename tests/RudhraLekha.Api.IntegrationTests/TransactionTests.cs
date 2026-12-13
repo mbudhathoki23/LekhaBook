@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
 using RudhraLekha.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace RudhraLekha.Api.IntegrationTests;
 
@@ -317,6 +317,50 @@ public sealed class TransactionTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [PostgresFact]
+    public async Task A_receipt_name_must_fit_the_database_column()
+    {
+        var books = await SetUpAsync();
+        var entry = await books.AddAsync("PaymentIn", books.Customer, books.Cash, 100m);
+        var url = $"{books.Url}/attachments";
+        using var invalid = PhotoContent(entry.Id, name: new string('a', 257) + ".jpg");
+        Assert.Equal(HttpStatusCode.BadRequest, (await books.Owner.Http.PostAsync(url, invalid)).StatusCode);
+        using var valid = PhotoContent(entry.Id, name: new string('b', 256) + ".jpg");
+        Assert.Equal(HttpStatusCode.Created, (await books.Owner.Http.PostAsync(url, valid)).StatusCode);
+        Assert.Single((await books.Owner.Http.GetFromJsonAsync<List<AttachmentDto>>($"{url}?transactionId={entry.Id}"))!);
+    }
+
+    [PostgresFact]
+    public async Task Concurrent_receipt_retries_share_one_id_but_cannot_reuse_it_for_other_content()
+    {
+        var books = await SetUpAsync();
+        var entry = await books.AddAsync("PaymentIn", books.Customer, books.Cash, 100m);
+        var second = await books.AddAsync("PaymentIn", books.Customer, books.Cash, 200m);
+        var id = Guid.CreateVersion7();
+        var url = $"{books.Url}/attachments";
+
+        async Task<HttpResponseMessage> UploadAsync(Guid entryId, byte lastByte = 0xE0)
+        {
+            using var form = PhotoContent(entryId, lastByte);
+            form.Add(new StringContent(id.ToString()), "attachmentId");
+            return await books.Owner.Http.PostAsync(url, form);
+        }
+
+        var replies = await Task.WhenAll(UploadAsync(entry.Id), UploadAsync(entry.Id));
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Created], replies.Select(r => r.StatusCode).Order());
+        foreach (var reply in replies)
+        {
+            Assert.Equal(id, (await reply.Content.ReadFromJsonAsync<AttachmentDto>())!.Id);
+            reply.Dispose();
+        }
+
+        Assert.Equal(HttpStatusCode.Conflict, (await UploadAsync(second.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await UploadAsync(entry.Id, 0xE1)).StatusCode);
+        Assert.Single((await books.Owner.Http.GetFromJsonAsync<List<AttachmentDto>>($"{url}?transactionId={entry.Id}"))!);
+        Assert.Equal(HttpStatusCode.NoContent, (await books.Owner.Http.DeleteAsync($"{url}/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await UploadAsync(entry.Id)).StatusCode);
+    }
+
+    [PostgresFact]
     public async Task Attachments_can_be_removed_by_whoever_may_change_the_entry_and_an_entry_holds_five()
     {
         var books = await SetUpAsync();
@@ -397,13 +441,13 @@ public sealed class TransactionTests(ApiFixture api) : IClassFixture<ApiFixture>
 
     // ---------------- Helpers ----------------
 
-    private static MultipartFormDataContent PhotoContent(Guid transactionId)
+    internal static MultipartFormDataContent PhotoContent(Guid transactionId, byte lastByte = 0xE0, string name = "receipt.jpg")
     {
-        var file = new ByteArrayContent([0xFF, 0xD8, 0xFF, 0xE0]);
+        var file = new ByteArrayContent([0xFF, 0xD8, 0xFF, lastByte]);
         file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
         return new MultipartFormDataContent
         {
-            { file, "file", "receipt.jpg" },
+            { file, "file", name },
             { new StringContent(transactionId.ToString()), "transactionId" },
         };
     }

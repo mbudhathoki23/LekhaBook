@@ -1,3 +1,9 @@
+// A cookie redirect replaces the document. In Firefox the socket can close before
+// pagehide, while the old circuit is still acknowledging its final render.
+window.addEventListener("beforeunload", event => {
+    if (!event.defaultPrevented) window.Blazor?.disconnect?.();
+});
+
 // Set up event handlers
 const reconnectModal = document.getElementById("components-reconnect-modal");
 reconnectModal.addEventListener("components-reconnect-state-changed", handleReconnectStateChanged);

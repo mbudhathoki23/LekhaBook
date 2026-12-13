@@ -1,0 +1,148 @@
+using System.Net.Http.Json;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using RudhraLekha.Client;
+using RudhraLekha.Contracts;
+using RudhraLekha.Data.Sqlite;
+using RudhraLekha.Offline;
+using RudhraLekha.Testing;
+
+namespace RudhraLekha.Api.IntegrationTests;
+
+public sealed partial class DeviceSyncTests
+{
+    [PostgresFact]
+    public async Task Retrying_an_online_upgrade_brings_over_what_was_added_since()
+    {
+        var owner = await api.NewUserAsync("upgrader" + Guid.NewGuid().ToString("N")[..6]);
+        var companyId = Guid.CreateVersion7();
+        var (cash, party, adjust) = (Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7());
+        var (first, second) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+        MigrateAccountDto[] accounts =
+        [
+            new(cash, "Cash", "Cash", true, true, 0m, "Debit", Today, null, null, null, null, null, null, null, null, false),
+            new(party, "Ram", "Party", false, true, 0m, "Debit", Today, "Customer", null, null, null, null, null, null, null, false),
+            new(adjust, "Adjustment", "System", true, true, 0m, "Debit", Today, null, null, null, null, null, null, null, null, false),
+        ];
+        MigrateTransactionDto Entry(Guid id, decimal amount) =>
+            new(id, "PaymentIn", id.ToString(), false, true, Today, amount, party, cash, null, null, null, "Posted", false);
+        async Task<MigrateOfflineCompanyResponse> MigrateAsync(params MigrateTransactionDto[] entries)
+        {
+            var response = await owner.Http.PostAsJsonAsync("/api/companies/migrate", new MigrateOfflineCompanyRequest(
+                companyId, "Upgrade Pasal", null, null, null, "BS", 4, "NPR", "Asia/Kathmandu", [], accounts, entries));
+            Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+            return (await response.Content.ReadFromJsonAsync<MigrateOfflineCompanyResponse>())!;
+        }
+
+        await MigrateAsync(Entry(first, 10m));
+        var again = await MigrateAsync(Entry(first, 15m), Entry(second, 20m));
+        async Task<decimal> AmountAsync(Guid id) =>
+            (await owner.Http.GetFromJsonAsync<List<TransactionDto>>($"/api/companies/{companyId}/transactions"))!
+                .Single(t => t.Id == id).Amount;
+
+        Assert.True(again.AlreadyExisted);
+        Assert.Equal(2, again.TransactionsMigrated);
+        Assert.Equal(15m, await AmountAsync(first));
+        Assert.Equal(20m, await AmountAsync(second));
+
+        // Once somebody has changed an entry online, an older device copy no longer replaces it.
+        (await owner.Http.PutAsJsonAsync($"/api/companies/{companyId}/transactions/{first}",
+            Change(99m, party, cash))).EnsureSuccessStatusCode();
+        var third = await MigrateAsync(Entry(first, 15m), Entry(second, 20m));
+
+        Assert.Equal(2, third.TransactionsMigrated);
+        Assert.Equal(99m, await AmountAsync(first));
+    }
+
+    [PostgresFact]
+    public async Task An_upgrade_whose_photos_fail_keeps_the_offline_books_and_can_be_retried()
+    {
+        var user = await api.NewUserAsync("upgrader" + Guid.NewGuid().ToString("N")[..6]);
+        var folder = Directory.CreateTempSubdirectory("lekhabook-upgrade-").FullName;
+        var files = Path.Combine(folder, "files");
+        var databases = new UserDatabaseFactory(folder);
+        var store = new LocalBooksStore(databases, files);
+        var cable = new Cable();
+        var tokens = new Tokens(null);
+        var client = new RudhraLekhaApi(api.Factory.CreateDefaultClient(cable), tokens, TimeProvider.System);
+        var session = new SessionService(client, tokens, new Settings(), [new Opener(databases)],
+            localProvider: new DeviceLocalSessionProvider(store, databases));
+        var connectivity = new Switch();
+        var remote = new ApiAttachmentService(client);
+        var companyApi = new CompanyApi(client);
+        using var engine = new DeviceSyncEngine(databases, store, session, connectivity, client, companyApi,
+            remote, NullLogger<DeviceSyncEngine>.Instance);
+
+        // Books kept with no account: one entry with its photo.
+        await session.InitializeAsync();
+        Assert.Null((await session.StartLocalModeAsync("Offline Pasal")).Error);
+        var companyId = session.CurrentCompany!.CompanyId;
+        var data = new SqliteDataService(store, session, engine);
+        var party = await data.AddPartyAsync(companyId, new SavePartyRequest("Ram Store", "Customer", Id: Guid.CreateVersion7()));
+        Assert.True(party.Ok, party.Error);
+        var cash = (await data.GetMoneyAccountsAsync(companyId)).Value!.First(a => a.Type == "Cash").Id;
+        var entry = await data.AddTransactionAsync(companyId, new CreateTransactionRequest(
+            "PaymentIn", Today, 60m, party.Value!.Id, cash, Id: Guid.CreateVersion7(), CheckForDuplicates: false));
+        Assert.True(entry.Ok, entry.Error);
+        var attachments = new SqliteAttachmentService(store, remote, session, connectivity, engine);
+        using (var photo = new MemoryStream(Jpeg))
+        {
+            var added = await attachments.UploadAttachmentAsync(companyId, photo, "bill.jpg", "image/jpeg", entry.Value!.Id);
+            Assert.True(added.Ok, added.Error);
+        }
+
+        var upgrade = new OfflineUpgradeService(databases, files, session, companyApi, remote, engine);
+
+        // A missing local file must not silently disappear from an otherwise successful migration.
+        await using (var db = databases.CreateDbContext())
+        {
+            var saved = await db.LocalAttachmentFiles.SingleAsync();
+            var path = saved.LocalPath;
+            saved.LocalPath = Path.Combine(folder, "unavailable.jpg");
+            await db.SaveChangesAsync();
+            var missing = await upgrade.UpgradeWithExistingAccountAsync(user.Email, "Passw0rd-123");
+            Assert.False(missing.Ok);
+            Assert.True(session.IsLocalMode);
+            Assert.True(databases.DatabaseExists(UserDatabaseFactory.LocalOfflineUserId));
+            saved.LocalPath = path;
+            await db.SaveChangesAsync();
+        }
+
+        cable.BlockUploads = true;
+        var failed = await upgrade.UpgradeWithExistingAccountAsync(user.Email, "Passw0rd-123");
+
+        Assert.False(failed.Ok);
+        Assert.True(databases.DatabaseExists(UserDatabaseFactory.LocalOfflineUserId));
+        // Back on the books kept on this device, so the user can see them and try again.
+        Assert.True(session.IsLocalMode);
+        Assert.Null(await tokens.LoadAsync());
+        Assert.Equal(entry.Value!.Id, Assert.Single((await data.GetTransactionsAsync(companyId)).Value!).Id);
+
+        cable.BlockUploads = false;
+        cable.BlockDownloads = true;
+        var incomplete = await upgrade.UpgradeWithExistingAccountAsync(user.Email, "Passw0rd-123");
+        Assert.False(incomplete.Ok);
+        Assert.True(session.IsLocalMode);
+        Assert.True(databases.DatabaseExists(UserDatabaseFactory.LocalOfflineUserId));
+        Assert.Equal(entry.Value.Id, Assert.Single((await data.GetTransactionsAsync(companyId)).Value!).Id);
+
+        cable.BlockDownloads = false;
+        var retried = await upgrade.UpgradeWithExistingAccountAsync(user.Email, "Passw0rd-123");
+
+        Assert.True(retried.Ok, retried.Error);
+        var onServer = await user.Http.GetFromJsonAsync<List<AttachmentDto>>(
+            $"/api/companies/{companyId}/attachments?transactionId={entry.Value!.Id}");
+        Assert.Single(onServer!);
+
+        SqliteConnection.ClearAllPools();
+        try
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (IOException)
+        {
+            // Left for the system to clean.
+        }
+    }
+}

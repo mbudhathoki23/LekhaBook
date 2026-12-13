@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject ISessionService Session
+@inject IPlatformInfo Platform
 @inject ISyncService Sync
 @inject IThemeService Theme
 @inject ILanguageService Language
@@ -136,7 +137,7 @@ else
     private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
 
     /// <summary>The upgrade screen signs in and changes company while it runs: it keeps its progress and errors.</summary>
-    private string BodyKey => CurrentPath == "upgrade" ? "upgrade" : $"{Session.CurrentCompany?.CompanyId}:{_syncVersion}";
+    private string BodyKey => CurrentPath == "upgrade" ? "upgrade" : $"{Session.Me?.UserId}:{Session.CurrentCompany?.CompanyId}:{_syncVersion}";
 
     /// <summary>Pages that work before the user has a company.</summary>
     private bool AllowedWithoutCompany => CurrentPath is "companies/new" or "invite" or "settings" or "settings/security" or "upgrade" or "sync" or "billing"
@@ -168,13 +169,17 @@ else
         if (Session.IsInitialized && !Session.IsSignedIn)
         {
             var here = Navigation.ToBaseRelativePath(Navigation.Uri);
-            Navigation.NavigateTo(string.IsNullOrEmpty(here) ? "signin" : $"signin?returnUrl={Uri.EscapeDataString(here)}");
+            var signIn = string.IsNullOrEmpty(here) ? "signin" : $"signin?returnUrl={Uri.EscapeDataString(here)}";
+            // Web sign-in prerenders. A fresh document avoids replacing the interactive root during startup.
+            Navigation.NavigateTo(signIn, forceLoad: Platform.Platform == "Web");
         }
     }
 
     private void OnSessionChanged(object? sender, EventArgs e) => _ = InvokeAsync(() =>
     {
-        RequireSignIn();
+        // The web host clears its cookie via a full-page redirect and returns to sign-in.
+        // A second navigation here races that redirect. Initial anonymous visits still use RequireSignIn.
+        if (Platform.Platform != "Web") RequireSignIn();
         StateHasChanged();
     });
 

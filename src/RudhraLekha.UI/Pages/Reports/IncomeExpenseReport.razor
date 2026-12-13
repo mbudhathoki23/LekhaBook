@@ -1,28 +1,26 @@
 @page "/reports/income-expense"
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
-@inject IDataService Data
-@inject ICompanyApi Companies
-@inject ISessionService Session
+@inherits CategoryReportPage
 
 @* Expense and other income by category over a period. Party payments are not income or expense. *@
 <PageTitle>@Loc["Reports.IncomeExpense"] · Rudhra Lekha</PageTitle>
 
-@if (!ReportCatalog.IncomeExpenseSummary.IsAllowed(Session))
+@if (!CanRead)
 {
     <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
     return;
 }
 
-<ReportHeader Title="@Loc["Reports.IncomeExpense"]" Preset="_preset" Range="_range" Today="_periods?.Today ?? default"
-              FiscalYearStartMonth="_periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod"
-              Csv="@(_entries is null ? null : BuildCsv)" FileName="income-expense" />
+<ReportHeader Title="@Loc["Reports.IncomeExpense"]" Preset="Preset" Range="Period" Today="Periods?.Today ?? default"
+              FiscalYearStartMonth="Periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod"
+              Csv="@(Ready ? BuildCsv : null)" FileName="income-expense" />
 
-@if (_error is not null)
+@if (LoadFailure is not null)
 {
-    <LoadError Message="@_error" Offline="_offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
 }
-else if (_entries is null)
+else if (!Ready)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
 }
@@ -44,42 +42,9 @@ else
 }
 
 @code {
-    private List<TransactionDto>? _entries;
-    private List<CategoryDto> _categories = [];
-    private CompanyPeriods? _periods;
-    private PeriodPreset _preset;
-    private ReportRange _range;
-    private string? _error;
-    private bool _offline;
+    protected override bool CanRead => ReportCatalog.IncomeExpenseSummary.IsAllowed(Session);
 
-    protected override Task OnInitializedAsync() => LoadAsync();
-
-    private async Task LoadAsync()
-    {
-        if (Session.CurrentCompany is not { } company || !ReportCatalog.IncomeExpenseSummary.IsAllowed(Session))
-        {
-            return;
-        }
-
-        (_error, _entries) = (null, null);
-        _periods = await CompanyPeriods.LoadAsync(Companies, company.CompanyId);
-        _preset = PeriodPreset.ThisMonth;
-        _range = ReportPeriods.For(_preset, _periods.Today, Session.Calendar(), _periods.FiscalYearStartMonth);
-
-        var entries = await Data.GetTransactionsAsync(company.CompanyId);
-        var categories = await Data.GetCategoriesAsync(company.CompanyId);
-        if (!entries.Ok || !categories.Ok)
-        {
-            (_error, _offline) = (entries.Error ?? categories.Error, entries.IsNetworkError || categories.IsNetworkError);
-            return;
-        }
-
-        (_entries, _categories) = (entries.Value!, categories.Value!);
-    }
-
-    private List<CategoryTotal> Totals(TransactionType type) => EntryReports.ByCategory(_entries!, _categories, type, _range);
-
-    private void SetPeriod((PeriodPreset Preset, ReportRange Range) period) => (_preset, _range) = period;
+    private List<CategoryTotal> Totals(TransactionType type) => EntryReports.ByCategory(Entries, Categories, type, Period);
 
     private string BuildCsv()
     {

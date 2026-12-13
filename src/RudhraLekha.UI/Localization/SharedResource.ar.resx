@@ -286,6 +286,9 @@
   <data name="Common.Required" xml:space="preserve">
     <value>مطلوب</value>
   </data>
+  <data name="Common.DownloadFailed" xml:space="preserve">
+    <value>تعذّر تنزيل الملف. حاول مرة أخرى.</value>
+  </data>
   <data name="Common.Retry" xml:space="preserve">
     <value>حاول مرة أخرى</value>
   </data>
@@ -2260,6 +2263,9 @@
   </data>
   <data name="Backup.Restored" xml:space="preserve">
     <value>تمت استعادة "{0}" على هذا الجهاز.</value>
+  </data>
+  <data name="Backup.TooLarge" xml:space="preserve">
+    <value>اختر ملف نسخة احتياطية بحجم {0} ميغابايت أو أقل.</value>
   </data>
   <data name="Backup.Failed" xml:space="preserve">
     <value>تعذرت معالجة ملف النسخة الاحتياطية.</value>

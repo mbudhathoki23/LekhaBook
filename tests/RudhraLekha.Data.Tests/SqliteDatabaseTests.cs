@@ -1,6 +1,6 @@
-using RudhraLekha.Data.Sqlite;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using RudhraLekha.Data.Sqlite;
 
 namespace RudhraLekha.Data.Tests;
 
@@ -27,6 +27,7 @@ public sealed class SqliteDatabaseTests : IAsyncLifetime
         await using var db = NewContext();
 
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+        Assert.False(db.Database.HasPendingModelChanges());
         var tables = await db.Database
             .SqlQueryRaw<string>("SELECT name AS \"Value\" FROM sqlite_master WHERE type = 'table'")
             .ToListAsync();

@@ -4,39 +4,23 @@
 @inject ISessionService Session
 @inject NavigationManager Navigation
 
-<MudChip T="string" Size="Size.Small" Color="@ChipColor" Icon="@ChipIcon" Class="sync-chip"
-         OnClick="OpenStatus" title="@Label" aria-label="@Label">
-    <span class="sync-label">@Label</span>
+@{
+    var status = SyncFeedback.Describe(Sync, Connectivity.IsOnline, Session.IsLocalMode, Loc);
+    var (color, icon) = status.Severity switch
+    {
+        Severity.Normal => (Color.Secondary, Icons.Material.Filled.Smartphone),
+        Severity.Warning => (Color.Warning, Icons.Material.Filled.CloudOff),
+        Severity.Error => (Color.Error, Icons.Material.Filled.SyncProblem),
+        Severity.Info => (Color.Info, Icons.Material.Filled.Sync),
+        _ => (Color.Success, Icons.Material.Filled.CloudDone),
+    };
+}
+<MudChip T="string" Size="Size.Small" Color="@color" Icon="@icon" Class="sync-chip"
+         OnClick="OpenStatus" title="@status.Label" aria-label="@status.Label">
+    <span class="sync-label">@status.Label</span>
 </MudChip>
 
 @code {
-    private string Label => (Session.IsLocalMode, Connectivity.IsOnline, Sync.State) switch
-    {
-        (true, _, _) => Loc["Sync.LocalOnlyChip"],
-        (_, false, _) when Sync.PendingCount > 0 => Loc["Sync.OfflinePending", Sync.PendingCount],
-        (_, false, _) => Loc["Sync.Offline"],
-        (_, _, SyncState.Syncing) => Loc["Sync.Syncing"],
-        (_, _, SyncState.Error) when Sync.ProblemCount > 0 => Loc["Sync.NotUploaded", Sync.ProblemCount],
-        (_, _, SyncState.Error) => Loc["Sync.Error"],
-        (_, _, SyncState.Pending) => Loc["Sync.Pending", Sync.PendingCount],
-        _ => Loc["Sync.OnlineSynced"],
-    };
-
-    private Color ChipColor => (Session.IsLocalMode, Connectivity.IsOnline, Sync.State) switch
-    {
-        (true, _, _) => Color.Secondary,
-        (_, false, _) => Color.Warning,
-        (_, _, SyncState.Error) => Color.Error,
-        (_, _, SyncState.Pending or SyncState.Syncing) => Color.Info,
-        _ => Color.Success,
-    };
-
-    private string ChipIcon => Session.IsLocalMode
-        ? Icons.Material.Filled.Smartphone
-        : Connectivity.IsOnline
-            ? (Sync.State == SyncState.Error ? Icons.Material.Filled.SyncProblem : Icons.Material.Filled.CloudDone)
-            : Icons.Material.Filled.CloudOff;
-
     protected override void OnInitialized()
     {
         Sync.StateChanged += OnChanged;

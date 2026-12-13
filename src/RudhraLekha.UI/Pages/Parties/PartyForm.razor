@@ -2,26 +2,23 @@
 @page "/parties/{PartyId:guid}/edit"
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
-@inject IDataService Data
-@inject ISessionService Session
-@inject NavigationManager Navigation
-@inject ISnackbar Snackbar
+@inherits BookForm
 
 <PageTitle>@(IsNew ? Loc["Parties.AddParty"] : Loc["Parties.EditParty"]) · Rudhra Lekha</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-3" tabindex="-1">@(IsNew ? Loc["Parties.AddParty"] : Loc["Parties.EditParty"])</MudText>
 
-@if (_loadError is not null)
+@if (LoadFailure is not null)
 {
-    <LoadError Message="@_loadError" Offline="_offline" What="@Loc["Parties.Title"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Parties.Title"]" OnRetry="LoadAsync" />
 }
-else if (!_loaded)
+else if (!IsLoaded)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
 }
 else
 {
-    <EnterNavForm @ref="_form" Class="entry-form">
+    <EnterNavForm @ref="Form" Class="entry-form">
         <MudPaper Class="pa-4 mb-3" Elevation="1">
             <MudTextField @bind-Value="_name" Label="@Loc["Parties.Form.NameLabel"]" Placeholder="@Loc["Parties.Form.NamePlaceholder"]"
                           Variant="Variant.Outlined" MaxLength="MasterValidation.NameMax"
@@ -30,6 +27,7 @@ else
                           Variant="Variant.Outlined" Class="mt-3" MaxLength="MasterValidation.PhoneMax"
                           Error="@Has("phone")" ErrorText="@ErrorOf("phone")" />
             <MudAutocomplete T="string" @bind-Value="_category" Label="@Loc["Parties.Form.CategoryLabel"]" SearchFunc="SearchCategories"
+                             AdornmentAriaLabel="@Loc["Parties.Form.CategoryLabel"]" MaxLength="BookFieldLimits.PartyCategoryName"
                              CoerceValue="true" Clearable="true" ResetValueOnEmptyText="true" OpenOnFocus="false" SelectOnActivation="false" Variant="Variant.Outlined" Class="mt-3"
                              HelperText="@(CanAddCategory ? Loc["Parties.Form.CategoryHelp"].Value : null)"
                              Error="@Has("categoryId")" ErrorText="@ErrorOf("categoryId")" />
@@ -65,19 +63,19 @@ else
                           MaxLength="MasterValidation.PanMax" Error="@Has("pan")" ErrorText="@ErrorOf("pan")" />
         </MudPaper>
 
-        @if (_saveError is not null)
+        @if (SaveError is not null)
         {
-            <MudAlert Severity="Severity.Error" Class="mb-3" role="alert">@_saveError</MudAlert>
+            <MudAlert Severity="Severity.Error" Class="mb-3" role="alert">@SaveError</MudAlert>
         }
 
         <div class="form-actions">
             <MudButton Variant="Variant.Text" Href="@CancelHref" data-enter-cancel>@Loc["Common.Cancel"]</MudButton>
             @if (IsNew)
             {
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => SaveAsync(andNew: true))" Disabled="_saving">@Loc["Parties.Form.SaveAndNew"]</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => SaveAsync(andNew: true))" Disabled="Busy">@Loc["Parties.Form.SaveAndNew"]</MudButton>
             }
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => SaveAsync(andNew: false))" Disabled="_saving" data-enter-save>
-                @(_saving ? Loc["Parties.Form.Saving"] : Loc["Common.Save"])
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => SaveAsync(andNew: false))" Disabled="Busy" data-enter-save>
+                @(Busy ? Loc["Parties.Form.Saving"] : Loc["Common.Save"])
             </MudButton>
         </div>
         <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2 keyboard-hint">
@@ -87,15 +85,9 @@ else
 }
 
 @code {
-    private EnterNavForm? _form;
-    private bool _loaded;
-    private string? _loadError;
-    private bool _offline;
-    private string? _saveError;
-    private bool _saving;
-    private Dictionary<string, string[]> _errors = [];
     private List<PartyCategoryDto> _categories = [];
     private PartyDto? _existing;
+    private SavePartyCategoryRequest? _pendingCategory;
 
     private string? _name;
     private string? _phone;
@@ -106,10 +98,6 @@ else
     private DateTime? _asOf = DateTime.Today;
     private DateField? _asOfField;
 
-    // The picker starts on this device's today. Left untouched on a new entry, no date is sent and the
-    // server uses the company's today (D12); a locked date is always the server's today.
-    private DateOnly? SentAsOf =>
-        DateLocked || _asOf is null || (IsNew && _asOf == DateTime.Today) ? null : DateOnly.FromDateTime(_asOf.Value);
     private string? _address;
     private string? _email;
     private string? _pan;
@@ -121,50 +109,29 @@ else
     [SupplyParameterFromQuery(Name = "type")]
     public string? TypeQuery { get; set; }
 
-    private bool IsNew => PartyId is null;
+    protected override Guid? RecordId => PartyId;
 
     private string CancelHref => IsNew ? "parties" : $"parties/{PartyId}";
 
     private bool CanAddCategory => Session.Can(Permission.SettingsFeatures);
-
-    private bool DateLocked => Session.Can(Permission.RestrictLockDate);
 
     private bool CanUseType(PartyType type) =>
         IsNew || _existing?.PartyType != type.ToString()
             ? Session.Can(MasterRules.PartyPermission(type, EntryAction.Create))
             : Session.Can(MasterRules.PartyPermission(type, EntryAction.Edit));
 
-    private bool Has(string key) => _errors.ContainsKey(key);
-
-    private string? ErrorOf(string key) => _errors.TryGetValue(key, out var e) ? string.Join(" ", e) : null;
-
-    protected override Task OnParametersSetAsync() => LoadAsync();
-
-    private async Task LoadAsync()
+    protected override async Task ReadFormAsync(Selection page)
     {
-        if (Session.CurrentCompany is not { } company)
-        {
-            return;
-        }
-
-        _loadError = null;
-        var categories = await Data.GetPartyCategoriesAsync(company.CompanyId);
-        if (!categories.Ok)
-        {
-            (_loadError, _offline) = (categories.Error, categories.IsNetworkError);
-            return;
-        }
-
+        _existing = null;
+        _pendingCategory = null;
+        var categories = await Data.GetPartyCategoriesAsync(page.CompanyId);
+        if (!Loaded(page, categories)) return;
         _categories = categories.Value!;
 
-        if (PartyId is { } id)
+        if (page.Id is { } id)
         {
-            var party = await Data.GetPartyAsync(company.CompanyId, id);
-            if (!party.Ok)
-            {
-                (_loadError, _offline) = (party.Error, party.IsNetworkError);
-                return;
-            }
+            var party = await Data.GetPartyAsync(page.CompanyId, id);
+            if (!Loaded(page, party)) return;
 
             _existing = party.Value!;
             (_name, _phone, _type, _address, _email, _pan) =
@@ -176,12 +143,19 @@ else
         }
         else
         {
+            ClearParty();
+            _asOf = DateTime.Today;
             _type = string.Equals(TypeQuery, "Supplier", StringComparison.OrdinalIgnoreCase) || !CanUseType(PartyType.Customer)
                 ? "Supplier"
                 : "Customer";
         }
+    }
 
-        _loaded = true;
+    private void ClearParty()
+    {
+        (_name, _phone, _category, _opening, _address, _email, _pan) = (null, null, null, null, null, null, null);
+        _side = "ToReceive";
+        _pendingCategory = null;
     }
 
     private Task<IEnumerable<string>> SearchCategories(string? text, CancellationToken cancellationToken)
@@ -194,57 +168,58 @@ else
 
     private async Task SaveAsync(bool andNew)
     {
-        if (Session.CurrentCompany is not { } company || _saving)
+        if (!IsLoaded || Current is not { Busy: false } page)
         {
             return;
         }
 
-        _saveError = null;
+        SaveError = null;
         var request = new SavePartyRequest(
             _name ?? string.Empty, _type, _phone, _email, _address, _pan,
             CategoryId: null,
             OpeningBalance: _opening ?? 0,
             OpeningSide: _side,
-            OpeningAsOf: SentAsOf);
-        _errors = MasterValidation.Validate(request, Loc.ForValidation());
+            OpeningAsOf: OpeningDate(_asOf));
+        Errors = MasterValidation.Validate(request, Loc.ForValidation());
         if (_asOfField?.IsInvalid == true)
         {
-            _errors["openingAsOf"] = [Loc["Calendar.InvalidBs"]];
+            Errors["openingAsOf"] = [Loc["Calendar.InvalidBs"]];
         }
 
-        if (_errors.Count > 0)
+        if (Errors.Count > 0)
         {
-            _form?.FocusFirstErrorAfterRender();
+            Form?.FocusFirstErrorAfterRender();
             return;
         }
 
-        _saving = true;
+        page.Busy = true;
         try
         {
-            if (await ResolveCategoryAsync(company.CompanyId) is not (true, var categoryId))
+            if (await ResolveCategoryAsync(page) is not (true, var categoryId) || Current != page)
             {
                 return;
             }
 
             request = request with { CategoryId = categoryId };
-            var result = IsNew
-                ? await Data.AddPartyAsync(company.CompanyId, request with { Id = Guid.CreateVersion7() })
-                : await Data.UpdatePartyAsync(company.CompanyId, PartyId!.Value, request);
+            var result = page.Id is null
+                ? await Data.AddPartyAsync(page.CompanyId, request with { Id = DraftId })
+                : await Data.UpdatePartyAsync(page.CompanyId, page.Id.Value, request);
+            if (Current != page) return;
             if (!result.Ok)
             {
-                _saveError = result.Error;
+                SaveError = result.Error;
                 return;
             }
 
             Snackbar.Add(Loc["Parties.Form.Saved", result.Value!.Name], Severity.Success);
             if (andNew)
             {
-                (_name, _phone, _category, _opening, _address, _email, _pan) = (null, null, null, null, null, null, null);
-                _side = "ToReceive";
+                BeginDraft();
+                ClearParty();
                 StateHasChanged();
-                if (_form is not null)
+                if (Form is not null)
                 {
-                    await _form.FocusFirstAsync();
+                    await Form.FocusFirstAsync();
                 }
             }
             else
@@ -254,12 +229,12 @@ else
         }
         finally
         {
-            _saving = false;
+            page.Busy = false;
         }
     }
 
     /// <summary>The chosen category's id; a new name is added first if the user may add categories.</summary>
-    private async Task<(bool Ok, Guid? Id)> ResolveCategoryAsync(Guid companyId)
+    private async Task<(bool Ok, Guid? Id)> ResolveCategoryAsync(Selection page)
     {
         var name = _category?.Trim();
         if (string.IsNullOrEmpty(name))
@@ -274,16 +249,22 @@ else
 
         if (!CanAddCategory)
         {
-            _errors = new() { ["categoryId"] = [Loc["Parties.Form.PickCategory"]] };
-            _form?.FocusFirstErrorAfterRender();
+            Errors = new() { ["categoryId"] = [Loc["Parties.Form.PickCategory"]] };
+            Form?.FocusFirstErrorAfterRender();
             return (false, null);
         }
 
-        var added = await Data.AddPartyCategoryAsync(companyId, new SavePartyCategoryRequest(name, Guid.CreateVersion7()));
+        if (_pendingCategory?.Name != name)
+        {
+            _pendingCategory = new SavePartyCategoryRequest(name, Guid.CreateVersion7());
+        }
+
+        var added = await Data.AddPartyCategoryAsync(page.CompanyId, _pendingCategory);
+        if (Current != page) return (false, null);
         if (!added.Ok)
         {
-            _errors = new() { ["categoryId"] = [added.Error ?? Loc["Parties.Form.CategoryAddFailed"]] };
-            _form?.FocusFirstErrorAfterRender();
+            Errors = new() { ["categoryId"] = [added.Error ?? Loc["Parties.Form.CategoryAddFailed"]] };
+            Form?.FocusFirstErrorAfterRender();
             return (false, null);
         }
 

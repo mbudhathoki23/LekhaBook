@@ -1,11 +1,9 @@
-using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using RudhraLekha.Client;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Sqlite;
-using RudhraLekha.Domain;
 using RudhraLekha.UI.Services;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace RudhraLekha.Offline;
 
@@ -30,11 +28,14 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
 
     private readonly SemaphoreSlim _syncLock = new(1, 1);
     private readonly CancellationTokenSource _periodicSyncCts = new();
-    private CancellationTokenSource? _debounceCts;
+    private readonly ITimer _debounce;
+    private int _queued;
+    private volatile bool _disposed;
+    private MeResponse? _lastProfile;
     private Guid? _lastSyncedCompanyId;
 
     /// <summary>Records this run uploaded: their echo in the download is not news to the screens.</summary>
-    private readonly HashSet<Guid> _sent = [];
+    private readonly HashSet<(string Type, Guid Id)> _sent = [];
 
     private SyncState _state = SyncState.Synced;
     private int _pendingCount;
@@ -58,12 +59,15 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
         _dbFactory = dbFactory;
         _localStore = localStore;
         _session = session;
+        _lastProfile = session.Me;
         _connectivity = connectivity;
         _api = api;
         _companyApi = companyApi;
         _remoteAttachments = remoteAttachments;
         _logger = logger;
 
+        _debounce = TimeProvider.System.CreateTimer(state => _ = SyncInternalAsync(CancellationToken.None),
+            null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         connectivity.OnlineChanged += OnConnectivityChanged;
         session.Changed += OnSessionChanged;
 
@@ -84,7 +88,7 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
 
     public void NotifyLocalWrite()
     {
-        if (_session.IsLocalMode || _session.CurrentCompany is null)
+        if (_disposed || _session.IsLocalMode || _session.CurrentCompany is null)
         {
             return;
         }
@@ -97,22 +101,8 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             return;
         }
 
-        // Debounce 2 seconds so rapid consecutive entries batch into one push.
-        _debounceCts?.Cancel();
-        _debounceCts?.Dispose();
-        var cts = new CancellationTokenSource();
-        _debounceCts = cts;
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(2), cts.Token);
-                await SyncInternalAsync(CancellationToken.None);
-            }
-            catch (OperationCanceledException)
-            {
-            }
-        });
+        // One reusable timer batches consecutive writes without racing a disposed cancellation source.
+        _debounce.Change(TimeSpan.FromSeconds(2), Timeout.InfiniteTimeSpan);
     }
 
     public Task SyncNowAsync(CancellationToken cancellationToken = default) =>
@@ -120,36 +110,66 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
 
     public async Task<IReadOnlyList<SyncIssueDto>> GetIssuesAsync(CancellationToken cancellationToken = default)
     {
-        if (_session.IsLocalMode || _session.CurrentCompany is not { } company)
-        {
-            return [];
-        }
+        if (_session.IsLocalMode || _session.Me is not { } user || _session.CurrentCompany is not { } company) return [];
 
         var issues = await _localStore.GetSyncIssuesAsync(company.CompanyId, cancellationToken);
+        if (_session.Me?.UserId != user.UserId || _session.CurrentCompany?.CompanyId != company.CompanyId) return [];
         return issues.Select(i => new SyncIssueDto(i.Id, i.EntityType, i.EntityId, i.Operation, i.Attempts, i.Error, i.CreatedAtUtc)).ToList();
     }
 
-    public async Task DiscardIssueAsync(long issueId, CancellationToken cancellationToken = default)
+    public Task DiscardIssueAsync(long issueId, CancellationToken cancellationToken = default) =>
+        ResolveIssueAsync(issueId, discard: true, cancellationToken);
+
+    public Task RetryIssueAsync(long issueId, CancellationToken cancellationToken = default) =>
+        ResolveIssueAsync(issueId, discard: false, cancellationToken);
+
+    private async Task ResolveIssueAsync(long issueId, bool discard, CancellationToken ct)
     {
-        await _localStore.DiscardOutboxItemAsync(issueId, cancellationToken);
-        await RefreshPendingCountAsync(cancellationToken);
+        if (_session.IsLocalMode || _session.Me is not { } user || _session.CurrentCompany is not { } company) return;
+
+        await _localStore.ResolveSyncIssueAsync(user.UserId, company.CompanyId, issueId, discard, ct);
+        await RefreshPendingCountAsync(ct);
         if (_connectivity.IsOnline)
         {
-            await SyncInternalAsync(cancellationToken);
+            await SyncInternalAsync(ct);
         }
     }
 
-    public async Task RetryIssueAsync(long issueId, CancellationToken cancellationToken = default)
-    {
-        await _localStore.RetryOutboxItemAsync(issueId, cancellationToken);
-        await RefreshPendingCountAsync(cancellationToken);
-        if (_connectivity.IsOnline)
-        {
-            await SyncInternalAsync(cancellationToken);
-        }
-    }
+    private readonly record struct SyncTarget(Guid UserId, Guid CompanyId, string CompanyName);
+
+    private bool HasSession(SyncTarget target) => !_disposed && _session.Me?.UserId == target.UserId;
 
     private async Task SyncInternalAsync(CancellationToken ct)
+    {
+        if (_disposed) return;
+        // A company switch or a local edit during a push must trigger a follow-up. Coalesce all of
+        // the requests that are already waiting, then take the selected company from the latest session.
+        if (Interlocked.Exchange(ref _queued, 1) != 0)
+        {
+            await WaitUntilIdleAsync(ct);
+            return;
+        }
+
+        try
+        {
+            await _syncLock.WaitAsync(ct);
+        }
+        finally
+        {
+            Volatile.Write(ref _queued, 0);
+        }
+
+        try
+        {
+            if (!_disposed) await SyncSelectedAsync(ct);
+        }
+        finally
+        {
+            _syncLock.Release();
+        }
+    }
+
+    private async Task SyncSelectedAsync(CancellationToken ct)
     {
         if (_session.IsLocalMode)
         {
@@ -157,7 +177,7 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             return;
         }
 
-        if (!_session.IsSignedIn || _session.CurrentCompany is null)
+        if (!_session.IsSignedIn || _session.Me is not { } user)
         {
             return;
         }
@@ -169,23 +189,27 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             return;
         }
 
-        if (!await _syncLock.WaitAsync(0, ct))
-        {
-            _logger.LogDebug("Sync already in progress, skipping");
-            return;
-        }
-
         try
         {
             UpdateState(SyncState.Syncing);
-            var companyId = _session.CurrentCompany.CompanyId;
-            _logger.LogInformation("Starting sync for company {CompanyId}", companyId);
+            await VerifyUnlistedCompaniesAsync(user, ct);
+            if (_session.Me?.UserId != user.UserId || _session.CurrentCompany is not { } company)
+            {
+                UpdateState(SyncState.Synced);
+                return;
+            }
+
+            _lastSyncedCompanyId = company.CompanyId;
+            var target = new SyncTarget(user.UserId, company.CompanyId, company.Name);
+            _logger.LogInformation("Starting sync for company {CompanyId}", target.CompanyId);
 
             _sent.Clear();
-            await EnsureCompanyDetailsCachedAsync(companyId, ct);
-            await PushAsync(companyId, ct);
-            await UploadPendingAttachmentsAsync(companyId, ct);
-            var pulled = await PullAsync(companyId, ct);
+            await EnsureCompanyDetailsCachedAsync(target, ct);
+            await PushAsync(target, ct);
+            if (!HasSession(target)) return;
+            await UploadPendingAttachmentsAsync(target, ct);
+            var pulled = await PullAsync(target, ct);
+            if (!HasSession(target)) return;
             await RefreshPendingCountAsync(ct);
 
             _lastError = null;
@@ -218,15 +242,13 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             _lastError = ex.Message;
             UpdateState(_connectivity.IsOnline ? SyncState.Error : SyncState.Offline);
         }
-        finally
-        {
-            _syncLock.Release();
-        }
     }
 
-    private async Task EnsureCompanyDetailsCachedAsync(Guid companyId, CancellationToken ct)
+    private async Task EnsureCompanyDetailsCachedAsync(SyncTarget target, CancellationToken ct)
     {
+        var companyId = target.CompanyId;
         var details = await _companyApi.GetCompanyAsync(companyId);
+        if (!HasSession(target)) return;
         if (details.Ok && details.Value is not null)
         {
             await _localStore.EnsureCompanyMetadataAsync(details.Value, ct);
@@ -240,7 +262,7 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
         }
         else if (details.StatusCode == 403)
         {
-            await WipeCompanyDataAsync(companyId);
+            await RemoveRevokedCompanyAsync(target.UserId, companyId);
             throw new InvalidOperationException("Access to this company was revoked.");
         }
     }
@@ -250,36 +272,16 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
     /// produces. Items are claimed before sending and their results recorded afterwards, both under the store's
     /// queue gate, so a change made meanwhile is queued behind rather than folded into what is already on its way.
     /// </summary>
-    private async Task PushAsync(Guid companyId, CancellationToken ct)
+    private async Task PushAsync(SyncTarget target, CancellationToken ct)
     {
+        var companyId = target.CompanyId;
         var tried = new HashSet<long>();
         while (true)
         {
-            List<OutboxItem> batch;
-            using (await _localStore.LockQueueAsync(ct))
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync(ct);
-                var queued = await db.Outbox.Where(o => o.CompanyId == companyId).OrderBy(o => o.Id).ToListAsync(ct);
-
-                // The oldest change of each record. Conflicts wait for the user; so does everything behind them.
-                batch = queued.GroupBy(o => o.EntityId).Select(g => g.First())
-                    .Where(o => !tried.Contains(o.Id) && o.LastError?.StartsWith("Conflict", StringComparison.Ordinal) != true)
-                    .OrderBy(o => o.Id)
-                    .Take(200)
-                    .ToList();
-                if (batch.Count == 0)
-                {
-                    return;
-                }
-
-                foreach (var item in batch)
-                {
-                    item.Attempts++;
-                    item.LastError = null;
-                }
-
-                await db.SaveChangesAsync(ct);
-            }
+            if (!HasSession(target)) return;
+            var batch = await _localStore.ClaimChangesAsync(companyId, tried, ct);
+            if (!HasSession(target)) return;
+            if (batch.Count == 0) return;
 
             tried.UnionWith(batch.Select(o => o.Id));
             _logger.LogInformation("Pushing {Count} outbox items", batch.Count);
@@ -293,7 +295,7 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
                 if (result.StatusCode == 403)
                 {
                     _logger.LogWarning("Received 403 on push - revoked, wiping company data");
-                    await WipeCompanyDataAsync(companyId);
+                    await RemoveRevokedCompanyAsync(target.UserId, companyId);
                 }
                 else if (result.IsNetworkError)
                 {
@@ -308,50 +310,10 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
                 throw new InvalidOperationException("Push returned null response");
             }
 
-            var accepted = 0;
-            using (await _localStore.LockQueueAsync(ct))
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync(ct);
-                var queued = await db.Outbox.Where(o => o.CompanyId == companyId).OrderBy(o => o.Id).ToListAsync(ct);
-                foreach (var itemResult in result.Value.Results)
-                {
-                    if (queued.FirstOrDefault(o => o.Id.ToString() == itemResult.IdempotencyKey) is not { } item)
-                    {
-                        continue;
-                    }
-
-                    if (itemResult.Ok)
-                    {
-                        accepted++;
-                        _sent.Add(item.EntityId);
-                        db.Outbox.Remove(item);
-                        if (itemResult.Version is { } version
-                            && queued.FirstOrDefault(o => o.EntityId == item.EntityId && o.Id > item.Id) is { } next)
-                        {
-                            next.BaseVersion = version;
-                        }
-
-                        await UpdateLocalVersionAfterPushAsync(db, item.EntityType, item.EntityId, itemResult.FinalVoucherNo, itemResult.Version, ct);
-                    }
-                    else if (itemResult.Error?.Contains("Conflict", StringComparison.OrdinalIgnoreCase) == true)
-                    {
-                        item.LastError = itemResult.Error.StartsWith("Conflict", StringComparison.OrdinalIgnoreCase)
-                            ? itemResult.Error
-                            : $"Conflict: {itemResult.Error}";
-                    }
-                    else
-                    {
-                        item.LastError = itemResult.Error ?? "Rejected by server.";
-                    }
-                }
-
-                await db.SaveChangesAsync(ct);
-            }
-
-            if (accepted == 0)
-            {
-                return;
-            }
+            if (_session.Me?.UserId != target.UserId) return;
+            var accepted = await _localStore.RecordPushResultsAsync(companyId, batch, result.Value, ct);
+            if (accepted.Count == 0) return;
+            _sent.UnionWith(accepted);
         }
     }
 
@@ -359,117 +321,33 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
     /// Sends photos taken or picked on this device, once their entry is on the server. Safe to repeat: a file
     /// the server already has (an earlier upload whose answer or local record was lost) is adopted, not sent again.
     /// </summary>
-    private async Task UploadPendingAttachmentsAsync(Guid companyId, CancellationToken ct)
+    private async Task UploadPendingAttachmentsAsync(SyncTarget target, CancellationToken ct)
     {
-        List<(Guid Id, Guid Entry, string Name, string Type, long Size, string Path)> pending;
-        await using (var db = await _dbFactory.CreateDbContextAsync(ct))
-        {
-            pending = (await (
-                    from f in db.LocalAttachmentFiles
-                    join a in db.Attachments on f.AttachmentId equals a.Id
-                    join t in db.Transactions on a.TransactionId equals (Guid?)t.Id
-                    where a.CompanyId == companyId && !a.IsDeleted && f.UploadStatus == UploadStatus.Pending && t.Version > 0
-                    select new { a.Id, Entry = t.Id, a.FileName, a.ContentType, a.SizeBytes, f.LocalPath }).ToListAsync(ct))
-                .Select(x => (x.Id, x.Entry, x.FileName, x.ContentType, x.SizeBytes, x.LocalPath))
-                .ToList();
-        }
-
+        var (pending, known) = await _localStore.PendingReceiptsAsync(target.CompanyId, target.UserId, ct);
+        var uploader = new ReceiptUploader(target.CompanyId, _remoteAttachments, known);
         foreach (var item in pending)
         {
-            if (!File.Exists(item.Path))
+            if (!HasSession(target)) return;
+            if (await uploader.UploadAsync(item, ct) is { } uploaded)
             {
-                continue;
+                await _localStore.ConfirmReceiptAsync(target.CompanyId, target.UserId, item, uploaded, ct);
             }
-
-            var onServer = await _remoteAttachments.GetAttachmentsAsync(companyId, item.Entry, ct);
-            if (!onServer.Ok || onServer.Value is null)
-            {
-                continue; // try again next time
-            }
-
-            HashSet<Guid> known;
-            await using (var db = await _dbFactory.CreateDbContextAsync(ct))
-            {
-                known = (await db.Attachments.Where(a => a.TransactionId == item.Entry && a.Id != item.Id)
-                    .Select(a => a.Id).ToListAsync(ct)).ToHashSet();
-            }
-
-            var uploaded = onServer.Value.FirstOrDefault(
-                a => !known.Contains(a.Id) && a.FileName == item.Name && a.SizeBytes == item.Size);
-            if (uploaded is null)
-            {
-                await using var stream = File.OpenRead(item.Path);
-                var sent = await _remoteAttachments.UploadAttachmentAsync(companyId, stream, item.Name, item.Type, item.Entry, ct);
-                if (!sent.Ok || sent.Value is null)
-                {
-                    continue;
-                }
-
-                uploaded = sent.Value;
-            }
-
-            await AdoptServerAttachmentAsync(companyId, item.Id, uploaded, item.Path, ct);
         }
     }
 
-    /// <summary>Replaces the device's temporary record with the server's at once, so the photo never disappears.</summary>
-    private async Task AdoptServerAttachmentAsync(
-        Guid companyId, Guid localId, AttachmentDto server, string localPath, CancellationToken ct)
+    private async Task<int> PullAsync(SyncTarget target, CancellationToken ct)
     {
-        using var held = await _localStore.LockQueueAsync(ct);
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        if (await db.Attachments.FindAsync([localId], ct) is not { } local)
-        {
-            return;
-        }
-
-        if (await db.LocalAttachmentFiles.FindAsync([localId], ct) is { } file)
-        {
-            db.LocalAttachmentFiles.Remove(file);
-        }
-
-        db.Attachments.Remove(local);
-        if (await db.Attachments.FindAsync([server.Id], ct) is null)
-        {
-            db.Attachments.Add(new Attachment
-            {
-                Id = server.Id,
-                CompanyId = companyId,
-                TransactionId = server.TransactionId,
-                FileName = server.FileName,
-                ContentType = server.ContentType,
-                SizeBytes = server.SizeBytes,
-                StorageKey = server.StorageKey,
-                CreatedAtUtc = server.CreatedAtUtc,
-                UpdatedAtUtc = server.CreatedAtUtc,
-            });
-        }
-
-        if (await db.LocalAttachmentFiles.FindAsync([server.Id], ct) is null)
-        {
-            db.LocalAttachmentFiles.Add(new LocalAttachmentFile
-            {
-                AttachmentId = server.Id,
-                LocalPath = localPath,
-                UploadStatus = UploadStatus.Uploaded,
-            });
-        }
-
-        await db.SaveChangesAsync(ct);
-    }
-
-    private async Task<int> PullAsync(Guid companyId, CancellationToken ct)
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var checkpoint = await db.SyncCheckpoints.SingleOrDefaultAsync(s => s.CompanyId == companyId, ct);
-
-        long since = checkpoint?.LastPulledVersion ?? 0;
-        const int take = 500;
+        var companyId = target.CompanyId;
+        var start = await _localStore.LastPulledVersionAsync(companyId, ct);
+        var since = start;
+        const int take = SyncProtocol.DefaultPullSize;
         var pulledRows = new List<PulledRow>();
         long latestVersion = since;
 
         while (true)
         {
+            ct.ThrowIfCancellationRequested();
+            if (!HasSession(target)) return 0;
             var response = await _api.GetAsync<PullResponse>(
                 $"/api/companies/{companyId}/sync/pull?since={since}&take={take}");
 
@@ -477,11 +355,12 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             {
                 if (response.StatusCode == 403)
                 {
-                    await WipeCompanyDataAsync(companyId);
+                    await RemoveRevokedCompanyAsync(target.UserId, companyId);
                 }
                 throw new InvalidOperationException($"Pull failed: {response.Error} (status {response.StatusCode})");
             }
 
+            response.Value.ValidateDownload(since, take);
             pulledRows.AddRange(response.Value.Rows);
             latestVersion = response.Value.LatestVersion;
 
@@ -489,126 +368,14 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             since = response.Value.LatestVersion;
         }
 
-        if (pulledRows.Count == 0)
+        if (pulledRows.Count == 0 && start == latestVersion)
         {
             return 0;
         }
 
-        // Held while applying, so nothing is edited between looking at the queue and writing the rows.
-        using var held = await _localStore.LockQueueAsync(ct);
-
-        // A queued change (waiting, refused or in conflict) is what the user last entered: leave it showing until
-        // it uploads or they discard it, which downloads everything again.
-        var queued = (await db.Outbox.Where(o => o.CompanyId == companyId).Select(o => o.EntityId).ToListAsync(ct)).ToHashSet();
-        var incoming = pulledRows.Where(r => !queued.Contains(r.Id)).ToList();
-
-        if (!await db.Companies.AnyAsync(c => c.Id == companyId, ct))
-        {
-            db.Companies.Add(new Company
-            {
-                Id = companyId,
-                Name = _session.CurrentCompany!.Name,
-                CreatedAtUtc = DateTime.UtcNow,
-                UpdatedAtUtc = DateTime.UtcNow,
-            });
-        }
-
-        // Apply in dependency order: PartyCategory -> Account -> Transaction -> Attachment.
-        var ordered = incoming.OrderBy(r => r.EntityType switch
-        {
-            "PartyCategory" => 0,
-            "Account" => 1,
-            "Transaction" => 2,
-            _ => 3,
-        }).ThenBy(r => r.Version);
-
-        foreach (var row in ordered)
-        {
-            await UpsertPulledRowAsync(db, row, ct);
-        }
-
-        if (checkpoint is null)
-        {
-            db.SyncCheckpoints.Add(new SyncCheckpoint { CompanyId = companyId, LastPulledVersion = latestVersion });
-        }
-        else
-        {
-            checkpoint.LastPulledVersion = latestVersion;
-        }
-
-        await db.SaveChangesAsync(ct);
-        return incoming.Count(r => !_sent.Contains(r.Id));
-    }
-
-    private static async Task UpsertPulledRowAsync(SqliteDbContext db, PulledRow row, CancellationToken ct)
-    {
-        switch (row.EntityType)
-        {
-            case "Account":
-                await UpsertEntityAsync<Account>(db, row, ct);
-                break;
-            case "PartyCategory":
-                await UpsertEntityAsync<PartyCategory>(db, row, ct);
-                break;
-            case "Transaction":
-                await UpsertEntityAsync<Transaction>(db, row, ct);
-                break;
-            case "Attachment":
-                await UpsertEntityAsync<Attachment>(db, row, ct);
-                break;
-        }
-    }
-
-    private static async Task UpsertEntityAsync<T>(SqliteDbContext db, PulledRow row, CancellationToken ct)
-        where T : SyncEntity
-    {
-        var entity = JsonSerializer.Deserialize<T>(row.Payload, LocalBooksStore.SyncJson);
-        if (entity is null) return;
-
-        entity.Version = row.Version;
-        entity.UpdatedAtUtc = row.UpdatedAtUtc;
-        entity.UpdatedBy = row.UpdatedBy;
-        entity.UpdatedOnDevice = row.UpdatedOnDevice;
-        entity.IsDeleted = row.IsDeleted;
-
-        var existing = await db.FindAsync<T>([row.Id], ct);
-        if (existing is null)
-        {
-            db.Add(entity);
-            return;
-        }
-
-        db.Entry(existing).CurrentValues.SetValues(entity);
-    }
-
-    private static async Task UpdateLocalVersionAfterPushAsync(
-        SqliteDbContext db, string entityType, Guid entityId, string? finalVoucherNo, long? version, CancellationToken ct)
-    {
-        if (version is not { } v) return;
-
-        switch (entityType)
-        {
-            case "Transaction" or "Adjustment":
-                if (await db.Transactions.FindAsync([entityId], ct) is { } txn)
-                {
-                    txn.Version = v;
-                    if (!string.IsNullOrWhiteSpace(finalVoucherNo))
-                    {
-                        txn.VoucherNo = finalVoucherNo;
-                        txn.IsProvisionalNo = false;
-                    }
-                }
-                break;
-            case "Party" or "MoneyAccount" or "Category":
-                if (await db.Accounts.FindAsync([entityId], ct) is { } acc) acc.Version = v;
-                break;
-            case "PartyCategory":
-                if (await db.PartyCategories.FindAsync([entityId], ct) is { } cat) cat.Version = v;
-                break;
-            case "Attachment":
-                if (await db.Attachments.FindAsync([entityId], ct) is { } att) att.Version = v;
-                break;
-        }
+        var incoming = await _localStore.ApplyDownloadAsync(companyId, target.UserId, target.CompanyName, start,
+            new PullResponse(latestVersion, pulledRows), ct);
+        return incoming.Count(r => !_sent.Contains((r.EntityType, r.Id)));
     }
 
     private async Task RefreshPendingCountAsync(CancellationToken ct = default)
@@ -640,20 +407,31 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
         }
     }
 
-    private async Task WipeCompanyDataAsync(Guid companyId)
+    private async Task VerifyUnlistedCompaniesAsync(MeResponse profile, CancellationToken ct)
     {
-        _logger.LogWarning("Wiping all local data for company {CompanyId} due to revocation", companyId);
-        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
+        // A profile refresh can remove the last selected company before it gets its next sync.
+        // An incomplete profile alone is never grounds to delete unsent changes.
+        if (_session.IsOffline) return;
 
-        var attachmentIds = await db.Attachments.Where(a => a.CompanyId == companyId).Select(a => a.Id).ToListAsync();
-        await db.LocalAttachmentFiles.Where(f => attachmentIds.Contains(f.AttachmentId)).ExecuteDeleteAsync();
-        await db.Outbox.Where(o => o.CompanyId == companyId).ExecuteDeleteAsync();
-        await db.Attachments.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync();
-        await db.Transactions.Where(t => t.CompanyId == companyId).ExecuteDeleteAsync();
-        await db.PartyCategories.Where(c => c.CompanyId == companyId).ExecuteDeleteAsync();
-        await db.Accounts.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync();
-        await db.SyncCheckpoints.Where(s => s.CompanyId == companyId).ExecuteDeleteAsync();
-        await db.Companies.Where(c => c.Id == companyId).ExecuteDeleteAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var cached = await db.Companies.AsNoTracking().Select(c => c.Id).ToListAsync(ct);
+        foreach (var id in cached.Except(profile.Companies.Select(c => c.CompanyId)))
+        {
+            ct.ThrowIfCancellationRequested();
+            if (_session.Me?.UserId != profile.UserId) return;
+            var details = await _companyApi.GetCompanyAsync(id);
+            if (details.StatusCode == 403)
+            {
+                await RemoveRevokedCompanyAsync(profile.UserId, id);
+            }
+        }
+    }
+
+    private async Task RemoveRevokedCompanyAsync(Guid userId, Guid companyId)
+    {
+        _logger.LogWarning("Removing revoked company {CompanyId} from the device", companyId);
+        await DeviceRules.RevokeCompanyAsync(_localStore, _session, userId, companyId);
+        DataChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void UpdateState(SyncState newState)
@@ -673,7 +451,7 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             return;
         }
 
-        if (online && _session.CurrentCompany is not null)
+        if (online && _session.IsSignedIn)
         {
             _ = SyncInternalAsync(CancellationToken.None);
         }
@@ -685,27 +463,26 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
 
     private void OnSessionChanged(object? sender, EventArgs e)
     {
-        if (_session.IsLocalMode)
+        var previous = _lastProfile;
+        _lastProfile = _session.Me;
+        if (_session.IsLocalMode || _session.Me is not { } user)
         {
             _lastSyncedCompanyId = null;
-            UpdateState(SyncState.LocalOnly);
+            _pendingCount = _problemCount = 0;
+            _lastError = null;
+            _lastSyncedAtUtc = null;
+            UpdateState(_session.IsLocalMode ? SyncState.LocalOnly : SyncState.Synced);
             return;
         }
 
         _ = RefreshPendingCountAsync();
-
-        // Trigger initial pull when user signs in or switches to a company.
-        if (_session.IsSignedIn && _session.CurrentCompany is { } company && _lastSyncedCompanyId != company.CompanyId)
+        var selected = _session.CurrentCompany?.CompanyId;
+        var changed = previous?.UserId != user.UserId || _lastSyncedCompanyId != selected
+            || previous.Companies.Select(c => c.CompanyId).Except(user.Companies.Select(c => c.CompanyId)).Any();
+        _lastSyncedCompanyId = selected;
+        if (changed && _connectivity.IsOnline)
         {
-            _lastSyncedCompanyId = company.CompanyId;
-            if (_connectivity.IsOnline)
-            {
-                _ = SyncInternalAsync(CancellationToken.None);
-            }
-        }
-        else if (!_session.IsSignedIn)
-        {
-            _lastSyncedCompanyId = null;
+            _ = SyncInternalAsync(CancellationToken.None);
         }
     }
 
@@ -716,7 +493,7 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             try
             {
                 await Task.Delay(TimeSpan.FromMinutes(5), ct);
-                if (!_session.IsLocalMode && _connectivity.IsOnline && _session.CurrentCompany is not null)
+                if (!_session.IsLocalMode && _connectivity.IsOnline && _session.IsSignedIn)
                 {
                     await SyncInternalAsync(CancellationToken.None);
                 }
@@ -734,12 +511,14 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
         _connectivity.OnlineChanged -= OnConnectivityChanged;
         _session.Changed -= OnSessionChanged;
-        _debounceCts?.Cancel();
-        _debounceCts?.Dispose();
+        _debounce.Dispose();
         _periodicSyncCts.Cancel();
         _periodicSyncCts.Dispose();
-        _syncLock.Dispose();
+        // A push already waiting for its HTTP response still owns the semaphore and must release it.
+        // The semaphore has no native wait handle and is collected with this engine.
     }
 }

@@ -1,0 +1,113 @@
+using Microsoft.EntityFrameworkCore;
+using RudhraLekha.Domain;
+
+namespace RudhraLekha.Data;
+
+/// <summary>Account and posting queries shared by the device and the API. Keep the predicates SQL-translatable.</summary>
+public static class BookQueries
+{
+    public static IQueryable<Account> MoneyAccounts(this RudhraLekhaDbContext db, Guid companyId, bool includeDeleted = false)
+    {
+        var accounts = db.Accounts.Where(a => a.CompanyId == companyId
+            && (a.Type == AccountType.Cash || a.Type == AccountType.Bank || a.Type == AccountType.Cheque || a.Type == AccountType.Wallet));
+        return includeDeleted ? accounts : accounts.Where(a => !a.IsDeleted);
+    }
+
+    public static Task<List<Account>> ActiveCategoriesAsync(
+        this RudhraLekhaDbContext db, Guid companyId, CancellationToken ct = default) =>
+        db.Accounts.AsNoTracking()
+            .Where(a => a.CompanyId == companyId && !a.IsDeleted && a.IsActive
+                && (a.Type == AccountType.Income || a.Type == AccountType.Expense))
+            .OrderBy(a => a.Name)
+            .ToListAsync(ct);
+
+    public static async Task<bool> CategoryNameInUseAsync(
+        this RudhraLekhaDbContext db, Guid companyId, AccountType type, string name, CancellationToken ct = default)
+    {
+        var names = await db.Accounts.AsNoTracking()
+            .Where(a => a.CompanyId == companyId && !a.IsDeleted && a.Type == type)
+            .Select(a => a.Name)
+            .ToListAsync(ct);
+        return names.Contains(name, StringComparer.CurrentCultureIgnoreCase);
+    }
+
+    public static async Task<Account?> AdjustmentAccountAsync(
+        this RudhraLekhaDbContext db, Guid companyId, Guid accountId, CancellationToken ct = default)
+    {
+        var account = await db.Accounts.AsNoTracking()
+            .SingleOrDefaultAsync(a => a.Id == accountId && a.CompanyId == companyId && !a.IsDeleted, ct);
+        return account is { Type: AccountType.Party } or { IsMoneyAccount: true } ? account : null;
+    }
+
+    public static Task<Guid?> AdjustmentSystemIdAsync(
+        this RudhraLekhaDbContext db, Guid companyId, CancellationToken ct = default) =>
+        db.Accounts.Where(a => a.CompanyId == companyId && !a.IsDeleted && a.Type == AccountType.System)
+            .Select(a => (Guid?)a.Id)
+            .FirstOrDefaultAsync(ct);
+
+    public static Task<List<Account>> GetPartiesAsync(
+        this RudhraLekhaDbContext db, Guid companyId, IReadOnlyCollection<PartyType> visible, CancellationToken ct = default)
+    {
+        var types = visible.ToArray();
+        return db.Accounts.AsNoTracking()
+            .Where(a => a.CompanyId == companyId && !a.IsDeleted && a.Type == AccountType.Party && a.PartyType != null
+                && types.Contains(a.PartyType.Value))
+            .OrderBy(a => a.Name)
+            .ToListAsync(ct);
+    }
+
+    public static Task<Dictionary<Guid, string>> CategoryNamesAsync(
+        this RudhraLekhaDbContext db, Guid companyId, CancellationToken ct = default) =>
+        db.PartyCategories.AsNoTracking()
+            .Where(c => c.CompanyId == companyId)
+            .ToDictionaryAsync(c => c.Id, c => c.Name, ct);
+
+    public static async Task<string?> PartyCategoryNameAsync(
+        this RudhraLekhaDbContext db, Account party, CancellationToken ct = default) =>
+        party.PartyCategoryId is { } id
+            ? await db.PartyCategories.AsNoTracking()
+                .Where(c => c.CompanyId == party.CompanyId && c.Id == id)
+                .Select(c => c.Name)
+                .SingleOrDefaultAsync(ct)
+            : null;
+
+    public static Task<bool> HasPartyCategoryAsync(
+        this RudhraLekhaDbContext db, Guid companyId, Guid categoryId, CancellationToken ct = default) =>
+        db.PartyCategories.AnyAsync(c => c.Id == categoryId && c.CompanyId == companyId && !c.IsDeleted, ct);
+
+    /// <summary>Read-only entries that affect balances. Voids still count separately when checking account deletion.</summary>
+    public static IQueryable<Transaction> PostedTransactions(this RudhraLekhaDbContext db, Guid companyId) =>
+        db.Transactions.AsNoTracking()
+            .Where(t => t.CompanyId == companyId && !t.IsDeleted && t.Status == TransactionStatus.Posted);
+
+    /// <summary>Both accounts must exist in this company. Report the same field first on either provider.</summary>
+    public static async Task<IReadOnlyDictionary<string, string[]>?> PostingErrorsAsync(
+        this RudhraLekhaDbContext db, Transaction transaction, CancellationToken ct = default)
+    {
+        var ids = new[] { transaction.FromAccountId, transaction.ToAccountId };
+        var accounts = await db.Accounts.AsNoTracking()
+            .Where(a => a.CompanyId == transaction.CompanyId && !a.IsDeleted && ids.Contains(a.Id))
+            .ToDictionaryAsync(a => a.Id, ct);
+        if (!accounts.TryGetValue(transaction.FromAccountId, out var from))
+        {
+            return new Dictionary<string, string[]> { ["fromAccountId"] = ["That account doesn't exist."] };
+        }
+
+        if (!accounts.TryGetValue(transaction.ToAccountId, out var to))
+        {
+            return new Dictionary<string, string[]> { ["toAccountId"] = ["That account doesn't exist."] };
+        }
+
+        var errors = PostingRules.Validate(transaction, from, to);
+        return errors.Count == 0 ? null : new Dictionary<string, string[]> { ["transaction"] = [.. errors] };
+    }
+
+    /// <summary>The caller supplies the types it may show, and on the server holds the company version lock.</summary>
+    public static Task<List<Transaction>> FindDuplicatesAsync(
+        this RudhraLekhaDbContext db, Transaction transaction, Guid partyId, TransactionType[] visible, CancellationToken ct = default) =>
+        db.PostedTransactions(transaction.CompanyId)
+            .Where(t => t.Id != transaction.Id && t.Date == transaction.Date && t.Amount == transaction.Amount
+                && (t.FromAccountId == partyId || t.ToAccountId == partyId) && visible.Contains(t.Type))
+            .OrderByDescending(t => t.CreatedAtUtc).ThenBy(t => t.Id)
+            .ToListAsync(ct);
+}

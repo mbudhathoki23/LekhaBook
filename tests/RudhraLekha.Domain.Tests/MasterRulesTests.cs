@@ -4,6 +4,17 @@ public sealed class MasterRulesTests
 {
     private static readonly DateOnly Today = new(2026, 11, 24);
 
+    [Fact]
+    public void An_omitted_opening_date_retains_the_original_only_when_the_balance_is_unchanged()
+    {
+        var original = Today.AddDays(-30);
+        Assert.Equal((original, false), MasterRules.ResolveOpening(original, null, false, Today));
+        Assert.Equal((Today, true), MasterRules.ResolveOpening(original, null, true, Today));
+        Assert.Equal((Today, true), MasterRules.ResolveOpening(null, null, false, Today));
+        Assert.Equal((original, true), MasterRules.ResolveOpening(original, original, true, Today));
+        Assert.Equal((Today, true), MasterRules.ResolveOpening(original, Today, false, Today));
+    }
+
     private static CompanyMember Member(CompanyRole role, IEnumerable<string>? custom = null) => new()
     {
         CompanyId = Guid.CreateVersion7(),

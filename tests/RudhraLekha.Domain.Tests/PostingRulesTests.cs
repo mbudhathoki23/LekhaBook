@@ -1,5 +1,3 @@
-using RudhraLekha.Domain;
-
 namespace RudhraLekha.Domain.Tests;
 
 public sealed class PostingRulesTests
@@ -50,6 +48,23 @@ public sealed class PostingRulesTests
 
         Assert.Empty(errors);
     }
+
+    [Theory]
+    [MemberData(nameof(ValidPairs))]
+    public void The_party_for_duplicate_detection_is_whichever_side_is_a_party(TransactionType type, string from, string to)
+    {
+        var (source, destination) = (Get(from), Get(to));
+        var party = new[] { source, destination }.SingleOrDefault(account => account.Type == AccountType.Party);
+        Assert.Equal(party?.Id, PostingRules.PartyId(type, source.Id, destination.Id));
+    }
+
+    [Theory]
+    [InlineData(true, true, TransactionType.PartyAdjustAdd)]
+    [InlineData(true, false, TransactionType.PartyAdjustReduce)]
+    [InlineData(false, true, TransactionType.AddMoney)]
+    [InlineData(false, false, TransactionType.ReduceMoney)]
+    public void Adjustments_choose_the_posting_for_the_account_and_direction(bool party, bool increase, TransactionType expected) =>
+        Assert.Equal(expected, PostingRules.AdjustmentType(party, increase));
 
     [Theory]
     [MemberData(nameof(InvalidPairs))]

@@ -1,23 +1,10 @@
-using RudhraLekha.Contracts;
-using RudhraLekha.Domain;
-
 namespace RudhraLekha.Api.Endpoints;
 
 /// <summary>
-/// Where attachment and logo files are stored, how new file names are made, and how a stored attachment maps to
-/// its DTO (AGENT_PLAN § 7, D16). Shared by the transaction and company endpoints so both follow the same
-/// path-safety rule.
+/// Storage and file naming shared by the attachment and logo endpoints (AGENT_PLAN § 7, D16).
 /// </summary>
 internal static class FileStore
 {
-    /// <summary>The largest company logo accepted, in bytes.</summary>
-    public const long MaxLogoBytes = 2 * 1024 * 1024;
-
-    /// <summary>How many attachments one entry can carry (D16).</summary>
-    public const int MaxAttachmentsPerEntry = 5;
-
-    public static readonly string[] LogoContentTypes = ["image/jpeg", "image/png", "image/webp"];
-
     private static string _rootPath = Path.Combine(AppContext.BaseDirectory, "attachments");
 
     /// <summary>Sets the durable root directory for attachments and company logos (configured from Storage:RootPath in production).</summary>
@@ -28,6 +15,10 @@ internal static class FileStore
             _rootPath = Path.GetFullPath(rootPath);
         }
     }
+
+    /// <summary>Prefer the named part. Older clients send a single file under a different field name.</summary>
+    public static IFormFile? UploadedFile(IFormCollection form) =>
+        form.Files.GetFile("file") ?? (form.Files.Count > 0 ? form.Files[0] : null);
 
     public static string CompanyFolder(Guid companyId) =>
         Path.Combine(_rootPath, companyId.ToString());
@@ -44,14 +35,31 @@ internal static class FileStore
     /// <summary>A new, unguessable file name that keeps the given extension.</summary>
     public static string NewKey(string extension) => $"{Guid.CreateVersion7()}{extension}";
 
-    /// <summary>The file extension for an allowed logo content type.</summary>
-    public static string LogoExtension(string contentType) => contentType switch
+    /// <summary>Leave a newly written file in place only if the database accepted it.</summary>
+    public static async Task<TResult> SaveNewAsync<TResult>(
+        Guid companyId, string key, IFormFile file, Func<Task<TResult>> commit, Func<TResult, bool> accepted)
     {
-        "image/jpeg" => ".jpg",
-        "image/png" => ".png",
-        "image/webp" => ".webp",
-        _ => throw new ArgumentOutOfRangeException(nameof(contentType)),
-    };
+        var path = StoragePath(companyId, key)
+            ?? throw new InvalidOperationException("A generated file name must be a plain file name.");
+        Directory.CreateDirectory(CompanyFolder(companyId));
+        var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+        var saved = false;
+        try
+        {
+            await using (stream)
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var result = await commit();
+            saved = accepted(result);
+            return result;
+        }
+        finally
+        {
+            if (!saved) DeleteQuietly(companyId, key);
+        }
+    }
 
     /// <summary>
     /// Deletes a stored file on a best-effort basis. The database row is already changed, so a file that is missing
@@ -75,7 +83,4 @@ internal static class FileStore
         {
         }
     }
-
-    public static AttachmentDto ToDto(Attachment a) =>
-        new(a.Id, a.TransactionId, a.AccountId, a.FileName, a.ContentType, a.SizeBytes, a.StorageKey, a.CreatedAtUtc);
 }

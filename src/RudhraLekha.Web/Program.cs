@@ -1,13 +1,14 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Localization;
 using RudhraLekha.Client;
 using RudhraLekha.UI;
 using RudhraLekha.UI.Localization;
 using RudhraLekha.UI.Services;
 using RudhraLekha.Web.Components;
 using RudhraLekha.Web.Services;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<AndroidRelease>();
@@ -87,6 +88,18 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+app.Use((http, next) =>
+{
+    // Report pages and downloads handle their own errors. Re-executing the site's 404 page
+    // would mask temporary upstream failures and rate limits.
+    if (http.Request.Path.StartsWithSegments(PublicReports.Prefix)
+        && http.Features.Get<IStatusCodePagesFeature>() is { } pages)
+    {
+        pages.Enabled = false;
+    }
+
+    return next(http);
+});
 if (!app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 {
     app.UseHttpsRedirection();

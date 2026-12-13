@@ -286,6 +286,9 @@
   <data name="Common.Required" xml:space="preserve">
     <value>必須</value>
   </data>
+  <data name="Common.DownloadFailed" xml:space="preserve">
+    <value>ファイルをダウンロードできませんでした。もう一度お試しください。</value>
+  </data>
   <data name="Common.Retry" xml:space="preserve">
     <value>再試行</value>
   </data>
@@ -2260,6 +2263,9 @@ Rudhra Lekha にサインイン: {4}</value>
   </data>
   <data name="Backup.Restored" xml:space="preserve">
     <value>この端末に「{0}」を復元しました。</value>
+  </data>
+  <data name="Backup.TooLarge" xml:space="preserve">
+    <value>{0} MB 以下のバックアップファイルを選択してください。</value>
   </data>
   <data name="Backup.Failed" xml:space="preserve">
     <value>バックアップファイルを処理できませんでした。</value>

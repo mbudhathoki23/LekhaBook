@@ -1,26 +1,24 @@
 @page "/reports/all-parties"
 @using RudhraLekha.Application
-@inject IDataService Data
-@inject ICompanyApi Companies
-@inject ISessionService Session
+@inherits ReportPage
 
 @* Every party's receivable or payable, today. *@
 <PageTitle>@Loc["Reports.AllParties"] · Rudhra Lekha</PageTitle>
 
-@if (!ReportCatalog.AllParties.IsAllowed(Session))
+@if (!CanRead)
 {
     <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
     return;
 }
 
-<ReportHeader Title="@Loc["Reports.AllParties"]" ShowPeriod="false" Today="_periods?.Today ?? default"
-              Csv="@(_parties is null ? null : BuildCsv)" FileName="all-parties" />
+<ReportHeader Title="@Loc["Reports.AllParties"]" ShowPeriod="false" Today="Periods?.Today ?? default"
+              Csv="@(Ready && _parties is not null ? BuildCsv : null)" FileName="all-parties" />
 
-@if (_error is not null)
+@if (LoadFailure is not null)
 {
-    <LoadError Message="@_error" Offline="_offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
 }
-else if (_parties is null)
+else if (!Ready || _parties is null)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
 }
@@ -80,38 +78,24 @@ else
 }
 
 @code {
+    protected override bool CanRead => ReportCatalog.AllParties.IsAllowed(Session);
+
     private List<PartyDto>? _parties;
     private List<PartyCategoryDto> _categories = [];
-    private CompanyPeriods? _periods;
     private string _type = "all";
     private string _due = "all";
     private Guid _category;
-    private string? _error;
-    private bool _offline;
 
     private List<PartyDto> Shown => PartyReports.Filter(
         _parties ?? [], _type == "all" ? null : _type, _due, _category == Guid.Empty ? null : _category);
 
-    protected override Task OnInitializedAsync() => LoadAsync();
-
-    private async Task LoadAsync()
+    protected override async Task ReadReportAsync(Selection page)
     {
-        if (Session.CurrentCompany is not { } company || !ReportCatalog.AllParties.IsAllowed(Session))
-        {
-            return;
-        }
+        var parties = await Data.GetPartiesAsync(page.CompanyId);
+        if (!Loaded(page, parties)) return;
 
-        (_error, _parties) = (null, null);
-        _periods = await CompanyPeriods.LoadAsync(Companies, company.CompanyId);
-        var parties = await Data.GetPartiesAsync(company.CompanyId);
-        if (!parties.Ok)
-        {
-            (_error, _offline) = (parties.Error, parties.IsNetworkError);
-            return;
-        }
-
-        _categories = (await Data.GetPartyCategoriesAsync(company.CompanyId)).Value ?? [];
-        _parties = parties.Value!;
+        var categories = await Data.GetPartyCategoriesAsync(page.CompanyId);
+        if (Current == page) (_categories, _parties) = (categories.Value ?? [], parties.Value!);
     }
 
     private string BuildCsv()

@@ -286,6 +286,9 @@
   <data name="Common.Required" xml:space="preserve">
     <value>আবশ্যক</value>
   </data>
+  <data name="Common.DownloadFailed" xml:space="preserve">
+    <value>ফাইল ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।</value>
+  </data>
   <data name="Common.Retry" xml:space="preserve">
     <value>আবার চেষ্টা করুন</value>
   </data>
@@ -2260,6 +2263,9 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   </data>
   <data name="Backup.Restored" xml:space="preserve">
     <value>এই ডিভাইসে "{0}" রিস্টোর করা হয়েছে।</value>
+  </data>
+  <data name="Backup.TooLarge" xml:space="preserve">
+    <value>{0} এমবি বা তার চেয়ে ছোট ব্যাকআপ ফাইল বেছে নিন।</value>
   </data>
   <data name="Backup.Failed" xml:space="preserve">
     <value>ব্যাকআপ ফাইল প্রক্রিয়া করা যায়নি।</value>

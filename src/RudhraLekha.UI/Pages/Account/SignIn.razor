@@ -84,7 +84,7 @@ else
 }
 
 <MudText Typo="Typo.body2" Class="mt-5" Align="Align.Center">
-    @Loc["Auth.SignIn.NewPrompt"] <MudLink Href="@SignUpHref">@Loc["Auth.SignIn.CreateAccount"]</MudLink>
+    @Loc["Auth.SignIn.NewPrompt"] <MudLink Underline="Underline.Always" Href="@SignUpHref">@Loc["Auth.SignIn.CreateAccount"]</MudLink>
 </MudText>
 
 @if (Session.SupportsLocalMode && !Session.IsLocked)

@@ -66,6 +66,9 @@
     [Parameter]
     public decimal Balance { get; set; }
 
+    [Parameter]
+    public Func<bool>? IsCurrent { get; set; }
+
     private decimal NewBalance => Balance + (_increase ? _amount ?? 0 : -(_amount ?? 0));
 
     private string Describe(decimal balance) => !IsParty || balance == 0
@@ -74,6 +77,13 @@
 
     private async Task SaveAsync()
     {
+        if (_busy || _amount is not > 0) return;
+        if (IsCurrent?.Invoke() == false)
+        {
+            MudDialog.Cancel();
+            return;
+        }
+
         if (_dateField?.IsInvalid == true)
         {
             _error = Loc["Calendar.InvalidBs"];

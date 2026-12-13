@@ -1,11 +1,11 @@
+using System.Data.Common;
 using System.Text.Json;
-using RudhraLekha.Application;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Sqlite;
 using RudhraLekha.Domain;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using Xunit;
 
 namespace RudhraLekha.Sync.Tests;
 
@@ -382,6 +382,13 @@ public sealed class SyncTests : IAsyncLifetime
     public async Task Revocation_wipe_deletes_all_company_data()
     {
         var companyId = Guid.CreateVersion7();
+        var otherCompanyId = Guid.CreateVersion7();
+        var otherReceipt = new Attachment
+        {
+            CompanyId = otherCompanyId,
+            FileName = "other.pdf",
+            ContentType = "application/pdf",
+        };
 
         await using (var db = NewContext())
         {
@@ -389,6 +396,7 @@ public sealed class SyncTests : IAsyncLifetime
             var cash = CashAccount(companyId);
             var cust = CustomerParty(companyId, "Customer");
             var cat = new PartyCategory { Id = Guid.CreateVersion7(), CompanyId = companyId, Name = "Category" };
+            cust.PartyCategoryId = cat.Id;
             var txn = Txn(companyId, TransactionType.PaymentIn, cash, cust, 100m, "TMP-001");
             var attachment = new Attachment { Id = Guid.CreateVersion7(), CompanyId = companyId, TransactionId = txn.Id, FileName = "receipt.pdf", ContentType = "application/pdf", SizeBytes = 1024, CreatedAtUtc = DateTime.UtcNow };
 
@@ -399,32 +407,59 @@ public sealed class SyncTests : IAsyncLifetime
             db.LocalAttachmentFiles.Add(new LocalAttachmentFile { AttachmentId = attachment.Id, LocalPath = "/local/receipt.pdf", UploadStatus = UploadStatus.Uploaded });
             db.Outbox.Add(new OutboxItem { CompanyId = companyId, EntityId = txn.Id, EntityType = "Transaction", Operation = "Create", PayloadJson = "{}", BaseVersion = 0, CreatedAtUtc = DateTime.UtcNow });
             db.SyncCheckpoints.Add(new SyncCheckpoint { CompanyId = companyId, LastPulledVersion = 5 });
+            db.AuditLogs.Add(new AuditLog { CompanyId = companyId, EntityType = "Account", EntityId = cash.Id, Action = "Create" });
+
+            db.Companies.Add(CompanySeed(otherCompanyId));
+            db.Accounts.Add(CashAccount(otherCompanyId));
+            db.Attachments.Add(otherReceipt);
+            db.LocalAttachmentFiles.Add(new LocalAttachmentFile { AttachmentId = otherReceipt.Id, LocalPath = "other.pdf" });
+            db.SyncCheckpoints.Add(new SyncCheckpoint { CompanyId = otherCompanyId, LastPulledVersion = 12 });
             await db.SaveChangesAsync();
         }
 
-        // Simulate WipeCompanyDataAsync logic
         await using (var db = NewContext())
         {
-            var attachmentIds = await db.Attachments.Where(a => a.CompanyId == companyId).Select(a => a.Id).ToListAsync();
-            await db.LocalAttachmentFiles.Where(f => attachmentIds.Contains(f.AttachmentId)).ExecuteDeleteAsync();
-            await db.Outbox.Where(o => o.CompanyId == companyId).ExecuteDeleteAsync();
-            await db.Attachments.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync();
-            await db.Transactions.Where(t => t.CompanyId == companyId).ExecuteDeleteAsync();
-            await db.PartyCategories.Where(c => c.CompanyId == companyId).ExecuteDeleteAsync();
-            await db.Accounts.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync();
-            await db.SyncCheckpoints.Where(s => s.CompanyId == companyId).ExecuteDeleteAsync();
+            await db.DeleteCompanyCacheAsync(companyId);
         }
 
-        // Verify all deleted
         await using (var db = NewContext())
         {
+            Assert.Equal(otherCompanyId, (await db.Companies.SingleAsync()).Id);
+            Assert.Equal(otherCompanyId, (await db.Accounts.SingleAsync()).CompanyId);
+            Assert.Equal(otherReceipt.Id, (await db.LocalAttachmentFiles.SingleAsync()).AttachmentId);
+            Assert.Equal(otherReceipt.Id, (await db.Attachments.SingleAsync()).Id);
+            Assert.Equal(12, (await db.SyncCheckpoints.SingleAsync()).LastPulledVersion);
+            Assert.Empty(await db.AuditLogs.ToListAsync());
             Assert.Empty(await db.Outbox.Where(o => o.CompanyId == companyId).ToListAsync());
-            Assert.Empty(await db.Attachments.Where(a => a.CompanyId == companyId).ToListAsync());
             Assert.Empty(await db.Transactions.Where(t => t.CompanyId == companyId).ToListAsync());
             Assert.Empty(await db.PartyCategories.Where(c => c.CompanyId == companyId).ToListAsync());
-            Assert.Empty(await db.Accounts.Where(a => a.CompanyId == companyId).ToListAsync());
-            Assert.Empty(await db.SyncCheckpoints.Where(s => s.CompanyId == companyId).ToListAsync());
         }
+    }
+
+    [Fact]
+    public async Task Failed_revocation_rolls_back_every_cached_row()
+    {
+        var id = Guid.CreateVersion7();
+        await using (var db = NewContext())
+        {
+            db.Companies.Add(CompanySeed(id));
+            db.Accounts.Add(CashAccount(id));
+            db.SyncCheckpoints.Add(new SyncCheckpoint { CompanyId = id, LastPulledVersion = 8 });
+            await db.SaveChangesAsync();
+            await db.Database.ExecuteSqlRawAsync(
+                "CREATE TRIGGER reject_delete BEFORE DELETE ON Companies BEGIN SELECT RAISE(ABORT, 'blocked'); END;");
+        }
+
+        await using (var db = NewContext())
+        {
+            var ex = await Assert.ThrowsAsync<SqliteException>(() => db.DeleteCompanyCacheAsync(id));
+            Assert.Contains("blocked", ex.Message);
+        }
+
+        await using var after = NewContext();
+        Assert.Equal(id, (await after.Companies.SingleAsync()).Id);
+        Assert.Equal(id, (await after.Accounts.SingleAsync()).CompanyId);
+        Assert.Equal(8, (await after.SyncCheckpoints.SingleAsync()).LastPulledVersion);
     }
 
     // ---- Version ordering ----
@@ -472,6 +507,78 @@ public sealed class SyncTests : IAsyncLifetime
             Assert.True(items[0].Id < items[1].Id);
             Assert.True(items[1].Id < items[2].Id);
             Assert.All(items, i => Assert.Equal("Transaction", i.EntityType));
+        }
+    }
+
+    [Fact]
+    public async Task Download_reads_once_per_page_and_uses_the_latest_row_even_when_pages_overlap()
+    {
+        var companyId = Guid.CreateVersion7();
+        var first = CustomerParty(companyId, "Original");
+        await using (var db = NewContext())
+        {
+            db.Companies.Add(CompanySeed(companyId));
+            db.Accounts.Add(first);
+            await db.SaveChangesAsync();
+        }
+
+        var rows = Enumerable.Range(1, SyncProtocol.DefaultPullSize)
+            .Select(i => FromAccount(CustomerParty(companyId, $"Customer {i}"), i)).ToList();
+        var last = rows.Count + 1;
+        rows.Add(FromAccount(CustomerParty(companyId, "Updated", first.Id), last));
+        var repeated = rows[0].Id;
+        rows.Insert(0, FromAccount(CustomerParty(companyId, "Latest", repeated), last + 1));
+
+        var reads = new QueryCounter();
+        var options = new DbContextOptionsBuilder<SqliteDbContext>()
+            .UseSqlite(_connection!).AddInterceptors(reads).Options;
+        await using (var db = new SqliteDbContext(options))
+        {
+            await db.StageRowsAsync(companyId, rows);
+            Assert.Equal(2, reads.Count);
+            await db.SaveChangesAsync();
+        }
+
+        await using var after = NewContext();
+        Assert.Equal(last, await after.Accounts.CountAsync());
+        Assert.Equal("Updated", (await after.Accounts.FindAsync(first.Id))!.Name);
+        var final = (await after.Accounts.FindAsync(repeated))!;
+        Assert.Equal("Latest", final.Name);
+        Assert.Equal(last + 1, final.Version);
+        Assert.Equal("Tablet", final.UpdatedOnDevice);
+    }
+
+    [Theory]
+    [InlineData("company")]
+    [InlineData("id")]
+    [InlineData("null")]
+    public async Task Download_rejects_payloads_that_do_not_identify_the_requested_row(string invalid)
+    {
+        await using var db = NewContext();
+        var companyId = Guid.CreateVersion7();
+        var row = FromAccount(CustomerParty(companyId, "Buyer"), 1);
+        if (invalid == "company") companyId = Guid.CreateVersion7();
+        if (invalid == "id") row = row with { Id = Guid.CreateVersion7() };
+        if (invalid == "null") row = row with { Payload = "null" };
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => db.StageRowsAsync(companyId, [row]));
+        Assert.Empty(db.ChangeTracker.Entries());
+    }
+
+    private static PulledRow FromAccount(Account account, long version) =>
+        new(SyncEntityType.Account, account.Id, version, DateTime.UtcNow, null, "Tablet", false,
+            JsonSerializer.Serialize(account));
+
+    private sealed class QueryCounter : DbCommandInterceptor
+    {
+        public int Count { get; private set; }
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default)
+        {
+            Count++;
+            return ValueTask.FromResult(result);
         }
     }
 

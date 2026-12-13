@@ -286,6 +286,9 @@
   <data name="Common.Required" xml:space="preserve">
     <value>必填</value>
   </data>
+  <data name="Common.DownloadFailed" xml:space="preserve">
+    <value>文件下载失败，请重试。</value>
+  </data>
   <data name="Common.Retry" xml:space="preserve">
     <value>重试</value>
   </data>
@@ -2260,6 +2263,9 @@
   </data>
   <data name="Backup.Restored" xml:space="preserve">
     <value>已在本设备恢复“{0}”。</value>
+  </data>
+  <data name="Backup.TooLarge" xml:space="preserve">
+    <value>请选择不超过 {0} MB 的备份文件。</value>
   </data>
   <data name="Backup.Failed" xml:space="preserve">
     <value>无法处理备份文件。</value>

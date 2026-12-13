@@ -3,26 +3,23 @@
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
 @using RudhraLekha.UI.Formatting
-@inject IDataService Data
-@inject ISessionService Session
-@inject NavigationManager Navigation
-@inject ISnackbar Snackbar
+@inherits BookForm
 
 <PageTitle>@(IsNew ? Loc["Accounts.Add"] : Loc["Accounts.Form.EditTitle"]) · Rudhra Lekha</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-3" tabindex="-1">@(IsNew ? Loc["Accounts.Add"] : Loc["Accounts.Form.EditTitle"])</MudText>
 
-@if (_loadError is not null)
+@if (LoadFailure is not null)
 {
-    <LoadError Message="@_loadError" Offline="_offline" What="@Loc["Accounts.List.Subject"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Accounts.List.Subject"]" OnRetry="LoadAsync" />
 }
-else if (!_loaded)
+else if (!IsLoaded)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
 }
 else
 {
-    <EnterNavForm @ref="_form" Class="entry-form">
+    <EnterNavForm @ref="Form" Class="entry-form">
         <MudPaper Class="pa-4 mb-3" Elevation="1">
             @if (_existing?.IsSystem == true)
             {
@@ -59,15 +56,15 @@ else
                        HelperText="@(DateLocked ? Loc["Accounts.Form.DateLockedHelp"].Value : null)" />
         </MudPaper>
 
-        @if (_saveError is not null)
+        @if (SaveError is not null)
         {
-            <MudAlert Severity="Severity.Error" Class="mb-3" role="alert">@_saveError</MudAlert>
+            <MudAlert Severity="Severity.Error" Class="mb-3" role="alert">@SaveError</MudAlert>
         }
 
         <div class="form-actions">
             <MudButton Variant="Variant.Text" Href="@CancelHref" data-enter-cancel>@Loc["Common.Cancel"]</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" data-enter-save>
-                @(_saving ? Loc["Accounts.Form.Saving"] : IsNew ? Loc["Accounts.Add"] : Loc["Common.Save"])
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="Busy" data-enter-save>
+                @(Busy ? Loc["Accounts.Form.Saving"] : IsNew ? Loc["Accounts.Add"] : Loc["Common.Save"])
             </MudButton>
         </div>
         <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2 keyboard-hint">
@@ -77,13 +74,6 @@ else
 }
 
 @code {
-    private EnterNavForm? _form;
-    private bool _loaded;
-    private string? _loadError;
-    private bool _offline;
-    private string? _saveError;
-    private bool _saving;
-    private Dictionary<string, string[]> _errors = [];
     private MoneyAccountDto? _existing;
 
     private string _type = "Bank";
@@ -94,21 +84,15 @@ else
     private DateTime? _asOf = DateTime.Today;
     private DateField? _asOfField;
 
-    // The picker starts on this device's today. Left untouched on a new entry, no date is sent and the
-    // server uses the company's today (D12); a locked date is always the server's today.
-    private DateOnly? SentAsOf =>
-        DateLocked || _asOf is null || (IsNew && _asOf == DateTime.Today) ? null : DateOnly.FromDateTime(_asOf.Value);
 
     [Parameter]
     public Guid? AccountId { get; set; }
 
-    private bool IsNew => AccountId is null;
+    protected override Guid? RecordId => AccountId;
 
     private string CancelHref => IsNew ? "accounts" : $"accounts/{AccountId}";
 
     private bool HasBankDetails => _type is "Bank" or "Wallet";
-
-    private bool DateLocked => Session.Can(Permission.RestrictLockDate);
 
     private string NameLabel => _type switch
     {
@@ -124,68 +108,61 @@ else
         _ => Loc["Accounts.Form.CashPlaceholder"],
     };
 
-    private bool Has(string key) => _errors.ContainsKey(key);
-
-    private string? ErrorOf(string key) => _errors.TryGetValue(key, out var e) ? string.Join(" ", e) : null;
-
-    protected override Task OnParametersSetAsync() => LoadAsync();
-
-    private async Task LoadAsync()
+    protected override async Task ReadFormAsync(Selection page)
     {
-        _loadError = null;
-        if (AccountId is { } id && Session.CurrentCompany is { } company)
+        _existing = null;
+        if (page.Id is { } id)
         {
-            var account = await Data.GetMoneyAccountAsync(company.CompanyId, id);
-            if (!account.Ok)
-            {
-                (_loadError, _offline) = (account.Error, account.IsNetworkError);
-                return;
-            }
+            var account = await Data.GetMoneyAccountAsync(page.CompanyId, id);
+            if (!Loaded(page, account)) return;
 
             _existing = account.Value!;
             (_type, _name, _holder, _number) = (_existing.Type, _existing.Name, _existing.AccountHolderName, _existing.AccountNumber);
             _opening = _existing.OpeningBalance == 0 ? null : _existing.OpeningBalance;
             _asOf = _existing.OpeningAsOf?.ToDateTime(TimeOnly.MinValue);
         }
-
-        _loaded = true;
+        else
+        {
+            (_type, _name, _holder, _number, _opening, _asOf) = ("Bank", null, null, null, null, DateTime.Today);
+        }
     }
 
     private async Task SaveAsync()
     {
-        if (Session.CurrentCompany is not { } company || _saving)
+        if (!IsLoaded || Current is not { Busy: false } page)
         {
             return;
         }
 
-        _saveError = null;
+        SaveError = null;
         var request = new SaveMoneyAccountRequest(
             _name ?? string.Empty, _type,
             HasBankDetails ? _holder : null,
             HasBankDetails ? _number : null,
             _opening ?? 0,
-            SentAsOf);
-        _errors = MasterValidation.Validate(request, IsNew, Loc.ForValidation());
+            OpeningDate(_asOf));
+        Errors = MasterValidation.Validate(request, IsNew, Loc.ForValidation());
         if (_asOfField?.IsInvalid == true)
         {
-            _errors["openingAsOf"] = [Loc["Calendar.InvalidBs"]];
+            Errors["openingAsOf"] = [Loc["Calendar.InvalidBs"]];
         }
 
-        if (_errors.Count > 0)
+        if (Errors.Count > 0)
         {
-            _form?.FocusFirstErrorAfterRender();
+            Form?.FocusFirstErrorAfterRender();
             return;
         }
 
-        _saving = true;
+        page.Busy = true;
         try
         {
-            var result = IsNew
-                ? await Data.AddMoneyAccountAsync(company.CompanyId, request with { Id = Guid.CreateVersion7() })
-                : await Data.UpdateMoneyAccountAsync(company.CompanyId, AccountId!.Value, request);
+            var result = page.Id is null
+                ? await Data.AddMoneyAccountAsync(page.CompanyId, request with { Id = DraftId })
+                : await Data.UpdateMoneyAccountAsync(page.CompanyId, page.Id.Value, request);
+            if (Current != page) return;
             if (!result.Ok)
             {
-                _saveError = result.Error;
+                SaveError = result.Error;
                 return;
             }
 
@@ -194,7 +171,7 @@ else
         }
         finally
         {
-            _saving = false;
+            page.Busy = false;
         }
     }
 }

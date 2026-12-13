@@ -1,5 +1,3 @@
-using RudhraLekha.Domain;
-
 namespace RudhraLekha.Domain.Tests;
 
 public sealed class AccessRulesTests
@@ -7,6 +5,25 @@ public sealed class AccessRulesTests
     private const string Ktm = CompanyClock.DefaultTimeZoneId;
     private static readonly Guid CompanyId = Guid.CreateVersion7();
     private static readonly DateOnly Today = new(2026, 11, 24);
+
+    [Fact]
+    public void A_full_backup_requires_export_and_read_access_to_every_kind_of_record()
+    {
+        string[] required =
+        [
+            Permission.ReportsExport, Permission.CustomersView, Permission.SuppliersView,
+            Permission.AccountsView, Permission.IncomeExpenseView, Permission.PaymentInView,
+            Permission.PaymentOutView, Permission.PartyAdjustmentsManage,
+        ];
+
+        Assert.True(Permission.CanExportBooks(required));
+        Assert.False(Permission.CanExportBooks([]));
+        foreach (var omitted in required)
+        {
+            var otherGrants = Permission.AllGrants.Where(grant => grant != omitted).ToArray();
+            Assert.False(Permission.CanExportBooks(otherGrants), omitted);
+        }
+    }
 
     private static CompanyMember Member(CompanyRole role, List<string>? custom = null) => new()
     {

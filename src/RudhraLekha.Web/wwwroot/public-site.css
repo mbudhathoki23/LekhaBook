@@ -78,7 +78,8 @@ body.public-site { margin: 0; }
 .release-details dd { margin: 0; overflow-wrap: anywhere; }
 .site-footer { border-top: 1px solid var(--site-line); color: var(--site-muted); }
 .site-loading, .site-noscript { text-align: center; margin: 1rem; }
-.site-loading { margin-block: 12vh 1rem; }
+/* Padding keeps the first child's margin from shifting the body as the app mounts. */
+.site-loading { margin-block-start: 0; padding-block-start: 12vh; }
 body:has(#routed-content) .site-loading { display: none; }
 .auth-public-links { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem .9rem; margin-top: 1rem; }
 .auth-connection { color: #465468; font-size: .875rem; margin: 0 0 .75rem; }

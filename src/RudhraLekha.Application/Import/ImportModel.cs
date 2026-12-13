@@ -163,9 +163,25 @@ public sealed class ImportRow
     public string? Detail { get; set; }
 
     // ---- Set while saving ----
+    // A party can succeed even if the entry fails, or the user stops between the two writes.
+    internal bool NewPartySaved { get; set; }
+
     public bool Saved { get; set; }
 
     public string? SaveError { get; set; }
+
+    internal void Skip(string key, params object[] args)
+    {
+        Status = ImportRowStatus.Skipped;
+        Note = new ImportNote(key, args);
+    }
+
+    internal bool Fail(string key, params object[] args)
+    {
+        Status = ImportRowStatus.Error;
+        Note = new ImportNote(key, args);
+        return false;
+    }
 }
 
 public sealed record ImportPlan(
@@ -174,4 +190,12 @@ public sealed record ImportPlan(
     IReadOnlyList<string> UnknownTypes)
 {
     public static readonly ImportPlan Empty = new([], [], []);
+
+    internal IEnumerable<Guid> SavedPartyIds() =>
+        Rows.Where(r => (r.NewPartySaved || r.Saved) && r.NewPartyId.HasValue).Select(r => r.NewPartyId!.Value);
+
+    /// <summary>Number of distinct parties that still have to be added for the selected entries.</summary>
+    public int PendingPartyCount() =>
+        Rows.Where(r => r.Selected && !r.Saved && r.NewPartyId.HasValue).Select(r => r.NewPartyId!.Value)
+            .Except(SavedPartyIds()).Count();
 }

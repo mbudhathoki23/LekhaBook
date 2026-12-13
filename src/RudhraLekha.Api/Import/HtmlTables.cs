@@ -39,7 +39,7 @@ internal static class HtmlTables
             var rows = table.Rows.Select(Cells).ToList();
 
             // One-column or one-row tables are usually page layout.
-            if (rows.Count(r => r.Count(c => c.Length > 0) > 1) > 0)
+            if (rows.Any(r => r.Count(c => c.Length > 0) > 1))
             {
                 collector.Add(string.IsNullOrEmpty(caption) ? $"Table {number}" : caption, rows);
             }

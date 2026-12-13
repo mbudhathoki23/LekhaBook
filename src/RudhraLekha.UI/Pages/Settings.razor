@@ -1,4 +1,5 @@
 @page "/settings"
+@implements IDisposable
 @using RudhraLekha.Domain
 @inject ISessionService Session
 @inject IPlatformInfo Platform
@@ -55,11 +56,11 @@
                     <div class="logo-actions">
                         <div>
                             <label for="logo-file" class="attachment-label">@Loc["Logo.ChooseImage"]</label>
-                            <InputFile id="logo-file" OnChange="OnLogoSelected" accept="image/jpeg,image/png,image/webp" />
+                            <InputFile disabled="@_busy" id="logo-file" OnChange="OnLogoSelected" accept="@UploadRules.LogoAccept" />
                         </div>
                         <div>
                             <label for="logo-camera" class="attachment-label">@Loc["Attachments.TakePhoto"]</label>
-                            <InputFile id="logo-camera" OnChange="OnLogoSelected" accept="image/*" capture="environment" />
+                            <InputFile disabled="@_busy" id="logo-camera" OnChange="OnLogoSelected" accept="image/*" capture="environment" />
                         </div>
                     </div>
                     <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete" Class="mt-2"
@@ -104,14 +105,14 @@
             {
                 <div>
                     <label for="backup-restore" class="attachment-label">@Loc["Backup.Restore"]</label>
-                    <InputFile id="backup-restore" OnChange="OnRestoreBackupSelected" accept="application/json,.json" />
+                    <InputFile disabled="@_busy" id="backup-restore" OnChange="OnRestoreBackupSelected" accept="application/json,.json" />
                 </div>
             }
         </MudStack>
     </MudPaper>
 }
 
-<MudList T="string" Class="mb-4">
+<MudList T="string" Class="mb-4" aria-label="@Loc["Settings.Title"]">
     @* The side menu is hidden on phones, so its other screens are listed here too. *@
     <MudListItem T="string" Icon="@Icons.Material.Filled.ReceiptLong" Href="expenses">@Loc["Nav.Expense"]</MudListItem>
     <MudListItem T="string" Icon="@Icons.Material.Filled.Savings" Href="income">@Loc["Nav.OtherIncome"]</MudListItem>
@@ -147,176 +148,3 @@
 </MudText>
 
 <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-8">@Loc["Settings.RunningOn", Platform.Platform, Platform.FormFactor]</MudText>
-
-@code {
-    private const long MaxLogoBytes = 2L * 1024 * 1024;
-    private const long MaxBackupBytes = 20L * 1024 * 1024;
-
-    private static readonly HashSet<string> LogoTypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "image/jpeg", "image/png", "image/webp",
-    };
-
-    private bool _busy;
-    private CompanyLogo? _logo;
-
-    private bool CanChangeCompany => Session.Can(Permission.SettingsBusiness);
-
-    private Task ToggleDarkModeAsync(bool dark) => Theme.SetDarkModeAsync(dark);
-
-    private async Task ExportBackupAsync(CompanySummary company)
-    {
-        _busy = true;
-        try
-        {
-            var res = await Backup.ExportCompanyJsonAsync(company.CompanyId);
-            if (!res.Ok || res.Value is null)
-            {
-                Snackbar.Add(res.Error ?? Loc["Backup.Failed"], Severity.Error);
-                return;
-            }
-
-            var safeName = string.Concat(company.Name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '_'));
-            var fileName = $"rudhralekha-{safeName}-{DateTime.Today:yyyyMMdd}.json";
-            await using var js = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/download.js");
-            await js.InvokeVoidAsync("saveJson", fileName, res.Value);
-            Snackbar.Add(Loc["Backup.Exported"], Severity.Success);
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-
-    private async Task OnRestoreBackupSelected(InputFileChangeEventArgs e)
-    {
-        _busy = true;
-        try
-        {
-            await using var stream = e.File.OpenReadStream(MaxBackupBytes);
-            using var reader = new StreamReader(stream);
-            var json = await reader.ReadToEndAsync();
-            var res = await Backup.ImportCompanyJsonAsync(json);
-            if (res.Ok)
-            {
-                Snackbar.Add(Loc["Backup.Restored", res.Value!.Name], Severity.Success);
-            }
-            else
-            {
-                Snackbar.Add(res.Error ?? Loc["Backup.Failed"], Severity.Error);
-            }
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-
-    private async Task ChangeCalendarAsync(string calendar)
-    {
-        if (Session.CurrentCompany is not { } company || calendar == Session.Calendar().ToString())
-        {
-            return;
-        }
-
-        _busy = true;
-        try
-        {
-            var result = await Companies.UpdateCalendarAsync(company.CompanyId, calendar);
-            if (!result.Ok)
-            {
-                Snackbar.Add(result.Error ?? Loc["Calendar.Failed"], Severity.Error);
-                return;
-            }
-
-            await Session.RefreshAsync();
-            Snackbar.Add(Loc["Calendar.Saved"], Severity.Success);
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-
-    private async Task SignOutAsync()
-    {
-        _busy = true;
-        await Session.SignOutAsync();
-    }
-
-    private async Task OnLogoSelected(InputFileChangeEventArgs e)
-    {
-        var file = e.File;
-        if (Session.CurrentCompany is not { } company)
-        {
-            return;
-        }
-
-        if (!LogoTypes.Contains(file.ContentType))
-        {
-            Snackbar.Add(Loc["Logo.UnsupportedType"], Severity.Warning);
-            return;
-        }
-
-        if (file.Size > MaxLogoBytes)
-        {
-            Snackbar.Add(Loc["Logo.TooLarge", file.Name], Severity.Warning);
-            return;
-        }
-
-        _busy = true;
-        try
-        {
-            await using var stream = file.OpenReadStream(MaxLogoBytes);
-            var result = await Companies.UploadLogoAsync(company.CompanyId, stream, file.Name, file.ContentType);
-            if (result.Ok)
-            {
-                Snackbar.Add(Loc["Logo.Updated"], Severity.Success);
-                if (_logo is not null)
-                {
-                    await _logo.Refresh();
-                }
-            }
-            else
-            {
-                Snackbar.Add(result.Error ?? Loc["Logo.Failed"], Severity.Error);
-            }
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-
-    private async Task RemoveLogoAsync()
-    {
-        if (Session.CurrentCompany is not { } company)
-        {
-            return;
-        }
-
-        var confirmed = await Dialogs.ShowMessageBoxAsync(
-            Loc["Logo.RemoveTitle"], Loc["Logo.RemoveMessage"],
-            yesText: Loc["Logo.Remove"], cancelText: Loc["Common.Cancel"]);
-        if (confirmed != true)
-        {
-            return;
-        }
-
-        _busy = true;
-        var result = await Companies.DeleteLogoAsync(company.CompanyId);
-        _busy = false;
-        if (result.Ok)
-        {
-            Snackbar.Add(Loc["Logo.Removed"], Severity.Success);
-            if (_logo is not null)
-            {
-                await _logo.Refresh();
-            }
-        }
-        else
-        {
-            Snackbar.Add(result.Error ?? Loc["Logo.Failed"], Severity.Error);
-        }
-    }
-}

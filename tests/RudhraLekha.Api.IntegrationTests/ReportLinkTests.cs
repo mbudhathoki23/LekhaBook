@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace RudhraLekha.Api.IntegrationTests;
 
@@ -42,6 +42,27 @@ public sealed class ReportLinkTests(ApiFixture api) : IClassFixture<ApiFixture>
         var download = await GetPublicAsync($"/api/public/report/files/{file.Id}", Token(created));
         Assert.Equal(HttpStatusCode.OK, download.StatusCode);
         Assert.Equal(Photo, await download.Content.ReadAsByteArrayAsync());
+    }
+
+    [PostgresFact]
+    public async Task A_public_logo_is_only_available_with_a_supported_image_type()
+    {
+        var books = await SetUpAsync();
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(Photo);
+        file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+        form.Add(file, "file", "logo.jpg");
+        (await books.Owner.Http.PutAsync($"{books.Url}/logo", form)).EnsureSuccessStatusCode();
+        var token = Token(await CreateAsync(books, books.Owner, books.Party));
+        Assert.True((await ReadAsync(token)).HasLogo);
+        Assert.Equal(HttpStatusCode.OK, (await GetPublicAsync("/api/public/report/logo", token)).StatusCode);
+
+        await using var scope = api.Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PostgresDbContext>();
+        await db.Companies.Where(c => c.Id == books.CompanyId)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.LogoContentType, "application/pdf"));
+        Assert.Equal(HttpStatusCode.NotFound, (await GetPublicAsync("/api/public/report/logo", token)).StatusCode);
+        Assert.False((await ReadAsync(token)).HasLogo);
     }
 
     [PostgresFact]

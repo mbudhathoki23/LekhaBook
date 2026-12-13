@@ -97,18 +97,28 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || FixedNow is not null)
+        if (!firstRender || _cts is null)
         {
             return;
         }
 
         try
         {
-            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/clockTick.js");
-            _ticker = await _module.InvokeAsync<IJSObjectReference>("start", _clockEl, _initial.Offset.TotalMinutes);
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/clockTick.js");
+            if (_cts is null)
+            {
+                await module.ReleaseAsync();
+                return;
+            }
+
+            _module = module;
+            var ticker = await module.InvokeAsync<IJSObjectReference>("start", _clockEl, _initial.Offset.TotalMinutes);
+            if (_cts is null) await ticker.ReleaseAsync("dispose");
+            else _ticker = ticker;
         }
-        catch (Exception ex) when (ex is JSDisconnectedException or OperationCanceledException or ObjectDisposedException)
+        catch (Exception ex) when (BrowserInterop.IsUnavailable(ex))
         {
+            // The server-rendered clock still shows the initial time.
         }
     }
 
@@ -138,24 +148,12 @@
 
     public async ValueTask DisposeAsync()
     {
-        _cts?.Cancel();
-        _cts?.Dispose();
+        if (_cts is null) return;
+        _cts.Cancel();
+        _cts.Dispose();
+        _cts = null;
 
-        try
-        {
-            if (_ticker is not null)
-            {
-                await _ticker.InvokeVoidAsync("dispose");
-                await _ticker.DisposeAsync();
-            }
-
-            if (_module is not null)
-            {
-                await _module.DisposeAsync();
-            }
-        }
-        catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
-        {
-        }
+        await _ticker.ReleaseAsync("dispose");
+        await _module.ReleaseAsync();
     }
 }

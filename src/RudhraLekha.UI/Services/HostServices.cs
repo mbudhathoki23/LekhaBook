@@ -133,6 +133,9 @@ public interface ISessionService
 
     Task SelectCompanyAsync(Guid companyId);
 
+    /// <summary>Forget a confirmed revocation, including the profile used for an offline start.</summary>
+    Task ForgetCompanyAsync(Guid userId, Guid companyId) => RefreshAsync();
+
     /// <summary>Reloads the user's companies and permissions from the server.</summary>
     Task RefreshAsync();
 

@@ -286,6 +286,9 @@
   <data name="Common.Required" xml:space="preserve">
     <value>आवश्यक</value>
   </data>
+  <data name="Common.DownloadFailed" xml:space="preserve">
+    <value>फाइल डाउनलोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</value>
+  </data>
   <data name="Common.Retry" xml:space="preserve">
     <value>फेरि प्रयास गर्नुहोस्</value>
   </data>
@@ -2260,6 +2263,9 @@ Rudhra Lekha मा साइन इन: {4}</value>
   </data>
   <data name="Backup.Restored" xml:space="preserve">
     <value>यो उपकरणमा "{0}" पुनर्स्थापना गरियो।</value>
+  </data>
+  <data name="Backup.TooLarge" xml:space="preserve">
+    <value>{0} एमबी वा सोभन्दा सानो ब्याकअप फाइल छान्नुहोस्।</value>
   </data>
   <data name="Backup.Failed" xml:space="preserve">
     <value>ब्याकअप फाइल प्रशोधन गर्न सकिएन।</value>

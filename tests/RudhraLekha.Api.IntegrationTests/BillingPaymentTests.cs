@@ -1,17 +1,20 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using RudhraLekha.Api.Endpoints;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
 using RudhraLekha.Testing;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace RudhraLekha.Api.IntegrationTests;
 
@@ -23,6 +26,121 @@ public sealed class BillingPaymentTests(ApiFixture api) : IClassFixture<ApiFixtu
 {
     private const string ESewaSecret = "test-esewa-secret";
     private const string WebhookSecret = "whsec_test_secret";
+
+    [PostgresFact]
+    public Task A_bad_stripe_checkout_response_never_creates_an_order() =>
+        CheckFailedCheckoutAsync("Stripe", "id", "url");
+
+    [PostgresFact]
+    public Task A_bad_khalti_checkout_response_never_creates_an_order() =>
+        CheckFailedCheckoutAsync("Khalti", "pidx", "payment_url");
+
+    private async Task CheckFailedCheckoutAsync(string provider, string reference, string url)
+    {
+        await using var shop = await ShopAsync();
+        string Reply(object id, string redirect) => JsonSerializer.Serialize(new Dictionary<string, object>
+        {
+            [reference] = id,
+            [url] = redirect,
+        });
+        const string validRedirect = "https://pay.example.test/session";
+        Func<HttpResponseMessage>[] replies =
+        [
+            () => new(HttpStatusCode.ServiceUnavailable),
+            () => new(HttpStatusCode.OK) { Content = new StringContent("not-json") },
+            () => new(HttpStatusCode.OK) { Content = new StringContent("[]") },
+            () => new(HttpStatusCode.OK) { Content = new StringContent(Reply(123, validRedirect)) },
+            () => new(HttpStatusCode.OK) { Content = new StringContent(Reply(new string('x', 257), validRedirect)) },
+            () => new(HttpStatusCode.OK) { Content = new StringContent(Reply("test", "missing host")) },
+            () => throw new HttpRequestException("Gateway unavailable"),
+            () => throw new TaskCanceledException("Gateway timed out"),
+        ];
+
+        var codes = new List<HttpStatusCode>();
+        foreach (var reply in replies)
+        {
+            shop.Gateway.Checkout = reply;
+            using var response = await shop.Client.PostAsJsonAsync("/api/billing/checkout", new StartCheckoutRequest("ProMonthly", provider));
+            codes.Add(response.StatusCode);
+        }
+
+        Assert.All(codes, statusCode => Assert.Equal(HttpStatusCode.BadGateway, statusCode));
+        var status = await shop.StatusAsync();
+        Assert.Equal("Trial", status.Plan);
+        Assert.Empty(status.History);
+    }
+
+    [PostgresFact]
+    public async Task A_malformed_signed_stripe_event_is_rejected_without_changing_the_plan()
+    {
+        await using var shop = await ShopAsync();
+        foreach (var payload in new[] { "invalid", "[]", """{"type":42}""", """{"type":"checkout.session.completed","data":null}""" })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, await shop.SendWebhookAsync(payload));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, await shop.SendWebhookAsync("""{"type":"unrelated.event"}"""));
+        Assert.Equal("Trial", (await shop.StatusAsync()).Plan);
+    }
+
+    [PostgresFact]
+    public async Task A_completed_lookup_for_a_different_khalti_order_is_not_confirmation()
+    {
+        await using var shop = await ShopAsync();
+        var pidx = await shop.KhaltiCheckoutAsync("ProMonthly");
+        shop.Gateway.WrongOrder = true;
+        using var reply = await shop.VerifyAsync(new VerifyPaymentRequest("Khalti", KhaltiPidx: pidx));
+        Assert.Equal(HttpStatusCode.BadRequest, reply.StatusCode);
+        var status = await shop.StatusAsync();
+        Assert.Equal("Trial", status.Plan);
+        Assert.Equal("Pending", Assert.Single(status.History).Status);
+    }
+
+    [PostgresFact]
+    public async Task An_esewa_lookup_for_a_different_product_does_not_activate_the_order()
+    {
+        await using var shop = await ShopAsync();
+        var start = await shop.CheckoutAsync("ProMonthly", "ESewa");
+        shop.Gateway.ESewaStatus = "COMPLETE";
+        shop.Gateway.WrongOrder = true;
+        using var reply = await shop.CheckAsync(start.PaymentId);
+        Assert.Equal(HttpStatusCode.BadRequest, reply.StatusCode);
+        var status = await shop.StatusAsync();
+        Assert.Equal("Trial", status.Plan);
+        Assert.Equal("Pending", Assert.Single(status.History).Status);
+    }
+
+    [PostgresFact]
+    public async Task Two_sandbox_orders_renew_the_plan_twice_even_if_they_read_the_same_trial()
+    {
+        var reads = new ConcurrentTrialReads();
+        await using var shop = await ShopAsync(new() { ["Billing:AllowSandboxTestMode"] = "true" }, reads);
+        Assert.Equal("Trial", (await shop.StatusAsync()).Plan);
+        reads.Enabled = true;
+        await Task.WhenAll(shop.CheckoutAsync("ProMonthly", "Manual"), shop.CheckoutAsync("ProMonthly", "Manual"));
+        var status = await shop.StatusAsync();
+        Assert.Equal(2, status.History.Count);
+        Assert.Equal(60, status.DaysRemaining);
+    }
+
+    // Both requests have observed the original plan before either can apply the renewal.
+    private sealed class ConcurrentTrialReads : DbCommandInterceptor
+    {
+        private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _readers;
+        public bool Enabled { get; set; }
+
+        public override async ValueTask<DbDataReader> ReaderExecutedAsync(
+            DbCommand command, CommandExecutedEventData eventData, DbDataReader result, CancellationToken ct = default)
+        {
+            if (Enabled && command.CommandText.Contains("FROM \"Subscriptions\"", StringComparison.Ordinal))
+            {
+                if (Interlocked.Increment(ref _readers) == 2) _ready.TrySetResult();
+                await _ready.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            }
+            return result;
+        }
+    }
 
     [PostgresFact]
     public async Task An_esewa_callback_that_does_not_sign_the_status_activates_nothing()
@@ -248,7 +366,7 @@ public sealed class BillingPaymentTests(ApiFixture api) : IClassFixture<ApiFixtu
 
     // ---------------- The test shop ----------------
 
-    private async Task<Shop> ShopAsync(Dictionary<string, string?>? extra = null)
+    private async Task<Shop> ShopAsync(Dictionary<string, string?>? extra = null, IInterceptor? interceptor = null)
     {
         var settings = new Dictionary<string, string?>
         {
@@ -272,7 +390,10 @@ public sealed class BillingPaymentTests(ApiFixture api) : IClassFixture<ApiFixtu
 
         var gateway = new FakeGateway();
         var app = new WebApplicationFactory<Program>().WithTestSettings(settings).WithWebHostBuilder(b => b.ConfigureTestServices(s =>
-            s.AddHttpClient(BillingEndpoints.GatewayHttpClient).ConfigurePrimaryHttpMessageHandler(() => gateway)));
+        {
+            s.AddHttpClient(BillingEndpoints.GatewayHttpClient).ConfigurePrimaryHttpMessageHandler(() => gateway);
+            if (interceptor is not null) s.ConfigureDbContext<PostgresDbContext>(options => options.AddInterceptors(interceptor));
+        }));
         var user = await api.NewUserAsync();
         var client = app.CreateClient();
         client.DefaultRequestHeaders.Authorization = user.Http.DefaultRequestHeaders.Authorization;
@@ -352,13 +473,20 @@ public sealed class BillingPaymentTests(ApiFixture api) : IClassFixture<ApiFixtu
                 type,
                 data = new { @object = new { id = sessionId, payment_status = paymentStatus, client_reference_id = reference, amount_total = amountTotal, currency = "usd" } },
             });
+            Assert.Equal(HttpStatusCode.OK, await SendWebhookAsync(body));
+        }
+
+        public async Task<HttpStatusCode> SendWebhookAsync(string body)
+        {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             using var request = new HttpRequestMessage(HttpMethod.Post, "/api/billing/webhooks/stripe")
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),
             };
             request.Headers.Add("Stripe-Signature", $"t={timestamp},v1={PaymentSignatures.ComputeHmacSha256Hex($"{timestamp}.{body}", WebhookSecret)}");
-            Assert.Equal(HttpStatusCode.OK, (await app.CreateClient().SendAsync(request)).StatusCode);
+            using var webhookClient = app.CreateClient();
+            using var response = await webhookClient.SendAsync(request);
+            return response.StatusCode;
         }
 
         public ValueTask DisposeAsync() => app.DisposeAsync();
@@ -374,6 +502,10 @@ public sealed class BillingPaymentTests(ApiFixture api) : IClassFixture<ApiFixtu
         public string ESewaStatus { get; set; } = "PENDING";
 
         /// <summary>Khalti lookups answer only once this many are waiting, so their requests overlap.</summary>
+        public Func<HttpResponseMessage>? Checkout { get; set; }
+
+        public bool WrongOrder { get; set; }
+
         public int HoldLookupsUntil { get; set; }
 
         public string LastSessionId { get; private set; } = "";
@@ -388,13 +520,15 @@ public sealed class BillingPaymentTests(ApiFixture api) : IClassFixture<ApiFixtu
                 Requested.Add(url.AbsoluteUri);
             }
 
+            if (Checkout is not null && request.Method == HttpMethod.Post) return Checkout();
+
             object body;
             if (url.AbsolutePath.EndsWith("/transaction/status/", StringComparison.Ordinal))
             {
                 var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(url.Query);
                 body = new
                 {
-                    product_code = query["product_code"].ToString(),
+                    product_code = WrongOrder ? "OTHER" : query["product_code"].ToString(),
                     transaction_uuid = query["transaction_uuid"].ToString(),
                     total_amount = decimal.Parse(query["total_amount"].ToString(), System.Globalization.CultureInfo.InvariantCulture),
                     status = ESewaStatus,
@@ -422,7 +556,13 @@ public sealed class BillingPaymentTests(ApiFixture api) : IClassFixture<ApiFixtu
                     await _all.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
                 }
 
-                body = new { pidx, status = "Completed", total_amount = _khaltiPaisa[pidx], transaction_id = "TXN" + pidx };
+                body = new
+                {
+                    pidx = WrongOrder ? "different" : pidx,
+                    status = "Completed",
+                    total_amount = _khaltiPaisa.GetValueOrDefault(pidx),
+                    transaction_id = "TXN" + pidx,
+                };
             }
             else if (request.Method == HttpMethod.Post)
             {

@@ -1,5 +1,5 @@
-using RudhraLekha.Domain;
 using Microsoft.EntityFrameworkCore;
+using RudhraLekha.Domain;
 
 namespace RudhraLekha.Data;
 
@@ -29,10 +29,8 @@ public static class LedgerQueries
             return null;
         }
 
-        // One account's entries fit in memory for now; paging arrives with the transaction screens (phase 6).
-        var transactions = await db.Transactions.AsNoTracking()
-            .Where(t => t.CompanyId == companyId && !t.IsDeleted && t.Status == TransactionStatus.Posted
-                        && (t.FromAccountId == accountId || t.ToAccountId == accountId))
+        var transactions = await db.PostedTransactions(companyId)
+            .Where(t => t.FromAccountId == accountId || t.ToAccountId == accountId)
             .ToListAsync(cancellationToken);
 
         var lines = Balances.Ledger(account, transactions);
@@ -42,6 +40,21 @@ public static class LedgerQueries
             .ToDictionaryAsync(a => a.Id, a => a.Name, cancellationToken);
 
         return new AccountLedger(account, lines, names);
+    }
+
+    /// <summary>One query for all proof on the statement. A caller still decides which lines may show it.</summary>
+    public static async Task<ILookup<Guid, Attachment>> GetLedgerAttachmentsAsync(
+        this RudhraLekhaDbContext db, AccountLedger ledger, CancellationToken ct = default)
+    {
+        var ids = ledger.Lines.Select(l => l.Transaction.Id).ToList();
+        var attachments = ids.Count == 0
+            ? []
+            : await db.Attachments.AsNoTracking()
+                .Where(a => a.CompanyId == ledger.Account.CompanyId && !a.IsDeleted
+                    && a.TransactionId != null && ids.Contains(a.TransactionId.Value))
+                .OrderBy(a => a.CreatedAtUtc).ThenBy(a => a.Id)
+                .ToListAsync(ct);
+        return attachments.ToLookup(a => a.TransactionId!.Value);
     }
 
     /// <summary>Whether any transaction that isn't deleted (posted or void) uses the account.</summary>

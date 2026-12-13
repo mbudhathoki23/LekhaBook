@@ -20,6 +20,37 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
 
     private static readonly IReadOnlySet<TransactionType> AllTypes = Enum.GetValues<TransactionType>().ToHashSet();
 
+    public static bool IsMember(ISessionService session, Guid companyId) =>
+        session.IsLocalMode || session.Me?.Companies.Any(c => c.CompanyId == companyId) == true;
+
+    /// <summary>Only a confirmed membership denial may discard unsent business records.</summary>
+    public static async Task RevokeCompanyAsync(LocalBooksStore store, ISessionService session, Guid userId, Guid companyId)
+    {
+        try
+        {
+            await store.RevokeCompanyAsync(companyId, userId);
+        }
+        finally
+        {
+            // Even if the database is unavailable, offline reads must stop immediately.
+            await session.ForgetCompanyAsync(userId, companyId);
+        }
+    }
+
+    public IReadOnlySet<PartyType> VisiblePartyTypes(Guid companyId)
+    {
+        if (session.IsLocalMode) return AllParties;
+        var grants = Member(companyId)?.EffectivePermissions;
+        return AllParties.Where(type => grants?.Contains(MasterRules.PartyViewPermission(type)) == true).ToHashSet();
+    }
+
+    public IReadOnlySet<TransactionType> VisibleTransactionTypes(Guid companyId)
+    {
+        if (session.IsLocalMode) return AllTypes;
+        var grants = Member(companyId)?.EffectivePermissions;
+        return AllTypes.Where(type => grants?.Contains(EntryRules.ViewPermissionFor(type)) == true).ToHashSet();
+    }
+
     public string? Has(Guid companyId, string permission, string denied) =>
         !Permission.AllowedWhenReadOnly(permission) && ViewOnly(companyId) is { } viewOnly ? viewOnly
         : Member(companyId) is not { } member ? NotAMember : member.Has(permission) ? null : denied;
@@ -78,9 +109,9 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
         var today = await TodayAsync(companyId);
         var changed = party.OpeningBalance != request.OpeningBalance
             || !string.Equals(party.OpeningSide, request.OpeningSide, StringComparison.OrdinalIgnoreCase);
-        var asOf = request.OpeningAsOf ?? (changed ? today : party.OpeningAsOf ?? today);
+        var (asOf, openingChanged) = MasterRules.ResolveOpening(party.OpeningAsOf, request.OpeningAsOf, changed, today);
         return MasterRules.CheckEditParty(member, Enum.Parse<PartyType>(party.PartyType), type,
-            changed || party.OpeningAsOf != asOf, request.OpeningBalance, asOf, today);
+            openingChanged, request.OpeningBalance, asOf, today);
     }
 
     public async Task<string?> DeletePartyAsync(Guid companyId, Guid partyId) =>
@@ -135,8 +166,8 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
 
         var today = await TodayAsync(companyId);
         var changed = account.OpeningBalance != request.OpeningBalance;
-        var asOf = request.OpeningAsOf ?? (changed ? today : account.OpeningAsOf ?? today);
-        return changed || account.OpeningAsOf != asOf
+        var (asOf, openingChanged) = MasterRules.ResolveOpening(account.OpeningAsOf, request.OpeningAsOf, changed, today);
+        return openingChanged
             ? MasterRules.CheckMoneyAccountOpening(member, request.OpeningBalance, asOf, today)
             : null;
     }

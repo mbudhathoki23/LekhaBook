@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
 using RudhraLekha.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace RudhraLekha.Api.IntegrationTests;
 
@@ -13,6 +13,60 @@ namespace RudhraLekha.Api.IntegrationTests;
 public sealed class MasterDataTests(ApiFixture api) : IClassFixture<ApiFixture>
 {
     // ---------------- Parties ----------------
+
+    [PostgresFact]
+    public async Task Category_names_must_fit_their_database_column()
+    {
+        var (owner, companyId) = await api.NewCompanyAsync();
+        var url = $"/api/companies/{companyId}/party-categories";
+        var name = new string('X', 100);
+        var valid = await owner.Http.PostAsJsonAsync(url, new SavePartyCategoryRequest(name));
+        Assert.Equal(HttpStatusCode.Created, valid.StatusCode);
+        var tooLong = await owner.Http.PostAsJsonAsync(url, new SavePartyCategoryRequest(name + "X"));
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Contains("name", await tooLong.Content.ReadAsStringAsync());
+    }
+
+    [PostgresFact]
+    public async Task Party_and_company_fields_must_fit_their_database_columns()
+    {
+        var (owner, companyId) = await api.NewCompanyAsync();
+        var parties = $"/api/companies/{companyId}/parties";
+        var address = new string('a', 300);
+        var valid = new SavePartyRequest("Customer", "Customer", Address: address);
+        Assert.Equal(HttpStatusCode.Created, (await owner.Http.PostAsJsonAsync(parties, valid)).StatusCode);
+        var tooLong = await owner.Http.PostAsJsonAsync(parties, valid with { Address = address + "x" });
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Contains("address", await tooLong.Content.ReadAsStringAsync());
+        var business = await owner.Http.PostAsJsonAsync("/api/companies", new CreateCompanyRequest("Shop", Address: address + "x"));
+        Assert.Equal(HttpStatusCode.BadRequest, business.StatusCode);
+        Assert.Contains("address", await business.Content.ReadAsStringAsync());
+    }
+
+    [PostgresFact]
+    public async Task Party_detail_ignores_a_category_belonging_to_another_company()
+    {
+        var (owner, companyId) = await api.NewCompanyAsync();
+        var (_, otherId) = await api.NewCompanyAsync();
+        var partyId = Guid.CreateVersion7();
+        var parties = $"/api/companies/{companyId}/parties";
+        (await owner.Http.PostAsJsonAsync(parties, new SavePartyRequest("Buyer", "Customer", Id: partyId)))
+            .EnsureSuccessStatusCode();
+
+        using (var scope = api.Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PostgresDbContext>();
+            var category = new PartyCategory { CompanyId = otherId, Name = "Private" };
+            db.PartyCategories.Add(category);
+            (await db.Accounts.FindAsync(partyId))!.PartyCategoryId = category.Id;
+            await db.SaveChangesAsync();
+        }
+
+        var detail = await owner.Http.GetFromJsonAsync<PartyDto>($"{parties}/{partyId}");
+        Assert.Null(detail!.CategoryName);
+        Assert.Null(detail.CategoryId);
+        Assert.Null(Assert.Single((await owner.Http.GetFromJsonAsync<List<PartyDto>>(parties))!).CategoryName);
+    }
 
     [PostgresFact]
     public async Task Party_create_is_idempotent_and_its_balance_starts_at_the_opening()

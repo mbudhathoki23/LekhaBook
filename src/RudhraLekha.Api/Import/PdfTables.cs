@@ -151,7 +151,7 @@ internal static class PdfTables
     }
 
     /// <summary>Puts each segment in the column it overlaps most, or else the nearest one (a left-aligned heading over right-aligned amounts).</summary>
-    private static IReadOnlyList<string> Row(List<Segment> line, List<(double Left, double Right)> columns)
+    private static string[] Row(List<Segment> line, List<(double Left, double Right)> columns)
     {
         var cells = new string[columns.Count];
         Array.Fill(cells, string.Empty);

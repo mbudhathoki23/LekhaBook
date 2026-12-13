@@ -2,11 +2,7 @@
 @page "/income"
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
-@inject IDataService Data
-@inject ICompanyApi Companies
-@inject ISessionService Session
-@inject NavigationManager Navigation
-@inject IDialogService Dialogs
+@inherits CategoryReportPage
 
 @* The Expense and Other Income menus: this period's entries and their totals by category. *@
 <PageTitle>@Title · Rudhra Lekha</PageTitle>
@@ -18,7 +14,7 @@
         @if (Session.Can(Permission.SettingsFeatures))
         {
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.CreateNewFolder"
-                       Class="add-category" OnClick="AddCategoryAsync">@Loc["Categories.Add"]</MudButton>
+                       Class="add-category" OnClick="AddCategoryAsync" Disabled="@(!Ready)">@Loc["Categories.Add"]</MudButton>
         }
         @if (Session.Can(EntryRules.PermissionFor(Type, EntryAction.Create)))
         {
@@ -28,23 +24,24 @@
     </MudStack>
 </div>
 
-@if (!Session.Can(Permission.IncomeExpenseView))
+@if (!CanRead)
 {
     <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
 }
-else if (_error is not null)
+else if (LoadFailure is not null)
 {
-    <LoadError Message="@_error" Offline="_offline" What="@Title" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Title" OnRetry="LoadAsync" />
 }
-else if (_entries is null)
+else if (!Ready)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
 }
 else
 {
-    var shown = EntryReports.InPeriod(_entries, _range).Where(e => e.Type == Type.ToString()).ToList();
+    var shown = EntryReports.InPeriod(Entries, Period).Where(e => e.Type == Type.ToString()).ToList();
+    var names = Categories.ToDictionary(c => c.Id, c => c.Name);
 
-    <MudSelect T="PeriodPreset" Value="_preset" ValueChanged="SetPreset" Label="@Loc["Reports.Period"]" Variant="Variant.Outlined"
+    <MudSelect T="PeriodPreset" Value="Preset" ValueChanged="SetPreset" Label="@Loc["Reports.Period"]" Variant="Variant.Outlined"
                Margin="Margin.Dense" Dense="true" Class="mb-3" Style="max-width: 220px">
         @foreach (var preset in Enum.GetValues<PeriodPreset>().Where(p => p != PeriodPreset.Custom))
         {
@@ -66,7 +63,7 @@ else
     else
     {
         <MudText Typo="Typo.subtitle1" Class="mb-2">@Loc["Categories.ByCategory"]</MudText>
-        <CategoryTable Totals="@EntryReports.ByCategory(_entries, _categories, Type, _range)" />
+        <CategoryTable Totals="@EntryReports.ByCategory(Entries, Categories, Type, Period)" />
 
         <MudText Typo="Typo.subtitle1" Class="mt-4 mb-2">@Loc["Ledger.Transactions"]</MudText>
         <MudPaper Elevation="1" Class="row-list">
@@ -74,7 +71,7 @@ else
             {
                 <a class="row-item" href="@($"transactions/{entry.Id}/edit")" @key="entry.Id">
                     <div class="row-main">
-                        <div class="row-title">@NameOf(EntryReports.CategoryOf(entry))</div>
+                        <div class="row-title">@(names.GetValueOrDefault(EntryReports.CategoryOf(entry)) ?? "—")</div>
                         <div class="row-sub">@Session.FormatDate(entry.Date)@(string.IsNullOrWhiteSpace(entry.Remarks) ? "" : $" · {entry.Remarks}")</div>
                     </div>
                     <div class="row-amount">
@@ -87,78 +84,33 @@ else
 }
 
 @code {
-    private List<TransactionDto>? _entries;
-    private List<CategoryDto> _categories = [];
-    private CompanyPeriods? _periods;
-    private PeriodPreset _preset;
-    private ReportRange _range;
-    private string? _error;
-    private bool _offline;
-    private bool? _loadedExpense;
+    protected override bool CanRead => Session.Can(Permission.IncomeExpenseView);
 
-    private bool IsExpense => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("expenses", StringComparison.Ordinal);
+    private bool IsExpense => Path == "expenses";
 
     private TransactionType Type => IsExpense ? TransactionType.Expense : TransactionType.OtherIncome;
 
     private string Title => Loc[IsExpense ? "Nav.Expense" : "Nav.OtherIncome"];
 
-    // Both menu items use this component, so moving between them only changes the parameters.
-    protected override async Task OnParametersSetAsync()
-    {
-        if (_loadedExpense != IsExpense)
-        {
-            _loadedExpense = IsExpense;
-            await LoadAsync();
-        }
-    }
-
-    private async Task LoadAsync()
-    {
-        if (Session.CurrentCompany is not { } company || !Session.Can(Permission.IncomeExpenseView))
-        {
-            return;
-        }
-
-        (_error, _entries) = (null, null);
-        _periods = await CompanyPeriods.LoadAsync(Companies, company.CompanyId);
-        SetPreset(PeriodPreset.ThisMonth);
-
-        var entries = await Data.GetTransactionsAsync(company.CompanyId);
-        var categories = await Data.GetCategoriesAsync(company.CompanyId);
-        if (!entries.Ok || !categories.Ok)
-        {
-            (_error, _offline) = (entries.Error ?? categories.Error, entries.IsNetworkError || categories.IsNetworkError);
-            return;
-        }
-
-        (_entries, _categories) = (entries.Value!, categories.Value!);
-    }
-
-    private void SetPreset(PeriodPreset preset)
-    {
-        _preset = preset;
-        _range = ReportPeriods.For(preset, _periods!.Today, Session.Calendar(), _periods.FiscalYearStartMonth);
-    }
-
-    private string NameOf(Guid category) => _categories.FirstOrDefault(c => c.Id == category)?.Name ?? "—";
-
     private async Task AddCategoryAsync()
     {
-        if (Session.CurrentCompany is not { } company)
+        if (!Ready || Current is not { } page) return;
+        if (!Session.Can(Permission.SettingsFeatures))
         {
             return;
         }
 
         var parameters = new DialogParameters<AddCategoryDialog>
         {
-            { x => x.CompanyId, company.CompanyId },
+            { x => x.CompanyId, page.CompanyId },
+            { x => x.IsCurrent, () => Current == page && CanRead && Session.Can(Permission.SettingsFeatures) },
             { x => x.CategoryType, IsExpense ? "Expense" : "Income" },
         };
         var dialog = await Dialogs.ShowAsync<AddCategoryDialog>(Loc["Categories.Add"], parameters,
             new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
-        if (await dialog.Result is { Canceled: false })
+        if (await dialog.Result is { Canceled: false } && Current == page)
         {
-            _categories = (await Data.GetCategoriesAsync(company.CompanyId)).Value ?? _categories;
+            await RefreshCategoriesAsync(page);
         }
     }
 }

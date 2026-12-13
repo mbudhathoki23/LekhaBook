@@ -22,7 +22,12 @@ public static class ImportRunner
         Action progress,
         CancellationToken cancellationToken = default)
     {
-        var added = new HashSet<Guid>(plan.Rows.Where(r => r.Saved && r.NewPartyId is not null).Select(r => r.NewPartyId!.Value));
+        var pendingParties = plan.NewParties.ToDictionary(p => p.Id!.Value);
+        foreach (var id in plan.SavedPartyIds())
+        {
+            pendingParties.Remove(id);
+        }
+
         foreach (var row in plan.Rows.Where(r => r.Selected && !r.Saved))
         {
             if (cancellationToken.IsCancellationRequested)
@@ -31,18 +36,19 @@ public static class ImportRunner
             }
 
             row.SaveError = null;
-            ImportReply reply;
-            if (row.NewPartyId is { } partyId && !added.Contains(partyId))
+            var reply = new ImportReply();
+            if (row.NewPartyId is { } partyId && pendingParties.TryGetValue(partyId, out var request))
             {
-                reply = await addParty(plan.NewParties.Single(p => p.Id == partyId));
+                reply = await addParty(request);
                 if (reply.Error is null)
                 {
-                    added.Add(partyId);
+                    pendingParties.Remove(partyId);
+                    row.NewPartySaved = true;
+                    if (reply.Stop || cancellationToken.IsCancellationRequested)
+                    {
+                        return false;
+                    }
                 }
-            }
-            else
-            {
-                reply = new ImportReply();
             }
 
             if (reply.Error is null)

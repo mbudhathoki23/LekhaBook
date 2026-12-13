@@ -1,8 +1,8 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using RudhraLekha.Api.Import;
 using RudhraLekha.Api.Security;
 using RudhraLekha.Contracts;
 using RudhraLekha.Domain;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace RudhraLekha.Api.Endpoints;
 
@@ -40,7 +40,7 @@ public static class ImportEndpoints
         }
 
         var form = await request.ReadFormAsync(ct);
-        var file = form.Files.GetFile("file") ?? form.Files.FirstOrDefault();
+        var file = FileStore.UploadedFile(form);
         if (file is null || file.Length == 0)
         {
             return Invalid("A file is required.");

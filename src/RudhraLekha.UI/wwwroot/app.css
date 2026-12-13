@@ -607,6 +607,8 @@ h1:focus, .mud-typography:focus {
 /* ---------- Attachments (transactions and ledger rows) ---------- */
 .attachment-thumb {
     display: inline-flex;
+    padding: 0;
+    border: 0;
     flex: 0 0 auto;
     flex-direction: column;
     align-items: center;

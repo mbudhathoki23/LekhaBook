@@ -4,8 +4,8 @@
 @* Shows the current company; opens a list to switch, create or join another. *@
 
 <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" Class="ms-2 company-switcher"
-         Label="@(Session.CompanyName ?? Loc["Shell.NoCompany"])" EndIcon="@Icons.Material.Filled.ArrowDropDown"
-         Color="Color.Inherit" Variant="Variant.Text" AriaLabel="@Loc["Shell.SwitchCompany"]">
+         Label="@CompanyName" EndIcon="@Icons.Material.Filled.ArrowDropDown"
+         Color="Color.Inherit" Variant="Variant.Text" AriaLabel="@SwitchLabel">
     <ChildContent>
         @foreach (var company in Session.Me?.Companies ?? [])
         {
@@ -22,6 +22,9 @@
 </MudMenu>
 
 @code {
+    private string CompanyName => Session.CompanyName ?? Loc["Shell.NoCompany"];
+    private string SwitchLabel => $"{CompanyName}, {Loc["Shell.SwitchCompany"]}";
+
     protected override void OnInitialized() => Session.Changed += OnChanged;
 
     private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);

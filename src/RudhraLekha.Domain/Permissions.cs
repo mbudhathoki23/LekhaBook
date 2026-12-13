@@ -85,6 +85,12 @@ public static class Permission
     public static IReadOnlySet<string> AllRestrictions { get; } =
         new HashSet<string>([RestrictLockDate, RestrictSameDayEdits], StringComparer.Ordinal);
 
+    /// <summary>A full backup contains every party, account and entry, including records hidden by filtered views.</summary>
+    public static bool CanExportBooks(IReadOnlyCollection<string> grants) =>
+        grants.Contains(ReportsExport) && grants.Contains(AccountsView) && grants.Contains(IncomeExpenseView)
+        && Enum.GetValues<PartyType>().All(type => grants.Contains(MasterRules.PartyViewPermission(type)))
+        && Enum.GetValues<TransactionType>().All(type => grants.Contains(EntryRules.ViewPermissionFor(type)));
+
     public static bool IsRestriction(string key) => key.StartsWith("restrict.", StringComparison.Ordinal);
 
     public static bool IsKnown(string key) => AllGrants.Contains(key) || AllRestrictions.Contains(key);

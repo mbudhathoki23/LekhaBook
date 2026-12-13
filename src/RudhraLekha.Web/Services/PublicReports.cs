@@ -1,14 +1,13 @@
-using System.Net;
 using System.Text;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Localization;
 using RudhraLekha.Application;
 using RudhraLekha.Contracts;
 using RudhraLekha.Domain;
 using RudhraLekha.UI.Formatting;
 using RudhraLekha.UI.Localization;
 using RudhraLekha.Web.Components.PublicReport;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.Localization;
 
 namespace RudhraLekha.Web.Services;
 
@@ -18,10 +17,11 @@ namespace RudhraLekha.Web.Services;
 /// </summary>
 public static class PublicReports
 {
+    internal const string Prefix = "/r";
     private const string RateLimitPolicy = "public-reports";
 
     public static IServiceCollection AddPublicReports(this IServiceCollection services) =>
-        services.AddRateLimiter(o =>
+        services.AddScoped<PublicReportClient>().AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             // Generous: one page with photos is many requests.
@@ -32,7 +32,7 @@ public static class PublicReports
 
     public static void MapPublicReports(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/r/{token}").RequireRateLimiting(RateLimitPolicy);
+        var group = app.MapGroup(Prefix + "/{token}").RequireRateLimiting(RateLimitPolicy);
 
         // The address is the key, so keep it out of caches, search engines and the Referer header.
         group.AddEndpointFilter(async (context, next) =>
@@ -47,44 +47,43 @@ public static class PublicReports
 
         group.MapGet("/", Page);
         group.MapGet("/csv", Csv);
-        group.MapGet("/logo", (string token, IHttpClientFactory clients, CancellationToken ct) =>
-            FileAsync(clients, token, "/api/public/report/logo", ct));
-        group.MapGet("/files/{attachmentId:guid}", (string token, Guid attachmentId, IHttpClientFactory clients, CancellationToken ct) =>
-            FileAsync(clients, token, $"/api/public/report/files/{attachmentId}", ct));
+        group.MapGet("/logo", (string token, PublicReportClient client, CancellationToken ct) =>
+            client.FileAsync(token, null, ct));
+        group.MapGet("/files/{attachmentId:guid}", (string token, Guid attachmentId, PublicReportClient client, CancellationToken ct) =>
+            client.FileAsync(token, attachmentId, ct));
     }
 
     private static async Task<RazorComponentResult<PublicReportDocument>> Page(
-        string token, HttpContext http, IHttpClientFactory clients, CancellationToken ct)
+        string token, HttpContext http, PublicReportClient client, CancellationToken ct)
     {
-        var (report, status) = await ReadAsync(clients, token, ct);
-        var unavailable = report is null && status != HttpStatusCode.NotFound;
+        var (report, status) = await client.ReadAsync(token, ct);
         return new RazorComponentResult<PublicReportDocument>(new Dictionary<string, object?>
         {
             [nameof(PublicReportDocument.Report)] = report,
-            [nameof(PublicReportDocument.Unavailable)] = unavailable,
+            [nameof(PublicReportDocument.Unavailable)] = status == StatusCodes.Status503ServiceUnavailable,
             [nameof(PublicReportDocument.Token)] = token,
             [nameof(PublicReportDocument.SignedIn)] = http.User.Identity?.IsAuthenticated == true,
         })
         {
-            StatusCode = report is not null ? StatusCodes.Status200OK
-                : unavailable ? StatusCodes.Status503ServiceUnavailable
-                : StatusCodes.Status404NotFound,
+            StatusCode = status,
         };
     }
 
     private static async Task<IResult> Csv(
-        string token, IHttpClientFactory clients, IStringLocalizer<SharedResource> loc, CancellationToken ct)
+        string token, PublicReportClient client, IStringLocalizer<SharedResource> loc, CancellationToken ct)
     {
-        var (report, status) = await ReadAsync(clients, token, ct);
+        var (report, status) = await client.ReadAsync(token, ct);
         if (report is null)
         {
-            return Results.StatusCode(status == HttpStatusCode.NotFound
-                ? StatusCodes.Status404NotFound
-                : StatusCodes.Status503ServiceUnavailable);
+            return Results.StatusCode(status);
         }
 
         // The byte-order mark makes Excel read Nepali and other scripts correctly.
-        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(BuildCsv(report, loc))).ToArray();
+        var csv = BuildCsv(report, loc);
+        var preamble = Encoding.UTF8.Preamble;
+        var bytes = new byte[preamble.Length + Encoding.UTF8.GetByteCount(csv)];
+        preamble.CopyTo(bytes);
+        Encoding.UTF8.GetBytes(csv, bytes.AsSpan(preamble.Length));
         return Results.File(bytes, "text/csv; charset=utf-8", $"statement-{report.GeneratedOn:yyyy-MM-dd}.csv");
     }
 
@@ -120,50 +119,5 @@ public static class PublicReports
         }
 
         return CsvText.Build(rows);
-    }
-
-    private static async Task<(PublicReportDto? Report, HttpStatusCode Status)> ReadAsync(
-        IHttpClientFactory clients, string token, CancellationToken ct)
-    {
-        try
-        {
-            using var response = await SendAsync(clients, token, "/api/public/report", ct);
-            return response is null ? (null, HttpStatusCode.NotFound)
-                : response.IsSuccessStatusCode ? (await response.Content.ReadFromJsonAsync<PublicReportDto>(ct), response.StatusCode)
-                : (null, response.StatusCode);
-        }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
-        {
-            return (null, HttpStatusCode.ServiceUnavailable);
-        }
-    }
-
-    private static async Task<IResult> FileAsync(IHttpClientFactory clients, string token, string path, CancellationToken ct)
-    {
-        using var response = await SendAsync(clients, token, path, ct);
-        if (response is not { IsSuccessStatusCode: true } || response.Content.Headers.ContentType?.MediaType is not { } type)
-        {
-            return Results.NotFound();
-        }
-
-        var bytes = await response.Content.ReadAsByteArrayAsync(ct);
-        // Images show in the page; a PDF is downloaded under its own name.
-        var name = type.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
-            ? null
-            : response.Content.Headers.ContentDisposition?.FileNameStar ?? response.Content.Headers.ContentDisposition?.FileName?.Trim('"');
-        return Results.File(bytes, type, name);
-    }
-
-    /// <summary>Null for a token that can't be one of ours, so it never reaches a header.</summary>
-    private static async Task<HttpResponseMessage?> SendAsync(IHttpClientFactory clients, string token, string path, CancellationToken ct)
-    {
-        if (token.Length > 100 || !token.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
-        {
-            return null;
-        }
-
-        using var request = new HttpRequestMessage(HttpMethod.Get, path);
-        request.Headers.Add(ReportLinkHeaders.Token, token);
-        return await clients.CreateClient("rudhralekha-api").SendAsync(request, ct);
     }
 }

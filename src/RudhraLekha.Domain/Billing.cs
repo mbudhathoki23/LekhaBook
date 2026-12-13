@@ -79,6 +79,8 @@ public sealed class Subscription
 /// <summary>Server-only ledger of checkout attempts and verified payments (idempotent by TransactionRef).</summary>
 public sealed class PaymentTransaction
 {
+    public const int ProviderRefMaxLength = 256;
+
     public Guid Id { get; set; } = Guid.CreateVersion7();
 
     public Guid UserId { get; set; }

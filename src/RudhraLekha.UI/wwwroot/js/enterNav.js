@@ -159,14 +159,17 @@ function onFocusIn(e) {
     const root = e.currentTarget;
     const target = e.target;
     updateHints(root);
-    if (target instanceof HTMLInputElement && target.inputMode === 'decimal') {
-        // After the browser places the caret, select everything so typing replaces the amount.
-        setTimeout(() => {
-            if (document.activeElement === target) {
-                target.select();
-            }
-        }, 0);
+    if (!(target instanceof HTMLInputElement) || target.inputMode !== 'decimal' || !target.value) {
+        return;
     }
+
+    // Wait for the browser to place the caret. Never select digits typed since focus.
+    const original = target.value;
+    setTimeout(() => {
+        if (attached.has(root) && document.activeElement === target && target.value === original) {
+            target.select();
+        }
+    }, 0);
 }
 
 /**

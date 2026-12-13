@@ -1,6 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Testing;
-using Microsoft.EntityFrameworkCore;
 
 namespace RudhraLekha.Data.Tests;
 
@@ -24,12 +24,14 @@ public sealed class PostgresDatabaseTests
             {
                 await db.Database.MigrateAsync(); // creates the database, then the schema
                 Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+                Assert.False(db.Database.HasPendingModelChanges());
             }
 
             await using (var auth = new AuthDbContext(authOptions))
             {
                 await auth.Database.MigrateAsync();
                 Assert.Empty(await auth.Database.GetPendingMigrationsAsync());
+                Assert.False(auth.Database.HasPendingModelChanges());
             }
 
             await DatabaseChecks.RunAllAsync(() => new PostgresDbContext(options));

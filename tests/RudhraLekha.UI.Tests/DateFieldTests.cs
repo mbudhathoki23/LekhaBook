@@ -1,11 +1,10 @@
 using Bunit;
-using RudhraLekha.Contracts;
-using RudhraLekha.UI.Components;
-using RudhraLekha.UI.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using MudBlazor;
 using MudBlazor.Services;
+using RudhraLekha.UI.Components;
+using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.UI.Tests;
 
@@ -94,31 +93,10 @@ public sealed class DateFieldTests : TestContext
 
     private IRenderedComponent<DateField> Render(string calendar, DateTime? value, Action<DateTime?> changed)
     {
-        Services.AddSingleton<ISessionService>(new CompanySession(calendar));
+        Services.AddSingleton<ISessionService>(new FakeSession(calendar: calendar));
         RenderComponent<MudPopoverProvider>();
         return RenderComponent<DateField>(p => p
             .Add(c => c.Value, value)
             .Add(c => c.ValueChanged, EventCallback.Factory.Create(this, changed)));
-    }
-
-    /// <summary>A signed-in user in one company that shows dates in the given calendar.</summary>
-    private sealed class CompanySession(string calendar) : ISessionService
-    {
-        public bool IsInitialized => true;
-        public bool IsSignedIn => true;
-        public bool IsOffline => false;
-        public MeResponse? Me => null;
-        public CompanySummary? CurrentCompany { get; } = new(Guid.CreateVersion7(), "Ram Kirana", "Owner", [], calendar);
-        public string? UserName => null;
-        public string? CompanyName => CurrentCompany?.Name;
-        public event EventHandler? Changed { add { } remove { } }
-        public Task InitializeAsync() => Task.CompletedTask;
-        public Task<SignInOutcome> SignInAsync(string email, string password, string? returnUrl,
-            string? twoFactorCode = null, string? recoveryCode = null) => throw new NotSupportedException();
-        public Task<SignInOutcome> RegisterAsync(string displayName, string email, string password, string? returnUrl, string? phone = null) => throw new NotSupportedException();
-        public Task SignOutAsync() => Task.CompletedTask;
-        public Task SelectCompanyAsync(Guid companyId) => Task.CompletedTask;
-        public Task RefreshAsync() => Task.CompletedTask;
-        public bool Can(string permission) => true;
     }
 }

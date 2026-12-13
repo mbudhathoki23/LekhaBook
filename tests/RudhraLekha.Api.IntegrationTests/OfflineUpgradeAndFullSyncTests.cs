@@ -17,6 +17,56 @@ public sealed class OfflineUpgradeAndFullSyncTests(ApiFixture api) : IClassFixtu
     private static DateOnly Today => CompanyClock.Today(CompanyClock.DefaultTimeZoneId, TimeProvider.System);
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
+    private static MigrateOfflineCompanyRequest EmptySnapshot() =>
+        new(Guid.CreateVersion7(), "Shop", null, null, null, "BS", 4, "NPR", "Asia/Kathmandu", [], [], []);
+
+    [PostgresFact]
+    public async Task Retrying_an_empty_migration_does_not_seed_another_set_of_default_accounts()
+    {
+        var owner = await api.NewUserAsync();
+        var request = EmptySnapshot();
+        var first = await owner.Http.PostAsJsonAsync("/api/companies/migrate", request);
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        var created = (await first.Content.ReadFromJsonAsync<MigrateOfflineCompanyResponse>())!;
+        Assert.True(created.AccountsMigrated > 0);
+
+        var retry = await owner.Http.PostAsJsonAsync("/api/companies/migrate", request);
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+        var again = (await retry.Content.ReadFromJsonAsync<MigrateOfflineCompanyResponse>())!;
+        Assert.True(again.AlreadyExisted);
+        Assert.Equal(created.AccountsMigrated, again.AccountsMigrated);
+        var accounts = await owner.Http.GetFromJsonAsync<List<MoneyAccountDto>>($"/api/companies/{request.CompanyId}/accounts");
+        Assert.Single(accounts!, a => a.Type == "Cash");
+    }
+
+    [PostgresFact]
+    public async Task Migration_rejects_invalid_currency_without_creating_a_company()
+    {
+        var owner = await api.NewUserAsync();
+        var request = EmptySnapshot() with { Currency = "TOOLONG" };
+        var response = await owner.Http.PostAsJsonAsync("/api/companies/migrate", request);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("currency", await response.Content.ReadAsStringAsync());
+        var retry = await owner.Http.PostAsJsonAsync("/api/companies/migrate", request with { Currency = "NPR" });
+        Assert.Equal(HttpStatusCode.Created, retry.StatusCode);
+    }
+
+    [PostgresFact]
+    public async Task Migration_rejects_null_rows_and_undefined_status_without_changing_the_books()
+    {
+        var owner = await api.NewUserAsync();
+        var request = EmptySnapshot();
+        var response = await owner.Http.PostAsJsonAsync("/api/companies/migrate", request with { Accounts = [null!] });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var badEntry = new MigrateTransactionDto(Guid.CreateVersion7(), "PaymentIn", "P1", false, false,
+            new DateOnly(2025, 2, 2), 25m, Guid.CreateVersion7(), Guid.CreateVersion7(), null, null, null, "Unknown");
+        var badStatus = await owner.Http.PostAsJsonAsync("/api/companies/migrate", request with { Transactions = [badEntry] });
+        Assert.Equal(HttpStatusCode.BadRequest, badStatus.StatusCode);
+        Assert.Contains("status", await badStatus.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        var retry = await owner.Http.PostAsJsonAsync("/api/companies/migrate", request);
+        Assert.Equal(HttpStatusCode.Created, retry.StatusCode);
+    }
+
     [PostgresFact]
     public async Task Offline_local_sqlite_books_migrate_cleanly_and_idempotently_to_online_cloud()
     {

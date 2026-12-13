@@ -1,11 +1,10 @@
+@implements IDisposable
 @inject AttachmentContentCache Cache
 @inject IDialogService Dialogs
 
-@* A proof of payment as a small square: an image shows the picture, a PDF shows an icon and its name. Click or Enter opens a preview. *@
-<div class="attachment-thumb @(IsImage ? string.Empty : "attachment-thumb-file")" style="width: @(Size)px; height: @(Size)px;"
-     role="button" tabindex="0" title="@Attachment.FileName"
-     aria-label="@Loc["Attachments.OpenNamed", Attachment.FileName]"
-     @onclick="OpenAsync" @onkeydown="OnKeyDown">
+<button type="button" class="attachment-thumb @(IsImage ? string.Empty : "attachment-thumb-file")"
+        style="width: @(Size)px; height: @(Size)px;" title="@Attachment.FileName"
+        aria-label="@Loc["Attachments.OpenNamed", Attachment.FileName]" @onclick="OpenAsync">
     @if (!IsImage)
     {
         <MudIcon Icon="@Icons.Material.Filled.PictureAsPdf" Color="Color.Error" />
@@ -24,7 +23,7 @@
     {
         <span class="attachment-thumb-placeholder" aria-hidden="true"></span>
     }
-</div>
+</button>
 
 @code {
     [Parameter, EditorRequired]
@@ -41,6 +40,30 @@
     private AttachmentFile? _file;
     private string? _dataUrl;
     private bool _failed;
+    private int _version;
+
+    protected override void OnInitialized() => Cache.Cleared += OnCacheCleared;
+
+    private void OnCacheCleared() => _ = InvokeAsync(() =>
+    {
+        Reset();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        Cache.Cleared -= OnCacheCleared;
+        Reset();
+    }
+
+    private void Reset()
+    {
+        _version++;
+        _key = default;
+        _file = null;
+        _dataUrl = null;
+        _failed = false;
+    }
 
     private bool IsImage => Attachment.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase);
 
@@ -52,10 +75,8 @@
             return;
         }
 
+        Reset();
         _key = key;
-        _file = null;
-        _dataUrl = null;
-        _failed = false;
 
         // PDFs are fetched only when opened, so a list of them doesn't download every file.
         if (IsImage)
@@ -66,10 +87,10 @@
 
     private async Task LoadAsync()
     {
-        var key = _key;
+        var version = _version;
         _failed = false;
         var result = await Cache.GetAsync(CompanyId, Attachment.Id);
-        if (key != _key)
+        if (version != _version)
         {
             return; // the attachment changed while this was loading
         }
@@ -89,12 +110,13 @@
 
     private async Task OpenAsync()
     {
+        var version = _version;
         if (_file is null)
         {
             await LoadAsync();
         }
 
-        if (_file is null)
+        if (_file is null || version != _version)
         {
             return; // still can't be shown; the thumbnail says so
         }
@@ -103,6 +125,4 @@
         await Dialogs.ShowAsync<AttachmentPreviewDialog>(Attachment.FileName, parameters,
             new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseOnEscapeKey = true });
     }
-
-    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Enter" ? OpenAsync() : Task.CompletedTask;
 }

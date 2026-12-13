@@ -2,29 +2,26 @@
 @page "/reports/all-entries"
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
-@inject IDataService Data
-@inject ICompanyApi Companies
-@inject ISessionService Session
-@inject NavigationManager Navigation
+@inherits ReportPage
 
 @* Day Book (one day, today by default) and All Entries (a period, filtered by type). *@
 <PageTitle>@Title · Rudhra Lekha</PageTitle>
 
-@if (!Report.IsAllowed(Session))
+@if (!CanRead)
 {
     <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
     return;
 }
 
-<ReportHeader Title="@Title" Preset="_preset" Range="_range" Today="_periods?.Today ?? default"
-              FiscalYearStartMonth="_periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod"
-              Csv="@(_entries is null ? null : BuildCsv)" FileName="@(IsDayBook ? "day-book" : "all-entries")" />
+<ReportHeader Title="@Title" Preset="Preset" Range="Period" Today="Periods?.Today ?? default"
+              FiscalYearStartMonth="Periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod"
+              Csv="@(Ready && _entries is not null ? BuildCsv : null)" FileName="@(IsDayBook ? "day-book" : "all-entries")" />
 
-@if (_error is not null)
+@if (LoadFailure is not null)
 {
-    <LoadError Message="@_error" Offline="_offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
 }
-else if (_entries is null)
+else if (!Ready || _entries is null)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
 }
@@ -80,61 +77,32 @@ else
 }
 
 @code {
+    protected override bool CanRead => Report.IsAllowed(Session);
+
     private List<TransactionDto>? _entries;
     private Dictionary<Guid, string> _names = [];
-    private CompanyPeriods? _periods;
-    private PeriodPreset _preset;
-    private ReportRange _range;
     private string _type = "all";
-    private string? _error;
-    private bool _offline;
-    private string? _loadedPath;
 
-    private bool IsDayBook => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("reports/day-book", StringComparison.Ordinal);
+    private bool IsDayBook => Path == "reports/day-book";
+
+    protected override PeriodPreset InitialPreset => IsDayBook ? PeriodPreset.Today : PeriodPreset.ThisMonth;
 
     private ReportLink Report => IsDayBook ? ReportCatalog.DayBook : ReportCatalog.AllEntries;
 
     private string Title => Loc[$"Reports.{Report.Key}"];
 
     private List<TransactionDto> Shown =>
-        EntryReports.InPeriod(_entries ?? [], _range).Where(e => _type == "all" || e.Type == _type).ToList();
+        EntryReports.InPeriod(_entries ?? [], Period).Where(e => _type == "all" || e.Type == _type).ToList();
 
-    // Both routes use this component, so moving between them only changes the parameters.
-    protected override async Task OnParametersSetAsync()
+    protected override async Task ReadReportAsync(Selection page)
     {
-        var path = Navigation.ToBaseRelativePath(Navigation.Uri);
-        if (path != _loadedPath)
-        {
-            _loadedPath = path;
-            _type = "all";
-            await LoadAsync();
-        }
+        _type = "all";
+        var entries = await Data.GetTransactionsAsync(page.CompanyId);
+        if (!Loaded(page, entries)) return;
+
+        var names = await AccountNames.LoadAsync(Data, Session, page.CompanyId);
+        if (Current == page) (_names, _entries) = (names, entries.Value!);
     }
-
-    private async Task LoadAsync()
-    {
-        if (Session.CurrentCompany is not { } company || !Report.IsAllowed(Session))
-        {
-            return;
-        }
-
-        (_error, _entries) = (null, null);
-        _periods = await CompanyPeriods.LoadAsync(Companies, company.CompanyId);
-        _preset = IsDayBook ? PeriodPreset.Today : PeriodPreset.ThisMonth;
-        _range = ReportPeriods.For(_preset, _periods.Today, Session.Calendar(), _periods.FiscalYearStartMonth);
-
-        var entries = await Data.GetTransactionsAsync(company.CompanyId);
-        if (!entries.Ok)
-        {
-            (_error, _offline) = (entries.Error, entries.IsNetworkError);
-            return;
-        }
-
-        _names = await AccountNames.LoadAsync(Data, Session, company.CompanyId);
-        _entries = entries.Value!;
-    }
-
-    private void SetPeriod((PeriodPreset Preset, ReportRange Range) period) => (_preset, _range) = period;
 
     /// <summary>The system Adjustment account is in no list the app can read.</summary>
     private string NameOf(Guid account) => _names.GetValueOrDefault(account) ?? Loc["Reports.Adjustment"];
