@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using RudhraLekha.Api;
 using RudhraLekha.Api.Endpoints;
 using RudhraLekha.Api.Security;
 using RudhraLekha.Data.Postgres;
@@ -9,6 +10,12 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+
+if (args is ["--check-database"] or ["--prepare-database"])
+{
+    Environment.ExitCode = await DatabaseDeployment.RunAsync(applyMigrations: args[0] == "--prepare-database");
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 

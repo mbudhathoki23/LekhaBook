@@ -123,6 +123,12 @@ The publish creates `RudhraLekha.apk` and `RudhraLekha-Signed.apk` in `artifacts
 
 To publish the Web and API with the signed APK download, add `-IncludeServer` to the same command. Without a bundled APK, the Web download endpoint uses `AndroidDownload:Url`. The Release app and the production web configuration use `https://api.lekhabooknepal.com/`.
 
+## Publish to IIS
+
+The Web and API `FolderProfile` profiles publish directly to `C:\Projects\Deploy\DeployLekhaBook\Patch` and `C:\Projects\Deploy\DeployLekhaBookApi\Patch`. Each profile commits the changed Patch files to its deployment repository and pushes `main`. The two GitHub Actions workflows deploy to the YentraTech runner. For a publish that should stay local, set `PushDeploymentPatch=false`.
+
+The API workflow verifies the configured `lekhabook` PostgreSQL connection, applies pending bookkeeping and Identity migrations, and checks readiness before accepting the new IIS release. Store the production connection in the API repository's `LEKHABOOK_CONNECTION_STRING` secret or in the VM-local settings file documented by the API deployment repository.
+
 ## Additional Notes
 
 **Android emulator:** the dev PC has an AVD named `LekhaBook_Pixel` (Pixel 7, Android 36, x86_64). Start it, then deploy:
