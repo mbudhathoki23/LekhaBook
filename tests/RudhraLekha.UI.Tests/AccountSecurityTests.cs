@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class AccountSecurityTests : TestContext
+public sealed class AccountSecurityTests : ComponentTestContext
 {
     private readonly Session _session = new();
     private readonly SecurityApi _security = new();
@@ -26,7 +26,7 @@ public sealed class AccountSecurityTests : TestContext
     [Fact]
     public void Password_sign_in_shows_a_separate_code_step_and_supports_recovery_codes()
     {
-        var page = RenderComponent<SignIn>();
+        var page = Render<SignIn>();
         page.Find("input[autocomplete=username]").Input("user@example.test");
         page.Find("input[type=password]").Input("test-password");
         page.Find("form").Submit();
@@ -46,7 +46,7 @@ public sealed class AccountSecurityTests : TestContext
     [InlineData("user@", false)]
     public void Sign_in_accepts_an_email_or_a_phone_number_and_rejects_anything_else(string name, bool accepted)
     {
-        var page = RenderComponent<SignIn>();
+        var page = Render<SignIn>();
         page.Find("input[autocomplete=username]").Input(name);
         page.Find("input[type=password]").Input("test-password");
         page.Find("form").Submit();
@@ -66,7 +66,7 @@ public sealed class AccountSecurityTests : TestContext
     public void The_security_page_saves_the_sign_in_phone_number()
     {
         _session.IsSignedIn = true;
-        var page = RenderComponent<Security>();
+        var page = Render<Security>();
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("input[data-phone-field]")));
         var save = () => page.FindAll("button").Single(b => b.TextContent.Trim() == "Save");
         Assert.True(save().HasAttribute("disabled"));
@@ -85,7 +85,7 @@ public sealed class AccountSecurityTests : TestContext
     [Fact]
     public void Authenticator_setup_generates_a_local_qr_and_hides_codes_after_acknowledgement()
     {
-        var page = RenderComponent<Security>();
+        var page = Render<Security>();
         page.WaitForAssertion(() => Assert.Contains("Set up an authenticator app", page.Markup));
         Assert.Empty(page.FindAll("img"));
         page.FindAll("button").Single(b => b.TextContent.Contains("Set up an authenticator app", StringComparison.Ordinal)).Click();

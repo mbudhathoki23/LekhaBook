@@ -20,8 +20,8 @@ The shared Razor project serves these files from `wwwroot/branding/`. The indigo
 If the master mark changes, also export a fresh 160 × 160 transparent copy for the shared header. Build the Windows target and copy its generated browser derivatives into the branding folder before rebuilding the web app.
 
 ```powershell
-dotnet build src/RudhraLekha.App -f net10.0-windows10.0.19041.0
-$brandWindowsOutput = 'src/RudhraLekha.App/obj/Debug/net10.0-windows10.0.19041.0/win-x64/resizetizer/r'
+dotnet build src/RudhraLekha.App -f net11.0-windows10.0.19041.0
+$brandWindowsOutput = 'src/RudhraLekha.App/obj/Debug/net11.0-windows10.0.19041.0/win-x64/resizetizer/r'
 $brandAssetFolder = 'src/RudhraLekha.UI/wwwroot/branding'
 Copy-Item "$brandWindowsOutput/appicon.ico" "$brandAssetFolder/favicon.ico"
 Copy-Item "$brandWindowsOutput/appiconLogo.targetsize-256.png" "$brandAssetFolder/apple_touch_icon.png"

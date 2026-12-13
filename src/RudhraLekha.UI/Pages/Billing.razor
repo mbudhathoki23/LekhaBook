@@ -351,6 +351,10 @@
                 Navigation.NavigateTo(checkout.RedirectUrl, forceLoad: true);
             }
         }
+        catch (Exception ex) when (BrowserInterop.IsUnavailable(ex))
+        {
+            // The checkout page can disconnect while handing off to the payment provider.
+        }
         finally
         {
             _busy = false;

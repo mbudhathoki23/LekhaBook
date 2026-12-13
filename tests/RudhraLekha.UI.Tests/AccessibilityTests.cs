@@ -9,7 +9,7 @@ using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class AccessibilityTests : TestContext
+public sealed class AccessibilityTests : ComponentTestContext
 {
     [Fact]
     public void Inline_account_links_are_recognizable_without_color()
@@ -20,8 +20,8 @@ public sealed class AccessibilityTests : TestContext
         Services.AddSingleton<IDeviceUnlock, UnsupportedDeviceUnlock>();
         Renderer.SetRendererInfo(new RendererInfo("Test", isInteractive: true));
 
-        Assert.Equal(Underline.Always, RenderComponent<SignUp>().FindComponent<MudLink>().Instance.Underline);
-        Assert.Equal(Underline.Always, RenderComponent<SignIn>().FindComponent<MudLink>().Instance.Underline);
+        Assert.Equal(Underline.Always, Render<SignUp>().FindComponent<MudLink>().Instance.Underline);
+        Assert.Equal(Underline.Always, Render<SignIn>().FindComponent<MudLink>().Instance.Underline);
     }
 
     [Theory]

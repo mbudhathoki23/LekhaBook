@@ -131,7 +131,17 @@
         }
     }
 
-    private async Task PrintAsync() => await JS.InvokeVoidAsync("window.print");
+    private async Task PrintAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("window.print");
+        }
+        catch (Exception ex) when (BrowserInterop.IsUnavailable(ex))
+        {
+            // The page closed before the browser could open the print dialog.
+        }
+    }
 
     private async Task ShareAsync()
     {

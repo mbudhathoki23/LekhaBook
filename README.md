@@ -34,9 +34,10 @@ The UI talks to the device or server only through interfaces in `RudhraLekha.UI/
 
 ## Prerequisites
 
-- **.NET 10 SDK** (10.0.400 or later; see `global.json`)
+- **.NET 11 SDK** (11.0.101 or a later 11.0.1xx patch)
+- **Visual Studio** users need Visual Studio 2026 18.13 or later for SDK 11.0.101.
 - MAUI workloads: `dotnet workload install maui-android maui-windows` (and `maui-ios` on a Mac)
-- **Android:** Android SDK + an emulator (Android Studio's Device Manager) or a USB-connected phone
+- **Android:** Android SDK Platform 37 and an emulator (Android Studio's Device Manager) or a USB-connected phone
 - **iOS:** a Mac with Xcode and an Apple developer account (pair from Visual Studio or build on the Mac)
 - **Legacy server projects only** use PostgreSQL 16+ (local install or Docker).
 
@@ -110,7 +111,7 @@ Always add a migration to **both** projects. The app applies SQLite migrations o
 ### Command line
 
 ```powershell
-dotnet build src/RudhraLekha.App -t:Run -f net10.0-android
+dotnet build src/RudhraLekha.App -t:Run -f net11.0-android
 ```
 
 ## Publish the Android APK
@@ -143,7 +144,7 @@ The API workflow verifies the configured `lekhabook` PostgreSQL connection, appl
 $env:PublicSite__BaseUrl = 'http://localhost:5121'
 ```
 
-**iOS** is only part of the build on a Mac, or when you ask for it: `dotnet build src/RudhraLekha.App -f net10.0-ios -p:IncludeIos=true` (needs a paired Mac).
+**iOS** is only part of the build on a Mac, or when you ask for it: `dotnet build src/RudhraLekha.App -f net11.0-ios -p:IncludeIos=true` (needs a paired Mac).
 
 `RudhraLekha.Server.slnf` is a solution filter without the MAUI app, for machines or CI runners without the mobile workloads.
 

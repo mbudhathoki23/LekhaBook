@@ -78,15 +78,15 @@ public sealed class AttachmentContentCacheTests
     [Fact]
     public async Task A_session_change_removes_the_rendered_thumbnail_and_closes_the_preview()
     {
-        using var context = new Bunit.TestContext();
+        await using var context = new Bunit.BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         var session = new FakeSession();
         context.Services.AddSingleton<ISessionService>(session);
         context.Services.AddSingleton<IAttachmentService>(new FakeAttachments(_ => Task.FromResult(Download)));
         context.Services.AddRudhraLekhaUI();
-        var dialogs = context.RenderComponent<MudDialogProvider>();
+        var dialogs = context.Render<MudDialogProvider>();
         var receipt = new AttachmentDto(Guid.CreateVersion7(), null, null, "bill.jpg", "image/jpeg", 3, null, DateTime.UtcNow);
-        var image = context.RenderComponent<AttachmentImage>(p => p
+        var image = context.Render<AttachmentImage>(p => p
             .Add(c => c.CompanyId, session.CurrentCompany.CompanyId)
             .Add(c => c.Attachment, receipt));
         image.WaitForAssertion(() => Assert.Single(image.FindAll("img")));

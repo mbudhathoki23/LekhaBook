@@ -10,7 +10,7 @@ using RudhraLekha.UI.Pages.Transactions;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class LedgerNavigationTests : TestContext
+public sealed class LedgerNavigationTests : ComponentTestContext
 {
     private readonly FakeSession _session = new(calendar: "AD");
     private readonly BookHandler _books = new();
@@ -20,8 +20,8 @@ public sealed class LedgerNavigationTests : TestContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddTestBooks(_session, _books);
-        RenderComponent<MudPopoverProvider>();
-        _dialogs = RenderComponent<MudDialogProvider>();
+        Render<MudPopoverProvider>();
+        _dialogs = Render<MudDialogProvider>();
     }
 
     [Theory]
@@ -43,23 +43,23 @@ public sealed class LedgerNavigationTests : TestContext
         switch (resource)
         {
             case "parties":
-                var party = RenderComponent<PartyDetail>(p => p.Add(c => c.PartyId, first));
-                await ConfirmAsync(party, () => party.SetParametersAndRender(p => p.Add(c => c.PartyId, second)));
+                var party = Render<PartyDetail>(p => p.Add(c => c.PartyId, first));
+                await ConfirmAsync(party, () => party.Render(p => p.Add(c => c.PartyId, second)));
                 break;
             case "accounts":
-                var account = RenderComponent<AccountDetail>(p => p.Add(c => c.AccountId, first));
-                await ConfirmAsync(account, () => account.SetParametersAndRender(p => p.Add(c => c.AccountId, second)));
+                var account = Render<AccountDetail>(p => p.Add(c => c.AccountId, first));
+                await ConfirmAsync(account, () => account.Render(p => p.Add(c => c.AccountId, second)));
                 break;
             default:
-                var transaction = RenderComponent<TransactionForm>(p => p.Add(c => c.TransactionId, first));
-                await ConfirmAsync(transaction, () => transaction.SetParametersAndRender(p => p.Add(c => c.TransactionId, second)));
+                var transaction = Render<TransactionForm>(p => p.Add(c => c.TransactionId, first));
+                await ConfirmAsync(transaction, () => transaction.Render(p => p.Add(c => c.TransactionId, second)));
                 break;
         }
 
         if (change == "same") Assert.Equal($"/api/companies/{company}/{resource}/{first}", Assert.Single(_books.Deletes));
         else Assert.Empty(_books.Deletes);
 
-        async Task ConfirmAsync(IRenderedFragment page, Action selectNext)
+        async Task ConfirmAsync(IRenderedComponent<Microsoft.AspNetCore.Components.IComponent> page, Action selectNext)
         {
             page.WaitForAssertion(() => Assert.Single(page.FindComponents<MudButton>(), b => b.Instance.Color == Color.Error));
             var pending = page.FindComponents<MudButton>().Single(b => b.Instance.Color == Color.Error).Find("button").ClickAsync(new());
@@ -77,7 +77,7 @@ public sealed class LedgerNavigationTests : TestContext
     [InlineData(false)]
     public async Task Retrying_a_lost_reply_reuses_the_draft_id(bool party)
     {
-        IRenderedFragment page = party ? RenderComponent<PartyForm>() : RenderComponent<AccountForm>();
+        IRenderedComponent<Microsoft.AspNetCore.Components.IComponent> page = party ? Render<PartyForm>() : Render<AccountForm>();
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-enter-save]")));
         page.FindComponents<MudTextField<string>>().First().Find("input").Change("Himalaya");
         _books.FailNextPost = true;
@@ -99,20 +99,20 @@ public sealed class LedgerNavigationTests : TestContext
         var first = Guid.CreateVersion7();
         if (party)
         {
-            var page = RenderComponent<PartyForm>(p => p.Add(c => c.PartyId, first));
+            var page = Render<PartyForm>(p => p.Add(c => c.PartyId, first));
             page.WaitForAssertion(() => Assert.Equal(first.ToString(), Name(page)));
-            page.SetParametersAndRender(p => p.Add(c => c.PartyId, (Guid?)null));
+            page.Render(p => p.Add(c => c.PartyId, (Guid?)null));
             Assert.True(string.IsNullOrEmpty(Name(page)));
         }
         else
         {
-            var page = RenderComponent<AccountForm>(p => p.Add(c => c.AccountId, first));
+            var page = Render<AccountForm>(p => p.Add(c => c.AccountId, first));
             page.WaitForAssertion(() => Assert.Equal(first.ToString(), Name(page)));
-            page.SetParametersAndRender(p => p.Add(c => c.AccountId, (Guid?)null));
+            page.Render(p => p.Add(c => c.AccountId, (Guid?)null));
             Assert.True(string.IsNullOrEmpty(Name(page)));
         }
 
-        static string? Name(IRenderedFragment page) => page.FindComponents<MudTextField<string>>().First().Find("input").GetAttribute("value");
+        static string? Name(IRenderedComponent<Microsoft.AspNetCore.Components.IComponent> page) => page.FindComponents<MudTextField<string>>().First().Find("input").GetAttribute("value");
     }
 
     [Theory]
@@ -122,11 +122,11 @@ public sealed class LedgerNavigationTests : TestContext
     {
         var company = _session.CurrentCompany.CompanyId;
         var id = Guid.CreateVersion7();
-        var page = RenderComponent<AccountDetail>(p => p.Add(c => c.AccountId, id));
+        var page = Render<AccountDetail>(p => p.Add(c => c.AccountId, id));
         var pending = page.Find("button.adjust-balance").ClickAsync(new());
         _dialogs.WaitForAssertion(() => Assert.Equal(2, _dialogs.FindAll(".mud-dialog-actions button").Count));
         _dialogs.FindComponent<MudNumericField<decimal?>>().Find("input").Input("42");
-        if (leave) page.SetParametersAndRender(p => p.Add(c => c.AccountId, Guid.CreateVersion7()));
+        if (leave) page.Render(p => p.Add(c => c.AccountId, Guid.CreateVersion7()));
         _dialogs.FindAll(".mud-dialog-actions button").Last().Click();
         await pending.WaitAsync(TimeSpan.FromSeconds(5));
 
@@ -137,14 +137,14 @@ public sealed class LedgerNavigationTests : TestContext
     [Fact]
     public async Task A_slow_ledger_response_cannot_replace_a_newer_selection()
     {
-        var page = RenderComponent<PartyDetail>(p => p.Add(c => c.PartyId, Guid.CreateVersion7()));
+        var page = Render<PartyDetail>(p => p.Add(c => c.PartyId, Guid.CreateVersion7()));
         var slow = Guid.CreateVersion7();
         var current = Guid.CreateVersion7();
         _books.Hold = slow;
         var waiting = page.InvokeAsync(() => page.Instance.SetParametersAsync(ParameterView.FromDictionary(
             new Dictionary<string, object?> { [nameof(PartyDetail.PartyId)] = slow })));
         await _books.Requested.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        page.SetParametersAndRender(p => p.Add(c => c.PartyId, current));
+        page.Render(p => p.Add(c => c.PartyId, current));
         page.WaitForAssertion(() => Assert.Contains(current.ToString(), page.Markup));
 
         _books.Release.SetResult();

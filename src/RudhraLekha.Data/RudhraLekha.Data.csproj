@@ -2,7 +2,7 @@
 
   <!-- EF Core model shared by the device (SQLite) and server (PostgreSQL) databases. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>

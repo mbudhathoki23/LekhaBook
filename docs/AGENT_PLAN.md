@@ -143,7 +143,7 @@ Mask personal data in screenshots: blur or crop names and phone numbers.
 ```
 RudhraLekha.sln
 ├─ src/
-│  ├─ RudhraLekha.Domain/          # Entities, enums, business rules (no EF, no UI), net10.0
+│  ├─ RudhraLekha.Domain/          # Entities, enums, business rules (no EF, no UI), net11.0
 │  ├─ RudhraLekha.Contracts/       # DTOs + sync contracts shared by API and clients
 │  ├─ RudhraLekha.Application/     # Use-cases/services (PostTransaction, GetLedger…), validation (FluentValidation)
 │  ├─ RudhraLekha.Data/            # EF Core model shared by both databases + balance queries (depends on Domain only)
@@ -492,7 +492,7 @@ Use the default unless the user says otherwise. Record each final choice in `doc
 docker compose up -d
 dotnet run --project src/RudhraLekha.Api
 dotnet run --project src/RudhraLekha.Web
-dotnet build src/RudhraLekha.App -t:Run -f net10.0-android
+dotnet build src/RudhraLekha.App -t:Run -f net11.0-android
 ```
 
 **Prerequisites in the README:** .NET 10 SDK, `dotnet workload install maui`, Android SDK/emulator, Docker Desktop; for iOS, a Mac with Xcode (pair it from Visual Studio, or build on the Mac).

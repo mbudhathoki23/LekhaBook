@@ -15,7 +15,7 @@ using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class CompanyScreenTests : TestContext
+public sealed class CompanyScreenTests : ComponentTestContext
 {
     private readonly FakeSession _session = new(isLocalMode: true);
     private readonly CompanyHandler _api = new();
@@ -33,14 +33,14 @@ public sealed class CompanyScreenTests : TestContext
         Services.AddSingleton<IThemeService>(preferences);
         Services.AddSingleton<ILanguageService>(preferences);
         Services.AddSingleton<IJSRuntime>(_download);
-        RenderComponent<MudPopoverProvider>();
-        _dialogs = RenderComponent<MudDialogProvider>();
+        Render<MudPopoverProvider>();
+        _dialogs = Render<MudDialogProvider>();
     }
 
     [Fact]
     public void Company_switcher_includes_the_visible_business_name_in_its_accessible_name()
     {
-        var page = RenderComponent<CompanySwitcher>();
+        var page = Render<CompanySwitcher>();
         var trigger = page.Find(".company-switcher button");
         Assert.Contains(_session.CompanyName, trigger.GetAttribute("aria-label"));
     }
@@ -48,7 +48,7 @@ public sealed class CompanyScreenTests : TestContext
     [Fact]
     public void Settings_menu_has_an_accessible_name()
     {
-        var page = RenderComponent<Settings>();
+        var page = Render<Settings>();
         var menu = page.Find("[role=listbox]");
         Assert.False(string.IsNullOrWhiteSpace(menu.GetAttribute("aria-label")));
     }
@@ -60,7 +60,7 @@ public sealed class CompanyScreenTests : TestContext
     [InlineData("permission")]
     public async Task A_backup_download_needs_the_original_company_user_and_export_right(string change)
     {
-        var page = RenderComponent<Settings>();
+        var page = Render<Settings>();
         var export = page.FindComponents<MudButton>().Single(b =>
             b.Instance.Variant == Variant.Outlined && b.Instance.Color == Color.Primary);
         var saving = export.Find("button").ClickAsync(new());
@@ -83,7 +83,7 @@ public sealed class CompanyScreenTests : TestContext
     public async Task A_logo_confirmation_cannot_apply_after_changing_company_or_user(string change)
     {
         var company = _session.CurrentCompany.CompanyId;
-        var page = RenderComponent<Settings>();
+        var page = Render<Settings>();
         var removal = page.Find(".settings-company button").ClickAsync(new());
         _dialogs.WaitForAssertion(() => Assert.Equal(2, _dialogs.FindAll(".mud-dialog-actions button").Count));
         if (change == "company") await page.InvokeAsync(() => _session.SelectCompanyAsync(Guid.CreateVersion7()));
@@ -100,7 +100,7 @@ public sealed class CompanyScreenTests : TestContext
     [InlineData("ok")]
     public async Task The_restore_picker_handles_oversized_and_unreadable_files_without_losing_the_screen(string condition)
     {
-        var page = RenderComponent<Settings>();
+        var page = Render<Settings>();
         var file = new BrowserFile
         {
             Name = "books.json",
@@ -170,7 +170,7 @@ public sealed class CompanyScreenTests : TestContext
     public async Task The_previous_logo_disappears_while_the_next_company_is_loading()
     {
         _api.Logo = true;
-        var page = RenderComponent<CompanyLogo>(p => p.Add(c => c.CompanyId, _session.CurrentCompany.CompanyId));
+        var page = Render<CompanyLogo>(p => p.Add(c => c.CompanyId, _session.CurrentCompany.CompanyId));
         page.WaitForAssertion(() => Assert.Single(page.FindAll("img")));
         _api.Delay = true;
         var loading = page.InvokeAsync(() => page.Instance.SetParametersAsync(ParameterView.FromDictionary(
@@ -185,7 +185,7 @@ public sealed class CompanyScreenTests : TestContext
 
     private IRenderedComponent<CreateCompany> NewCompany()
     {
-        var page = RenderComponent<CreateCompany>();
+        var page = Render<CreateCompany>();
         page.FindComponents<MudTextField<string>>().First().Find("input").Input("New shop");
         return page;
     }

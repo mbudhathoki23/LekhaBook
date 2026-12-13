@@ -8,7 +8,7 @@ using RudhraLekha.UI.Pages.Import;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class ImportDataTests : TestContext
+public sealed class ImportDataTests : ComponentTestContext
 {
     private readonly FakeSession _session = new();
     private readonly List<string> _writes = [];
@@ -19,8 +19,8 @@ public sealed class ImportDataTests : TestContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddTestBooks(_session, new PreviewHandler(_session.CurrentCompany.CompanyId, _writes, () => _preview));
-        RenderComponent<MudPopoverProvider>();
-        _dialogs = RenderComponent<MudDialogProvider>();
+        Render<MudPopoverProvider>();
+        _dialogs = Render<MudDialogProvider>();
     }
 
     [Theory]
@@ -30,7 +30,7 @@ public sealed class ImportDataTests : TestContext
     [InlineData("disposed")]
     public async Task A_confirmation_belongs_to_the_open_preview_and_its_company(string change)
     {
-        var host = RenderComponent<MudPaper>(p => p.AddChildContent<ImportData>());
+        var host = Render<MudPaper>(p => p.AddChildContent<ImportData>());
         var page = host.FindComponent<ImportData>();
         var company = _session.CurrentCompany.CompanyId;
         var file = InputFileContent.CreateFromBinary("Name\nHari"u8.ToArray(), "contacts.csv", contentType: "text/csv");
@@ -43,7 +43,7 @@ public sealed class ImportDataTests : TestContext
         if (change == "user") await page.InvokeAsync(_session.SwitchUser);
         if (change == "disposed")
         {
-            host.SetParametersAndRender(p => p.AddChildContent(string.Empty));
+            host.Render(p => p.AddChildContent(string.Empty));
             Assert.Empty(host.FindComponents<ImportData>());
         }
 
@@ -57,7 +57,7 @@ public sealed class ImportDataTests : TestContext
     [Fact]
     public void A_preview_with_no_sheets_shows_an_error_and_accepts_the_next_file()
     {
-        var page = RenderComponent<ImportData>();
+        var page = Render<ImportData>();
         var file = InputFileContent.CreateFromBinary([1], "contacts.csv", contentType: "text/csv");
         _preview = new ImportFileDto("csv", []);
         page.FindComponent<InputFile>().UploadFiles(file);

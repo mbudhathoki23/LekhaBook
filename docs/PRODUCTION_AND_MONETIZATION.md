@@ -113,7 +113,7 @@ Use [`scripts/publish-release.ps1`](../scripts/publish-release.ps1) to compile R
    ```
 2. Build a signed `.aab` for Google Play Console:
    ```powershell
-   dotnet publish src/RudhraLekha.App/RudhraLekha.App.csproj -f net10.0-android -c Release `
+   dotnet publish src/RudhraLekha.App/RudhraLekha.App.csproj -f net11.0-android -c Release `
      -p:ApiBaseUrl="https://api.yourdomain.com/" `
      -p:ApplicationDisplayVersion="1.0.0" -p:ApplicationVersion=1 `
      -p:AndroidKeyStore=true `

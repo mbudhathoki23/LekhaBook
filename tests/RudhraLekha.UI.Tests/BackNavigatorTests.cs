@@ -6,11 +6,11 @@ using Microsoft.JSInterop;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class BackNavigatorTests : Bunit.TestContext
+public sealed class BackNavigatorTests : ComponentTestContext
 {
     private int _left;
 
-    private (BackNavigator Back, FakeNavigationManager Navigation) Start(Action<BunitJSModuleInterop>? script = null)
+    private (BackNavigator Back, BunitNavigationManager Navigation) Start(Action<BunitJSModuleInterop>? script = null)
     {
         var module = JSInterop.SetupModule("./_content/RudhraLekha.UI/js/backButton.js");
         if (script is null)
@@ -24,12 +24,12 @@ public sealed class BackNavigatorTests : Bunit.TestContext
 
         Services.AddScoped<BackNavigator>();
         var back = Services.GetRequiredService<BackNavigator>();
-        return (back, Services.GetRequiredService<FakeNavigationManager>());
+        return (back, Services.GetRequiredService<BunitNavigationManager>());
     }
 
     private Task Press(BackNavigator back) => back.HandleAsync(() => _left++);
 
-    private static string Screen(FakeNavigationManager navigation) => navigation.ToBaseRelativePath(navigation.Uri);
+    private static string Screen(BunitNavigationManager navigation) => navigation.ToBaseRelativePath(navigation.Uri);
 
     [Fact]
     public async Task Opens_the_previous_screen_then_leaves_from_the_first_one()

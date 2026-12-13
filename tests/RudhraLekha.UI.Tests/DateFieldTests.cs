@@ -8,7 +8,7 @@ using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class DateFieldTests : TestContext
+public sealed class DateFieldTests : ComponentTestContext
 {
     private static readonly DateTime Mangsir10 = new(2026, 11, 26);
 
@@ -78,7 +78,7 @@ public sealed class DateFieldTests : TestContext
     public void The_miti_calendar_lists_the_month_and_picks_a_day()
     {
         DateOnly? picked = null;
-        var cut = RenderComponent<BsCalendar>(p => p
+        var cut = Render<BsCalendar>(p => p
             .Add(c => c.Selected, DateOnly.FromDateTime(Mangsir10))
             .Add(c => c.OnPick, EventCallback.Factory.Create<DateOnly>(this, d => picked = d)));
 
@@ -94,8 +94,8 @@ public sealed class DateFieldTests : TestContext
     private IRenderedComponent<DateField> Render(string calendar, DateTime? value, Action<DateTime?> changed)
     {
         Services.AddSingleton<ISessionService>(new FakeSession(calendar: calendar));
-        RenderComponent<MudPopoverProvider>();
-        return RenderComponent<DateField>(p => p
+        Render<MudPopoverProvider>();
+        return Render<DateField>(p => p
             .Add(c => c.Value, value)
             .Add(c => c.ValueChanged, EventCallback.Factory.Create(this, changed)));
     }

@@ -11,7 +11,7 @@ using RudhraLekha.UI.Services;
 namespace RudhraLekha.UI.Tests;
 
 /// <summary>Verifies Billing UI rendering, BS dates, Arabic RTL currency isolation, non-owner guard, and callback verification.</summary>
-public sealed class BillingUiTests : TestContext
+public sealed class BillingUiTests : ComponentTestContext
 {
     public BillingUiTests()
     {
@@ -26,7 +26,7 @@ public sealed class BillingUiTests : TestContext
         Services.AddSingleton<ISessionService>(new FakeSession(isLocalMode: true));
         Services.AddSingleton<IBillingApi>(new FakeBillingApi(SampleStatus()));
 
-        var cut = RenderComponent<Billing>();
+        var cut = Render<Billing>();
 
         Assert.Contains("Offline Local Mode is free forever", cut.Markup);
         Assert.Contains("href=\"upgrade\"", cut.Markup);
@@ -52,7 +52,7 @@ public sealed class BillingUiTests : TestContext
             Services.AddSingleton<ISessionService>(new FakeSession(isLocalMode: false, calendar: "BS"));
             Services.AddSingleton<IBillingApi>(new FakeBillingApi(SampleStatus()));
 
-            var cut = RenderComponent<Billing>();
+            var cut = Render<Billing>();
 
             Assert.Contains(expectedPlan, cut.Markup);
             Assert.Contains(expectedStatus, cut.Markup);
@@ -101,7 +101,7 @@ public sealed class BillingUiTests : TestContext
         Services.AddSingleton<ISessionService>(new FakeSession(isLocalMode: false, role: "Accountant"));
         Services.AddSingleton<IBillingApi>(new FakeBillingApi(SampleStatus()));
 
-        var cut = RenderComponent<Billing>();
+        var cut = Render<Billing>();
 
         Assert.Contains("belongs to its owner", cut.Markup);
         var subscribeButtons = cut.FindAll("button").Where(b => b.TextContent.Contains("Subscribe")).ToList();
@@ -119,12 +119,12 @@ public sealed class BillingUiTests : TestContext
         var nav = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
 
         nav.NavigateTo("http://localhost/billing/callback/ESewa?failed=1");
-        var cancelled = RenderComponent<BillingCallback>(p => p.Add(x => x.Gateway, "ESewa"));
+        var cancelled = Render<BillingCallback>(p => p.Add(x => x.Gateway, "ESewa"));
         Assert.Contains("Payment was cancelled", cancelled.Markup);
         Assert.Null(api.LastVerified);
 
         nav.NavigateTo("http://localhost/billing/callback/ESewa?data=eyJzdGF0dXMiOiJDT01QTEVURSJ9");
-        var verified = RenderComponent<BillingCallback>(p => p.Add(x => x.Gateway, "ESewa"));
+        var verified = Render<BillingCallback>(p => p.Add(x => x.Gateway, "ESewa"));
         Assert.Contains("Subscription activated!", verified.Markup);
         Assert.Equal("ESewa", api.LastVerified?.Provider);
         Assert.Equal("eyJzdGF0dXMiOiJDT01QTEVURSJ9", api.LastVerified?.ESewaData);

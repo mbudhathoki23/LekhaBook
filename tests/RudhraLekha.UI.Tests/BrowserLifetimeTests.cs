@@ -5,7 +5,7 @@ using RudhraLekha.UI.Components;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class BrowserLifetimeTests : TestContext
+public sealed class BrowserLifetimeTests : ComponentTestContext
 {
     private readonly Browser _browser = new();
 
@@ -22,7 +22,7 @@ public sealed class BrowserLifetimeTests : TestContext
     public async Task Leaving_a_form_during_navigation_releases_its_keyboard_handler_once(string interruption)
     {
         _browser.Interrupt = interruption;
-        var form = RenderComponent<EnterNavForm>();
+        var form = Render<EnterNavForm>();
         Assert.Equal(["import", "attach"], _browser.Calls);
         await form.Instance.DisposeAsync();
         await form.Instance.DisposeAsync();
@@ -36,8 +36,8 @@ public sealed class BrowserLifetimeTests : TestContext
     {
         _browser.Delay = "import";
         IAsyncDisposable component = clock
-            ? RenderComponent<WelcomeClockBanner>().Instance
-            : RenderComponent<EnterNavForm>().Instance;
+            ? Render<WelcomeClockBanner>().Instance
+            : Render<EnterNavForm>().Instance;
         Assert.Equal(["import"], _browser.Calls);
         await component.DisposeAsync();
         _browser.Resume.SetResult();
@@ -49,7 +49,7 @@ public sealed class BrowserLifetimeTests : TestContext
     public async Task A_clock_started_after_leaving_the_dashboard_is_stopped_and_released()
     {
         _browser.Delay = "start";
-        var clock = RenderComponent<WelcomeClockBanner>();
+        var clock = Render<WelcomeClockBanner>();
         Assert.Equal(["import", "start"], _browser.Calls);
         await clock.Instance.DisposeAsync();
         _browser.Resume.SetResult();
@@ -62,7 +62,7 @@ public sealed class BrowserLifetimeTests : TestContext
     public async Task Canceling_the_timer_cleanup_does_not_skip_releasing_the_clock_module()
     {
         _browser.Interrupt = "dispose";
-        var clock = RenderComponent<WelcomeClockBanner>();
+        var clock = Render<WelcomeClockBanner>();
         await clock.Instance.DisposeAsync();
         Assert.Equal(["import", "start", "dispose", "release", "release"], _browser.Calls);
     }
@@ -76,8 +76,10 @@ public sealed class BrowserLifetimeTests : TestContext
         public TaskCompletionSource Finished { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource TimerReleased { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+#pragma warning disable BL0016 // This test double intentionally propagates simulated interop failures.
         public ValueTask<T> InvokeAsync<T>(string identifier, object?[]? args) =>
             InvokeAsync<T>(identifier, default, args);
+#pragma warning restore BL0016
 
         public async ValueTask<T> InvokeAsync<T>(string identifier, CancellationToken cancellationToken, object?[]? args)
         {

@@ -10,8 +10,10 @@ internal sealed class DownloadModule : IJSRuntime, IJSObjectReference
     public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+#pragma warning disable BL0016 // This test double intentionally propagates simulated interop failures.
     public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
         InvokeAsync<TValue>(identifier, default, args);
+#pragma warning restore BL0016
 
     public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
     {

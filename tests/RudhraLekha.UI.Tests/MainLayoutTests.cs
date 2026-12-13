@@ -7,7 +7,7 @@ using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class MainLayoutTests : TestContext
+public sealed class MainLayoutTests : ComponentTestContext
 {
     [Theory]
     [InlineData("transactions/new", "user", true)]
@@ -30,7 +30,7 @@ public sealed class MainLayoutTests : TestContext
             builder.OpenComponent<Screen>(0);
             builder.CloseComponent();
         };
-        var page = RenderComponent<MainLayout>(p => p.Add(c => c.Body, body));
+        var page = Render<MainLayout>(p => p.Add(c => c.Body, body));
         var first = page.FindComponent<Screen>().Instance;
 
         switch (change)
@@ -57,9 +57,9 @@ public sealed class MainLayoutTests : TestContext
         var session = new FakeSession();
         if (!signedIn) await session.SignOutAsync();
         Configure(session, new ManualSync(SyncState.Synced), platform);
-        var navigation = Services.GetRequiredService<FakeNavigationManager>();
+        var navigation = Services.GetRequiredService<BunitNavigationManager>();
         navigation.NavigateTo("settings");
-        var page = RenderComponent<MainLayout>();
+        var page = Render<MainLayout>();
 
         if (signedIn) await page.InvokeAsync(session.SignOutAsync);
 

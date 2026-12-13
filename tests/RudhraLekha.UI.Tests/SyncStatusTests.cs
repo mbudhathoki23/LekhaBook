@@ -9,7 +9,7 @@ using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class SyncStatusTests : TestContext
+public sealed class SyncStatusTests : ComponentTestContext
 {
     [Theory]
     [InlineData(SyncState.Error, "Sync.Error")]
@@ -25,9 +25,9 @@ public sealed class SyncStatusTests : TestContext
         Services.AddSingleton<ISyncService>(sync);
         Services.AddSingleton<IConnectivityService>(sync);
         var loc = Services.GetRequiredService<IStringLocalizer<SharedResource>>();
-        var messages = RenderComponent<MudSnackbarProvider>();
-        var chip = RenderComponent<SyncStatusChip>();
-        var page = RenderComponent<SyncStatus>();
+        var messages = Render<MudSnackbarProvider>();
+        var chip = Render<SyncStatusChip>();
+        var page = Render<SyncStatus>();
 
         await page.Find("button").ClickAsync(new());
 

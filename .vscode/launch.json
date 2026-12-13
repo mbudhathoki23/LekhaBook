@@ -12,7 +12,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build: api",
-      "program": "${workspaceFolder}/src/RudhraLekha.Api/bin/Debug/net10.0/RudhraLekha.Api.dll",
+      "program": "${workspaceFolder}/src/RudhraLekha.Api/bin/Debug/net11.0/RudhraLekha.Api.dll",
       "cwd": "${workspaceFolder}/src/RudhraLekha.Api",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -25,7 +25,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build: web",
-      "program": "${workspaceFolder}/src/RudhraLekha.Web/bin/Debug/net10.0/RudhraLekha.Web.dll",
+      "program": "${workspaceFolder}/src/RudhraLekha.Web/bin/Debug/net11.0/RudhraLekha.Web.dll",
       "cwd": "${workspaceFolder}/src/RudhraLekha.Web",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -43,7 +43,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build: web",
-      "program": "${workspaceFolder}/src/RudhraLekha.Web/bin/Debug/net10.0/RudhraLekha.Web.dll",
+      "program": "${workspaceFolder}/src/RudhraLekha.Web/bin/Debug/net11.0/RudhraLekha.Web.dll",
       "cwd": "${workspaceFolder}/src/RudhraLekha.Web",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",

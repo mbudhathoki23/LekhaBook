@@ -186,11 +186,7 @@ else
 
     private void OnServersChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
 
-    private async Task OnUnlocked()
-    {
-        StateHasChanged();
-        await CheckAllAsync();
-    }
+    private Task OnUnlocked() => CheckAllAsync();
 
     private void LockNow()
     {

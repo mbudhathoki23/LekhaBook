@@ -13,7 +13,7 @@ using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class ReportNavigationTests : TestContext
+public sealed class ReportNavigationTests : ComponentTestContext
 {
     private readonly DownloadModule _module = new();
     private readonly ReportHandler _books;
@@ -28,7 +28,7 @@ public sealed class ReportNavigationTests : TestContext
         Services.AddSingleton<IPlatformInfo>(new Desktop());
         Services.AddSingleton<IJSRuntime>(_module);
         _navigation = Services.GetRequiredService<NavigationManager>();
-        RenderComponent<MudPopoverProvider>();
+        Render<MudPopoverProvider>();
     }
 
     [Fact]
@@ -50,15 +50,15 @@ public sealed class ReportNavigationTests : TestContext
     public async Task An_expense_category_dialog_only_saves_for_the_original_page(string change)
     {
         _navigation.NavigateTo("expenses");
-        var dialogs = RenderComponent<MudDialogProvider>();
-        var page = RenderComponent<CategoryEntries>();
+        var dialogs = Render<MudDialogProvider>();
+        var page = Render<CategoryEntries>();
         var pending = page.Find("button.add-category").ClickAsync(new());
         dialogs.WaitForAssertion(() => Assert.Equal(2, dialogs.FindAll(".mud-dialog-actions button").Count));
         dialogs.FindComponent<MudTextField<string>>().Find("input").Input("Travel");
         if (change == "menu")
         {
             await page.InvokeAsync(() => _navigation.NavigateTo("income"));
-            page.SetParametersAndRender();
+            page.Render();
         }
 
         if (change == "user")
@@ -76,7 +76,7 @@ public sealed class ReportNavigationTests : TestContext
     private async Task SwitchAsync<T>(string first, string second, string pause, bool csv = true) where T : ComponentBase
     {
         _navigation.NavigateTo(first);
-        var page = RenderComponent<T>();
+        var page = Render<T>();
         page.WaitForAssertion(() => Assert.Contains("Original", page.Markup));
 
         _books.Hold = pause;
@@ -84,7 +84,7 @@ public sealed class ReportNavigationTests : TestContext
         var pending = page.InvokeAsync(() => page.Instance.SetParametersAsync(ParameterView.Empty));
         await _books.Requested.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await page.InvokeAsync(() => _navigation.NavigateTo(first));
-        page.SetParametersAndRender();
+        page.Render();
         page.WaitForAssertion(() => Assert.Contains("Current", page.Markup));
         _books.Release.SetResult();
         await pending;
@@ -103,7 +103,7 @@ public sealed class ReportNavigationTests : TestContext
     public void The_all_parties_report_and_csv_show_receivables_and_payables_on_separate_sides()
     {
         _navigation.NavigateTo("reports/all-parties");
-        var page = RenderComponent<PartiesReport>();
+        var page = Render<PartiesReport>();
         page.WaitForAssertion(() => Assert.Contains("Himal Retail", page.Markup));
         Assert.Contains("Mountain Supply", page.Markup);
         var csv = page.FindComponent<ReportHeader>().Instance.Csv!();
@@ -118,7 +118,7 @@ public sealed class ReportNavigationTests : TestContext
     public void Income_and_expenses_export_the_visible_category_and_amount()
     {
         _navigation.NavigateTo("reports/income-expense");
-        var page = RenderComponent<IncomeExpenseReport>();
+        var page = Render<IncomeExpenseReport>();
         page.WaitForAssertion(() => Assert.Contains("Tea", page.Markup));
         var export = page.FindComponent<ReportHeader>().Instance.Csv!();
         Assert.Contains("Tea", export);
@@ -133,7 +133,7 @@ public sealed class ReportNavigationTests : TestContext
     public async Task A_delayed_browser_download_belongs_to_the_requested_report(string change)
     {
         var session = Assert.IsType<FakeSession>(Services.GetRequiredService<ISessionService>());
-        var page = RenderComponent<ReportHeader>(p => p.Add(c => c.Title, "Bank")
+        var page = Render<ReportHeader>(p => p.Add(c => c.Title, "Bank")
             .Add(c => c.FileName, "bank").Add(c => c.Csv, () => "Original").Add(c => c.ShowPeriod, false));
         var pending = page.Find(".report-csv").ClickAsync(new());
         await _module.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -141,7 +141,7 @@ public sealed class ReportNavigationTests : TestContext
         if (change == "company") await page.InvokeAsync(() => session.SelectCompanyAsync(Guid.CreateVersion7()));
         if (change == "report")
         {
-            page.SetParametersAndRender(p => p.Add(c => c.FileName, "cash").Add(c => c.Csv, () => "Other"));
+            page.Render(p => p.Add(c => c.FileName, "cash").Add(c => c.Csv, () => "Other"));
         }
 
         _module.Release.SetResult();
@@ -156,7 +156,7 @@ public sealed class ReportNavigationTests : TestContext
     {
         _module.Release.SetResult();
         _module.CancelDisposal = true;
-        var page = RenderComponent<ReportHeader>(p => p.Add(c => c.Title, "Bank")
+        var page = Render<ReportHeader>(p => p.Add(c => c.Title, "Bank")
             .Add(c => c.FileName, "bank").Add(c => c.Csv, () => "Contents").Add(c => c.ShowPeriod, false));
 
         await page.Find(".report-csv").ClickAsync(new());
@@ -167,10 +167,10 @@ public sealed class ReportNavigationTests : TestContext
     [Fact]
     public async Task An_interrupted_report_export_warns_and_can_be_retried_from_the_same_screen()
     {
-        var messages = RenderComponent<MudSnackbarProvider>();
+        var messages = Render<MudSnackbarProvider>();
         _module.Release.SetResult();
         _module.FailDownload = true;
-        var page = RenderComponent<ReportHeader>(p => p.Add(c => c.Title, "Bank")
+        var page = Render<ReportHeader>(p => p.Add(c => c.Title, "Bank")
             .Add(c => c.FileName, "bank").Add(c => c.Csv, () => "Contents").Add(c => c.ShowPeriod, false));
 
         await page.Find(".report-csv").ClickAsync(new());

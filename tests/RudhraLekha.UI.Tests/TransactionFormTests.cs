@@ -12,7 +12,7 @@ using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.UI.Tests;
 
-public sealed class TransactionFormTests : TestContext
+public sealed class TransactionFormTests : ComponentTestContext
 {
     private readonly FakeSession _session = new(calendar: "AD");
     private readonly EntryHandler _books = new();
@@ -26,8 +26,8 @@ public sealed class TransactionFormTests : TestContext
         Services.AddTestBooks(_session, _books);
         Services.AddSingleton<IAttachmentService>(_files);
         Services.AddSingleton<IDocumentCapture>(new FakeCapture());
-        _options = RenderComponent<MudPopoverProvider>();
-        _dialogs = RenderComponent<MudDialogProvider>();
+        _options = Render<MudPopoverProvider>();
+        _dialogs = Render<MudDialogProvider>();
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class TransactionFormTests : TestContext
     public async Task Editing_an_entry_preserves_both_sides_and_the_original_date(TransactionType type, string from, string to)
     {
         _books.Existing = _books.Entry(_session.CurrentCompany.CompanyId, type, from, to);
-        var page = RenderComponent<TransactionForm>(p => p.Add(c => c.TransactionId, _books.Existing.Id));
+        var page = Render<TransactionForm>(p => p.Add(c => c.TransactionId, _books.Existing.Id));
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-enter-save]")));
         Amount(page, 125);
         await page.Find("[data-enter-save]").ClickAsync(new());
@@ -169,25 +169,25 @@ public sealed class TransactionFormTests : TestContext
 
     private IRenderedComponent<TransactionForm> NewEntry()
     {
-        var page = RenderComponent<TransactionForm>();
+        var page = Render<TransactionForm>();
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-enter-save]")));
         return page;
     }
 
-    private static void StageReceipt(IRenderedFragment page)
+    private static void StageReceipt(IRenderedComponent<TransactionForm> page)
     {
         page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary([1, 2], "bill.pdf", contentType: "application/pdf"));
         page.WaitForAssertion(() => Assert.Single(page.FindAll(".attachment-row")));
     }
 
-    private void SelectFirst(IRenderedFragment page, string name)
+    private void SelectFirst(IRenderedComponent<TransactionForm> page, string name)
     {
         page.FindAll(".mud-autocomplete input").First().Input(name);
         _options.WaitForAssertion(() => Assert.Contains(name, _options.Markup));
         _options.FindAll(".mud-list-item").First(item => item.TextContent.Contains(name, StringComparison.Ordinal)).Click();
     }
 
-    private static void Amount(IRenderedFragment page, int value) =>
+    private static void Amount(IRenderedComponent<TransactionForm> page, int value) =>
         page.FindComponent<MudNumericField<decimal?>>().Find("input").Change(value.ToString());
 
     private sealed class EntryHandler : HttpMessageHandler

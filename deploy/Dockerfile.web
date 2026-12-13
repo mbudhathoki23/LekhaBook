@@ -1,5 +1,5 @@
-# Production multi-stage build for RudhraLekha.Web (Blazor Web App, .NET 10)
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# Production multi-stage build for RudhraLekha.Web (Blazor Web App, .NET 11)
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 WORKDIR /src
 
 COPY Directory.Build.props Directory.Packages.props global.json ./
@@ -15,7 +15,7 @@ RUN dotnet restore src/RudhraLekha.Web/RudhraLekha.Web.csproj
 COPY src/ src/
 RUN dotnet publish src/RudhraLekha.Web/RudhraLekha.Web.csproj -c Release -o /app/publish --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 
 RUN mkdir -p /data/keys && chown -R app:app /data /app

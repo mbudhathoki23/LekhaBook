@@ -28,7 +28,7 @@ New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 $webPublishProperties = @()
 if (-not $SkipAndroid) {
     Write-Host "Publishing the Android APK" -ForegroundColor Cyan
-    dotnet publish src/RudhraLekha.App/RudhraLekha.App.csproj -f net10.0-android -c Release `
+    dotnet publish src/RudhraLekha.App/RudhraLekha.App.csproj -f net11.0-android -c Release `
         -p:ApplicationDisplayVersion="$Version" -p:RudhraBuildNumber="$BuildNumber" `
         -p:ApplicationVersion="$BuildNumber" `
         -o "$outDir\android"
@@ -51,7 +51,7 @@ if ($IncludeServer) {
 
 if ($IncludeWindows) {
     Write-Host "Publishing the Windows app" -ForegroundColor Cyan
-    dotnet publish src/RudhraLekha.App/RudhraLekha.App.csproj -f net10.0-windows10.0.19041.0 -c Release `
+    dotnet publish src/RudhraLekha.App/RudhraLekha.App.csproj -f net11.0-windows10.0.19041.0 -c Release `
         -p:ApplicationDisplayVersion="$Version" -p:RudhraBuildNumber="$BuildNumber" `
         -p:ApplicationVersion="$BuildNumber" `
         -o "$outDir\windows"

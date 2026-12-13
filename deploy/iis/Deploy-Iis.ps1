@@ -161,8 +161,8 @@ if ($CheckConfiguration) {
     $module = Join-Path $env:ProgramFiles 'IIS/ASP.NET Core Module/V2/aspnetcorev2.dll'
     $runtimes = Join-Path $env:ProgramFiles 'dotnet/shared/Microsoft.AspNetCore.App'
     if (-not (Test-Path -LiteralPath $module) -or
-        -not (Get-ChildItem -LiteralPath $runtimes -Directory -ErrorAction SilentlyContinue | Where-Object Name -Like '10.0.*')) {
-        throw 'Install the 64-bit .NET 10 Hosting Bundle with IIS support, then rerun the installer.'
+        -not (Get-ChildItem -LiteralPath $runtimes -Directory -ErrorAction SilentlyContinue | Where-Object Name -Like '11.0.*')) {
+        throw 'Install the 64-bit .NET 11 Hosting Bundle with IIS support, then rerun the installer.'
     }
     Get-SiteConfiguration | Format-Table Name, Pool, Path
     return

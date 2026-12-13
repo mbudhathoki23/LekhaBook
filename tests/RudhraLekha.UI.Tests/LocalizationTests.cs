@@ -77,7 +77,14 @@ public sealed class LocalizationTests
     public void Every_static_Loc_key_in_UI_razor_files_exists_in_all_6_languages()
     {
         var english = Strings(CultureInfo.InvariantCulture);
-        var uiRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "RudhraLekha.UI"));
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "RudhraLekha.sln")))
+        {
+            directory = directory.Parent;
+        }
+
+        var repo = directory ?? throw new DirectoryNotFoundException("Could not locate the LekhaBook solution.");
+        var uiRoot = Path.Combine(repo.FullName, "src", "RudhraLekha.UI");
         var razorFiles = Directory.EnumerateFiles(uiRoot, "*.razor", SearchOption.AllDirectories);
 
         var missing = new List<string>();

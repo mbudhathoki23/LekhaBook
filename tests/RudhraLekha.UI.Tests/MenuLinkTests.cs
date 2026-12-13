@@ -11,7 +11,7 @@ using MudBlazor.Services;
 namespace RudhraLekha.UI.Tests;
 
 /// <summary>Every menu entry opens a screen, and "back to dashboard" really is a link.</summary>
-public sealed partial class MenuLinkTests : TestContext
+public sealed partial class MenuLinkTests : ComponentTestContext
 {
     public MenuLinkTests()
     {
@@ -23,7 +23,7 @@ public sealed partial class MenuLinkTests : TestContext
     [Fact]
     public void Back_to_dashboard_on_a_missing_screen_is_a_link()
     {
-        var cut = RenderComponent<NotFound>();
+        var cut = Render<NotFound>();
 
         // With an empty address MudButton renders a button that does nothing when pressed.
         Assert.Equal("/dashboard", cut.Find("a.mud-button-root").GetAttribute("href"));
@@ -56,8 +56,8 @@ public sealed partial class MenuLinkTests : TestContext
     {
         Services.AddSingleton<IPlatformInfo>(new StubPlatformInfo(platform));
 
-        var nav = RenderComponent<NavMenu>();
-        var bottom = RenderComponent<BottomNav>();
+        var nav = Render<NavMenu>();
+        var bottom = Render<BottomNav>();
 
         Assert.Equal(expected, nav.Find("[data-open-new-tab-label]").GetAttribute("data-nav-context-menu"));
         Assert.Equal("Open in new tab", nav.Find("[data-open-new-tab-label]").GetAttribute("data-open-new-tab-label"));

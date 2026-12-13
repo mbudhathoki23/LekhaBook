@@ -62,9 +62,15 @@
 
     public async Task FocusFirstAsync()
     {
-        if (_module is not null)
+        if (_module is null) return;
+
+        try
         {
             await _module.InvokeVoidAsync("focusFirstField", _root);
+        }
+        catch (Exception ex) when (BrowserInterop.IsUnavailable(ex))
+        {
+            // The form closed before the browser could move focus.
         }
     }
 

@@ -6,7 +6,7 @@ using MudBlazor.Services;
 namespace RudhraLekha.UI.Tests;
 
 /// <summary>Verifies the welcome banner displays the brand, formatted BS &amp; AD dates, and live clock.</summary>
-public sealed class WelcomeClockTests : TestContext
+public sealed class WelcomeClockTests : ComponentTestContext
 {
     public WelcomeClockTests()
     {
@@ -20,7 +20,7 @@ public sealed class WelcomeClockTests : TestContext
     {
         var fixedTime = new DateTimeOffset(2026, 12, 1, 22, 15, 42, TimeSpan.FromMinutes(345));
 
-        var cut = RenderComponent<WelcomeClockBanner>(p => p
+        var cut = Render<WelcomeClockBanner>(p => p
             .Add(x => x.FixedNow, fixedTime));
 
         Assert.Contains("Welcome to Rudhra Lekha", cut.Markup);
