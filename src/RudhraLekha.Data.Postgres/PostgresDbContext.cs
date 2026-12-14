@@ -35,7 +35,7 @@ public sealed class PostgresDbContext(DbContextOptions<PostgresDbContext> option
             e.ToTable("CompanyMembers");
             e.HasKey(x => x.Id);
             e.Property(x => x.DisplayName).HasMaxLength(200);
-            e.Property(x => x.CustomPermissions); // text[] on PostgreSQL
+            e.PrimitiveCollection(x => x.CustomPermissions); // text[] on PostgreSQL
             e.HasOne<Company>().WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.CompanyId, x.UserId }).IsUnique();
             e.HasIndex(x => x.UserId);
