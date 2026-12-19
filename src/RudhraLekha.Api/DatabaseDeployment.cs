@@ -4,7 +4,7 @@ using RudhraLekha.Data.Postgres;
 
 namespace RudhraLekha.Api;
 
-internal static class DatabaseDeployment
+public static class DatabaseDeployment
 {
     public static async Task<int> RunAsync(bool applyMigrations)
     {

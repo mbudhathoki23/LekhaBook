@@ -68,7 +68,7 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(ApiBaseUrl)' == '' And '$(Configuration)' == 'Release'">
-    <ApiBaseUrl>https://api.lekhabooknepal.com/</ApiBaseUrl>
+    <ApiBaseUrl>https://lekhabooknepal.com/</ApiBaseUrl>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(ApiBaseUrl)' != ''">

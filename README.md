@@ -18,8 +18,8 @@ The build plan is in [docs/AGENT_PLAN.md](docs/AGENT_PLAN.md), architecture deci
 |---|---|
 | `src/RudhraLekha.UI` | Razor class library with **all** pages, layout, localization, and styles, shared by the app and the web |
 | `src/RudhraLekha.App` | Offline-first .NET MAUI Blazor Hybrid app for Android, iOS, and Windows |
-| `src/RudhraLekha.Web` | Blazor Web App host for browsers (interactive server) |
-| `src/RudhraLekha.Api` | ASP.NET Core API: auth, sync, attachments, reports, import, billing |
+| `src/RudhraLekha.Web` | Combined ASP.NET Core host for the Blazor Web app and API |
+| `src/RudhraLekha.Api` | API routes for auth, sync, attachments, reports, import, and billing. Also runnable separately for development. |
 | `src/RudhraLekha.Client` | Typed HTTP client, token handling, and server connectivity helpers |
 | `src/RudhraLekha.Offline` | Offline-first SQLite services, sync engine, backup, and local-to-cloud upgrade |
 | `src/RudhraLekha.Domain` | Entities and business rules |
@@ -80,7 +80,7 @@ dotnet test
 
 Without either setting, the database tests show as **skipped** (not failed).
 
-**The API needs a database to start.** Without `ConnectionStrings:LekhaBook` it stops with a message pointing here. To try it quickly against the throwaway test server (test data only), run `$env:ConnectionStrings__LekhaBook = 'Host=localhost;Port=5440;Database=lekhabook;Username=postgres'` in the same shell, then `dotnet run --project src/RudhraLekha.Api`.
+Run `dotnet run --project src/RudhraLekha.Web --launch-profile http` after configuring `ConnectionStrings:LekhaBook`. The same process serves the Web app at `http://localhost:5121/` and the API at `http://localhost:5121/api/version`. To use the throwaway test server, set `$env:ConnectionStrings__LekhaBook = 'Host=localhost;Port=5440;Database=lekhabook;Username=postgres'` in the same shell.
 
 **API sign-in (development).** Register and sign in with `POST /api/auth/register` and `POST /api/auth/login` (email + password). Then send `Authorization: Bearer <accessToken>`. The full list is in the OpenAPI document at `/openapi/v1.json` (interactive Swagger UI at `/swagger` in Development).
 
@@ -122,11 +122,11 @@ dotnet build src/RudhraLekha.App -t:Run -f net11.0-android
 
 The publish creates `RudhraLekha.apk` and `RudhraLekha-Signed.apk` in `artifacts/release-1.0.0/android/`. Use the signed file to install the app. GitHub Actions uploads both files on pushes to `main` and pull requests.
 
-To publish the Web and API with the signed APK download, add `-IncludeServer` to the same command. Without a bundled APK, the Web download endpoint uses `AndroidDownload:Url`. The Release app and the production web configuration use `https://api.lekhabooknepal.com/`.
+To publish the combined Web host with the signed APK download, add `-IncludeServer` to the same command and use the published Web output. Without a bundled APK, the download endpoint uses `AndroidDownload:Url`. The Release app and the production Web configuration use `https://lekhabooknepal.com/`.
 
 ## Publish to IIS
 
-The Web and API `FolderProfile` profiles publish directly to `C:\Projects\Deploy\DeployLekhaBook\Patch` and `C:\Projects\Deploy\DeployLekhaBookApi\Patch`. Each profile commits the changed Patch files to its deployment repository and pushes `main`. The two GitHub Actions workflows deploy to the YentraTech runner. For a publish that should stay local, set `PushDeploymentPatch=false`.
+The Web `FolderProfile` publishes the combined host to `C:\Projects\Deploy\DeployLekhaBook\Patch` and pushes the patch to trigger the IIS deployment on the YentraTech runner. That workflow prepares the production database and checks both the Web and API before completing. For a publish that should stay local, set `PushDeploymentPatch=false`.
 
 The API workflow verifies the configured `lekhabook` PostgreSQL connection, applies pending bookkeeping and Identity migrations, and checks readiness before accepting the new IIS release. Store the production connection in the API repository's `LEKHABOOK_CONNECTION_STRING` secret or in the VM-local settings file documented by the API deployment repository.
 

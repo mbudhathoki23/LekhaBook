@@ -1,8 +1,12 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.Options;
+using RudhraLekha.Api;
+using RudhraLekha.Api.Security;
 using RudhraLekha.Client;
 using RudhraLekha.UI;
 using RudhraLekha.UI.Localization;
@@ -10,11 +14,24 @@ using RudhraLekha.UI.Services;
 using RudhraLekha.Web.Components;
 using RudhraLekha.Web.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+if (args is ["--check-database"] or ["--prepare-database"])
+{
+    Environment.ExitCode = await DatabaseDeployment.RunAsync(applyMigrations: args[0] == "--prepare-database");
+    return;
+}
+
+var seedDemoAccount = args is ["--seed-demo-account"];
+var builder = WebApplication.CreateBuilder(seedDemoAccount ? [] : args);
+var embeddedApi = builder.Configuration.GetValue("Api:Embedded", true);
+if (embeddedApi)
+{
+    ApiHost.ConfigureServices(builder);
+}
+
 builder.Services.AddSingleton<AndroidRelease>();
 builder.Services.AddHttpsRedirection(options => options.RedirectStatusCode = StatusCodes.Status301MovedPermanently);
 
-if (builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
+if (!embeddedApi && builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
 {
     Directory.CreateDirectory(keysPath);
     builder.Services.AddDataProtection()
@@ -22,7 +39,7 @@ if (builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } keysPath
         .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
 }
 
-if (builder.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
+if (!embeddedApi && builder.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 {
     builder.Services.Configure<ForwardedHeadersOptions>(o =>
     {
@@ -44,22 +61,40 @@ builder.Services.AddSingleton<ISyncService, OnlineOnlySyncService>();
 builder.Services.AddScoped<ILanguageService, WebLanguageService>(); // culture cookie, see WebCulture
 
 // Sign-in (D13). Everything that holds a user's tokens is Scoped = one per browser circuit.
-var apiBase = new Uri(builder.Configuration["Api:BaseUrl"] ?? "http://localhost:5050/");
+var apiBase = new Uri(builder.Configuration["Api:BaseUrl"]
+    ?? (embeddedApi ? "http://localhost:5121/" : "http://localhost:5050/"));
 builder.Services.AddRudhraLekhaClient(apiBase, perUserScope: true);
-// Development: running the web app runs the API too (D37). Api:AutoStart=false leaves it to you.
-if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue("Api:AutoStart", true)
-    && apiBase is { IsLoopback: true, Scheme: "http" })
-{
-    builder.Services.AddHostedService(sp => new LocalApi(apiBase, builder.Environment,
-        sp.GetRequiredService<ILogger<LocalApi>>()));
-}
 
 builder.Services.AddScoped<WebTokenStore>();
 builder.Services.AddScoped<ITokenStore>(sp => sp.GetRequiredService<WebTokenStore>());
 builder.Services.AddScoped<ILocalSettings, WebLocalSettings>();
 builder.Services.AddMemoryCache(); // sign-in tickets; single server instance only (D4)
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+const string hostAuthenticationScheme = "LekhaBook.Host";
+var authentication = builder.Services.AddAuthentication(options =>
+{
+    if (embeddedApi)
+    {
+        // Keep Identity's composite scheme available for API requests.
+        options.DefaultAuthenticateScheme = hostAuthenticationScheme;
+        options.DefaultChallengeScheme = hostAuthenticationScheme;
+    }
+    else
+    {
+        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    }
+});
+if (embeddedApi)
+{
+    authentication.AddPolicyScheme(hostAuthenticationScheme, null, options =>
+    {
+        options.ForwardDefaultSelector = context => ApiHost.IsApiRequest(context)
+            ? context.RequestServices.GetRequiredService<IOptions<AuthenticationOptions>>().Value.DefaultScheme
+            : CookieAuthenticationDefaults.AuthenticationScheme;
+    });
+}
+
+authentication
     .AddCookie(o =>
     {
         o.Cookie.Name = "lb.auth";
@@ -69,6 +104,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest
             : CookieSecurePolicy.Always;
+        if (embeddedApi && builder.Configuration["WebDataProtection:KeysPath"] is { Length: > 0 } webKeysPath)
+        {
+            o.DataProtectionProvider = DataProtectionProvider.Create(
+                Directory.CreateDirectory(webKeysPath), keys => keys.SetApplicationName("LekhaBook.Web"));
+        }
         // Matches the refresh token inside it, which isn't renewed in the cookie: web users sign in
         // again after 14 days (D13). Sliding renewal would only outlive the token it carries.
         o.ExpireTimeSpan = TimeSpan.FromDays(14);
@@ -78,7 +118,24 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddPublicReports(); // public report links, see PublicReports
 
-var app = builder.Build();
+await using var app = builder.Build();
+if (seedDemoAccount)
+{
+    if (!embeddedApi)
+    {
+        throw new InvalidOperationException("The demo account requires the combined API and Web host.");
+    }
+
+    Environment.ExitCode = await DemoAccount.SeedAsync(app.Services, app.Configuration["DemoAccount:Password"]);
+    return;
+}
+
+if (embeddedApi)
+{
+    ApiHost.Initialize(app);
+}
+
+bool IsApi(HttpContext context) => embeddedApi && ApiHost.IsApiRequest(context);
 
 if (app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 {
@@ -87,15 +144,24 @@ if (app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
+if (embeddedApi)
+{
+    app.UseWhen(IsApi, api => api.UseExceptionHandler());
+}
+app.UseWhen(context => !IsApi(context), web =>
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        web.UseExceptionHandler("/Error", createScopeForErrors: true);
+    }
+});
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.Use((http, next) =>
 {
-    // Report pages and downloads handle their own errors. Re-executing the site's 404 page
-    // would mask temporary upstream failures and rate limits.
-    if (http.Request.Path.StartsWithSegments(PublicReports.Prefix)
+    // API endpoints and shared reports return their own errors and rate limits.
+    if ((IsApi(http) || http.Request.Path.StartsWithSegments(PublicReports.Prefix))
         && http.Features.Get<IStatusCodePagesFeature>() is { } pages)
     {
         pages.Enabled = false;
@@ -105,7 +171,7 @@ app.Use((http, next) =>
 });
 if (!app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 {
-    app.UseHttpsRedirection();
+    app.UseWhen(context => !app.Environment.IsDevelopment() || !IsApi(context), branch => branch.UseHttpsRedirection());
 }
 
 // A shared URL can select the language. The cookie remembers the choice on other routes.
@@ -121,12 +187,22 @@ localization.RequestCultureProviders =
     new QueryStringRequestCultureProvider { QueryStringKey = "lang", UIQueryStringKey = "lang" },
     new CookieRequestCultureProvider(),
 ];
-app.UseRequestLocalization(localization);
-
-app.UseBrowserBinding();
+app.UseWhen(context => !IsApi(context), web =>
+{
+    web.UseRequestLocalization(localization);
+    web.UseBrowserBinding();
+});
 app.UseAuthentication();
+app.UseAuthorization();
 app.UseRateLimiter();
 app.UseAntiforgery();
+
+if (embeddedApi)
+{
+    app.UseDemoAccountRestrictions();
+    app.UsePlanReadOnly();
+    ApiHost.MapEndpoints(app);
+}
 
 app.MapStaticAssets();
 app.MapMethods("/sitemap.xml", [HttpMethods.Get, HttpMethods.Head], () =>
@@ -159,4 +235,4 @@ app.MapRazorComponents<App>()
         }
     });
 
-app.Run();
+await app.RunAsync();

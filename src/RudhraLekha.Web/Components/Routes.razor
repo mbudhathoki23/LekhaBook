@@ -3,7 +3,7 @@
 @* Web router: the shared UI pages plus this host's own Error page. *@
 <div id="routed-content">
 <Router AppAssembly="typeof(RudhraLekha.UI.Routes).Assembly"
-        AdditionalAssemblies="new[] { typeof(Program).Assembly }"
+        AdditionalAssemblies="new[] { typeof(App).Assembly }"
         NotFoundPage="typeof(Pages.PublicNotFound)">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(RudhraLekha.UI.Layout.MainLayout)" />

@@ -19,6 +19,11 @@ public static partial class CompanyEndpoints
             return TypedResults.Unauthorized();
         }
 
+        if (userId == DemoAccount.UserId)
+        {
+            return TypedResults.Ok(new MeResponse(user.Id, user.Email!, user.DisplayName, [], null));
+        }
+
         var companies = await (
             from m in db.CompanyMembers
             join c in db.Companies on m.CompanyId equals c.Id

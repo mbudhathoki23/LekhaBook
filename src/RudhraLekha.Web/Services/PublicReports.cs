@@ -18,7 +18,7 @@ namespace RudhraLekha.Web.Services;
 public static class PublicReports
 {
     internal const string Prefix = "/r";
-    private const string RateLimitPolicy = "public-reports";
+    private const string RateLimitPolicy = "web-public-reports";
 
     public static IServiceCollection AddPublicReports(this IServiceCollection services) =>
         services.AddScoped<PublicReportClient>().AddRateLimiter(o =>

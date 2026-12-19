@@ -2,10 +2,12 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <UserSecretsId>lekhabook-dev</UserSecretsId>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../RudhraLekha.Api/RudhraLekha.Api.csproj" />
     <ProjectReference Include="../RudhraLekha.UI/RudhraLekha.UI.csproj" />
     <ProjectReference Include="../RudhraLekha.Client/RudhraLekha.Client.csproj" />
   </ItemGroup>

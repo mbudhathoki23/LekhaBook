@@ -23,7 +23,7 @@ public sealed class WebHostTests(WebHostTests.Host host) : IClassFixture<WebHost
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing")
-                .UseSetting("Api:AutoStart", "false")
+                .UseSetting("Api:Embedded", "false")
                 .UseSetting("Api:BaseUrl", "https://api.test/")
                 .UseSetting("DataProtection:KeysPath", "")
                 .ConfigureTestServices(services =>

@@ -257,7 +257,7 @@ try {
             $production = $apiSettings
         } else {
             $production = @{
-                Api = @{ BaseUrl = 'https://api.lekhabooknepal.com/' }
+                Api = @{ Embedded = $false; BaseUrl = 'https://api.lekhabooknepal.com/' }
                 DataProtection = @{ KeysPath = $keys }
             }
         }
