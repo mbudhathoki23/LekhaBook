@@ -19,4 +19,8 @@
     <ProjectReference Include="../RudhraLekha.Data.Postgres/RudhraLekha.Data.Postgres.csproj" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(LekhaBookEmbedded)' == 'true'">
+    <Content Update="appsettings*.json;dotnet-tools.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
 </Project>

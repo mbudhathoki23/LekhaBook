@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../RudhraLekha.Api/RudhraLekha.Api.csproj" />
+    <ProjectReference Include="../RudhraLekha.Api/RudhraLekha.Api.csproj" AdditionalProperties="LekhaBookEmbedded=true" />
     <ProjectReference Include="../RudhraLekha.UI/RudhraLekha.UI.csproj" />
     <ProjectReference Include="../RudhraLekha.Client/RudhraLekha.Client.csproj" />
   </ItemGroup>
