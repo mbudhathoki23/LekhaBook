@@ -2,11 +2,14 @@ extern alias WebHost;
 
 using System.Net;
 using System.Xml.Linq;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using RudhraLekha.UI.Services;
 using WebApp = WebHost::RudhraLekha.Web.Components.App;
 
@@ -76,6 +79,22 @@ public sealed class WebHostTests(WebHostTests.Host host) : IClassFixture<WebHost
         var html = await browser.GetStringAsync(path);
         Assert.Contains("type=\"password\"", html);
         Assert.Contains("rel=\"canonical\"", html);
+    }
+
+    [Fact]
+    public void Production_session_cookies_require_https_when_the_proxy_terminates_tls()
+    {
+        using var production = host.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+        var options = production.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            .Get(CookieAuthenticationDefaults.AuthenticationScheme);
+        var upstreamRequest = new DefaultHttpContext();
+        upstreamRequest.Request.Scheme = "http";
+
+        var cookie = options.Cookie.Build(upstreamRequest);
+
+        Assert.Equal("lb.auth", options.Cookie.Name);
+        Assert.True(cookie.Secure);
+        Assert.True(cookie.HttpOnly);
     }
 
     [Fact]

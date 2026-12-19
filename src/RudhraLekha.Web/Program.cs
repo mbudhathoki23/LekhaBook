@@ -65,7 +65,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.Cookie.Name = "lb.auth";
         o.Cookie.HttpOnly = true;
         o.Cookie.SameSite = SameSiteMode.Lax;
-        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        // Production TLS may terminate before IIS passes the request to the app.
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         // Matches the refresh token inside it, which isn't renewed in the cookie: web users sign in
         // again after 14 days (D13). Sliding renewal would only outlive the token it carries.
         o.ExpireTimeSpan = TimeSpan.FromDays(14);
