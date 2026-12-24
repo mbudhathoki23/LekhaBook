@@ -48,7 +48,7 @@
     <MudPaper Class="pa-4 mb-4" Elevation="1">
         <MudText Typo="Typo.subtitle1" Class="mb-3">@Loc["Common.Company"]</MudText>
         <div class="settings-company">
-            <CompanyLogo @ref="_logo" CompanyId="currentCompany.CompanyId" Size="96" />
+            <CompanyLogo @ref="_logo" CompanyId="currentCompany.CompanyId" Size="96" HasLogoChanged="@(has => _hasLogo = has)" />
             <div class="settings-company-main">
                 <MudText Typo="Typo.h6">@currentCompany.Name</MudText>
                 @if (CanChangeCompany)
@@ -63,8 +63,11 @@
                             <InputFile disabled="@_busy" id="logo-camera" OnChange="OnLogoSelected" accept="image/*" capture="environment" />
                         </div>
                     </div>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete" Class="mt-2"
-                               OnClick="RemoveLogoAsync" Disabled="_busy">@Loc["Logo.Remove"]</MudButton>
+                    @if (_hasLogo)
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete" Class="mt-2 remove-logo"
+                                   OnClick="RemoveLogoAsync" Disabled="_busy">@Loc["Logo.Remove"]</MudButton>
+                    }
                     <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-1">@Loc["Logo.Hint"]</MudText>
                 }
                 else
