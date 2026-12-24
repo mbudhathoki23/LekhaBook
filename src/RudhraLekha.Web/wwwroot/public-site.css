@@ -88,5 +88,7 @@ body:has(#routed-content) .site-loading { display: none; }
 .auth-download:hover { text-decoration: underline; }
 
 @media (max-width: 45rem) {
+    .site-header nav a, .site-footer nav a, .auth-public-links a { display: inline-flex; align-items: center; min-height: 48px; }
+    .site-header nav, .site-footer nav { row-gap: 0; }
     .site-hero, .site-grid, .site-grid.two-columns { grid-template-columns: minmax(0, 1fr); }
 }

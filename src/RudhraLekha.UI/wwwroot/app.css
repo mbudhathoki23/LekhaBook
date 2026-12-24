@@ -135,6 +135,31 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
     }
 }
 
+/* ---------- Touch targets (AGENT_PLAN § 8.1: at least 48px) ---------- */
+@media (max-width: 959.98px), (pointer: coarse) {
+    .page-content .mud-button-root:not(.mud-icon-button),
+    .mud-dialog-actions .mud-button-root {
+        min-height: 48px;
+    }
+
+    /* The chip and the logo stay small to look at; the area that takes the tap grows. */
+    .mud-appbar .sync-chip,
+    .mud-appbar .brand-logo {
+        position: relative;
+        overflow: visible;
+    }
+
+    .mud-appbar .sync-chip::before,
+    .mud-appbar .brand-logo::before {
+        position: absolute;
+        inset: 50% auto auto 50%;
+        width: max(100%, 48px);
+        height: 48px;
+        transform: translate(-50%, -50%);
+        content: "";
+    }
+}
+
 /* ---------- Unhandled error bar ---------- */
 #blazor-error-ui {
     color-scheme: light only;
