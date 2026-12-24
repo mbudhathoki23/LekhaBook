@@ -130,9 +130,10 @@ Mask personal data in screenshots: blur or crop names and phone numbers.
 6. Attachments on every transaction: camera, gallery or file
 7. Reports: party statement, cash book, bank book, day book, and a dashboard with totals; PDF export and share
 8. Offline-first on Android, iOS and Windows, with auto-sync
-9. Browser version with the same UI and workflow (online in v1; see [D1](#10-decisions-recommended-defaults))
+9. Sales invoices, purchase bills and proformas with discounts, VAT, attachments and print ([D50–D57](DECISIONS.md))
+10. Browser version with the same UI and workflow (online in v1; see [D1](#10-decisions-recommended-defaults))
 
-**Out of scope for v1** (design must not block these): sales and purchase invoices, inventory, tax/VAT, SMS/WhatsApp reminders, multi-currency.
+**Out of scope for v1** (design must not block these): inventory, sales and purchase returns, SMS/WhatsApp reminders, multi-currency.
 
 ---
 
@@ -219,6 +220,9 @@ Use a **per-module permission set**, the same model as Karobar ([discovery 06](d
 | Payment In | Create, View, Edit, Delete |
 | Payment Out | Create, View, Edit, Delete |
 | Income & Expenses | Create, View, Edit, Delete |
+| Sales (invoices and proformas) | Create, View, Edit, Delete |
+| Purchases (bills and proformas) | Create, View, Edit, Delete |
+| Products | Create, View, Edit, Delete |
 | Money accounts | View, Add, Edit, Delete account; Create adjustment / transfer; Edit/Delete adjustment |
 | Party adjustments | Manage |
 | Reports | View party, transaction, income/expense and business-status reports; view dashboard stats; export/share |
@@ -234,12 +238,12 @@ Use a **per-module permission set**, the same model as Karobar ([discovery 06](d
 | **Partner** | Everything except delete business |
 | **Manager** | Create, view and edit everywhere; **no deletes**; no staff or settings; can't add/edit/delete accounts |
 | **Accountant** | Everything except staff management, business edit/delete and delete account |
-| **Entry Person** | **Create + View** parties, payments, income/expense and adjustments; **sees party and account balances** in pickers and ledgers (needed while taking payments); edits/deletes only **own** entries, **same day only**; no reports export, staff or settings; Lock Transaction Date **on** |
+| **Entry Person** | **Create + View** parties, payments, sales, purchases, income/expense and adjustments (products: view only); **sees party and account balances** in pickers and ledgers (needed while taking payments); edits/deletes only **own** entries, **same day only**; no reports export, staff or settings; Lock Transaction Date **on** |
 
 Differences from Karobar, on purpose:
 - Their Entry Person can edit transaction settings, including resetting serial numbers. Ours can't.
 - Their Entry Person can't see any balance. Ours sees balances, because a phone user taking a payment needs the party's due amount.
-- Sales Person and Stock Manager are dropped while sales and inventory are out of scope.
+- Sales Person and Stock Manager are dropped while inventory is out of scope. Sales, purchases and products have their own grants ([D57](DECISIONS.md)).
 
 Server rules:
 - **Every member's device pulls the full company data.** Locally computed balances must be correct, so sync is never filtered by role. Role restrictions on *viewing* are enforced in the UI and on the API's report endpoints. Restrictions on *writing* are always enforced on the server during push.
@@ -255,7 +259,7 @@ Server rules:
 
 ### 5.1 Accounts
 
-One `Account` table with `AccountType` = `Party` | `Cash` | `Bank` | `Cheque` | `Wallet` | `Income` | `Expense`.
+One `Account` table with `AccountType` = `Party` | `Cash` | `Bank` | `Cheque` | `Wallet` | `Income` | `Expense` | `System` (Adjustment) | `Tax` (VAT).
 
 **Money accounts** are `Cash`, `Bank`, `Cheque` and `Wallet`. They are what forms call **"Payment Method"**. Seed every new company with **Cash**, **Cheque** and **Online Wallet**; bank accounts are added by the user. Petty cash is just another `Cash` account. (Source: [discovery 03](discovery/03-accounts.md).)
 
@@ -284,15 +288,19 @@ Types:
 | `OtherIncome` | Income received without a party | Money account | Income category |
 | `AddMoney` | Account Adjust → **Add Money** | Money account | Adjustment (system) |
 | `ReduceMoney` | Account Adjust → **Reduce Money** | Adjustment (system) | Money account |
+| `Sale` / `SaleTax` | Sales invoice: net amount / VAT | Party | Sales (income) / VAT |
+| `Purchase` / `PurchaseTax` | Purchase bill: net amount / VAT | Purchases (expense) / VAT | Party |
 | `TransferMoney` | Move money between accounts (cash → bank deposit, bank → cash withdrawal, bank → wallet…) | To account | From account |
 
-Type names and labels match what Karobar users already use ([discovery workflows](discovery/workflows.md)). Credit sales and purchases (invoices) are out of v1 scope. The `Account` model already allows adding them later.
+Type names and labels match what Karobar users already use ([discovery workflows](discovery/workflows.md)). Sales invoices and purchase bills post `Sale`, `SaleTax`, `Purchase` and `PurchaseTax` entries ([D53](DECISIONS.md)).
 
 A party or category is identified by the From/To account itself, so transactions have no separate `PartyId` or `CategoryId` columns. `Adjustment` is a seeded system account per company. The rules are implemented and tested in `RudhraLekha.Domain/PostingRules.cs` and `Balances.cs`.
 
 Store each transaction as **one row with From and To accounts**. That gives you double entry without a journal-lines table, which keeps sync and conflicts simple. Exact labels and screens follow the Phase 1 findings.
 
-`Attachment`: Id, CompanyId, TransactionId, FileName, ContentType, SizeBytes, LocalPath (client only), ServerKey, UploadStatus, sync fields.
+`Invoice` with `InvoiceLine` rows, and `Product`: sales and purchase documents ([D50–D57](DECISIONS.md)). A document's entries carry its `InvoiceId` and change only with it.
+
+`Attachment`: Id, CompanyId, TransactionId or InvoiceId, FileName, ContentType, SizeBytes, LocalPath (client only), ServerKey, UploadStatus, sync fields.
 
 `AuditLog`: who changed what, with before/after JSON, on every edit or void of a transaction.
 
