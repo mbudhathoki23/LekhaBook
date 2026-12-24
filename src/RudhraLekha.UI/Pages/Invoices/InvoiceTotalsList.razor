@@ -1,0 +1,31 @@
+@* Subtotal to grand total, on the form, the document and paper. *@
+<dl class="invoice-totals">
+    <div><dt>@Loc["Invoices.Subtotal"]</dt><dd><bdi dir="ltr">@Money.Number(Totals.Subtotal)</bdi></dd></div>
+    @if (Totals.Discount != 0)
+    {
+        <div><dt>@Loc["Invoices.BillDiscount"]@(DiscountPercent is { } percent ? $" ({InvoiceLabels.Quantity(percent)}%)" : "")</dt><dd><bdi dir="ltr">@Money.Number(-Totals.Discount)</bdi></dd></div>
+    }
+    @if (ShowTax || Totals.Taxable != 0)
+    {
+        <div><dt>@Loc["Invoices.Taxable"]</dt><dd><bdi dir="ltr">@Money.Number(Totals.Taxable)</bdi></dd></div>
+        <div><dt>@Loc["Invoices.Exempt"]</dt><dd><bdi dir="ltr">@Money.Number(Totals.Exempt)</bdi></dd></div>
+        <div><dt>@(TaxRate is { } rate ? Loc["Invoices.VatAt", InvoiceLabels.Quantity(rate)] : Loc["Invoices.Vat"])</dt><dd><bdi dir="ltr">@Money.Number(Totals.Tax)</bdi></dd></div>
+    }
+    <div class="grand-total"><dt>@Loc["Invoices.GrandTotal"]</dt><dd><bdi dir="ltr">@Money.Format(Totals.Total)</bdi></dd></div>
+</dl>
+
+@code {
+    [Parameter, EditorRequired]
+    public InvoiceTotalsDto Totals { get; set; } = null!;
+
+    [Parameter]
+    public bool ShowTax { get; set; }
+
+    /// <summary>The bill discount's percentage; null when it was given in rupees.</summary>
+    [Parameter]
+    public decimal? DiscountPercent { get; set; }
+
+    /// <summary>The one rate on the document; null when there are several.</summary>
+    [Parameter]
+    public decimal? TaxRate { get; set; }
+}

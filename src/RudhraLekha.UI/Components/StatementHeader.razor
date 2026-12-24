@@ -1,7 +1,7 @@
 @using RudhraLekha.UI.Formatting
 @inject ICompanyApi Companies
 @inject ISessionService Session
-@inject IJSRuntime JS
+@inject IPrintService Printer
 @inject IDialogService Dialogs
 
 @* The heading of a party or account statement: who issued it, who it is for, the period and when it was printed. *@
@@ -64,7 +64,7 @@
     </div>
 
     <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" Class="no-print">
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" OnClick="PrintAsync">@Loc["Statement.Print"]</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" OnClick="() => Printer.PrintAsync(FileTitle)">@Loc["Statement.Print"]</MudButton>
         @if (Session.Can(RudhraLekha.Domain.Permission.ReportsExport) && (Party is not null || Account is not null))
         {
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Share" OnClick="ShareAsync">@Loc["Share.Button"]</MudButton>
@@ -73,6 +73,8 @@
 </div>
 
 @code {
+    private string FileTitle => Party?.Name ?? Account?.Name ?? Loc["Statement.PartyTitle"].Value;
+
     [Parameter, EditorRequired]
     public Guid CompanyId { get; set; }
 
@@ -128,18 +130,6 @@
         if (companyId == _loadedFor)
         {
             _company = result.Value; // the header still works without it, using the session's name
-        }
-    }
-
-    private async Task PrintAsync()
-    {
-        try
-        {
-            await JS.InvokeVoidAsync("window.print");
-        }
-        catch (Exception ex) when (BrowserInterop.IsUnavailable(ex))
-        {
-            // The page closed before the browser could open the print dialog.
         }
     }
 

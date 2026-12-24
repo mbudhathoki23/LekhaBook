@@ -1,0 +1,128 @@
+@page "/invoices/{InvoiceId:guid}"
+@using RudhraLekha.Application
+@using RudhraLekha.Domain
+@using RudhraLekha.UI.Pages.Transactions
+@inherits BookPage
+@inject IInvoiceService Invoices
+
+<PageTitle>@(_document?.Summary.Number ?? Loc["Invoices.Document"]) · Rudhra Lekha</PageTitle>
+
+@if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Invoices.Document"]" OnRetry="LoadAsync" />
+}
+else if (!IsLoaded || _document is not { } document)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" aria-label="@Loc["Shell.Loading"]" />
+}
+else
+{
+    var summary = document.Summary;
+    <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Href="@InvoiceLabels.ListHref(Kind)" Class="mb-2 rtl-flip-icon">@Loc[Kind.IsSale() ? "Nav.Sales" : "Nav.Purchases"]</MudButton>
+
+    <MudPaper Class="pa-4 mb-4" Elevation="1">
+        <div class="detail-header">
+            <div class="row-main">
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc[InvoiceLabels.Kind(summary.Kind)]</MudText>
+                <MudText Typo="Typo.h6" HtmlTag="h1" tabindex="-1"><bdi>@(summary.Number ?? Loc["Invoices.Status.Provisional"])</bdi></MudText>
+                <MudText Typo="Typo.body2">
+                    <MudLink Href="@($"parties/{summary.PartyId}")">@summary.PartyName</MudLink>
+                </MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                    @Session.FormatDate(summary.Date)@(summary.DueDate is { } due ? $" · {Loc["Invoices.DueDate"]}: {Session.FormatDate(due)}" : "")@(summary.SupplierBillNo is { } bill ? $" · {Loc["Invoices.SupplierBillNo"]}: {bill}" : "")
+                </MudText>
+            </div>
+            <div class="row-amount">
+                <MudText Typo="Typo.h5" HtmlTag="p" Class="text-nowrap">@Money.Format(summary.Totals.Total)</MudText>
+                @if (InvoiceLabels.Status(summary) is { } status)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="@(IsVoid ? Color.Error : Color.Default)" Variant="Variant.Outlined">@Loc[status]</MudChip>
+                }
+            </div>
+        </div>
+
+        @if (summary.ConvertedToId is { } convertedTo)
+        {
+            <MudText Typo="Typo.body2" Class="mt-2">@Loc["Invoices.ConvertedTo"] <MudLink Href="@InvoiceLabels.Href(convertedTo)"><bdi>@(summary.ConvertedToNumber ?? Loc["Invoices.Status.Provisional"])</bdi></MudLink></MudText>
+        }
+        @if (document.SourceInvoiceId is { } source)
+        {
+            <MudText Typo="Typo.body2" Class="mt-2"><MudLink Href="@InvoiceLabels.Href(source)">@Loc["Invoices.FromProforma"]</MudLink></MudText>
+        }
+        @if (summary is { TaxClaimable: false, Totals.Tax: > 0 })
+        {
+            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2">@Loc["Invoices.VatPartOfCost"]</MudText>
+        }
+
+        <MudStack Row="true" Spacing="2" Class="mt-3" Wrap="Wrap.Wrap">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" Href="@($"invoices/{InvoiceId}/print")">@Loc["Reports.Print"]</MudButton>
+            @if (Kind.IsProforma() && IsOpen && Session.Can(InvoiceRules.PermissionFor(Kind, EntryAction.Create)))
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PublishedWithChanges" Class="invoice-convert"
+                           Href="@($"invoices/new?kind={Kind.Converted()}&from={InvoiceId}")">@Loc[Kind.IsSale() ? "Invoices.ConvertToInvoice" : "Invoices.ConvertToBill"]</MudButton>
+            }
+            @if (IsOpen && Session.Can(InvoiceRules.PermissionFor(Kind, EntryAction.Edit)))
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Edit" Href="@($"invoices/{InvoiceId}/edit")">@Loc["Common.Edit"]</MudButton>
+            }
+            @if (IsOpen && Session.Can(InvoiceRules.PermissionFor(Kind, EntryAction.Delete)))
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Block" OnClick="VoidAsync" Disabled="Busy" Class="invoice-void-button">@Loc["Invoices.VoidAction"]</MudButton>
+            }
+        </MudStack>
+    </MudPaper>
+
+    <div class="transaction-form-layout">
+        <MudPaper Class="transaction-entry-panel" Elevation="0" Outlined="true">
+            <MudText Typo="Typo.subtitle2" HtmlTag="h2" Class="mb-2">@Loc["Invoices.Lines"]</MudText>
+            <ul class="document-lines">
+                @foreach (var line in document.Lines)
+                {
+                    <li>
+                        <div class="document-line-name">
+                            <div>@line.Description</div>
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                                <bdi>@InvoiceLabels.Quantity(line.Quantity) @line.Unit × @Money.Number(line.Rate)</bdi>@(line.DiscountAmount > 0 ? $" · {Loc["Invoices.Discount"]} {Money.Number(line.DiscountAmount)}" : "")@(line.Taxable ? $" · {Loc["Invoices.VatAt", InvoiceLabels.Quantity(line.TaxRate)]}" : "")
+                            </MudText>
+                        </div>
+                        <div class="document-line-amount">@Money.Number(line.Net)</div>
+                    </li>
+                }
+            </ul>
+            <InvoiceTotalsList Totals="summary.Totals" DiscountPercent="@(document.DiscountType == "Percent" ? document.DiscountValue : null)" />
+            @if (document.Remarks is { } remarks)
+            {
+                <MudText Typo="Typo.body2" Class="mt-3">@Loc["Common.Remarks"]: @remarks</MudText>
+            }
+        </MudPaper>
+        <TransactionAttachments @key="(summary.Id, summary.Status)" CompanyId="Current?.CompanyId ?? default" InvoiceId="InvoiceId"
+                                CanEdit="@(!IsVoid && Session.Can(InvoiceRules.PermissionFor(Kind, EntryAction.Edit)))" Saving="Busy" />
+    </div>
+}
+
+@code {
+    private InvoiceDto? _document;
+
+    [Parameter]
+    public Guid InvoiceId { get; set; }
+
+    protected override Guid? RecordId => InvoiceId;
+
+    private InvoiceKind Kind => InvoiceChanges.ParseKind(_document?.Summary.Kind) ?? InvoiceKind.SalesInvoice;
+
+    private bool IsVoid => _document?.Summary.Status == nameof(TransactionStatus.Void);
+
+    /// <summary>A converted proforma is closed (D55).</summary>
+    private bool IsOpen => !IsVoid && _document?.Summary.ConvertedToId is null;
+
+    protected override async Task ReadAsync(Selection page)
+    {
+        _document = null;
+        var document = await Invoices.GetInvoiceAsync(page.CompanyId, InvoiceId);
+        if (Loaded(page, document)) _document = document.Value;
+    }
+
+    private Task VoidAsync() => ConfirmDeleteAsync(Invoices.VoidInvoiceAsync, InvoiceLabels.ListHref(Kind),
+        Loc["Invoices.VoidTitle"], Loc["Invoices.VoidMessage"], Loc["Invoices.VoidAction"],
+        Loc["Invoices.Voided"], Loc["Transactions.Form.GenericError"]);
+}

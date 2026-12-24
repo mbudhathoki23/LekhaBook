@@ -1,0 +1,28 @@
+@* A product in the list: a link for those who may edit it. *@
+@if (Href is not null)
+{
+    <a class="row-item" href="@Href">@Content</a>
+}
+else
+{
+    <div class="row-item">@Content</div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ProductDto Product { get; set; } = null!;
+
+    [Parameter]
+    public string? Href { get; set; }
+
+    private RenderFragment Content => @<text>
+        <div class="row-main">
+            <div class="row-title">@Product.Name</div>
+            <div class="row-sub">@string.Join(" · ", new[] { Product.Unit, Product.Taxable ? Loc["Invoices.Vat"].Value : null, Product.IsActive ? null : Loc["Products.Inactive"].Value }.Where(s => !string.IsNullOrEmpty(s)))</div>
+        </div>
+        <div class="row-amount">
+            <div>@Money.Format(Product.SaleRate)</div>
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">@Loc["Products.PurchaseRate"] @Money.Number(Product.PurchaseRate)</MudText>
+        </div>
+    </text>;
+}

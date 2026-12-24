@@ -50,6 +50,9 @@ else
                     <MudMenuItem Icon="@Icons.Material.Filled.Savings" IconColor="Color.Info" Href="transactions/new?type=OtherIncome">@Loc["TxnType.OtherIncome"]</MudMenuItem>
                     <MudMenuItem Icon="@Icons.Material.Filled.SwapHoriz" Href="transactions/new?type=TransferMoney">@Loc["TxnType.TransferMoney"]</MudMenuItem>
                     <MudDivider />
+                    <MudMenuItem Icon="@Icons.Material.Filled.PointOfSale" Href="invoices/new?kind=SalesInvoice">@Loc["Invoices.Kind.SalesInvoice"]</MudMenuItem>
+                    <MudMenuItem Icon="@Icons.Material.Filled.ShoppingCart" Href="invoices/new?kind=PurchaseBill">@Loc["Invoices.Kind.PurchaseBill"]</MudMenuItem>
+                    <MudDivider />
                     <MudMenuItem Icon="@Icons.Material.Filled.PersonAdd" Href="parties/new">@Loc["Parties.AddParty"]</MudMenuItem>
                 </MudMenu>
             }

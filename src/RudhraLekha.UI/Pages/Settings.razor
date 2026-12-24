@@ -81,6 +81,10 @@
         </MudRadioGroup>
         <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">@Loc["Calendar.Help"]</MudText>
     </MudPaper>
+    @if (CanChangeCompany)
+    {
+        <TaxSettingsPanel />
+    }
 }
 
 <MudPaper Class="pa-4 mb-4" Elevation="1">
@@ -114,6 +118,9 @@
 
 <MudList T="string" Class="mb-4" aria-label="@Loc["Settings.Title"]">
     @* The side menu is hidden on phones, so its other screens are listed here too. *@
+    <MudListItem T="string" Icon="@Icons.Material.Filled.PointOfSale" Href="sales">@Loc["Nav.Sales"]</MudListItem>
+    <MudListItem T="string" Icon="@Icons.Material.Filled.ShoppingCart" Href="purchases">@Loc["Nav.Purchases"]</MudListItem>
+    <MudListItem T="string" Icon="@Icons.Material.Filled.Inventory2" Href="products">@Loc["Nav.Products"]</MudListItem>
     <MudListItem T="string" Icon="@Icons.Material.Filled.ReceiptLong" Href="expenses">@Loc["Nav.Expense"]</MudListItem>
     <MudListItem T="string" Icon="@Icons.Material.Filled.Savings" Href="income">@Loc["Nav.OtherIncome"]</MudListItem>
     @if (!Session.IsLocalMode && Platform.Platform != "Web")

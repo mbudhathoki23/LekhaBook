@@ -1,0 +1,67 @@
+@page "/products"
+@using RudhraLekha.Domain
+@inherits BookPage
+@inject IInvoiceService Invoices
+
+<PageTitle>@Loc["Nav.Products"] · Rudhra Lekha</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" Class="page-title" HtmlTag="h1" tabindex="-1">@Loc["Nav.Products"]</MudText>
+    <MudSpacer />
+    @if (Session.Can(Permission.ProductsCreate))
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Href="products/new">@Loc["Products.Add"]</MudButton>
+    }
+</div>
+
+@if (!Session.Can(Permission.ProductsView))
+{
+    <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
+}
+else if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Products"]" OnRetry="LoadAsync" />
+}
+else if (!IsLoaded)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" aria-label="@Loc["Shell.Loading"]" />
+}
+else if (_products.Count == 0)
+{
+    <MudPaper Class="pa-6 text-center" Elevation="0" Outlined="true">
+        <MudIcon Icon="@Icons.Material.Filled.Inventory2" Size="Size.Large" Class="mud-text-secondary" aria-hidden="true" />
+        <MudText Typo="Typo.subtitle1" Class="mt-2">@Loc["Products.Empty"]</MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["Products.EmptyBody"]</MudText>
+    </MudPaper>
+}
+else
+{
+    <div class="list-toolbar">
+        <MudTextField @bind-Value="_search" Immediate="true" DebounceInterval="200" Placeholder="@Loc["Common.Search"]"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" Clearable="true" Class="list-search" aria-label="@Loc["Common.Search"]" />
+    </div>
+    <MudPaper Elevation="1" Class="row-list">
+        @foreach (var product in _products.Where(Matches))
+        {
+            <ProductRow @key="product.Id" Product="product" Href="@(Session.Can(Permission.ProductsEdit) ? $"products/{product.Id}/edit" : null)" />
+        }
+    </MudPaper>
+}
+
+@code {
+    private List<ProductDto> _products = [];
+    private string? _search;
+
+    protected override Guid? RecordId => null;
+
+    protected override async Task ReadAsync(Selection page)
+    {
+        if (!Session.Can(Permission.ProductsView)) return;
+        var products = await Invoices.GetProductsAsync(page.CompanyId);
+        if (Loaded(page, products)) _products = products.Value!;
+    }
+
+    private bool Matches(ProductDto product) =>
+        string.IsNullOrWhiteSpace(_search) || product.Name.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase);
+}

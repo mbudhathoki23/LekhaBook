@@ -1,0 +1,276 @@
+using System.Net;
+using System.Net.Http.Json;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.DependencyInjection;
+using MudBlazor;
+using RudhraLekha.Application;
+using RudhraLekha.Contracts;
+using RudhraLekha.UI.Pages.Invoices;
+using RudhraLekha.UI.Pages.Transactions;
+using RudhraLekha.UI.Services;
+
+namespace RudhraLekha.UI.Tests;
+
+public sealed class InvoiceScreenTests : ComponentTestContext
+{
+    private static readonly DateOnly Day = new(2026, 12, 1);
+    private readonly FakeSession _session = new(calendar: "AD");
+    private readonly FakeInvoices _invoices = new();
+    private readonly FakeAttachments _files = new();
+    private readonly CompanyHandler _company = new();
+    private readonly PrintLog _printer = new();
+    private readonly IRenderedComponent<MudDialogProvider> _dialogs;
+    private readonly IRenderedComponent<MudPopoverProvider> _options;
+
+    public InvoiceScreenTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddTestBooks(_session, _company);
+        Services.AddSingleton<IInvoiceService>(_invoices);
+        Services.AddSingleton<IAttachmentService>(_files);
+        Services.AddSingleton<IDocumentCapture>(new FakeCapture());
+        Services.AddSingleton<IPrintService>(_printer);
+        _options = Render<MudPopoverProvider>();
+        _dialogs = Render<MudDialogProvider>();
+    }
+
+    private NavigationManager Navigation => Services.GetRequiredService<NavigationManager>();
+
+    [Fact]
+    public async Task A_sale_sends_its_lines_discounts_and_vat_and_drops_blank_lines()
+    {
+        var page = NewDocument("SalesInvoice");
+        ChooseParty(page);
+        Line(page, 0, "Rice", quantity: 2, rate: 500);
+        page.Find("[data-enter-add]").Click();
+        page.Find("[data-enter-add]").Click();
+        Line(page, 1, "Delivery", quantity: 1, rate: 200);
+        page.FindComponents<DiscountField>().Last().FindComponent<MudNumericField<decimal?>>().Find("input").Change("10");
+        await SaveAsync(page);
+
+        var sent = Assert.Single(_invoices.Added);
+        Assert.Equal(["Rice", "Delivery"], sent.Lines.Select(l => l.Description));
+        Assert.All(sent.Lines, l => Assert.True(l is { Taxable: true, TaxRate: 13m }));
+        Assert.Equal((1200m, 120m, 1080m, 140.40m, 1220.40m),
+            (sent.Totals.Subtotal, sent.Totals.Discount, sent.Totals.Taxable, sent.Totals.Tax, sent.Totals.Total));
+        Assert.EndsWith($"invoices/{sent.Id}", Navigation.Uri, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_error_names_the_line_it_belongs_to_and_nothing_is_sent()
+    {
+        var page = NewDocument("SalesInvoice");
+        ChooseParty(page);
+        page.Find("[data-enter-add]").Click();
+        Line(page, 1, "Rice", quantity: 0, rate: 500);
+        await SaveAsync(page);
+
+        Assert.Empty(_invoices.Added);
+        var lines = page.FindAll(".invoice-line");
+        Assert.Empty(lines[0].QuerySelectorAll(".mud-input-error"));
+        Assert.NotEmpty(lines[1].QuerySelectorAll(".mud-input-error"));
+    }
+
+    [Fact]
+    public void A_product_fills_in_the_rate_for_a_purchase()
+    {
+        var product = new ProductDto(Guid.CreateVersion7(), "Dal", "kg", 150, 120, false, true);
+        _invoices.Products.Add(product);
+        var page = NewDocument("PurchaseBill");
+        Describe(page, 0, "dal");
+
+        var line = page.FindComponent<InvoiceLineEditor>().Instance.Line;
+        Assert.Equal((product.Id, "kg", 120m, false), (line.ProductId!.Value, line.Unit, line.Rate!.Value, line.Taxable));
+    }
+
+    [Theory]
+    [InlineData("SalesInvoice", 0)]
+    [InlineData("PurchaseBill", 1)]
+    public void Without_vat_registration_only_a_purchase_offers_vat(string kind, int boxes)
+    {
+        _company.VatRegistered = false;
+        Assert.Equal(boxes, NewDocument(kind).FindAll(".line-vat").Count);
+    }
+
+    [Fact]
+    public async Task A_repeated_supplier_bill_warns_but_can_be_saved()
+    {
+        _invoices.Saved.Add(FakeInvoices.Document(Request("PurchaseBill") with { SupplierBillNo = "A-7" }));
+        var page = NewDocument("PurchaseBill");
+        ChooseParty(page);
+        page.FindAll("label").First(l => l.TextContent.Contains("Supplier's bill", StringComparison.Ordinal)).Closest(".mud-input-control")!
+            .QuerySelector("input")!.Change("a-7");
+        page.WaitForAssertion(() => Assert.Single(page.FindAll("[data-repeated-bill]")));
+
+        Line(page, 0, "Rice", 1, 100);
+        await SaveAsync(page);
+        Assert.Single(_invoices.Added);
+    }
+
+    [Fact]
+    public async Task A_failed_save_keeps_the_form_and_its_id_and_uploads_files_once()
+    {
+        var page = NewDocument("SalesInvoice");
+        ChooseParty(page);
+        Line(page, 0, "Rice", 1, 100);
+        page.FindComponents<InputFile>()[0].UploadFiles(InputFileContent.CreateFromBinary([1], "bill.pdf", contentType: "application/pdf"));
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".attachment-row")));
+
+        _invoices.FailNext = true;
+        await SaveAsync(page);
+        Assert.Contains("No connection.", page.Markup, StringComparison.Ordinal);
+        Assert.Empty(_files.Uploads);
+        await SaveAsync(page);
+
+        Assert.Equal(_invoices.Added[0].Id, _invoices.Added[1].Id);
+        Assert.Equal(_invoices.Added[0].Id, Assert.Single(_files.Uploads).Entry);
+        Assert.Equal(_invoices.Added[0].Id, Assert.Single(_files.Saved).InvoiceId);
+    }
+
+    [Fact]
+    public async Task Converting_a_proforma_copies_it_and_keeps_the_link()
+    {
+        var proforma = FakeInvoices.Document(Request("SalesProforma", _company.Party), "PRO-1");
+        _invoices.Saved.Add(proforma);
+        Navigation.NavigateTo($"invoices/new?kind=SalesInvoice&from={proforma.Summary.Id}");
+        var page = Render<InvoiceForm>();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-enter-save]")));
+        await SaveAsync(page);
+
+        var sent = Assert.Single(_invoices.Added);
+        Assert.Equal(("SalesInvoice", proforma.Summary.Id), (sent.Kind, sent.SourceInvoiceId!.Value));
+        Assert.NotEqual(proforma.Summary.Id, sent.Id);
+        Assert.Equal(113m, sent.Totals.Total);
+    }
+
+    [Fact]
+    public async Task Voiding_asks_first()
+    {
+        var saved = FakeInvoices.Document(Request("SalesInvoice"));
+        _invoices.Saved.Add(saved);
+        var page = Render<InvoiceDetail>(p => p.Add(c => c.InvoiceId, saved.Summary.Id));
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".invoice-void-button")));
+
+        var pending = page.Find(".invoice-void-button").ClickAsync(new());
+        _dialogs.WaitForAssertion(() => Assert.NotEmpty(_dialogs.FindAll(".mud-dialog-actions button")));
+        Assert.Empty(_invoices.Voided);
+        _dialogs.FindAll(".mud-dialog-actions button").Last().Click();
+        await pending;
+        Assert.Equal([saved.Summary.Id], _invoices.Voided);
+    }
+
+    [Fact]
+    public void A_converted_proforma_is_closed()
+    {
+        var saved = FakeInvoices.Document(Request("SalesProforma"), "PRO-1");
+        var target = Guid.CreateVersion7();
+        _invoices.Saved.Add(saved with { Summary = saved.Summary with { ConvertedToId = target, ConvertedToNumber = "INV-9" } });
+        var page = Render<InvoiceDetail>(p => p.Add(c => c.InvoiceId, saved.Summary.Id));
+
+        page.WaitForAssertion(() => Assert.Contains("INV-9", page.Markup, StringComparison.Ordinal));
+        Assert.Empty(page.FindAll(".invoice-void-button, .invoice-convert, a[href$='/edit']"));
+    }
+
+    [Theory]
+    [InlineData("SalesInvoice", true, "INV-1", "Posted", "Tax Invoice", null)]
+    [InlineData("SalesInvoice", false, "INV-1", "Posted", "Invoice", null)]
+    [InlineData("PurchaseBill", true, "PB-1", "Void", "Purchase Bill", "Void")]
+    [InlineData("SalesProforma", true, "PRO-1", "Posted", "Proforma Invoice", null)]
+    [InlineData("PurchaseProforma", true, null, "Posted", "Proforma Invoice", "Provisional")]
+    public void The_print_has_the_right_title_and_mark(string kind, bool taxed, string? number, string status, string title, string? mark)
+    {
+        var saved = FakeInvoices.Document(Request(kind, taxed: taxed), number, status);
+        _invoices.Saved.Add(saved);
+        var page = Render<InvoicePrint>(p => p.Add(c => c.InvoiceId, saved.Summary.Id));
+        page.WaitForAssertion(() => Assert.Equal(title, page.Find(".sheet h1").TextContent));
+
+        Assert.Equal(mark, page.FindAll(".sheet-mark").SingleOrDefault()?.TextContent);
+        Assert.Equal(kind.EndsWith("Proforma", StringComparison.Ordinal), page.Markup.Contains("This is not a tax invoice.", StringComparison.Ordinal));
+        Assert.Contains("600000001", page.Find(".sheet-company").TextContent, StringComparison.Ordinal);
+        Assert.Contains("300000001", page.Find(".sheet-parties").TextContent, StringComparison.Ordinal);
+
+        page.Find(".invoice-print").Click();
+        Assert.Single(_printer.Titles);
+    }
+
+    [Fact]
+    public void The_list_of_entries_shows_a_document_once_and_opens_it()
+    {
+        var document = Guid.CreateVersion7();
+        TransactionDto Entry(string type, decimal amount) => new(Guid.CreateVersion7(), Guid.Empty, type, "INV-1", Day, amount,
+            Guid.Empty, Guid.Empty, null, null, null, "Posted", Guid.Empty, DateTime.UtcNow, InvoiceId: document);
+        var plain = Entry("PaymentIn", 5) with { InvoiceId = null };
+
+        var rows = DocumentEntries.Fold([Entry("Sale", 100), Entry("SaleTax", 13), plain]);
+
+        Assert.Equal([113m, 5m], rows.Select(r => r.Amount));
+        Assert.Equal([$"invoices/{document}", $"transactions/{plain.Id}/edit"], rows.Select(DocumentEntries.Href));
+    }
+
+    private IRenderedComponent<InvoiceForm> NewDocument(string kind)
+    {
+        Navigation.NavigateTo($"invoices/new?kind={kind}");
+        var page = Render<InvoiceForm>();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-enter-save]")));
+        return page;
+    }
+
+    private void ChooseParty(IRenderedComponent<InvoiceForm> page)
+    {
+        page.FindAll(".mud-autocomplete input").First().Input("Buyer");
+        _options.WaitForAssertion(() => Assert.Contains("Buyer", _options.Markup, StringComparison.Ordinal));
+        _options.FindAll(".mud-list-item").First(i => i.TextContent.Contains("Buyer", StringComparison.Ordinal)).Click();
+    }
+
+    private static void Line(IRenderedComponent<InvoiceForm> page, int index, string item, decimal quantity, decimal rate)
+    {
+        Describe(page, index, item);
+        page.FindAll(".line-quantity input")[index].Change(quantity.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        page.FindAll(".line-rate input")[index].Change(rate.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    private static void Describe(IRenderedComponent<InvoiceForm> page, int index, string item)
+    {
+        page.WaitForAssertion(() => Assert.True(page.FindAll(".line-item input").Count > index));
+        page.FindAll(".line-item input")[index].Input(item);
+        page.WaitForAssertion(() => Assert.Equal(item, page.FindComponents<InvoiceLineEditor>()[index].Instance.Line.Description));
+    }
+
+    private static Task SaveAsync(IRenderedComponent<InvoiceForm> page) => page.Find("[data-enter-save]").ClickAsync(new());
+
+    private SaveInvoiceRequest Request(string kind, Guid? party = null, bool taxed = true) => InvoiceChanges.WithTotals(new SaveInvoiceRequest(
+        Guid.CreateVersion7(), kind, Day, party ?? _company.Party, [new("Rice", 1, 100, "kg", Taxable: taxed, TaxRate: taxed ? 13 : 0)], null!));
+
+    private sealed class PrintLog : IPrintService
+    {
+        public List<string> Titles { get; } = [];
+
+        public Task PrintAsync(string title)
+        {
+            Titles.Add(title);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class CompanyHandler : HttpMessageHandler
+    {
+        public Guid Party { get; } = Guid.CreateVersion7();
+        public bool VatRegistered { get; set; } = true;
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var parts = request.RequestUri!.AbsolutePath.Split('/');
+            HttpResponseMessage response = parts.Length == 4
+                ? Json(new CompanyDetails(Guid.Parse(parts[3]), "Himalaya Traders", "9800000000", null, "Pokhara", "600000001",
+                    "AD", "NPR", "Asia/Kathmandu", 4, VatRegistered: VatRegistered))
+                : parts[4] == "parties"
+                    ? Json<PartyDto[]>([new(Party, "Buyer", "Customer", null, null, null, null, null, null, 0, "ToReceive", null, 0, DateTime.UtcNow)])
+                    : new(HttpStatusCode.NotFound);
+            return Task.FromResult(response);
+        }
+
+        private static HttpResponseMessage Json<T>(T value) => new(HttpStatusCode.OK) { Content = JsonContent.Create(value) };
+    }
+}

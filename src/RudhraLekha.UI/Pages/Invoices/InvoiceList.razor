@@ -1,0 +1,175 @@
+@page "/sales"
+@page "/purchases"
+@using RudhraLekha.Application
+@using RudhraLekha.Domain
+@inherits BookPage
+@inject IInvoiceService Invoices
+@inject ICompanyApi Companies
+
+<PageTitle>@Title · Rudhra Lekha</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" Class="page-title" HtmlTag="h1" tabindex="-1">@Title</MudText>
+    <MudSpacer />
+    @if (Session.Can(InvoiceRules.PermissionFor(Kind, EntryAction.Create)))
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                   Href="@InvoiceLabels.NewHref(Kind)">@Loc["Invoices.New", Loc[InvoiceLabels.Kind(Kind.ToString())].Value.ToLower(System.Globalization.CultureInfo.CurrentCulture)]</MudButton>
+    }
+</div>
+
+<nav class="invoice-tabs" aria-label="@Title">
+    <a href="@InvoiceLabels.ListHref(Kind.Converted())" aria-current="@(Kind.IsProforma() ? null : "page")">@Loc[IsSales ? "Invoices.Tab.Invoices" : "Invoices.Tab.Bills"]</a>
+    <a href="@($"{Path}?tab=proforma")" aria-current="@(Kind.IsProforma() ? "page" : null)">@Loc["Invoices.Tab.Proformas"]</a>
+</nav>
+
+@if (!Session.Can(InvoiceRules.ViewPermission(Kind)))
+{
+    <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
+}
+else if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Title" OnRetry="LoadAsync" />
+}
+else if (!IsLoaded)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" aria-label="@Loc["Shell.Loading"]" />
+}
+else if (OfKind.Count == 0)
+{
+    <MudPaper Class="pa-6 text-center" Elevation="0" Outlined="true">
+        <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Size="Size.Large" Class="mud-text-secondary" aria-hidden="true" />
+        <MudText Typo="Typo.subtitle1" Class="mt-2">@Loc["Invoices.Empty"]</MudText>
+    </MudPaper>
+}
+else
+{
+    <div class="list-toolbar">
+        <MudTextField @bind-Value="_search" Immediate="true" DebounceInterval="200" Placeholder="@Loc["Invoices.Search"]"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" Clearable="true" Class="list-search" aria-label="@Loc["Invoices.Search"]" />
+        <MudSelect T="PeriodPreset" Value="_preset" ValueChanged="ChoosePeriod" Label="@Loc["Reports.Period"]" Variant="Variant.Outlined"
+                   Margin="Margin.Dense" Dense="true" Class="list-filter">
+            @foreach (var preset in Enum.GetValues<PeriodPreset>())
+            {
+                <MudSelectItem T="PeriodPreset" Value="preset">@Loc[$"Reports.Period.{preset}"]</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="string" @bind-Value="_status" Label="@Loc["Common.Status"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Class="list-filter">
+            @foreach (var status in Statuses)
+            {
+                <MudSelectItem T="string" Value="status">@Loc[$"Invoices.Status.{status}"]</MudSelectItem>
+            }
+        </MudSelect>
+        @if (_preset == PeriodPreset.Custom)
+        {
+            <DateField Label="@Loc["Reports.From"]" Value="ToDateTime(_range.From)" ValueChanged="v => _range = _range with { From = ToDate(v) }" />
+            <DateField Label="@Loc["Reports.To"]" Value="ToDateTime(_range.To)" ValueChanged="v => _range = _range with { To = ToDate(v) }" />
+        }
+    </div>
+
+    var shown = Shown;
+    <MudText Typo="Typo.body2" Class="mud-text-secondary mb-2" role="status">
+        @Loc["Invoices.Count", shown.Count] · @Money.Format(shown.Where(d => d.Status != "Void").Sum(d => d.Totals.Total))
+    </MudText>
+    @if (shown.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">@Loc["Invoices.NoMatch"]</MudText>
+    }
+    else
+    {
+        <MudPaper Elevation="1" Class="row-list">
+            @foreach (var document in shown)
+            {
+                <a class="row-item" href="@InvoiceLabels.Href(document.Id)" @key="document.Id">
+                    <div class="row-main">
+                        <div class="row-title">@document.PartyName</div>
+                        <div class="row-sub">
+                            <bdi>@(document.Number ?? Loc["Invoices.Status.Provisional"])</bdi> · @Session.FormatDate(document.Date)@(document.SupplierBillNo is null ? "" : $" · {document.SupplierBillNo}")
+                        </div>
+                    </div>
+                    <div class="row-amount">
+                        <div class="@(document.Status == "Void" ? "invoice-void" : null)">@Money.Format(document.Totals.Total)</div>
+                        @if (InvoiceLabels.Status(document) is { } label)
+                        {
+                            <MudText Typo="Typo.caption" Color="@(document.Status == "Void" ? Color.Error : Color.Default)">@Loc[label]</MudText>
+                        }
+                    </div>
+                </a>
+            }
+        </MudPaper>
+    }
+}
+
+@code {
+    private List<InvoiceSummaryDto> _documents = [];
+    private CompanyPeriods? _periods;
+    private PeriodPreset _preset = PeriodPreset.AllTime;
+    private ReportRange _range = ReportRange.All;
+    private string _status = "All";
+    private string? _search;
+
+    [SupplyParameterFromQuery(Name = "tab")]
+    public string? Tab { get; set; }
+
+    protected override Guid? RecordId => null;
+
+    private string Path => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+
+    private bool IsSales => Path != "purchases";
+
+    private InvoiceKind Kind => (IsSales, Tab == "proforma") switch
+    {
+        (true, false) => InvoiceKind.SalesInvoice,
+        (true, true) => InvoiceKind.SalesProforma,
+        (false, false) => InvoiceKind.PurchaseBill,
+        _ => InvoiceKind.PurchaseProforma,
+    };
+
+    private string Title => Loc[IsSales ? "Nav.Sales" : "Nav.Purchases"];
+
+    private string[] Statuses => Kind.IsProforma() ? ["All", "Open", "Converted", "Void"] : ["All", "Posted", "Provisional", "Void"];
+
+    private List<InvoiceSummaryDto> OfKind => _documents.Where(d => d.Kind == Kind.ToString()).ToList();
+
+    private List<InvoiceSummaryDto> Shown => OfKind
+        .Where(d => _range.Contains(d.Date) && HasStatus(d) && Matches(d))
+        .OrderByDescending(d => d.Date).ThenByDescending(d => d.CreatedAtUtc).ToList();
+
+    protected override async Task ReadAsync(Selection page)
+    {
+        if (!Statuses.Contains(_status)) _status = "All";
+        if (!Session.Can(InvoiceRules.ViewPermission(Kind))) return;
+        var documents = await Invoices.GetInvoicesAsync(page.CompanyId);
+        if (!Loaded(page, documents)) return;
+        _documents = documents.Value!;
+        var periods = await CompanyPeriods.LoadAsync(Companies, page.CompanyId);
+        if (Current == page) _periods = periods;
+    }
+
+    private void ChoosePeriod(PeriodPreset preset)
+    {
+        _preset = preset;
+        if (preset != PeriodPreset.Custom && _periods is { } periods)
+        {
+            _range = ReportPeriods.For(preset, periods.Today, Session.Calendar(), periods.FiscalYearStartMonth);
+        }
+    }
+
+    private bool HasStatus(InvoiceSummaryDto d) => _status switch
+    {
+        "All" => true,
+        "Void" => d.Status == "Void",
+        "Open" => d.Status != "Void" && d.ConvertedToId is null,
+        "Converted" => d.Status != "Void" && d.ConvertedToId is not null,
+        "Provisional" => d.Status != "Void" && d.Number is null,
+        _ => d.Status != "Void",
+    };
+
+    private bool Matches(InvoiceSummaryDto d) => string.IsNullOrWhiteSpace(_search)
+        || new[] { d.PartyName, d.Number, d.SupplierBillNo }.Any(s => s?.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase) == true);
+
+    private static DateTime? ToDateTime(DateOnly? date) => date?.ToDateTime(TimeOnly.MinValue);
+
+    private static DateOnly? ToDate(DateTime? date) => date is { } d ? DateOnly.FromDateTime(d) : null;
+}

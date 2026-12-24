@@ -1,0 +1,173 @@
+@page "/invoices/{InvoiceId:guid}/print"
+@using RudhraLekha.Application
+@using RudhraLekha.Domain
+@inherits BookPage
+@inject IInvoiceService Invoices
+@inject ICompanyApi Companies
+@inject IPrintService Printer
+
+@* One sheet for all four kinds, always from the saved document. A4 portrait, black on white (D50). *@
+<PageTitle>@FileTitle</PageTitle>
+
+@if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Invoices.Document"]" OnRetry="LoadAsync" />
+}
+else if (!IsLoaded || _document is not { } document)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" aria-label="@Loc["Shell.Loading"]" />
+}
+else
+{
+    var summary = document.Summary;
+    var totals = summary.Totals;
+    var rates = document.Lines.Where(l => l.Taxable).Select(l => l.TaxRate).Distinct().ToList();
+    <div class="print-actions no-print">
+        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Href="@InvoiceLabels.Href(InvoiceId)" Class="rtl-flip-icon">@Loc["Common.Back"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" OnClick="() => Printer.PrintAsync(FileTitle)" Class="invoice-print">@Loc["Reports.Print"]</MudButton>
+    </div>
+
+    @* In the page, not the shared styles, so other printed pages keep the paper they had. *@
+    <style>@@page { size: A4 portrait; }</style>
+    <article class="sheet">
+        @if (Mark is { } mark)
+        {
+            <p class="sheet-mark">@Loc[mark]</p>
+        }
+        <header class="sheet-header">
+            <div class="sheet-company">
+                <CompanyLogo CompanyId="Current?.CompanyId ?? default" Size="72" />
+                <div>
+                    <div class="sheet-company-name">@(_company?.Name ?? Session.CompanyName)</div>
+                    @if (!string.IsNullOrWhiteSpace(_company?.Address))
+                    {
+                        <div>@_company.Address</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(_company?.Phone))
+                    {
+                        <div>@Loc["Common.Phone"]: <bdi>@_company.Phone</bdi></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(_company?.Pan))
+                    {
+                        <div>@Loc["Statement.Pan"]: <bdi>@_company.Pan</bdi></div>
+                    }
+                </div>
+            </div>
+            <div class="sheet-title">
+                <h1 tabindex="-1">@Loc[InvoiceLabels.PrintTitle(summary)]</h1>
+                @if (Kind.IsProforma())
+                {
+                    <div>@Loc["Invoices.Print.NotTaxInvoice"]</div>
+                }
+            </div>
+        </header>
+
+        <div class="sheet-parties">
+            <div>
+                <div class="sheet-label">@Loc[Kind.IsSale() ? "Invoices.Print.BillTo" : "Invoices.Print.Supplier"]</div>
+                <div class="sheet-party-name">@summary.PartyName</div>
+                @if (!string.IsNullOrWhiteSpace(document.PartyAddress))
+                {
+                    <div>@document.PartyAddress</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(summary.PartyPan))
+                {
+                    <div>@Loc["Statement.Pan"]: <bdi>@summary.PartyPan</bdi></div>
+                }
+            </div>
+            <dl>
+                <div><dt>@Loc["Invoices.Number"]</dt><dd><bdi>@(summary.Number ?? Loc["Invoices.Status.Provisional"])</bdi></dd></div>
+                <div><dt>@Loc["Common.Date"]</dt><dd>@Session.FormatDate(summary.Date)</dd></div>
+                @if (summary.DueDate is { } due)
+                {
+                    <div><dt>@Loc["Invoices.DueDate"]</dt><dd>@Session.FormatDate(due)</dd></div>
+                }
+                @if (summary.SupplierBillNo is { } bill)
+                {
+                    <div><dt>@Loc["Invoices.SupplierBillNo"]</dt><dd><bdi>@bill</bdi></dd></div>
+                }
+            </dl>
+        </div>
+
+        <div class="sheet-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Loc["Invoices.Print.SerialNo"]</th>
+                        <th scope="col" class="sheet-item">@Loc["Invoices.Item"]</th>
+                        <th scope="col" class="num">@Loc["Invoices.Quantity"]</th>
+                        <th scope="col">@Loc["Invoices.Unit"]</th>
+                        <th scope="col" class="num">@Loc["Invoices.Rate"]</th>
+                        <th scope="col" class="num">@Loc["Invoices.Discount"]</th>
+                        <th scope="col" class="num">@Loc["Common.Amount"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < document.Lines.Count; i++)
+                    {
+                        var line = document.Lines[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td class="sheet-item"><bdi>@line.Description</bdi>@(totals.Tax > 0 && !line.Taxable ? "*" : "")</td>
+                            <td class="num">@InvoiceLabels.Quantity(line.Quantity)</td>
+                            <td>@line.Unit</td>
+                            <td class="num">@Money.Number(line.Rate)</td>
+                            <td class="num">@(line.DiscountAmount > 0 ? Money.Number(line.DiscountAmount) : "")</td>
+                            <td class="num">@Money.Number(line.Net)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <footer class="sheet-footer">
+            <div class="sheet-notes">
+                @if (totals.Tax > 0 && totals.Exempt > 0)
+                {
+                    <p>* @Loc["Invoices.Print.ExemptNote"]</p>
+                }
+                @if (document.Remarks is { } remarks)
+                {
+                    <p>@Loc["Common.Remarks"]: @remarks</p>
+                }
+            </div>
+            <div class="sheet-totals">
+                <InvoiceTotalsList Totals="totals" DiscountPercent="@(document.DiscountType == "Percent" ? document.DiscountValue : null)"
+                                   TaxRate="@(rates.Count == 1 ? rates[0] : null)" />
+            </div>
+            <div class="sheet-signature">@Loc["Invoices.Print.Signature"]</div>
+        </footer>
+    </article>
+}
+
+@code {
+    private InvoiceDto? _document;
+    private CompanyDetails? _company;
+
+    [Parameter]
+    public Guid InvoiceId { get; set; }
+
+    protected override Guid? RecordId => InvoiceId;
+
+    private InvoiceKind Kind => InvoiceChanges.ParseKind(_document?.Summary.Kind) ?? InvoiceKind.SalesInvoice;
+
+    /// <summary>Also the suggested name when saving as a PDF, so without characters a file can't have.</summary>
+    private string FileTitle => (_document?.Summary.Number ?? Loc["Invoices.Document"].Value).Replace('/', '-');
+
+    private string? Mark => _document?.Summary switch
+    {
+        { Status: nameof(TransactionStatus.Void) } => "Invoices.Status.Void",
+        { Number: null } => "Invoices.Status.Provisional",
+        _ => null,
+    };
+
+    protected override async Task ReadAsync(Selection page)
+    {
+        _document = null;
+        var document = await Invoices.GetInvoiceAsync(page.CompanyId, InvoiceId);
+        if (!Loaded(page, document)) return;
+        var company = await Companies.GetCompanyAsync(page.CompanyId);
+        if (!Loaded(page, company)) return; // a document without the seller's details must not be printed
+        (_document, _company) = (document.Value, company.Value);
+    }
+}

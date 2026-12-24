@@ -8,6 +8,8 @@
 // - An open dropdown or autocomplete list (aria-expanded="true") keeps Enter to pick an item.
 // - A radio group is one stop; arrow keys change the choice.
 // - Phone keyboards show "Next" on every field and "Done" on the last (enterkeyhint).
+// - In a list of lines ([data-enter-lines]), Enter on the last field of the last [data-enter-line] presses
+//   [data-enter-add] and moves to the new line; Enter on the first field of an empty last line leaves the list.
 // - Amount fields (inputmode="decimal") select their text on focus, so typing replaces it.
 
 const FIELD_SELECTOR = [
@@ -84,6 +86,48 @@ function updateHints(root) {
     fields.forEach((f, i) => f.setAttribute('enterkeyhint', i === fields.length - 1 ? 'done' : 'next'));
 }
 
+const NEW_LINE_TIMEOUT_MS = 3000;
+
+/** Enter inside the last line of a list of lines. Returns true when it was handled here. */
+function leaveLine(root, target, fields) {
+    const list = target.closest('[data-enter-lines]');
+    const rows = list ? [...list.querySelectorAll('[data-enter-line]')] : [];
+    const row = rows.at(-1);
+    if (!row?.contains(target)) {
+        return false;
+    }
+
+    const own = fields.filter(f => row.contains(f));
+    if (target === own[0] && !target.value.trim() && rows.length > 1) {
+        const next = fields.slice(fields.indexOf(target)).find(f => !list.contains(f));
+        if (next) {
+            focusField(next);
+        }
+        return !!next;
+    }
+
+    if (target !== own.at(-1)) {
+        return false;
+    }
+
+    // The new line is drawn later (after a round trip in the web app), so wait for it.
+    const drawn = new MutationObserver(() => {
+        const last = [...list.querySelectorAll('[data-enter-line]')].at(-1);
+        const first = last && last !== row && fieldsOf(root).find(f => last.contains(f));
+        if (first) {
+            drawn.disconnect();
+            focusField(first);
+        }
+    });
+    drawn.observe(list, { childList: true, subtree: true });
+    setTimeout(() => drawn.disconnect(), NEW_LINE_TIMEOUT_MS);
+    if (!press(root, '[data-enter-add]')) {
+        drawn.disconnect();
+        return false;
+    }
+    return true;
+}
+
 function onKeyDown(e) {
     const root = e.currentTarget;
     const target = e.target;
@@ -137,6 +181,8 @@ function onKeyDown(e) {
         if (i > 0) {
             focusField(fields[i - 1]);
         }
+    } else if (leaveLine(root, target, fields)) {
+        return;
     } else if (i === fields.length - 1) {
         press(root, '[data-enter-save]');
     } else {

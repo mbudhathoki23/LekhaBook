@@ -63,15 +63,15 @@ else
                 <MudTd DataLabel="@Loc["Common.Date"]" Class="text-nowrap">@Session.FormatDate(context.Date)</MudTd>
                 <MudTd DataLabel="@Loc["Ledger.Particulars"]">
                     <div class="ledger-particulars">
-                        <MudLink Href="@($"transactions/{context.Id}/edit")">@Loc[MasterLabels.TransactionType(context.Type)]</MudLink>
+                        <MudLink Href="@(context.InvoiceId is { } document ? InvoiceLabels.Href(document) : $"transactions/{context.Id}/edit")">@Loc[MasterLabels.TransactionType(context.Type)]</MudLink>
                         @if (!string.IsNullOrWhiteSpace(context.Remarks))
                         {
                             <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">@context.Remarks</MudText>
                         }
                     </div>
                 </MudTd>
-                <MudTd DataLabel="@Loc["Reports.FromAccount"]">@NameOf(context.FromAccountId)</MudTd>
-                <MudTd DataLabel="@Loc["Reports.ToAccount"]">@NameOf(context.ToAccountId)</MudTd>
+                <MudTd DataLabel="@Loc["Reports.FromAccount"]">@NameOf(context, context.FromAccountId)</MudTd>
+                <MudTd DataLabel="@Loc["Reports.ToAccount"]">@NameOf(context, context.ToAccountId)</MudTd>
                 <MudTd DataLabel="@Loc["Reports.Amount"]" Class="text-right text-nowrap">@Money.Number(context.Amount)</MudTd>
             </RowTemplate>
         </MudTable>
@@ -106,8 +106,9 @@ else
         if (Current == page) (_names, _entries) = (names, entries.Value!);
     }
 
-    /// <summary>The system Adjustment account is in no list the app can read.</summary>
-    private string NameOf(Guid account) => _names.GetValueOrDefault(account) ?? Loc["Reports.Adjustment"];
+    /// <summary>The Adjustment and VAT accounts are in no list the app can read.</summary>
+    private string NameOf(TransactionDto entry, Guid account) => _names.GetValueOrDefault(account)
+        ?? Loc[entry.Type is "SaleTax" or "PurchaseTax" ? "Invoices.Vat" : "Reports.Adjustment"];
 
     private string BuildCsv()
     {
@@ -117,7 +118,7 @@ else
         };
         rows.AddRange(Shown.Select(e => new string?[]
         {
-            Session.FormatDate(e.Date), Loc[MasterLabels.TransactionType(e.Type)], NameOf(e.FromAccountId), NameOf(e.ToAccountId),
+            Session.FormatDate(e.Date), Loc[MasterLabels.TransactionType(e.Type)], NameOf(e, e.FromAccountId), NameOf(e, e.ToAccountId),
             e.Remarks, CsvText.Amount(e.Amount),
         }));
         return CsvText.Build(rows);

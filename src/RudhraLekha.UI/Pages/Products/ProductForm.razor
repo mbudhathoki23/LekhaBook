@@ -1,0 +1,128 @@
+@page "/products/new"
+@page "/products/{ProductId:guid}/edit"
+@using RudhraLekha.Application
+@using RudhraLekha.Domain
+@inherits BookForm
+@inject IInvoiceService Invoices
+
+<PageTitle>@Title · Rudhra Lekha</PageTitle>
+
+<MudText Typo="Typo.h5" Class="page-title mb-3" HtmlTag="h1" tabindex="-1">@Title</MudText>
+
+@if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Products"]" OnRetry="LoadAsync" />
+}
+else if (!IsLoaded)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" aria-label="@Loc["Shell.Loading"]" />
+}
+else if (!CanSave)
+{
+    <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
+}
+else
+{
+    <EnterNavForm @ref="Form" Class="entry-form">
+        <MudPaper Class="pa-4 mb-3" Elevation="1">
+            <MudTextField @bind-Value="_name" Label="@($"{Loc["Common.Name"]} *")" Variant="Variant.Outlined" MaxLength="BookFieldLimits.Name"
+                          Error="@Has("name")" ErrorText="@ErrorOf("name")" />
+            <MudTextField @bind-Value="_unit" Label="@Loc["Invoices.Unit"]" HelperText="@Loc["Products.UnitHelp"]" Variant="Variant.Outlined" Class="mt-3"
+                          MaxLength="BookFieldLimits.ProductUnit" Error="@Has("unit")" ErrorText="@ErrorOf("unit")" />
+            <MudNumericField T="decimal?" @bind-Value="_saleRate" Label="@Loc["Products.SaleRate"]" Placeholder="0" HideSpinButtons="true"
+                             InputMode="InputModes.Decimal" Variant="Variant.Outlined" Class="mt-3" Error="@Has("saleRate")" ErrorText="@ErrorOf("saleRate")" />
+            <MudNumericField T="decimal?" @bind-Value="_purchaseRate" Label="@Loc["Products.PurchaseRate"]" Placeholder="0" HideSpinButtons="true"
+                             InputMode="InputModes.Decimal" Variant="Variant.Outlined" Class="mt-3" Error="@Has("purchaseRate")" ErrorText="@ErrorOf("purchaseRate")" />
+            <MudCheckBox T="bool" @bind-Value="_taxable" Label="@Loc["Products.Taxable"]" Color="Color.Primary" Class="mt-2" />
+            <MudCheckBox T="bool" @bind-Value="_active" Label="@Loc["Products.Active"]" Color="Color.Primary" />
+        </MudPaper>
+
+        @if (SaveError is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3" role="alert">@SaveError</MudAlert>
+        }
+
+        <div class="form-actions">
+            <MudButton Variant="Variant.Text" Href="products" data-enter-cancel>@Loc["Common.Cancel"]</MudButton>
+            @if (!IsNew && Session.Can(Permission.ProductsDelete))
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="DeleteAsync" Disabled="Busy">@Loc["Common.Delete"]</MudButton>
+            }
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="Busy" data-enter-save>@Loc["Common.Save"]</MudButton>
+        </div>
+    </EnterNavForm>
+}
+
+@code {
+    private string? _name;
+    private string? _unit;
+    private decimal? _saleRate;
+    private decimal? _purchaseRate;
+    private bool _taxable = true;
+    private bool _active = true;
+
+    [Parameter]
+    public Guid? ProductId { get; set; }
+
+    protected override Guid? RecordId => ProductId;
+
+    private string Title => Loc[IsNew ? "Products.Add" : "Products.Edit"];
+
+    private bool CanSave => Session.Can(IsNew ? Permission.ProductsCreate : Permission.ProductsEdit);
+
+    protected override async Task ReadFormAsync(Selection page)
+    {
+        (_name, _unit, _saleRate, _purchaseRate, _taxable, _active) = (null, null, null, null, true, true);
+        if (page.Id is not { } id) return;
+
+        var products = await Invoices.GetProductsAsync(page.CompanyId);
+        if (!Loaded(page, products)) return;
+        if (products.Value!.FirstOrDefault(p => p.Id == id) is not { } product)
+        {
+            Loaded(page, new ApiResult<bool>(false, Loc["Products.Missing"], 404));
+            return;
+        }
+
+        (_name, _unit, _saleRate, _purchaseRate, _taxable, _active) =
+            (product.Name, product.Unit, product.SaleRate, product.PurchaseRate, product.Taxable, product.IsActive);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (!IsLoaded || Current is not { Busy: false } page || !CanSave) return;
+
+        SaveError = null;
+        var request = new SaveProductRequest(_name ?? string.Empty, _unit, _saleRate ?? 0, _purchaseRate ?? 0, _taxable, _active, page.Id ?? DraftId);
+        Errors = ProductChanges.Validate(request, Loc.ForValidation());
+        if (Errors.Count > 0)
+        {
+            Form?.FocusFirstErrorAfterRender();
+            return;
+        }
+
+        page.Busy = true;
+        try
+        {
+            var result = page.Id is { } id
+                ? await Invoices.UpdateProductAsync(page.CompanyId, id, request)
+                : await Invoices.AddProductAsync(page.CompanyId, request);
+            if (Current != page) return;
+            if (!result.Ok)
+            {
+                SaveError = result.Error;
+                return;
+            }
+
+            Snackbar.Add(Loc["Parties.Form.Saved", result.Value!.Name], Severity.Success);
+            Navigation.NavigateTo("products");
+        }
+        finally
+        {
+            page.Busy = false;
+        }
+    }
+
+    private Task DeleteAsync() => ConfirmDeleteAsync(Invoices.DeleteProductAsync, "products",
+        Loc["Products.DeleteTitle"], Loc["Products.DeleteMessage", _name ?? ""], Loc["Common.Delete"],
+        Loc["Products.Deleted"], Loc["Transactions.Form.GenericError"]);
+}

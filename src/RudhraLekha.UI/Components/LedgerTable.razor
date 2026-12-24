@@ -14,7 +14,16 @@
         <MudTd DataLabel="@Loc["Common.Date"]" Class="text-nowrap">@(context.Date is { } date ? Session.FormatDate(date) : null)</MudTd>
         <MudTd DataLabel="@Loc["Ledger.Particulars"]">
             <div class="ledger-particulars">
-                <div>@context.Title</div>
+                <div>
+                    @if (context.Document is { } document)
+                    {
+                        <a class="ledger-document" href="@InvoiceLabels.Href(document)">@context.Title</a>
+                    }
+                    else
+                    {
+                        @context.Title
+                    }
+                </div>
                 @if (!string.IsNullOrEmpty(context.Detail))
                 {
                     <MudText Typo="Typo.caption" Class="mud-text-secondary">@context.Detail</MudText>
@@ -70,7 +79,7 @@
                 l.Date,
                 VoucherTitle(l),
                 string.Join(" · ", new[] { l.OtherAccount, l.Remarks }.Where(s => !string.IsNullOrWhiteSpace(s))),
-                l.Debit, l.Credit, l.Balance, l.ChequeNo, l.Attachments))
+                l.Debit, l.Credit, l.Balance, l.ChequeNo, l.Attachments, l.InvoiceId))
             .Prepend(new LedgerRow(Ledger.OpeningAsOf, Loc["Ledger.OpeningBalance"], null, 0, 0, Ledger.OpeningBalance));
 
     /// <summary>"Payment In #615". A provisional (id-shaped) number isn't shown (D15).</summary>
@@ -81,5 +90,5 @@
 
     private sealed record LedgerRow(
         DateOnly? Date, string Title, string? Detail, decimal Debit, decimal Credit, decimal Balance,
-        string? Cheque = null, IReadOnlyList<AttachmentDto>? Files = null);
+        string? Cheque = null, IReadOnlyList<AttachmentDto>? Files = null, Guid? Document = null);
 }

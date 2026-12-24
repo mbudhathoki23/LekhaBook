@@ -2741,4 +2741,280 @@
   <data name="Validation.Tax.PanNeeded" xml:space="preserve">
     <value>启用增值税前请先输入 PAN。</value>
   </data>
+  <data name="Nav.Sales" xml:space="preserve">
+    <value>销售</value>
+  </data>
+  <data name="Nav.Purchases" xml:space="preserve">
+    <value>采购</value>
+  </data>
+  <data name="Nav.Products" xml:space="preserve">
+    <value>商品</value>
+  </data>
+  <data name="TxnType.Sale" xml:space="preserve">
+    <value>销售</value>
+  </data>
+  <data name="TxnType.SaleTax" xml:space="preserve">
+    <value>销项增值税</value>
+  </data>
+  <data name="TxnType.Purchase" xml:space="preserve">
+    <value>采购</value>
+  </data>
+  <data name="TxnType.PurchaseTax" xml:space="preserve">
+    <value>进项增值税</value>
+  </data>
+  <data name="Invoices.Document" xml:space="preserve">
+    <value>单据</value>
+  </data>
+  <data name="Invoices.Kind.SalesInvoice" xml:space="preserve">
+    <value>销售发票</value>
+  </data>
+  <data name="Invoices.Kind.PurchaseBill" xml:space="preserve">
+    <value>采购账单</value>
+  </data>
+  <data name="Invoices.Kind.SalesProforma" xml:space="preserve">
+    <value>销售形式发票</value>
+  </data>
+  <data name="Invoices.Kind.PurchaseProforma" xml:space="preserve">
+    <value>采购形式发票</value>
+  </data>
+  <data name="Invoices.New" xml:space="preserve">
+    <value>新建{0}</value>
+  </data>
+  <data name="Invoices.EditTitle" xml:space="preserve">
+    <value>编辑{0}</value>
+  </data>
+  <data name="Invoices.Tab.Invoices" xml:space="preserve">
+    <value>发票</value>
+  </data>
+  <data name="Invoices.Tab.Bills" xml:space="preserve">
+    <value>账单</value>
+  </data>
+  <data name="Invoices.Tab.Proformas" xml:space="preserve">
+    <value>形式发票</value>
+  </data>
+  <data name="Invoices.Search" xml:space="preserve">
+    <value>搜索往来方或编号</value>
+  </data>
+  <data name="Invoices.Count" xml:space="preserve">
+    <value>单据：{0}</value>
+  </data>
+  <data name="Invoices.Empty" xml:space="preserve">
+    <value>这里还没有内容。</value>
+  </data>
+  <data name="Invoices.NoMatch" xml:space="preserve">
+    <value>没有匹配的单据。</value>
+  </data>
+  <data name="Invoices.Status.All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Invoices.Status.Posted" xml:space="preserve">
+    <value>有效</value>
+  </data>
+  <data name="Invoices.Status.Open" xml:space="preserve">
+    <value>未转换</value>
+  </data>
+  <data name="Invoices.Status.Void" xml:space="preserve">
+    <value>已作废</value>
+  </data>
+  <data name="Invoices.Status.Provisional" xml:space="preserve">
+    <value>临时</value>
+  </data>
+  <data name="Invoices.Status.Converted" xml:space="preserve">
+    <value>已转换</value>
+  </data>
+  <data name="Invoices.Number" xml:space="preserve">
+    <value>编号</value>
+  </data>
+  <data name="Invoices.DueDate" xml:space="preserve">
+    <value>到期日</value>
+  </data>
+  <data name="Invoices.SupplierBillNo" xml:space="preserve">
+    <value>供应商账单号</value>
+  </data>
+  <data name="Invoices.Lines" xml:space="preserve">
+    <value>明细</value>
+  </data>
+  <data name="Invoices.LineNumber" xml:space="preserve">
+    <value>第 {0} 行</value>
+  </data>
+  <data name="Invoices.Item" xml:space="preserve">
+    <value>商品或描述</value>
+  </data>
+  <data name="Invoices.Quantity" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="Invoices.Unit" xml:space="preserve">
+    <value>单位</value>
+  </data>
+  <data name="Invoices.Rate" xml:space="preserve">
+    <value>单价</value>
+  </data>
+  <data name="Invoices.Discount" xml:space="preserve">
+    <value>折扣</value>
+  </data>
+  <data name="Invoices.DiscountIsPercent" xml:space="preserve">
+    <value>按百分比折扣，切换为卢比。</value>
+  </data>
+  <data name="Invoices.DiscountIsAmount" xml:space="preserve">
+    <value>按卢比折扣，切换为百分比。</value>
+  </data>
+  <data name="Invoices.Vat" xml:space="preserve">
+    <value>增值税</value>
+  </data>
+  <data name="Invoices.VatAt" xml:space="preserve">
+    <value>增值税 {0}%</value>
+  </data>
+  <data name="Invoices.AddLine" xml:space="preserve">
+    <value>添加一行</value>
+  </data>
+  <data name="Invoices.RemoveLine" xml:space="preserve">
+    <value>删除第 {0} 行</value>
+  </data>
+  <data name="Invoices.Subtotal" xml:space="preserve">
+    <value>小计</value>
+  </data>
+  <data name="Invoices.BillDiscount" xml:space="preserve">
+    <value>整单折扣</value>
+  </data>
+  <data name="Invoices.Taxable" xml:space="preserve">
+    <value>应税金额</value>
+  </data>
+  <data name="Invoices.Exempt" xml:space="preserve">
+    <value>免税金额</value>
+  </data>
+  <data name="Invoices.GrandTotal" xml:space="preserve">
+    <value>总计</value>
+  </data>
+  <data name="Invoices.Saved" xml:space="preserve">
+    <value>已保存：{0}</value>
+  </data>
+  <data name="Invoices.RepeatedBill" xml:space="preserve">
+    <value>该供应商的账单号 {0} 已于 {1} 保存。您仍可保存此账单。</value>
+  </data>
+  <data name="Invoices.NoPermission" xml:space="preserve">
+    <value>您没有保存此单据的权限。</value>
+  </data>
+  <data name="Invoices.KeyboardHint" xml:space="preserve">
+    <value>Enter 前进，并在最后一行后添加新行 · 在空行按 Enter 离开明细 · Ctrl+S 保存 · Esc 取消</value>
+  </data>
+  <data name="Invoices.VoidedNotice" xml:space="preserve">
+    <value>此单据已作废，无法更改。</value>
+  </data>
+  <data name="Invoices.VoidAction" xml:space="preserve">
+    <value>作废</value>
+  </data>
+  <data name="Invoices.VoidTitle" xml:space="preserve">
+    <value>作废此单据？</value>
+  </data>
+  <data name="Invoices.VoidMessage" xml:space="preserve">
+    <value>编号和记录会保留，但不再计入任何余额。</value>
+  </data>
+  <data name="Invoices.Voided" xml:space="preserve">
+    <value>单据已作废。</value>
+  </data>
+  <data name="Invoices.ConvertToInvoice" xml:space="preserve">
+    <value>转为发票</value>
+  </data>
+  <data name="Invoices.ConvertToBill" xml:space="preserve">
+    <value>转为账单</value>
+  </data>
+  <data name="Invoices.ConvertedTo" xml:space="preserve">
+    <value>已转换为</value>
+  </data>
+  <data name="Invoices.FromProforma" xml:space="preserve">
+    <value>由形式发票生成</value>
+  </data>
+  <data name="Invoices.VatPartOfCost" xml:space="preserve">
+    <value>由于企业当时未登记增值税，此账单的增值税计入成本。</value>
+  </data>
+  <data name="Invoices.Print.TaxInvoice" xml:space="preserve">
+    <value>税务发票</value>
+  </data>
+  <data name="Invoices.Print.Invoice" xml:space="preserve">
+    <value>发票</value>
+  </data>
+  <data name="Invoices.Print.PurchaseBill" xml:space="preserve">
+    <value>采购账单</value>
+  </data>
+  <data name="Invoices.Print.Proforma" xml:space="preserve">
+    <value>形式发票</value>
+  </data>
+  <data name="Invoices.Print.NotTaxInvoice" xml:space="preserve">
+    <value>此单据不是税务发票。</value>
+  </data>
+  <data name="Invoices.Print.BillTo" xml:space="preserve">
+    <value>付款方</value>
+  </data>
+  <data name="Invoices.Print.Supplier" xml:space="preserve">
+    <value>供应商</value>
+  </data>
+  <data name="Invoices.Print.SerialNo" xml:space="preserve">
+    <value>序号</value>
+  </data>
+  <data name="Invoices.Print.Signature" xml:space="preserve">
+    <value>授权签名</value>
+  </data>
+  <data name="Invoices.Print.ExemptNote" xml:space="preserve">
+    <value>不征增值税</value>
+  </data>
+  <data name="Products.Add" xml:space="preserve">
+    <value>添加商品</value>
+  </data>
+  <data name="Products.Edit" xml:space="preserve">
+    <value>编辑商品</value>
+  </data>
+  <data name="Products.Empty" xml:space="preserve">
+    <value>还没有商品。</value>
+  </data>
+  <data name="Products.EmptyBody" xml:space="preserve">
+    <value>选择商品会自动填入单位、单价和增值税。也可以直接输入明细。</value>
+  </data>
+  <data name="Products.UnitHelp" xml:space="preserve">
+    <value>例如件、千克或箱</value>
+  </data>
+  <data name="Products.SaleRate" xml:space="preserve">
+    <value>销售单价</value>
+  </data>
+  <data name="Products.PurchaseRate" xml:space="preserve">
+    <value>采购单价</value>
+  </data>
+  <data name="Products.Taxable" xml:space="preserve">
+    <value>适用增值税</value>
+  </data>
+  <data name="Products.Active" xml:space="preserve">
+    <value>在新单据中显示</value>
+  </data>
+  <data name="Products.Inactive" xml:space="preserve">
+    <value>停用</value>
+  </data>
+  <data name="Products.Missing" xml:space="preserve">
+    <value>该商品不存在。</value>
+  </data>
+  <data name="Products.DeleteTitle" xml:space="preserve">
+    <value>删除商品？</value>
+  </data>
+  <data name="Products.DeleteMessage" xml:space="preserve">
+    <value>{0} 将不再显示。已保存的单据仍会保留。</value>
+  </data>
+  <data name="Products.Deleted" xml:space="preserve">
+    <value>商品已删除。</value>
+  </data>
+  <data name="Tax.Title" xml:space="preserve">
+    <value>增值税</value>
+  </data>
+  <data name="Tax.Help" xml:space="preserve">
+    <value>用于新单据。已保存的单据保留开具时的增值税。</value>
+  </data>
+  <data name="Tax.Registered" xml:space="preserve">
+    <value>已登记增值税的企业</value>
+  </data>
+  <data name="Tax.Rate" xml:space="preserve">
+    <value>增值税率 (%)</value>
+  </data>
+  <data name="Tax.Saved" xml:space="preserve">
+    <value>增值税设置已保存。</value>
+  </data>
+  <data name="Tax.Failed" xml:space="preserve">
+    <value>无法保存增值税设置。</value>
+  </data>
 </root>

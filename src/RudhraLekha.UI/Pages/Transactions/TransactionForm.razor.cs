@@ -166,6 +166,12 @@ public partial class TransactionForm
                 return;
             }
 
+            if (transaction.Value!.InvoiceId is { } document)
+            {
+                Navigation.NavigateTo(InvoiceLabels.Href(document), replace: true); // changed only through its document
+                return;
+            }
+
             Show(transaction.Value!);
         }
         else

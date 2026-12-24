@@ -2741,4 +2741,280 @@
   <data name="Validation.Tax.PanNeeded" xml:space="preserve">
     <value>أدخل رقم PAN قبل تفعيل الضريبة.</value>
   </data>
+  <data name="Nav.Sales" xml:space="preserve">
+    <value>المبيعات</value>
+  </data>
+  <data name="Nav.Purchases" xml:space="preserve">
+    <value>المشتريات</value>
+  </data>
+  <data name="Nav.Products" xml:space="preserve">
+    <value>المنتجات</value>
+  </data>
+  <data name="TxnType.Sale" xml:space="preserve">
+    <value>بيع</value>
+  </data>
+  <data name="TxnType.SaleTax" xml:space="preserve">
+    <value>ضريبة البيع</value>
+  </data>
+  <data name="TxnType.Purchase" xml:space="preserve">
+    <value>شراء</value>
+  </data>
+  <data name="TxnType.PurchaseTax" xml:space="preserve">
+    <value>ضريبة الشراء</value>
+  </data>
+  <data name="Invoices.Document" xml:space="preserve">
+    <value>المستند</value>
+  </data>
+  <data name="Invoices.Kind.SalesInvoice" xml:space="preserve">
+    <value>فاتورة مبيعات</value>
+  </data>
+  <data name="Invoices.Kind.PurchaseBill" xml:space="preserve">
+    <value>فاتورة مشتريات</value>
+  </data>
+  <data name="Invoices.Kind.SalesProforma" xml:space="preserve">
+    <value>فاتورة مبيعات أولية</value>
+  </data>
+  <data name="Invoices.Kind.PurchaseProforma" xml:space="preserve">
+    <value>فاتورة مشتريات أولية</value>
+  </data>
+  <data name="Invoices.New" xml:space="preserve">
+    <value>جديد: {0}</value>
+  </data>
+  <data name="Invoices.EditTitle" xml:space="preserve">
+    <value>تعديل {0}</value>
+  </data>
+  <data name="Invoices.Tab.Invoices" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="Invoices.Tab.Bills" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="Invoices.Tab.Proformas" xml:space="preserve">
+    <value>أولية</value>
+  </data>
+  <data name="Invoices.Search" xml:space="preserve">
+    <value>ابحث بالطرف أو الرقم</value>
+  </data>
+  <data name="Invoices.Count" xml:space="preserve">
+    <value>المستندات: {0}</value>
+  </data>
+  <data name="Invoices.Empty" xml:space="preserve">
+    <value>لا يوجد شيء هنا بعد.</value>
+  </data>
+  <data name="Invoices.NoMatch" xml:space="preserve">
+    <value>لا توجد مستندات مطابقة.</value>
+  </data>
+  <data name="Invoices.Status.All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Invoices.Status.Posted" xml:space="preserve">
+    <value>سارٍ</value>
+  </data>
+  <data name="Invoices.Status.Open" xml:space="preserve">
+    <value>مفتوح</value>
+  </data>
+  <data name="Invoices.Status.Void" xml:space="preserve">
+    <value>ملغى</value>
+  </data>
+  <data name="Invoices.Status.Provisional" xml:space="preserve">
+    <value>مؤقت</value>
+  </data>
+  <data name="Invoices.Status.Converted" xml:space="preserve">
+    <value>تم التحويل</value>
+  </data>
+  <data name="Invoices.Number" xml:space="preserve">
+    <value>الرقم</value>
+  </data>
+  <data name="Invoices.DueDate" xml:space="preserve">
+    <value>تاريخ الاستحقاق</value>
+  </data>
+  <data name="Invoices.SupplierBillNo" xml:space="preserve">
+    <value>رقم فاتورة المورّد</value>
+  </data>
+  <data name="Invoices.Lines" xml:space="preserve">
+    <value>البنود</value>
+  </data>
+  <data name="Invoices.LineNumber" xml:space="preserve">
+    <value>السطر {0}</value>
+  </data>
+  <data name="Invoices.Item" xml:space="preserve">
+    <value>المنتج أو الوصف</value>
+  </data>
+  <data name="Invoices.Quantity" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Invoices.Unit" xml:space="preserve">
+    <value>الوحدة</value>
+  </data>
+  <data name="Invoices.Rate" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Invoices.Discount" xml:space="preserve">
+    <value>الخصم</value>
+  </data>
+  <data name="Invoices.DiscountIsPercent" xml:space="preserve">
+    <value>الخصم بالنسبة المئوية. التبديل إلى الروبية.</value>
+  </data>
+  <data name="Invoices.DiscountIsAmount" xml:space="preserve">
+    <value>الخصم بالروبية. التبديل إلى النسبة المئوية.</value>
+  </data>
+  <data name="Invoices.Vat" xml:space="preserve">
+    <value>ضريبة القيمة المضافة</value>
+  </data>
+  <data name="Invoices.VatAt" xml:space="preserve">
+    <value>الضريبة {0}%</value>
+  </data>
+  <data name="Invoices.AddLine" xml:space="preserve">
+    <value>إضافة سطر</value>
+  </data>
+  <data name="Invoices.RemoveLine" xml:space="preserve">
+    <value>إزالة السطر {0}</value>
+  </data>
+  <data name="Invoices.Subtotal" xml:space="preserve">
+    <value>المجموع الفرعي</value>
+  </data>
+  <data name="Invoices.BillDiscount" xml:space="preserve">
+    <value>خصم الفاتورة</value>
+  </data>
+  <data name="Invoices.Taxable" xml:space="preserve">
+    <value>المبلغ الخاضع للضريبة</value>
+  </data>
+  <data name="Invoices.Exempt" xml:space="preserve">
+    <value>المبلغ غير الخاضع للضريبة</value>
+  </data>
+  <data name="Invoices.GrandTotal" xml:space="preserve">
+    <value>الإجمالي الكلي</value>
+  </data>
+  <data name="Invoices.Saved" xml:space="preserve">
+    <value>تم الحفظ: {0}</value>
+  </data>
+  <data name="Invoices.RepeatedBill" xml:space="preserve">
+    <value>فاتورة هذا المورّد رقم {0} محفوظة بالفعل بتاريخ {1}. لا يزال بإمكانك حفظ هذه.</value>
+  </data>
+  <data name="Invoices.NoPermission" xml:space="preserve">
+    <value>ليس لديك إذن لحفظ هذا المستند.</value>
+  </data>
+  <data name="Invoices.KeyboardHint" xml:space="preserve">
+    <value>Enter للانتقال وإضافة سطر بعد الأخير · Enter في سطر فارغ للخروج من البنود · Ctrl+S للحفظ · Esc للإلغاء</value>
+  </data>
+  <data name="Invoices.VoidedNotice" xml:space="preserve">
+    <value>تم إلغاء هذا المستند ولا يمكن تغييره.</value>
+  </data>
+  <data name="Invoices.VoidAction" xml:space="preserve">
+    <value>إلغاء المستند</value>
+  </data>
+  <data name="Invoices.VoidTitle" xml:space="preserve">
+    <value>إلغاء هذا المستند؟</value>
+  </data>
+  <data name="Invoices.VoidMessage" xml:space="preserve">
+    <value>يحتفظ برقمه ويبقى في السجل، لكنه لا يُحتسب في أي رصيد.</value>
+  </data>
+  <data name="Invoices.Voided" xml:space="preserve">
+    <value>تم إلغاء المستند.</value>
+  </data>
+  <data name="Invoices.ConvertToInvoice" xml:space="preserve">
+    <value>تحويل إلى فاتورة</value>
+  </data>
+  <data name="Invoices.ConvertToBill" xml:space="preserve">
+    <value>تحويل إلى فاتورة شراء</value>
+  </data>
+  <data name="Invoices.ConvertedTo" xml:space="preserve">
+    <value>تم التحويل إلى</value>
+  </data>
+  <data name="Invoices.FromProforma" xml:space="preserve">
+    <value>أُنشئ من فاتورة أولية</value>
+  </data>
+  <data name="Invoices.VatPartOfCost" xml:space="preserve">
+    <value>ضريبة هذه الفاتورة جزء من التكلفة لأن النشاط لم يكن مسجلًا في الضريبة.</value>
+  </data>
+  <data name="Invoices.Print.TaxInvoice" xml:space="preserve">
+    <value>فاتورة ضريبية</value>
+  </data>
+  <data name="Invoices.Print.Invoice" xml:space="preserve">
+    <value>فاتورة</value>
+  </data>
+  <data name="Invoices.Print.PurchaseBill" xml:space="preserve">
+    <value>فاتورة مشتريات</value>
+  </data>
+  <data name="Invoices.Print.Proforma" xml:space="preserve">
+    <value>فاتورة أولية</value>
+  </data>
+  <data name="Invoices.Print.NotTaxInvoice" xml:space="preserve">
+    <value>هذه ليست فاتورة ضريبية.</value>
+  </data>
+  <data name="Invoices.Print.BillTo" xml:space="preserve">
+    <value>فاتورة إلى</value>
+  </data>
+  <data name="Invoices.Print.Supplier" xml:space="preserve">
+    <value>المورّد</value>
+  </data>
+  <data name="Invoices.Print.SerialNo" xml:space="preserve">
+    <value>م</value>
+  </data>
+  <data name="Invoices.Print.Signature" xml:space="preserve">
+    <value>التوقيع المعتمد</value>
+  </data>
+  <data name="Invoices.Print.ExemptNote" xml:space="preserve">
+    <value>غير خاضع للضريبة</value>
+  </data>
+  <data name="Products.Add" xml:space="preserve">
+    <value>إضافة منتج</value>
+  </data>
+  <data name="Products.Edit" xml:space="preserve">
+    <value>تعديل المنتج</value>
+  </data>
+  <data name="Products.Empty" xml:space="preserve">
+    <value>لا توجد منتجات بعد.</value>
+  </data>
+  <data name="Products.EmptyBody" xml:space="preserve">
+    <value>يملأ المنتج وحدته وسعره وضريبته في الفاتورة. ويمكنك أيضًا كتابة سطر بدونه.</value>
+  </data>
+  <data name="Products.UnitHelp" xml:space="preserve">
+    <value>مثل قطعة أو كجم أو صندوق</value>
+  </data>
+  <data name="Products.SaleRate" xml:space="preserve">
+    <value>سعر البيع</value>
+  </data>
+  <data name="Products.PurchaseRate" xml:space="preserve">
+    <value>سعر الشراء</value>
+  </data>
+  <data name="Products.Taxable" xml:space="preserve">
+    <value>خاضع للضريبة</value>
+  </data>
+  <data name="Products.Active" xml:space="preserve">
+    <value>عرض في المستندات الجديدة</value>
+  </data>
+  <data name="Products.Inactive" xml:space="preserve">
+    <value>غير نشط</value>
+  </data>
+  <data name="Products.Missing" xml:space="preserve">
+    <value>هذا المنتج غير موجود.</value>
+  </data>
+  <data name="Products.DeleteTitle" xml:space="preserve">
+    <value>حذف المنتج؟</value>
+  </data>
+  <data name="Products.DeleteMessage" xml:space="preserve">
+    <value>لن يظهر {0} بعد الآن. تحتفظ به المستندات المحفوظة.</value>
+  </data>
+  <data name="Products.Deleted" xml:space="preserve">
+    <value>تم حذف المنتج.</value>
+  </data>
+  <data name="Tax.Title" xml:space="preserve">
+    <value>ضريبة القيمة المضافة</value>
+  </data>
+  <data name="Tax.Help" xml:space="preserve">
+    <value>للمستندات الجديدة. تحتفظ المستندات المحفوظة بالضريبة التي صدرت بها.</value>
+  </data>
+  <data name="Tax.Registered" xml:space="preserve">
+    <value>نشاط مسجل في الضريبة</value>
+  </data>
+  <data name="Tax.Rate" xml:space="preserve">
+    <value>معدل الضريبة (%)</value>
+  </data>
+  <data name="Tax.Saved" xml:space="preserve">
+    <value>تم حفظ إعدادات الضريبة.</value>
+  </data>
+  <data name="Tax.Failed" xml:space="preserve">
+    <value>تعذر حفظ إعدادات الضريبة.</value>
+  </data>
 </root>

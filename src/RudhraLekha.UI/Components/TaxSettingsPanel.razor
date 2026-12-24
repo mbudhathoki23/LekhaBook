@@ -1,0 +1,66 @@
+@using RudhraLekha.Application
+@inherits BookPage
+@inject ICompanyApi Companies
+
+@* VAT registration, rate and PAN. Saved documents keep what they were issued with (D52). *@
+<MudPaper Class="pa-4 mb-4 tax-settings" Elevation="1">
+    <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="mb-1">@Loc["Tax.Title"]</MudText>
+    <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mb-2">@Loc["Tax.Help"]</MudText>
+    @if (LoadFailure is not null)
+    {
+        <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Tax.Title"]" OnRetry="LoadAsync" />
+    }
+    else if (!IsLoaded)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@Loc["Shell.Loading"]" />
+    }
+    else
+    {
+        <MudSwitch T="bool" @bind-Value="_registered" Color="Color.Primary" Label="@Loc["Tax.Registered"]" Disabled="Busy" />
+        <div class="d-flex flex-wrap gap-3 mt-2">
+            <MudTextField @bind-Value="_pan" Label="@Loc["Parties.Form.PanLabel"]" InputMode="InputMode.numeric" Variant="Variant.Outlined" Margin="Margin.Dense"
+                          MaxLength="MasterValidation.PanMax" Disabled="Busy" Error="@_errors.ContainsKey("pan")" ErrorText="@ErrorOf("pan")" />
+            <MudNumericField T="decimal?" @bind-Value="_rate" Label="@Loc["Tax.Rate"]" HideSpinButtons="true" InputMode="InputModes.Decimal"
+                             Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Busy" Error="@_errors.ContainsKey("vatRate")" ErrorText="@ErrorOf("vatRate")" />
+        </div>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="mt-3" OnClick="SaveAsync" Disabled="Busy">@Loc["Common.Save"]</MudButton>
+    }
+</MudPaper>
+
+@code {
+    private bool _registered;
+    private decimal? _rate;
+    private string? _pan;
+    private Dictionary<string, string[]> _errors = [];
+
+    protected override Guid? RecordId => null;
+
+    private string? ErrorOf(string key) => _errors.TryGetValue(key, out var errors) ? errors[0] : null;
+
+    protected override async Task ReadAsync(Selection page)
+    {
+        _errors = [];
+        var details = await Companies.GetCompanyAsync(page.CompanyId);
+        if (Loaded(page, details)) (_registered, _rate, _pan) = (details.Value!.VatRegistered, details.Value.VatRate, details.Value.Pan);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (Current is not { Busy: false } page) return;
+        var request = new UpdateTaxRequest(_registered, _rate ?? 0, _pan);
+        _errors = TaxSettings.Validate(request, Loc.ForValidation());
+        if (_errors.Count > 0) return;
+
+        page.Busy = true;
+        try
+        {
+            var result = await Companies.UpdateTaxAsync(page.CompanyId, request);
+            if (Current != page) return;
+            Snackbar.Add(result.Ok ? Loc["Tax.Saved"] : result.Error ?? Loc["Tax.Failed"], result.Ok ? Severity.Success : Severity.Error);
+        }
+        finally
+        {
+            page.Busy = false;
+        }
+    }
+}

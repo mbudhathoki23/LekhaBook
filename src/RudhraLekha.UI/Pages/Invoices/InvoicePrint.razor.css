@@ -1,0 +1,191 @@
+.print-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* Paper is black on white in every theme, so what is on screen is what prints. */
+.sheet {
+    max-width: 210mm;
+    margin-inline: auto;
+    padding: clamp(12px, 3vw, 12mm);
+    border: 1px solid #999;
+    background: #fff;
+    color: #000;
+    color-scheme: light;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.sheet-mark {
+    margin: 0 0 12px;
+    padding: 4px;
+    border: 3px double #000;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.sheet-header,
+.sheet-parties {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 14px;
+}
+
+.sheet-header {
+    padding-bottom: 12px;
+    border-bottom: 2px solid #000;
+}
+
+.sheet-company {
+    display: flex;
+    gap: 12px;
+    max-width: 60%;
+}
+
+.sheet-company-name {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.sheet-title {
+    text-align: end;
+}
+
+.sheet-title h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.sheet-label {
+    font-size: 12px;
+    color: #444;
+}
+
+.sheet-party-name {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.sheet-parties dl {
+    margin: 0;
+}
+
+.sheet-parties dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.sheet-parties dt {
+    color: #444;
+}
+
+.sheet-parties dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.sheet-scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    display: table-header-group;
+}
+
+th,
+td {
+    padding: 5px 6px;
+    border: 1px solid #666;
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: normal;
+}
+
+th {
+    background: #eee;
+    font-weight: 700;
+    print-color-adjust: exact;
+}
+
+.num {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.sheet-item {
+    width: 40%;
+    min-width: 120px;
+    overflow-wrap: anywhere;
+}
+
+tr {
+    break-inside: avoid;
+}
+
+.sheet-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
+    gap: 12px 24px;
+    margin-top: 12px;
+    break-inside: avoid;
+}
+
+.sheet-notes p {
+    margin: 0 0 6px;
+}
+
+.sheet-signature {
+    grid-column: 2;
+    margin-top: 48px;
+    padding-top: 4px;
+    border-top: 1px solid #000;
+    text-align: center;
+}
+
+@media screen and (max-width: 599.98px) {
+    .sheet-company {
+        max-width: 100%;
+    }
+
+    .sheet-title {
+        text-align: start;
+    }
+
+    .sheet-footer {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sheet-signature {
+        grid-column: 1;
+    }
+}
+
+@media print {
+    .sheet {
+        max-width: none;
+        padding: 0;
+        border: 0;
+        font-size: 11pt;
+    }
+
+    .sheet-scroll {
+        overflow: visible;
+    }
+}

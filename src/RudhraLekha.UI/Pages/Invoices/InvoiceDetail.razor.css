@@ -1,0 +1,23 @@
+.document-lines {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.document-lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.document-line-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.document-line-amount {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

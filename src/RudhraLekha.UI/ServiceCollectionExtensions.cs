@@ -23,6 +23,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AttachmentContentCache>();
         // Back button of a phone (the MAUI router injects it; the browser has its own).
         services.AddScoped<BackNavigator>();
+        // A host whose web view can't print registers its own afterwards.
+        services.AddScoped<IPrintService, BrowserPrintService>();
         return services;
     }
 }

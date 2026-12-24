@@ -1,0 +1,67 @@
+.invoice-line {
+    display: grid;
+    grid-template-areas:
+        "item item remove"
+        "quantity unit unit"
+        "rate discount discount"
+        "vat amount amount";
+    grid-template-columns: calc(50% - 4px) minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: 10px;
+}
+
+.line-item { grid-area: item; }
+.line-quantity { grid-area: quantity; }
+.line-unit { grid-area: unit; }
+.line-rate { grid-area: rate; }
+.line-discount { grid-area: discount; }
+.line-vat { grid-area: vat; }
+
+.line-amount {
+    display: flex;
+    grid-area: amount;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 44px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.line-amount-label {
+    color: var(--mud-palette-text-secondary);
+    font-size: .8125rem;
+}
+
+.line-remove {
+    grid-area: remove;
+    justify-self: end;
+}
+
+.line-remove ::deep .mud-icon-button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.invoice-line ::deep .mud-input-control {
+    margin-block: 0;
+}
+
+@media (min-width: 1100px) {
+    .invoice-line {
+        grid-template-areas: "item quantity unit rate discount vat amount remove";
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.6fr) auto minmax(0, 1.3fr) auto;
+        margin-bottom: 0;
+        padding: 6px 0;
+        border-width: 0 0 1px;
+        border-radius: 0;
+    }
+
+    .line-amount-label {
+        display: none;
+    }
+}

@@ -1,0 +1,103 @@
+@* One line of a document: a row on a wide screen, a card on a phone. *@
+<div class="invoice-line" data-enter-line role="group" aria-label="@Loc["Invoices.LineNumber", Index + 1]">
+    <div class="line-item">
+        <MudAutocomplete T="string" Value="Line.Description" ValueChanged="DescribeAsync" Label="@Loc["Invoices.Item"]" SearchFunc="SearchAsync"
+                         AdornmentAriaLabel="@Loc["Invoices.Item"]" CoerceValue="true" ResetValueOnEmptyText="true" OpenOnFocus="false" SelectOnActivation="false"
+                         Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="RudhraLekha.Domain.BookFieldLimits.LineDescription"
+                         Error="@Has("description")" ErrorText="@ErrorOf("description")" />
+    </div>
+    <div class="line-quantity">
+        <MudNumericField T="decimal?" Value="Line.Quantity" ValueChanged="v => ChangeAsync(() => Line.Quantity = v)" Label="@Loc["Invoices.Quantity"]"
+                         HideSpinButtons="true" InputMode="InputModes.Decimal" Variant="Variant.Outlined" Margin="Margin.Dense" Format="0.###"
+                         Error="@Has("quantity")" ErrorText="@ErrorOf("quantity")" />
+    </div>
+    <div class="line-unit">
+        <MudTextField T="string" Value="Line.Unit" ValueChanged="v => ChangeAsync(() => Line.Unit = v)" Label="@Loc["Invoices.Unit"]"
+                      Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="RudhraLekha.Domain.BookFieldLimits.ProductUnit"
+                      Error="@Has("unit")" ErrorText="@ErrorOf("unit")" />
+    </div>
+    <div class="line-rate">
+        <MudNumericField T="decimal?" Value="Line.Rate" ValueChanged="v => ChangeAsync(() => Line.Rate = v)" Label="@Loc["Invoices.Rate"]"
+                         HideSpinButtons="true" InputMode="InputModes.Decimal" Variant="Variant.Outlined" Margin="Margin.Dense"
+                         Error="@Has("rate")" ErrorText="@ErrorOf("rate")" />
+    </div>
+    <div class="line-discount">
+        <DiscountField Label="@Loc["Invoices.Discount"]" Percent="Line.PercentDiscount" Value="Line.Discount" Dense="true"
+                       PercentChanged="v => ChangeAsync(() => Line.PercentDiscount = v)" ValueChanged="v => ChangeAsync(() => Line.Discount = v)"
+                       Error="@ErrorOf("discount")" />
+    </div>
+    @if (VatRate is { } rate)
+    {
+        <div class="line-vat" data-enter-skip>
+            <MudCheckBox T="bool" Value="Line.Taxable" ValueChanged="v => ChangeAsync(() => SetTaxable(v, rate))" Color="Color.Primary" Dense="true"
+                         Label="@Loc["Invoices.VatAt", InvoiceLabels.Quantity(Line.Taxable ? Line.TaxRate : rate)]" />
+        </div>
+    }
+    <div class="line-amount">
+        <span class="line-amount-label">@Loc["Common.Amount"]</span>
+        <strong>@(Line.Net is { } net ? Money.Number(net) : "—")</strong>
+    </div>
+    <div class="line-remove">
+        <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="@Loc["Invoices.RemoveLine", Index + 1]" OnClick="Remove" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public InvoiceLineDraft Line { get; set; } = null!;
+
+    [Parameter]
+    public int Index { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<ProductDto> Products { get; set; } = [];
+
+    /// <summary>A purchase starts from the product's purchase rate.</summary>
+    [Parameter]
+    public bool IsSale { get; set; }
+
+    /// <summary>The company's VAT rate for a newly taxed line; null hides VAT.</summary>
+    [Parameter]
+    public decimal? VatRate { get; set; }
+
+    /// <summary>The error for a field of this line ("quantity", "rate", …), if any.</summary>
+    [Parameter]
+    public Func<string, string?> ErrorOf { get; set; } = _ => null;
+
+    [Parameter]
+    public EventCallback Changed { get; set; }
+
+    [Parameter]
+    public EventCallback Remove { get; set; }
+
+    private bool Has(string field) => ErrorOf(field) is not null;
+
+    private Task<IEnumerable<string>> SearchAsync(string? text, CancellationToken ct) => Task.FromResult(
+        Products.Where(p => p.IsActive).Select(p => p.Name).Distinct()
+            .Where(n => string.IsNullOrWhiteSpace(text) || n.Contains(text.Trim(), StringComparison.CurrentCultureIgnoreCase)));
+
+    private Task ChangeAsync(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+
+    private void SetTaxable(bool taxable, decimal rate) => (Line.Taxable, Line.TaxRate) = (taxable, taxable ? rate : 0);
+
+    /// <summary>A product's name fills in its unit, rate and VAT. Any other text is a line of its own.</summary>
+    private Task DescribeAsync(string? text) => ChangeAsync(() =>
+    {
+        var changed = !string.Equals(text?.Trim(), Line.Description?.Trim(), StringComparison.CurrentCultureIgnoreCase);
+        Line.Description = text;
+        if (!changed) return;
+
+        var product = Products.FirstOrDefault(p => p.IsActive && string.Equals(p.Name, text?.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        Line.ProductId = product?.Id;
+        if (product is null) return;
+
+        Line.Unit = product.Unit;
+        var rate = IsSale ? product.SaleRate : product.PurchaseRate;
+        Line.Rate = rate == 0 ? null : rate;
+        if (VatRate is { } vat) SetTaxable(product.Taxable, vat);
+    });
+}

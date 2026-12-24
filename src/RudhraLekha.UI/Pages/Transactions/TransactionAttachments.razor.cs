@@ -12,6 +12,13 @@ public partial class TransactionAttachments
 {
     [Parameter, EditorRequired] public Guid CompanyId { get; set; }
     [Parameter] public Guid? TransactionId { get; set; }
+
+    /// <summary>The sales or purchase document the files belong to, instead of an entry.</summary>
+    [Parameter] public Guid? InvoiceId { get; set; }
+
+    /// <summary>Set for the files of a new document, which has no <see cref="InvoiceId"/> yet.</summary>
+    [Parameter] public bool ForDocument { get; set; }
+
     [Parameter] public bool CanEdit { get; set; }
     [Parameter] public bool Saving { get; set; }
     [Parameter] public EventCallback<bool> BusyChanged { get; set; }
@@ -24,7 +31,9 @@ public partial class TransactionAttachments
     private bool Current => !_lifetime.IsCancellationRequested && Session.IsSignedIn && !Session.IsLocked
         && Session.Me?.UserId == _userId && Session.CurrentCompany?.CompanyId == CompanyId;
     private bool Busy => _uploading || Saving;
-    private bool IsNew => TransactionId is null;
+    private Guid? SavedId => TransactionId ?? InvoiceId;
+    private bool BelongsToDocument => ForDocument || InvoiceId is not null;
+    private bool IsNew => SavedId is null;
     private int AttachmentCount => IsNew ? _staged.Count : _attachments.Count;
 
     private string FileSize(long bytes) =>
@@ -35,13 +44,15 @@ public partial class TransactionAttachments
     protected override Task OnInitializedAsync()
     {
         _userId = Session.Me?.UserId;
-        return TransactionId is { } id ? RunAsync(() => ReloadAsync(id)) : Task.CompletedTask;
+        return SavedId is { } id ? RunAsync(() => ReloadAsync(id)) : Task.CompletedTask;
     }
 
     private async Task ReloadAsync(Guid id)
     {
         if (!Current) return;
-        var result = await Attachments.GetAttachmentsAsync(CompanyId, id);
+        var result = await (BelongsToDocument
+            ? Attachments.GetAttachmentsAsync(CompanyId, invoiceId: id)
+            : Attachments.GetAttachmentsAsync(CompanyId, id));
         if (Current) _attachments = result.Value ?? _attachments;
     }
 
@@ -110,7 +121,7 @@ public partial class TransactionAttachments
                 try
                 {
                     await using var stream = file.OpenReadStream(UploadRules.MaxAttachmentBytes);
-                    if (TransactionId is { } id)
+                    if (SavedId is { } id)
                     {
                         await UploadAsync(id, stream, file.Name, file.ContentType);
                     }
@@ -128,7 +139,7 @@ public partial class TransactionAttachments
                 }
             }
 
-            if (TransactionId is { } savedId)
+            if (SavedId is { } savedId)
             {
                 await ReloadAsync(savedId);
             }
@@ -150,7 +161,7 @@ public partial class TransactionAttachments
                     return;
                 }
 
-                if (TransactionId is { } id)
+                if (SavedId is { } id)
                 {
                     using var stream = new MemoryStream(document.Content, writable: false);
                     await UploadAsync(id, stream, document.FileName, document.ContentType);
@@ -175,7 +186,9 @@ public partial class TransactionAttachments
         ApiResult<AttachmentDto> result;
         try
         {
-            result = await Attachments.UploadAttachmentAsync(CompanyId, stream, name, type, id);
+            result = await (BelongsToDocument
+                ? Attachments.UploadAttachmentAsync(CompanyId, stream, name, type, invoiceId: id)
+                : Attachments.UploadAttachmentAsync(CompanyId, stream, name, type, id));
         }
         catch (Exception ex) when (IsFileError(ex))
         {
@@ -191,8 +204,8 @@ public partial class TransactionAttachments
         return result.Ok;
     }
 
-    /// <summary>The transaction is already saved. Only the failed files need to be reported.</summary>
-    public async Task UploadStagedAsync(Guid transactionId)
+    /// <summary>The transaction or document is already saved. Only the failed files need to be reported.</summary>
+    public async Task UploadStagedAsync(Guid savedId)
     {
         var failed = new List<string>();
         try
@@ -201,7 +214,7 @@ public partial class TransactionAttachments
             {
                 if (!Current) return;
                 using var stream = new MemoryStream(file.Content, writable: false);
-                if (!await UploadAsync(transactionId, stream, file.FileName, file.ContentType))
+                if (!await UploadAsync(savedId, stream, file.FileName, file.ContentType))
                 {
                     failed.Add(file.FileName);
                 }
@@ -220,7 +233,7 @@ public partial class TransactionAttachments
 
     private async Task DeleteAttachmentAsync(AttachmentDto attachment)
     {
-        if (TransactionId is not { } id || !CanEdit || Busy || !Current)
+        if (SavedId is not { } id || !CanEdit || Busy || !Current)
         {
             return;
         }

@@ -1,0 +1,111 @@
+@page "/invoices/new"
+@page "/invoices/{InvoiceId:guid}/edit"
+@using RudhraLekha.Application
+@using RudhraLekha.Domain
+@using RudhraLekha.UI.Pages.Transactions
+@inherits BookForm
+
+<PageTitle>@Title · Rudhra Lekha</PageTitle>
+
+<MudText Typo="Typo.h5" HtmlTag="h1" Class="page-title transaction-heading" tabindex="-1">@Title</MudText>
+
+@if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Title" OnRetry="LoadAsync" />
+}
+else if (!IsLoaded)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" aria-label="@Loc["Shell.Loading"]" />
+}
+else if (!CanSave)
+{
+    <MudAlert Severity="Severity.Info">@Loc[_existing is { Status: "Void" } ? "Invoices.VoidedNotice" : "Invoices.NoPermission"]</MudAlert>
+}
+else
+{
+    <EnterNavForm @ref="Form" Class="entry-form transaction-form">
+        <MudPaper Class="transaction-entry-panel mb-3" Elevation="0" Outlined="true">
+            <fieldset class="transaction-fields" disabled="@Busy">
+                <div class="mt-2">
+                <MudAutocomplete T="PartyDto" @bind-Value="_party" Label="@($"{Loc["Common.Party"]} *")" SearchFunc="SearchParties"
+                                 AdornmentAriaLabel="@Loc["Common.Party"]" ToStringFunc="p => p?.Name" OpenOnFocus="false" SelectOnActivation="false"
+                                 Clearable="true" ResetValueOnEmptyText="true" Variant="Variant.Outlined"
+                                 HelperText="@(_party?.Pan is { } pan ? Loc["Parties.Detail.PanValue", pan].Value : null)"
+                                 Error="@Has("partyId")" ErrorText="@ErrorOf("partyId")" />
+                </div>
+                <DateField @ref="_dateField" @bind-Value="_date" Label="@Loc["Common.Date"]" Class="mt-2" Disabled="DateLocked"
+                           HelperText="@(DateLocked ? Loc["Transactions.Form.DateLockedHelp"].Value : null)"
+                           Error="@Has("date")" ErrorText="@ErrorOf("date")" />
+                @if (!_kind.IsSale())
+                {
+                    <MudTextField @bind-Value="_supplierBillNo" Label="@Loc["Invoices.SupplierBillNo"]" Variant="Variant.Outlined" Class="mt-2"
+                                  MaxLength="BookFieldLimits.SupplierBillNo" Error="@Has("supplierBillNo")" ErrorText="@ErrorOf("supplierBillNo")" />
+                }
+                <DateField @ref="_dueDateField" @bind-Value="_dueDate" Label="@Loc["Invoices.DueDate"]" Class="mt-2"
+                           Error="@Has("dueDate")" ErrorText="@ErrorOf("dueDate")" />
+            </fieldset>
+            @if (RepeatedBill is { } repeated)
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3" role="status" data-repeated-bill="true">
+                    @Loc["Invoices.RepeatedBill", repeated.SupplierBillNo!, Session.FormatDate(repeated.Date)]
+                </MudAlert>
+            }
+        </MudPaper>
+
+        <MudPaper Class="transaction-entry-panel mb-3" Elevation="0" Outlined="true">
+            <MudText Typo="Typo.subtitle2" HtmlTag="h2" Class="mb-2">@Loc["Invoices.Lines"]</MudText>
+            <fieldset class="transaction-lines" disabled="@Busy" data-enter-lines>
+                @for (var i = 0; i < _lines.Count; i++)
+                {
+                    var (line, index) = (_lines[i], i);
+                    <InvoiceLineEditor @key="line.Key" Line="line" Index="index" Products="_products" IsSale="_kind.IsSale()" VatRate="ShowVat ? _vatRate : null"
+                                       ErrorOf="field => LineError(line, field)" Changed="StateHasChanged" Remove="() => RemoveLine(line)" />
+                }
+                @if (ErrorOf("lines") is { } linesError)
+                {
+                    <MudText Color="Color.Error" Typo="Typo.caption" role="alert">@linesError</MudText>
+                }
+                <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddLine"
+                           Disabled="@(_lines.Count >= InvoiceMath.MaxLines)" data-enter-add>@Loc["Invoices.AddLine"]</MudButton>
+            </fieldset>
+        </MudPaper>
+
+        <div class="transaction-form-layout">
+            <MudPaper Class="transaction-entry-panel" Elevation="0" Outlined="true">
+                <fieldset class="transaction-totals" disabled="@Busy">
+                    <DiscountField Label="@Loc["Invoices.BillDiscount"]" @bind-Percent="_percentDiscount" @bind-Value="_discount" Error="@ErrorOf("discount")" />
+                    <MudTextField @bind-Value="_remarks" Label="@Loc["Common.Remarks"]" Variant="Variant.Outlined" Class="mt-3"
+                                  MaxLength="MasterValidation.RemarksMax" Error="@Has("remarks")" ErrorText="@ErrorOf("remarks")" />
+                </fieldset>
+                <div class="mt-4" aria-live="polite">
+                    <InvoiceTotalsList Totals="Preview" ShowTax="ShowVat" DiscountPercent="@(_percentDiscount ? _discount : null)" />
+                </div>
+                @if ((ErrorOf("total") ?? ErrorOf("totals") ?? ErrorOf("tax")) is { } totalError)
+                {
+                    <MudText Color="Color.Error" Typo="Typo.caption" role="alert">@totalError</MudText>
+                }
+            </MudPaper>
+            <TransactionAttachments @key="(CurrentCompanyId, InvoiceId, DraftId)" @ref="_files" CompanyId="CurrentCompanyId"
+                                    InvoiceId="InvoiceId" ForDocument="true" CanEdit="true" Saving="Busy" BusyChanged="busy => _uploading = busy" />
+        </div>
+
+        @if (SaveError is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3" role="alert">@SaveError</MudAlert>
+        }
+
+        <div class="form-actions transaction-actions">
+            <MudButton Variant="Variant.Text" Href="@CancelHref" data-enter-cancel>@Loc["Common.Cancel"]</MudButton>
+            @if (IsNew && _source is null)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => SaveAsync(andNew: true))"
+                           Disabled="@(Busy || _uploading)">@Loc["Transactions.Form.SaveAndNew"]</MudButton>
+            }
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => SaveAsync(andNew: false))"
+                       Disabled="@(Busy || _uploading)" Class="transaction-save" data-enter-save>
+                @(Busy ? Loc["Transactions.Form.Saving"] : Loc["Common.Save"])
+            </MudButton>
+        </div>
+        <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2 keyboard-hint">@Loc["Invoices.KeyboardHint"]</MudText>
+    </EnterNavForm>
+}

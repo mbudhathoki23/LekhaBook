@@ -1,0 +1,32 @@
+@* A discount as a percentage or in rupees. The button switches; Enter passes it by. *@
+<div class="discount-field">
+    <MudNumericField T="decimal?" Value="Value" ValueChanged="ValueChanged" Label="@Label" Placeholder="0" HideSpinButtons="true"
+                     InputMode="InputModes.Decimal" Variant="Variant.Outlined" Margin="@(Dense ? Margin.Dense : Margin.None)"
+                     Error="@(Error is not null)" ErrorText="@Error" />
+    <button type="button" class="discount-type" aria-label="@Loc[Percent ? "Invoices.DiscountIsPercent" : "Invoices.DiscountIsAmount"]"
+            title="@Loc[Percent ? "Invoices.DiscountIsPercent" : "Invoices.DiscountIsAmount"]"
+            @onclick="() => PercentChanged.InvokeAsync(!Percent)">@(Percent ? "%" : "Rs.")</button>
+</div>
+
+@code {
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public bool Percent { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> PercentChanged { get; set; }
+
+    [Parameter]
+    public decimal? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<decimal?> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool Dense { get; set; }
+
+    [Parameter]
+    public string? Error { get; set; }
+}

@@ -63,6 +63,8 @@
                         <MudSelectItem Value="@("Expense")">@Loc["Transactions.Type.Expense"]</MudSelectItem>
                         <MudSelectItem Value="@("OtherIncome")">@Loc["TxnType.OtherIncome"]</MudSelectItem>
                         <MudSelectItem Value="@("TransferMoney")">@Loc["Transactions.List.Transfer"]</MudSelectItem>
+                        <MudSelectItem Value="@("Sale")">@Loc["TxnType.Sale"]</MudSelectItem>
+                        <MudSelectItem Value="@("Purchase")">@Loc["TxnType.Purchase"]</MudSelectItem>
                     </MudSelect>
                     <MudSelect T="string" @bind-Value="_sort" Label="@Loc["Transactions.List.Sort"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
                         <MudSelectItem Value="@("latest")">@Loc["Transactions.List.LatestFirst"]</MudSelectItem>
@@ -85,7 +87,7 @@
                             var type = Loc[MasterLabels.TransactionType(txn.Type)].Value;
                             var counterparty = Counterparty(txn);
                             <li @key="txn.Id">
-                                <a class="transaction-row" href="@($"transactions/{txn.Id}/edit")">
+                                <a class="transaction-row" href="@DocumentEntries.Href(txn)">
                                     <span class="transaction-icon @TransactionTone(txn.Type)">
                                         <MudIcon Icon="@TransactionIcon(txn.Type)" Size="Size.Small" aria-hidden="true" />
                                     </span>
@@ -185,7 +187,7 @@
         if (result.Ok)
         {
             _names = await AccountNames.LoadAsync(Data, Session, company.CompanyId);
-            _transactions = result.Value!;
+            _transactions = DocumentEntries.Fold(result.Value!);
         }
         else
         {
@@ -200,8 +202,8 @@
         var to = _names.GetValueOrDefault(entry.ToAccountId);
         return entry.Type switch
         {
-            "PaymentIn" or "OtherIncome" => from,
-            "PaymentOut" or "Expense" => to,
+            "PaymentIn" or "OtherIncome" or "Purchase" => from,
+            "PaymentOut" or "Expense" or "Sale" => to,
             "TransferMoney" => from is null || to is null ? from ?? to : $"{from} – {to}",
             _ => from ?? to, // an adjustment: the system account on the other side has no readable name
         };
@@ -220,6 +222,8 @@
         "PaymentOut" => Icons.Material.Filled.CallMade,
         "OtherIncome" => Icons.Material.Filled.Savings,
         "TransferMoney" => Icons.Material.Filled.SwapHoriz,
+        "Sale" => Icons.Material.Filled.PointOfSale,
+        "Purchase" => Icons.Material.Filled.ShoppingCart,
         _ => Icons.Material.Filled.ReceiptLong,
     };
 }

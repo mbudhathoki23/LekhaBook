@@ -2741,4 +2741,280 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Validation.Tax.PanNeeded" xml:space="preserve">
     <value>भ्याट सुरु गर्नुअघि प्यान नम्बर राख्नुहोस्।</value>
   </data>
+  <data name="Nav.Sales" xml:space="preserve">
+    <value>बिक्री</value>
+  </data>
+  <data name="Nav.Purchases" xml:space="preserve">
+    <value>खरिद</value>
+  </data>
+  <data name="Nav.Products" xml:space="preserve">
+    <value>सामान</value>
+  </data>
+  <data name="TxnType.Sale" xml:space="preserve">
+    <value>बिक्री</value>
+  </data>
+  <data name="TxnType.SaleTax" xml:space="preserve">
+    <value>बिक्रीमा भ्याट</value>
+  </data>
+  <data name="TxnType.Purchase" xml:space="preserve">
+    <value>खरिद</value>
+  </data>
+  <data name="TxnType.PurchaseTax" xml:space="preserve">
+    <value>खरिदमा भ्याट</value>
+  </data>
+  <data name="Invoices.Document" xml:space="preserve">
+    <value>कागजात</value>
+  </data>
+  <data name="Invoices.Kind.SalesInvoice" xml:space="preserve">
+    <value>बिक्री बिल</value>
+  </data>
+  <data name="Invoices.Kind.PurchaseBill" xml:space="preserve">
+    <value>खरिद बिल</value>
+  </data>
+  <data name="Invoices.Kind.SalesProforma" xml:space="preserve">
+    <value>बिक्री प्रोफर्मा</value>
+  </data>
+  <data name="Invoices.Kind.PurchaseProforma" xml:space="preserve">
+    <value>खरिद प्रोफर्मा</value>
+  </data>
+  <data name="Invoices.New" xml:space="preserve">
+    <value>नयाँ {0}</value>
+  </data>
+  <data name="Invoices.EditTitle" xml:space="preserve">
+    <value>{0} सम्पादन</value>
+  </data>
+  <data name="Invoices.Tab.Invoices" xml:space="preserve">
+    <value>बिलहरू</value>
+  </data>
+  <data name="Invoices.Tab.Bills" xml:space="preserve">
+    <value>बिलहरू</value>
+  </data>
+  <data name="Invoices.Tab.Proformas" xml:space="preserve">
+    <value>प्रोफर्मा</value>
+  </data>
+  <data name="Invoices.Search" xml:space="preserve">
+    <value>पार्टी वा नम्बर खोज्नुहोस्</value>
+  </data>
+  <data name="Invoices.Count" xml:space="preserve">
+    <value>कागजात: {0}</value>
+  </data>
+  <data name="Invoices.Empty" xml:space="preserve">
+    <value>यहाँ अहिलेसम्म केही छैन।</value>
+  </data>
+  <data name="Invoices.NoMatch" xml:space="preserve">
+    <value>मिल्ने कागजात छैन।</value>
+  </data>
+  <data name="Invoices.Status.All" xml:space="preserve">
+    <value>सबै</value>
+  </data>
+  <data name="Invoices.Status.Posted" xml:space="preserve">
+    <value>सक्रिय</value>
+  </data>
+  <data name="Invoices.Status.Open" xml:space="preserve">
+    <value>खुला</value>
+  </data>
+  <data name="Invoices.Status.Void" xml:space="preserve">
+    <value>रद्द</value>
+  </data>
+  <data name="Invoices.Status.Provisional" xml:space="preserve">
+    <value>अस्थायी</value>
+  </data>
+  <data name="Invoices.Status.Converted" xml:space="preserve">
+    <value>परिवर्तन गरिएको</value>
+  </data>
+  <data name="Invoices.Number" xml:space="preserve">
+    <value>नम्बर</value>
+  </data>
+  <data name="Invoices.DueDate" xml:space="preserve">
+    <value>भुक्तानी म्याद</value>
+  </data>
+  <data name="Invoices.SupplierBillNo" xml:space="preserve">
+    <value>आपूर्तिकर्ताको बिल नं.</value>
+  </data>
+  <data name="Invoices.Lines" xml:space="preserve">
+    <value>सामानहरू</value>
+  </data>
+  <data name="Invoices.LineNumber" xml:space="preserve">
+    <value>लाइन {0}</value>
+  </data>
+  <data name="Invoices.Item" xml:space="preserve">
+    <value>सामान वा विवरण</value>
+  </data>
+  <data name="Invoices.Quantity" xml:space="preserve">
+    <value>परिमाण</value>
+  </data>
+  <data name="Invoices.Unit" xml:space="preserve">
+    <value>एकाइ</value>
+  </data>
+  <data name="Invoices.Rate" xml:space="preserve">
+    <value>दर</value>
+  </data>
+  <data name="Invoices.Discount" xml:space="preserve">
+    <value>छुट</value>
+  </data>
+  <data name="Invoices.DiscountIsPercent" xml:space="preserve">
+    <value>छुट प्रतिशतमा। रुपैयाँमा बदल्नुहोस्।</value>
+  </data>
+  <data name="Invoices.DiscountIsAmount" xml:space="preserve">
+    <value>छुट रुपैयाँमा। प्रतिशतमा बदल्नुहोस्।</value>
+  </data>
+  <data name="Invoices.Vat" xml:space="preserve">
+    <value>भ्याट</value>
+  </data>
+  <data name="Invoices.VatAt" xml:space="preserve">
+    <value>भ्याट {0}%</value>
+  </data>
+  <data name="Invoices.AddLine" xml:space="preserve">
+    <value>लाइन थप्नुहोस्</value>
+  </data>
+  <data name="Invoices.RemoveLine" xml:space="preserve">
+    <value>लाइन {0} हटाउनुहोस्</value>
+  </data>
+  <data name="Invoices.Subtotal" xml:space="preserve">
+    <value>उप-जम्मा</value>
+  </data>
+  <data name="Invoices.BillDiscount" xml:space="preserve">
+    <value>बिल छुट</value>
+  </data>
+  <data name="Invoices.Taxable" xml:space="preserve">
+    <value>कर लाग्ने रकम</value>
+  </data>
+  <data name="Invoices.Exempt" xml:space="preserve">
+    <value>कर नलाग्ने रकम</value>
+  </data>
+  <data name="Invoices.GrandTotal" xml:space="preserve">
+    <value>कुल जम्मा</value>
+  </data>
+  <data name="Invoices.Saved" xml:space="preserve">
+    <value>सुरक्षित गरियो: {0}</value>
+  </data>
+  <data name="Invoices.RepeatedBill" xml:space="preserve">
+    <value>यस आपूर्तिकर्ताको बिल नं. {0} पहिले नै {1} मितिमा सुरक्षित छ। तैपनि यो सुरक्षित गर्न सकिन्छ।</value>
+  </data>
+  <data name="Invoices.NoPermission" xml:space="preserve">
+    <value>यो कागजात सुरक्षित गर्ने अनुमति तपाईंलाई छैन।</value>
+  </data>
+  <data name="Invoices.KeyboardHint" xml:space="preserve">
+    <value>Enter ले अगाडि बढाउँछ र अन्तिम लाइनपछि नयाँ थप्छ · खाली लाइनमा Enter ले सामान सूचीबाट बाहिर लैजान्छ · Ctrl+S सुरक्षित · Esc रद्द</value>
+  </data>
+  <data name="Invoices.VoidedNotice" xml:space="preserve">
+    <value>यो कागजात रद्द गरिएको छ र परिवर्तन गर्न सकिँदैन।</value>
+  </data>
+  <data name="Invoices.VoidAction" xml:space="preserve">
+    <value>रद्द गर्नुहोस्</value>
+  </data>
+  <data name="Invoices.VoidTitle" xml:space="preserve">
+    <value>यो कागजात रद्द गर्ने?</value>
+  </data>
+  <data name="Invoices.VoidMessage" xml:space="preserve">
+    <value>यसको नम्बर र अभिलेख रहन्छ, तर कुनै मौज्दातमा गनिँदैन।</value>
+  </data>
+  <data name="Invoices.Voided" xml:space="preserve">
+    <value>कागजात रद्द गरियो।</value>
+  </data>
+  <data name="Invoices.ConvertToInvoice" xml:space="preserve">
+    <value>बिलमा बदल्नुहोस्</value>
+  </data>
+  <data name="Invoices.ConvertToBill" xml:space="preserve">
+    <value>बिलमा बदल्नुहोस्</value>
+  </data>
+  <data name="Invoices.ConvertedTo" xml:space="preserve">
+    <value>यसमा बदलियो:</value>
+  </data>
+  <data name="Invoices.FromProforma" xml:space="preserve">
+    <value>प्रोफर्माबाट बनाइएको</value>
+  </data>
+  <data name="Invoices.VatPartOfCost" xml:space="preserve">
+    <value>व्यवसाय भ्याटमा दर्ता नभएकाले यस बिलको भ्याट लागतमै गनिएको छ।</value>
+  </data>
+  <data name="Invoices.Print.TaxInvoice" xml:space="preserve">
+    <value>कर बिजक</value>
+  </data>
+  <data name="Invoices.Print.Invoice" xml:space="preserve">
+    <value>बिजक</value>
+  </data>
+  <data name="Invoices.Print.PurchaseBill" xml:space="preserve">
+    <value>खरिद बिल</value>
+  </data>
+  <data name="Invoices.Print.Proforma" xml:space="preserve">
+    <value>प्रोफर्मा बिजक</value>
+  </data>
+  <data name="Invoices.Print.NotTaxInvoice" xml:space="preserve">
+    <value>यो कर बिजक होइन।</value>
+  </data>
+  <data name="Invoices.Print.BillTo" xml:space="preserve">
+    <value>क्रेता</value>
+  </data>
+  <data name="Invoices.Print.Supplier" xml:space="preserve">
+    <value>आपूर्तिकर्ता</value>
+  </data>
+  <data name="Invoices.Print.SerialNo" xml:space="preserve">
+    <value>क्र.सं.</value>
+  </data>
+  <data name="Invoices.Print.Signature" xml:space="preserve">
+    <value>अधिकृत दस्तखत</value>
+  </data>
+  <data name="Invoices.Print.ExemptNote" xml:space="preserve">
+    <value>भ्याट नलाग्ने</value>
+  </data>
+  <data name="Products.Add" xml:space="preserve">
+    <value>सामान थप्नुहोस्</value>
+  </data>
+  <data name="Products.Edit" xml:space="preserve">
+    <value>सामान सम्पादन</value>
+  </data>
+  <data name="Products.Empty" xml:space="preserve">
+    <value>अहिलेसम्म सामान छैन।</value>
+  </data>
+  <data name="Products.EmptyBody" xml:space="preserve">
+    <value>सामानले बिलमा एकाइ, दर र भ्याट आफैं भर्छ। सामानबिना पनि लाइन लेख्न सकिन्छ।</value>
+  </data>
+  <data name="Products.UnitHelp" xml:space="preserve">
+    <value>जस्तै थान, केजी वा बाकस</value>
+  </data>
+  <data name="Products.SaleRate" xml:space="preserve">
+    <value>बिक्री दर</value>
+  </data>
+  <data name="Products.PurchaseRate" xml:space="preserve">
+    <value>खरिद दर</value>
+  </data>
+  <data name="Products.Taxable" xml:space="preserve">
+    <value>भ्याट लाग्ने</value>
+  </data>
+  <data name="Products.Active" xml:space="preserve">
+    <value>नयाँ कागजातमा देखाउने</value>
+  </data>
+  <data name="Products.Inactive" xml:space="preserve">
+    <value>निष्क्रिय</value>
+  </data>
+  <data name="Products.Missing" xml:space="preserve">
+    <value>त्यो सामान छैन।</value>
+  </data>
+  <data name="Products.DeleteTitle" xml:space="preserve">
+    <value>सामान मेटाउने?</value>
+  </data>
+  <data name="Products.DeleteMessage" xml:space="preserve">
+    <value>{0} अब देखाइने छैन। सुरक्षित कागजातमा रहन्छ।</value>
+  </data>
+  <data name="Products.Deleted" xml:space="preserve">
+    <value>सामान मेटाइयो।</value>
+  </data>
+  <data name="Tax.Title" xml:space="preserve">
+    <value>मूल्य अभिवृद्धि कर (भ्याट)</value>
+  </data>
+  <data name="Tax.Help" xml:space="preserve">
+    <value>नयाँ कागजातका लागि। सुरक्षित कागजातमा पुरानै भ्याट रहन्छ।</value>
+  </data>
+  <data name="Tax.Registered" xml:space="preserve">
+    <value>भ्याटमा दर्ता भएको व्यवसाय</value>
+  </data>
+  <data name="Tax.Rate" xml:space="preserve">
+    <value>भ्याट दर (%)</value>
+  </data>
+  <data name="Tax.Saved" xml:space="preserve">
+    <value>भ्याट सेटिङ सुरक्षित गरियो।</value>
+  </data>
+  <data name="Tax.Failed" xml:space="preserve">
+    <value>भ्याट सेटिङ सुरक्षित गर्न सकिएन।</value>
+  </data>
 </root>

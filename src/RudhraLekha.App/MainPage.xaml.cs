@@ -25,6 +25,9 @@ public partial class MainPage : ContentPage
 #endif
 
 #if ANDROID
+	/// <summary>The native view that shows the screens, for printing them.</summary>
+	internal Android.Webkit.WebView? WebView => blazorWebView.Handler?.PlatformView as Android.Webkit.WebView;
+
 	/// <summary>
 	/// Android Back. The answer from the screens comes later, so every press is taken here and the app is
 	/// left only when the screens say there is nowhere to go (see BackNavigator).

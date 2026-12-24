@@ -28,6 +28,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPlatformInfo, MauiPlatformInfo>();
         builder.Services.AddSingleton<IDocumentCapture, MauiDocumentCapture>();
         builder.Services.AddSingleton<ILanguageService, DeviceLanguageService>();
+#if ANDROID
+        builder.Services.AddSingleton<IPrintService, AndroidPrintService>();
+#endif
 
         // Sign-in: one user per app install, so the session is a singleton. Tokens live in SecureStorage.
         builder.Services.AddRudhraLekhaClient(ApiEndpoint.BaseAddress, perUserScope: false);

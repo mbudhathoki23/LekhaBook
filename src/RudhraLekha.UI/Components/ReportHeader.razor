@@ -3,6 +3,7 @@
 @inject ISessionService Session
 @inject IPlatformInfo Platform
 @inject IJSRuntime JS
+@inject IPrintService Printer
 @inject ISnackbar Snackbar
 @implements IAsyncDisposable
 
@@ -16,7 +17,7 @@
     {
         <MudStack Row="true" Spacing="2" Class="no-print">
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" Class="report-print"
-                       OnClick="PrintAsync">@Loc["Reports.Print"]</MudButton>
+                       OnClick="() => Printer.PrintAsync(Title)">@Loc["Reports.Print"]</MudButton>
             @* The Android and iOS web views can't save a file from the page. *@
             @if (Csv is not null && Platform.Platform is "Web" or "Windows")
             {
@@ -108,18 +109,6 @@
     private Task SetCustomAsync(DateTime? from, DateTime? to) => PeriodChanged.InvokeAsync((PeriodPreset.Custom, new ReportRange(
         from is { } f ? DateOnly.FromDateTime(f) : null,
         to is { } t ? DateOnly.FromDateTime(t) : null)));
-
-    private async Task PrintAsync()
-    {
-        try
-        {
-            await JS.InvokeVoidAsync("window.print");
-        }
-        catch (Exception ex) when (BrowserInterop.IsUnavailable(ex))
-        {
-            // The page closed before the browser could open the print dialog.
-        }
-    }
 
     private async Task DownloadAsync()
     {

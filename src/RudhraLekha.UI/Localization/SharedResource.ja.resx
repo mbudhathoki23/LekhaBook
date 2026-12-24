@@ -2741,4 +2741,280 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Validation.Tax.PanNeeded" xml:space="preserve">
     <value>VATを有効にする前にPANを入力してください。</value>
   </data>
+  <data name="Nav.Sales" xml:space="preserve">
+    <value>売上</value>
+  </data>
+  <data name="Nav.Purchases" xml:space="preserve">
+    <value>仕入</value>
+  </data>
+  <data name="Nav.Products" xml:space="preserve">
+    <value>商品</value>
+  </data>
+  <data name="TxnType.Sale" xml:space="preserve">
+    <value>売上</value>
+  </data>
+  <data name="TxnType.SaleTax" xml:space="preserve">
+    <value>売上VAT</value>
+  </data>
+  <data name="TxnType.Purchase" xml:space="preserve">
+    <value>仕入</value>
+  </data>
+  <data name="TxnType.PurchaseTax" xml:space="preserve">
+    <value>仕入VAT</value>
+  </data>
+  <data name="Invoices.Document" xml:space="preserve">
+    <value>伝票</value>
+  </data>
+  <data name="Invoices.Kind.SalesInvoice" xml:space="preserve">
+    <value>売上請求書</value>
+  </data>
+  <data name="Invoices.Kind.PurchaseBill" xml:space="preserve">
+    <value>仕入請求書</value>
+  </data>
+  <data name="Invoices.Kind.SalesProforma" xml:space="preserve">
+    <value>売上見積請求書</value>
+  </data>
+  <data name="Invoices.Kind.PurchaseProforma" xml:space="preserve">
+    <value>仕入見積請求書</value>
+  </data>
+  <data name="Invoices.New" xml:space="preserve">
+    <value>{0}の追加</value>
+  </data>
+  <data name="Invoices.EditTitle" xml:space="preserve">
+    <value>{0}の編集</value>
+  </data>
+  <data name="Invoices.Tab.Invoices" xml:space="preserve">
+    <value>請求書</value>
+  </data>
+  <data name="Invoices.Tab.Bills" xml:space="preserve">
+    <value>請求書</value>
+  </data>
+  <data name="Invoices.Tab.Proformas" xml:space="preserve">
+    <value>見積請求書</value>
+  </data>
+  <data name="Invoices.Search" xml:space="preserve">
+    <value>取引先・番号で検索</value>
+  </data>
+  <data name="Invoices.Count" xml:space="preserve">
+    <value>伝票: {0}</value>
+  </data>
+  <data name="Invoices.Empty" xml:space="preserve">
+    <value>まだ何もありません。</value>
+  </data>
+  <data name="Invoices.NoMatch" xml:space="preserve">
+    <value>一致する伝票はありません。</value>
+  </data>
+  <data name="Invoices.Status.All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Invoices.Status.Posted" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="Invoices.Status.Open" xml:space="preserve">
+    <value>未変換</value>
+  </data>
+  <data name="Invoices.Status.Void" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Invoices.Status.Provisional" xml:space="preserve">
+    <value>仮番号</value>
+  </data>
+  <data name="Invoices.Status.Converted" xml:space="preserve">
+    <value>変換済み</value>
+  </data>
+  <data name="Invoices.Number" xml:space="preserve">
+    <value>番号</value>
+  </data>
+  <data name="Invoices.DueDate" xml:space="preserve">
+    <value>支払期日</value>
+  </data>
+  <data name="Invoices.SupplierBillNo" xml:space="preserve">
+    <value>仕入先の請求書番号</value>
+  </data>
+  <data name="Invoices.Lines" xml:space="preserve">
+    <value>明細</value>
+  </data>
+  <data name="Invoices.LineNumber" xml:space="preserve">
+    <value>{0}行目</value>
+  </data>
+  <data name="Invoices.Item" xml:space="preserve">
+    <value>商品・内容</value>
+  </data>
+  <data name="Invoices.Quantity" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="Invoices.Unit" xml:space="preserve">
+    <value>単位</value>
+  </data>
+  <data name="Invoices.Rate" xml:space="preserve">
+    <value>単価</value>
+  </data>
+  <data name="Invoices.Discount" xml:space="preserve">
+    <value>割引</value>
+  </data>
+  <data name="Invoices.DiscountIsPercent" xml:space="preserve">
+    <value>割引はパーセント。ルピーに切り替え。</value>
+  </data>
+  <data name="Invoices.DiscountIsAmount" xml:space="preserve">
+    <value>割引はルピー。パーセントに切り替え。</value>
+  </data>
+  <data name="Invoices.Vat" xml:space="preserve">
+    <value>VAT</value>
+  </data>
+  <data name="Invoices.VatAt" xml:space="preserve">
+    <value>VAT {0}%</value>
+  </data>
+  <data name="Invoices.AddLine" xml:space="preserve">
+    <value>行を追加</value>
+  </data>
+  <data name="Invoices.RemoveLine" xml:space="preserve">
+    <value>{0}行目を削除</value>
+  </data>
+  <data name="Invoices.Subtotal" xml:space="preserve">
+    <value>小計</value>
+  </data>
+  <data name="Invoices.BillDiscount" xml:space="preserve">
+    <value>全体割引</value>
+  </data>
+  <data name="Invoices.Taxable" xml:space="preserve">
+    <value>課税対象額</value>
+  </data>
+  <data name="Invoices.Exempt" xml:space="preserve">
+    <value>非課税額</value>
+  </data>
+  <data name="Invoices.GrandTotal" xml:space="preserve">
+    <value>総合計</value>
+  </data>
+  <data name="Invoices.Saved" xml:space="preserve">
+    <value>保存しました: {0}</value>
+  </data>
+  <data name="Invoices.RepeatedBill" xml:space="preserve">
+    <value>この仕入先の請求書番号 {0} は {1} 付で保存済みです。このまま保存もできます。</value>
+  </data>
+  <data name="Invoices.NoPermission" xml:space="preserve">
+    <value>この伝票を保存する権限がありません。</value>
+  </data>
+  <data name="Invoices.KeyboardHint" xml:space="preserve">
+    <value>Enterで次へ、最終行の後は行を追加 · 空の行でEnterを押すと明細を終了 · Ctrl+Sで保存 · Escで取消</value>
+  </data>
+  <data name="Invoices.VoidedNotice" xml:space="preserve">
+    <value>この伝票は無効で、変更できません。</value>
+  </data>
+  <data name="Invoices.VoidAction" xml:space="preserve">
+    <value>無効にする</value>
+  </data>
+  <data name="Invoices.VoidTitle" xml:space="preserve">
+    <value>この伝票を無効にしますか？</value>
+  </data>
+  <data name="Invoices.VoidMessage" xml:space="preserve">
+    <value>番号と記録は残りますが、残高には含まれなくなります。</value>
+  </data>
+  <data name="Invoices.Voided" xml:space="preserve">
+    <value>伝票を無効にしました。</value>
+  </data>
+  <data name="Invoices.ConvertToInvoice" xml:space="preserve">
+    <value>請求書に変換</value>
+  </data>
+  <data name="Invoices.ConvertToBill" xml:space="preserve">
+    <value>請求書に変換</value>
+  </data>
+  <data name="Invoices.ConvertedTo" xml:space="preserve">
+    <value>変換先:</value>
+  </data>
+  <data name="Invoices.FromProforma" xml:space="preserve">
+    <value>見積請求書から作成</value>
+  </data>
+  <data name="Invoices.VatPartOfCost" xml:space="preserve">
+    <value>事業者がVAT未登録のため、この請求書のVATは原価に含まれます。</value>
+  </data>
+  <data name="Invoices.Print.TaxInvoice" xml:space="preserve">
+    <value>税額票</value>
+  </data>
+  <data name="Invoices.Print.Invoice" xml:space="preserve">
+    <value>請求書</value>
+  </data>
+  <data name="Invoices.Print.PurchaseBill" xml:space="preserve">
+    <value>仕入請求書</value>
+  </data>
+  <data name="Invoices.Print.Proforma" xml:space="preserve">
+    <value>見積請求書</value>
+  </data>
+  <data name="Invoices.Print.NotTaxInvoice" xml:space="preserve">
+    <value>これは税額票ではありません。</value>
+  </data>
+  <data name="Invoices.Print.BillTo" xml:space="preserve">
+    <value>請求先</value>
+  </data>
+  <data name="Invoices.Print.Supplier" xml:space="preserve">
+    <value>仕入先</value>
+  </data>
+  <data name="Invoices.Print.SerialNo" xml:space="preserve">
+    <value>No.</value>
+  </data>
+  <data name="Invoices.Print.Signature" xml:space="preserve">
+    <value>承認者署名</value>
+  </data>
+  <data name="Invoices.Print.ExemptNote" xml:space="preserve">
+    <value>VAT対象外</value>
+  </data>
+  <data name="Products.Add" xml:space="preserve">
+    <value>商品を追加</value>
+  </data>
+  <data name="Products.Edit" xml:space="preserve">
+    <value>商品を編集</value>
+  </data>
+  <data name="Products.Empty" xml:space="preserve">
+    <value>商品はまだありません。</value>
+  </data>
+  <data name="Products.EmptyBody" xml:space="preserve">
+    <value>商品を選ぶと単位・単価・VATが入ります。商品なしで行を入力することもできます。</value>
+  </data>
+  <data name="Products.UnitHelp" xml:space="preserve">
+    <value>例: 個、kg、箱</value>
+  </data>
+  <data name="Products.SaleRate" xml:space="preserve">
+    <value>売単価</value>
+  </data>
+  <data name="Products.PurchaseRate" xml:space="preserve">
+    <value>仕入単価</value>
+  </data>
+  <data name="Products.Taxable" xml:space="preserve">
+    <value>VAT対象</value>
+  </data>
+  <data name="Products.Active" xml:space="preserve">
+    <value>新しい伝票で選べるようにする</value>
+  </data>
+  <data name="Products.Inactive" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="Products.Missing" xml:space="preserve">
+    <value>その商品は存在しません。</value>
+  </data>
+  <data name="Products.DeleteTitle" xml:space="preserve">
+    <value>商品を削除しますか？</value>
+  </data>
+  <data name="Products.DeleteMessage" xml:space="preserve">
+    <value>{0}は今後選べません。保存済みの伝票には残ります。</value>
+  </data>
+  <data name="Products.Deleted" xml:space="preserve">
+    <value>商品を削除しました。</value>
+  </data>
+  <data name="Tax.Title" xml:space="preserve">
+    <value>VAT</value>
+  </data>
+  <data name="Tax.Help" xml:space="preserve">
+    <value>新しい伝票に使います。保存済みの伝票は発行時のVATのままです。</value>
+  </data>
+  <data name="Tax.Registered" xml:space="preserve">
+    <value>VAT登録事業者</value>
+  </data>
+  <data name="Tax.Rate" xml:space="preserve">
+    <value>VAT率 (%)</value>
+  </data>
+  <data name="Tax.Saved" xml:space="preserve">
+    <value>VAT設定を保存しました。</value>
+  </data>
+  <data name="Tax.Failed" xml:space="preserve">
+    <value>VAT設定を保存できませんでした。</value>
+  </data>
 </root>

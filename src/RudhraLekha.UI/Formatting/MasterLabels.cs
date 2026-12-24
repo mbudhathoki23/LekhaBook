@@ -68,6 +68,7 @@ public static class MasterLabels
         "AddMoney" => "TxnType.AddMoney",
         "ReduceMoney" => "TxnType.ReduceMoney",
         "TransferMoney" => "TxnType.TransferMoney",
+        "Sale" or "SaleTax" or "Purchase" or "PurchaseTax" => $"TxnType.{type}",
         _ => type,
     };
 }

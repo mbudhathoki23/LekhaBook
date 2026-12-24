@@ -42,6 +42,14 @@
                     <span>@Loc[entry.LabelKey]</span>
                 </MudButton>
             }
+            @foreach (var (kind, label, icon) in Documents)
+            {
+                <MudButton Class="entry-shortcut" Variant="Variant.Outlined" Href="@InvoiceLabels.ListHref(kind)"
+                           Disabled="@(!Session.Can(InvoiceRules.ViewPermission(kind)))">
+                    <span class="shortcut-icon"><MudIcon Icon="@icon" Size="Size.Small" aria-hidden="true" /></span>
+                    <span>@Loc[label]</span>
+                </MudButton>
+            }
         </div>
     </section>
 
@@ -143,6 +151,13 @@
         (TransactionType.Expense, "Transactions.Type.Expense", Icons.Material.Filled.ReceiptLong, ""),
         (TransactionType.OtherIncome, "TxnType.OtherIncome", Icons.Material.Filled.Savings, ""),
         (TransactionType.TransferMoney, "TxnType.TransferMoney", Icons.Material.Filled.SwapHoriz, ""),
+    ];
+
+    /// <summary>The way to sales and purchases on a phone, where the bottom bar is full.</summary>
+    private static readonly (InvoiceKind Kind, string LabelKey, string Icon)[] Documents =
+    [
+        (InvoiceKind.SalesInvoice, "Nav.Sales", Icons.Material.Filled.PointOfSale),
+        (InvoiceKind.PurchaseBill, "Nav.Purchases", Icons.Material.Filled.ShoppingCart),
     ];
 
     private IEnumerable<(string Label, decimal? Amount, string Icon, string Tone, string Href)> Tiles =>
