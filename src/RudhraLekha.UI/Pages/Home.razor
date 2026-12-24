@@ -3,7 +3,6 @@
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
 @using RudhraLekha.UI.Formatting
-@inject IPlatformInfo PlatformInfo
 @inject IDataService Data
 @inject ICompanyApi Companies
 @inject ISessionService Session
@@ -127,8 +126,6 @@
     {
         <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@Loc["Shell.Loading"]" />
     }
-
-    <p class="dashboard-note">@Loc["Settings.RunningOn", PlatformInfo.Platform, PlatformInfo.FormFactor]</p>
 </div>
 
 @code {
