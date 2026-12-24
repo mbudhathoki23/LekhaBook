@@ -14,7 +14,7 @@
     {
         <MudPaper Class="pa-5 mb-4" Elevation="1">
             <MudStack Spacing="2">
-                <MudText Typo="Typo.h6">@Loc["Sync.LocalOnlyHeading"]</MudText>
+                <MudText Typo="Typo.h6" HtmlTag="h2">@Loc["Sync.LocalOnlyHeading"]</MudText>
                 <MudText Typo="Typo.body2" Class="mud-text-secondary">@Loc["Sync.LocalOnlyBody"]</MudText>
                 <div>
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.CloudUpload" Href="upgrade">
@@ -57,7 +57,7 @@
 
         @if (_issues.Count > 0)
         {
-            <MudText Typo="Typo.h6" Class="mb-2">@Loc["Sync.ProblemsTitle"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@Loc["Sync.ProblemsTitle"]</MudText>
             <MudStack Spacing="2">
                 @foreach (var issue in _issues)
                 {

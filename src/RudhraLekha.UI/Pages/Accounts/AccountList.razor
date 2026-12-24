@@ -31,7 +31,7 @@ else
 {
     <MudPaper Class="pa-3 mb-3" Elevation="1">
         <MudText Typo="Typo.caption" Class="mud-text-secondary">@Loc["Accounts.List.TotalBalance"]</MudText>
-        <MudText Typo="Typo.h5" Color="@(Total < 0 ? Color.Error : Color.Default)">@Money.Format(Total)</MudText>
+        <MudText Typo="Typo.h5" HtmlTag="p" Color="@(Total < 0 ? Color.Error : Color.Default)">@Money.Format(Total)</MudText>
     </MudPaper>
 
     <MudPaper Elevation="1" Class="row-list">

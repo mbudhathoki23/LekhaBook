@@ -28,7 +28,7 @@ else
             </div>
             <div class="row-amount">
                 <MudText Typo="Typo.caption" Class="mud-text-secondary">@Loc["Accounts.Detail.CurrentBalance"]</MudText>
-                <MudText Typo="Typo.h5" Color="@(Account.Balance < 0 ? Color.Error : Color.Default)" Class="text-nowrap">@Money.Format(Account.Balance)</MudText>
+                <MudText Typo="Typo.h5" HtmlTag="p" Color="@(Account.Balance < 0 ? Color.Error : Color.Default)" Class="text-nowrap">@Money.Format(Account.Balance)</MudText>
             </div>
         </div>
 

@@ -50,7 +50,7 @@
         <div class="settings-company">
             <CompanyLogo @ref="_logo" CompanyId="currentCompany.CompanyId" Size="96" />
             <div class="settings-company-main">
-                <MudText Typo="Typo.h6">@currentCompany.Name</MudText>
+                <MudText Typo="Typo.h6" HtmlTag="h2">@currentCompany.Name</MudText>
                 @if (CanChangeCompany)
                 {
                     <div class="logo-actions">

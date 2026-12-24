@@ -29,7 +29,7 @@ else
             </div>
             <div class="row-amount">
                 <MudText Typo="Typo.caption" Color="color">@Loc[MasterLabels.PartyBalanceTitle(Account.Balance)]</MudText>
-                <MudText Typo="Typo.h5" Color="color" Class="text-nowrap">@Money.Format(Math.Abs(Account.Balance))</MudText>
+                <MudText Typo="Typo.h5" HtmlTag="p" Color="color" Class="text-nowrap">@Money.Format(Math.Abs(Account.Balance))</MudText>
             </div>
         </div>
 

@@ -22,7 +22,7 @@ else
     @if (_device is { Supported: true })
     {
         <MudPaper Class="pa-4 mb-4" Elevation="1">
-            <MudText Typo="Typo.h6">@Loc["Security.DeviceTitle"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2">@Loc["Security.DeviceTitle"]</MudText>
             <MudText Class="mt-2 mb-3">@Loc["Security.DeviceHelp"]</MudText>
             @if (_device.Available)
             {
@@ -39,7 +39,7 @@ else
     @if (Session.IsSignedIn && !Session.IsLocalMode)
     {
         <MudPaper Class="pa-4 mb-4" Elevation="1">
-            <MudText Typo="Typo.h6">@Loc["Security.PhoneTitle"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2">@Loc["Security.PhoneTitle"]</MudText>
             <MudText Class="mt-2 mb-3">@Loc["Security.PhoneHelp"]</MudText>
             <MudTextField @bind-Value="_phone" Label="@Loc["Security.PhoneLabel"]" InputType="InputType.Telephone" Variant="Variant.Outlined"
                           Immediate="true" MaxLength="25" Error="@(PhoneError is not null)" ErrorText="@PhoneError"
@@ -54,7 +54,7 @@ else
     }
 
     <MudPaper Class="pa-4 mb-4" Elevation="1">
-        <MudText Typo="Typo.h6">@Loc["Security.TwoFactorTitle"]</MudText>
+        <MudText Typo="Typo.h6" HtmlTag="h2">@Loc["Security.TwoFactorTitle"]</MudText>
         <MudText Class="mt-2 mb-3">@Loc["Security.TwoFactorHelp"]</MudText>
         @if (_state is null)
         {
