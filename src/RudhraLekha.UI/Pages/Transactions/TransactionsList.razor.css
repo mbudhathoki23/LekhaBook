@@ -229,19 +229,19 @@
     }
 
     .transaction-meta {
-        display: grid;
+        flex-wrap: wrap;
     }
 
     .transaction-note {
         display: -webkit-box;
+        flex: 0 0 100%;
         overflow-wrap: anywhere;
         white-space: normal;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
     }
 
-    .transaction-note::before,
-    .transaction-type + time::before {
+    .transaction-note::before {
         content: none;
     }
 
