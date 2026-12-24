@@ -39,6 +39,10 @@ public static class AppTheme
             InfoContrastText = Ink,
             WarningContrastText = Ink,
         },
+        Typography = new Typography
+        {
+            Button = new ButtonTypography { FontWeight = "600", LetterSpacing = "normal", TextTransform = "none" },
+        },
         LayoutProperties = new LayoutProperties
         {
             DefaultBorderRadius = "8px",
