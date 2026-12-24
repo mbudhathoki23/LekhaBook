@@ -489,7 +489,7 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
     gap: 12px;
 }
 
-.transaction-attachments input[type=file] {
+.page-content input[type=file] {
     width: 100%;
     max-width: 100%;
     color: var(--mud-palette-text-secondary);
@@ -497,7 +497,7 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
     font-size: .8125rem;
 }
 
-.transaction-attachments input[type=file]::file-selector-button {
+.page-content input[type=file]::file-selector-button {
     min-height: 44px;
     margin-inline-end: 8px;
     padding-inline: 10px;
