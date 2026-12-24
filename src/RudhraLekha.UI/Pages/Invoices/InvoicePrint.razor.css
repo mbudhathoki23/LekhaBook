@@ -31,6 +31,10 @@
     text-transform: uppercase;
 }
 
+.sheet-mark-page {
+    display: none;
+}
+
 .sheet-header,
 .sheet-parties {
     display: flex;
@@ -178,6 +182,20 @@ tr {
 }
 
 @media print {
+    .sheet-mark-page {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        color: rgb(0 0 0 / 0.12);
+        font-size: 72pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        rotate: -30deg;
+        print-color-adjust: exact;
+    }
+
     .sheet {
         max-width: none;
         padding: 0;

@@ -15,7 +15,7 @@
 }
 
 <ReportHeader Title="@Title" Preset="Preset" Range="Period" Today="Periods?.Today ?? default"
-              FiscalYearStartMonth="Periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod"
+              FiscalYearStartMonth="Periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod" Landscape="true"
               Csv="@(Ready && _documents is not null ? BuildCsv : null)" FileName="@Path.Split('/')[^1]" />
 
 @if (LoadFailure is not null)
@@ -66,7 +66,7 @@ else
                         <td><bdi>@row.Document.PartyPan</bdi></td>
                         <td class="text-right text-nowrap">@Money.Number(row.Taxable)</td>
                         <td class="text-right text-nowrap">@Money.Number(row.Exempt)</td>
-                        <td class="text-right text-nowrap">@Money.Number(row.Tax)</td>
+                        <td class="text-right text-nowrap">@Money.Number(row.Tax)@(IsUnclaimable(row) ? "*" : "")</td>
                         <td class="text-right text-nowrap">@Money.Number(row.Total)</td>
                     </tr>
                 }
@@ -82,6 +82,10 @@ else
             </tfoot>
         </MudSimpleTable>
     </div>
+    @if (rows.Where(IsUnclaimable).Sum(r => r.Tax) is > 0 and var unclaimable)
+    {
+        <MudText Typo="Typo.body2" Class="mt-3">* @Loc["Reports.UnclaimableVat"]: @Money.Format(unclaimable)</MudText>
+    }
 }
 
 @code {
@@ -97,6 +101,9 @@ else
 
     private List<RegisterRow> Rows =>
         InvoiceReports.Register(_documents ?? [], IsSales ? InvoiceKind.SalesInvoice : InvoiceKind.PurchaseBill, Period);
+
+    /// <summary>VAT paid while the business wasn't registered: part of the cost, not input VAT.</summary>
+    private static bool IsUnclaimable(RegisterRow row) => row.Tax > 0 && !row.Document.TaxClaimable;
 
     private string NumberOf(RegisterRow row) => row.Document.Number ?? Loc["Invoices.Status.Provisional"];
 
@@ -114,13 +121,13 @@ else
             new string?[]
             {
                 Loc["Common.Date"], Loc["Invoices.Number"], Loc["Reports.Status"], Loc["Invoices.SupplierBillNo"], Loc["Common.Party"], Loc["Statement.Pan"],
-                Loc["Invoices.Taxable"], Loc["Invoices.Exempt"], Loc["Invoices.Vat"], Loc["Common.Total"],
+                Loc["Invoices.Taxable"], Loc["Invoices.Exempt"], Loc["Invoices.Vat"], Loc["Common.Total"], Loc["Reports.UnclaimableVat"],
             },
         };
         rows.AddRange(Rows.Select(r => new string?[]
         {
             Session.FormatDate(r.Document.Date), NumberOf(r), Loc[r.IsVoid ? "Invoices.Status.Void" : "Invoices.Status.Posted"], r.Document.SupplierBillNo,
-            r.Document.PartyName, r.Document.PartyPan, CsvText.Amount(r.Taxable), CsvText.Amount(r.Exempt), CsvText.Amount(r.Tax), CsvText.Amount(r.Total),
+            r.Document.PartyName, r.Document.PartyPan, CsvText.Amount(r.Taxable), CsvText.Amount(r.Exempt), CsvText.Amount(r.Tax), CsvText.Amount(r.Total), CsvText.Amount(IsUnclaimable(r) ? r.Tax : 0),
         }));
         return CsvText.Build(rows);
     }

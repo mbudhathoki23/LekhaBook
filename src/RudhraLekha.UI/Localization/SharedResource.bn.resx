@@ -3062,4 +3062,13 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   <data name="Reports.Vat.Note" xml:space="preserve">
     <value>এই অ্যাপে সংরক্ষিত নথি থেকে। রিটার্ন জমার আগে যাচাই করুন।</value>
   </data>
+  <data name="Reports.UnclaimableVat" xml:space="preserve">
+    <value>দাবি করা যায় না এমন ভ্যাট</value>
+  </data>
+  <data name="Reports.IncomeExpense.Partial" xml:space="preserve">
+    <value>দেখার অনুমতি না থাকায় এই মোটে বিক্রয় বা ক্রয় অন্তর্ভুক্ত নেই।</value>
+  </data>
+  <data name="Invoices.ConvertedNotice" xml:space="preserve">
+    <value>এই প্রোফর্মা রূপান্তরিত হয়েছে, তাই পরিবর্তন করা যাবে না।</value>
+  </data>
 </root>

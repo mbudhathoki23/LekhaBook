@@ -19,7 +19,7 @@ else if (!IsLoaded)
 }
 else if (!CanSave)
 {
-    <MudAlert Severity="Severity.Info">@Loc[_existing is { Status: "Void" } ? "Invoices.VoidedNotice" : "Invoices.NoPermission"]</MudAlert>
+    <MudAlert Severity="Severity.Info">@Loc[_existing is { Status: "Void" } ? "Invoices.VoidedNotice" : _existing is { ConvertedToId: not null } ? "Invoices.ConvertedNotice" : "Invoices.NoPermission"]</MudAlert>
 }
 else
 {
@@ -58,7 +58,7 @@ else
                 @for (var i = 0; i < _lines.Count; i++)
                 {
                     var (line, index) = (_lines[i], i);
-                    <InvoiceLineEditor @key="line.Key" Line="line" Index="index" Products="_products" IsSale="_kind.IsSale()" VatRate="ShowVat ? _vatRate : null"
+                    <InvoiceLineEditor @key="line.Key" Line="line" Index="index" Products="_products" IsSale="_kind.IsSale()" VatRate="ShowVat ? _vatRate : null" TaxProducts="_vatRegistered"
                                        ErrorOf="field => LineError(line, field)" Changed="StateHasChanged" Remove="() => RemoveLine(line)" />
                 }
                 @if (ErrorOf("lines") is { } linesError)

@@ -89,7 +89,7 @@ else
                     </li>
                 }
             </ul>
-            <InvoiceTotalsList Totals="summary.Totals" DiscountPercent="@(document.DiscountType == "Percent" ? document.DiscountValue : null)" />
+            <InvoiceTotalsList Totals="summary.Totals" DiscountPercent="@(document.DiscountType == "Percent" ? document.DiscountValue : null)" Lines="document.Lines" />
             @if (document.Remarks is { } remarks)
             {
                 <MudText Typo="Typo.body2" Class="mt-3">@Loc["Common.Remarks"]: @remarks</MudText>

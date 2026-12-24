@@ -3062,4 +3062,13 @@
   <data name="Reports.Vat.Note" xml:space="preserve">
     <value>根据本应用中保存的单据生成。申报前请核对。</value>
   </data>
+  <data name="Reports.UnclaimableVat" xml:space="preserve">
+    <value>不可抵扣的增值税</value>
+  </data>
+  <data name="Reports.IncomeExpense.Partial" xml:space="preserve">
+    <value>由于您没有查看权限，这些合计未包含销售或采购。</value>
+  </data>
+  <data name="Invoices.ConvertedNotice" xml:space="preserve">
+    <value>此形式发票已转换，无法更改。</value>
+  </data>
 </root>

@@ -2990,4 +2990,13 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Reports.Vat.Note" xml:space="preserve">
     <value>From the saved documents in this app. Check it before you file a return.</value>
   </data>
+  <data name="Reports.UnclaimableVat" xml:space="preserve">
+    <value>VAT that can't be claimed</value>
+  </data>
+  <data name="Reports.IncomeExpense.Partial" xml:space="preserve">
+    <value>Sales or purchases are missing from these totals, because you don't have permission to view them.</value>
+  </data>
+  <data name="Invoices.ConvertedNotice" xml:space="preserve">
+    <value>This proforma has been converted, so it can't be changed.</value>
+  </data>
 </root>

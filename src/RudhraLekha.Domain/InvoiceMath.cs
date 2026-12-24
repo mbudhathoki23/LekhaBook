@@ -77,10 +77,7 @@ public static class InvoiceMath
 
         var taxable = amounts.Where((_, i) => lines[i].Taxable).Sum(l => l.AfterDiscounts);
         var exempt = amounts.Where((_, i) => !lines[i].Taxable).Sum(l => l.AfterDiscounts);
-        var tax = lines.Select((l, i) => (l.Taxable, l.TaxRate, amounts[i].AfterDiscounts))
-            .Where(l => l.Taxable)
-            .GroupBy(l => l.TaxRate)
-            .Sum(rate => Round(rate.Sum(l => l.AfterDiscounts) * rate.Key / 100));
+        var tax = TaxByRate(lines.Select((l, i) => (l.Taxable, l.TaxRate, amounts[i].AfterDiscounts))).Sum(rate => rate.Tax);
         var total = taxable + exempt + tax;
 
         var totals = new InvoiceTotals(subtotal, discount, taxable, exempt, tax, total);
@@ -88,6 +85,14 @@ public static class InvoiceMath
             : total > MaxTotal ? [new(InvoiceProblemKind.TooLarge)] : [];
         return new(totals, amounts, result);
     }
+
+    /// <summary>VAT per rate, highest rate first. Each rate is rounded once, on its whole discounted amount.</summary>
+    public static IReadOnlyList<(decimal Rate, decimal Tax)> TaxByRate(IEnumerable<(bool Taxable, decimal Rate, decimal AfterDiscounts)> lines) =>
+        lines.Where(l => l.Taxable)
+            .GroupBy(l => l.Rate)
+            .Select(rate => (rate.Key, Round(rate.Sum(l => l.AfterDiscounts) * rate.Key / 100)))
+            .OrderByDescending(rate => rate.Key)
+            .ToList();
 
     private static InvoiceCalculation Failed(IReadOnlyList<InvoiceProblem> problems) => new(default, [], problems);
 

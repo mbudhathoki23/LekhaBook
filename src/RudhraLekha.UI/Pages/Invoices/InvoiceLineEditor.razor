@@ -60,6 +60,10 @@
     [Parameter]
     public decimal? VatRate { get; set; }
 
+    /// <summary>Whether a taxable product starts with VAT. Not in a business outside VAT, whose supplier may not charge any.</summary>
+    [Parameter]
+    public bool TaxProducts { get; set; } = true;
+
     /// <summary>The error for a field of this line ("quantity", "rate", …), if any.</summary>
     [Parameter]
     public Func<string, string?> ErrorOf { get; set; } = _ => null;
@@ -98,6 +102,6 @@
         Line.Unit = product.Unit;
         var rate = IsSale ? product.SaleRate : product.PurchaseRate;
         Line.Rate = rate == 0 ? null : rate;
-        if (VatRate is { } vat) SetTaxable(product.Taxable, vat);
+        if (VatRate is { } vat) SetTaxable(product.Taxable && TaxProducts, vat);
     });
 }

@@ -26,6 +26,7 @@ public partial class InvoiceForm
     private InvoiceSummaryDto? _existing;
     private Guid? _source;
     private bool _uploading;
+    private bool _unanswered;
 
     private InvoiceKind _kind = InvoiceKind.SalesInvoice;
     private bool _vatRegistered;
@@ -61,7 +62,7 @@ public partial class InvoiceForm
 
     private string CancelHref => InvoiceId is { } id ? InvoiceLabels.Href(id) : _source is { } source ? InvoiceLabels.Href(source) : InvoiceLabels.ListHref(_kind);
 
-    private bool CanSave => _existing is not { Status: "Void" }
+    private bool CanSave => _existing is not { Status: "Void" } and not { ConvertedToId: not null }
         && Session.Can(InvoiceRules.PermissionFor(_kind, IsNew ? EntryAction.Create : EntryAction.Edit));
 
     /// <summary>
@@ -75,9 +76,12 @@ public partial class InvoiceForm
         : _documents.FirstOrDefault(d => d.Kind == nameof(InvoiceKind.PurchaseBill) && d.Status != "Void" && d.Id != InvoiceId
             && d.PartyId == _party.Id && string.Equals(d.SupplierBillNo, _supplierBillNo.Trim(), StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>The party of the document being edited, when this user can't list it. A party taken out on purpose isn't put back.</summary>
+    private Guid? UnlistedParty => _existing is { } existing && _parties.All(p => p.Id != existing.PartyId) ? existing.PartyId : null;
+
     protected override async Task ReadFormAsync(Selection page)
     {
-        (_existing, _source, _uploading) = (null, null, false);
+        (_existing, _source, _uploading, _unanswered) = (null, null, false, false);
         _kind = InvoiceChanges.ParseKind(KindQuery) ?? InvoiceKind.SalesInvoice;
 
         var company = await Companies.GetCompanyAsync(page.CompanyId);
@@ -171,7 +175,7 @@ public partial class InvoiceForm
     }
 
     private SaveInvoiceRequest Request(IEnumerable<InvoiceLineDraft> lines) => InvoiceChanges.WithTotals(new SaveInvoiceRequest(
-        InvoiceId ?? DraftId, _kind.ToString(), ToDate(_date) ?? _today, _party?.Id ?? _existing?.PartyId ?? Guid.Empty,
+        InvoiceId ?? DraftId, _kind.ToString(), ToDate(_date) ?? _today, _party?.Id ?? UnlistedParty ?? Guid.Empty,
         [.. lines.Select(l => l.ToRequest())], null!, InvoiceLineDraft.TypeOf(_percentDiscount), _discount ?? 0,
         ToDate(_dueDate), _supplierBillNo, _remarks, _source));
 
@@ -187,7 +191,7 @@ public partial class InvoiceForm
         _sent = _lines.Where(l => !l.IsBlank).ToList();
         var request = Request(_sent);
         Errors = InvoiceChanges.Read(CurrentCompanyId, request, Loc.ForValidation()).Errors;
-        if (_existing is not null && _party is null) Errors.Remove("partyId");
+        if (_party is null && UnlistedParty is not null) Errors.Remove("partyId");
         if (_date is null) Errors["date"] = [Loc["Transactions.Form.DateRequired"]];
         if (_dateField?.IsInvalid == true) Errors["date"] = [Loc["Calendar.InvalidBs"]];
         if (_dueDateField?.IsInvalid == true) Errors["dueDate"] = [Loc["Calendar.InvalidBs"]];
@@ -209,8 +213,16 @@ public partial class InvoiceForm
                 ? await Invoices.UpdateInvoiceAsync(page.CompanyId, id, request)
                 : await Invoices.AddInvoiceAsync(page.CompanyId, request);
             if (Current != page) return;
+            if (page.Id is null && _unanswered && result.Value is { } first && !InvoiceChanges.Holds(first, request))
+            {
+                // The first save had arrived after all, so what was corrected since then is an edit of it.
+                result = await Invoices.UpdateInvoiceAsync(page.CompanyId, first.Summary.Id, request);
+                if (Current != page) return;
+            }
+
             if (!result.Ok)
             {
+                _unanswered = true;
                 SaveError = result.Error;
                 return;
             }
@@ -231,6 +243,7 @@ public partial class InvoiceForm
 
             var date = _date;
             BeginDraft();
+            _unanswered = false;
             Reset();
             _date = date;
             await LoadBillsAsync(page);

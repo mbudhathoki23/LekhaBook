@@ -3062,4 +3062,13 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Reports.Vat.Note" xml:space="preserve">
     <value>このアプリに保存された伝票から作成しています。申告前に確認してください。</value>
   </data>
+  <data name="Reports.UnclaimableVat" xml:space="preserve">
+    <value>控除できないVAT</value>
+  </data>
+  <data name="Reports.IncomeExpense.Partial" xml:space="preserve">
+    <value>閲覧権限がないため、この合計には売上または仕入が含まれていません。</value>
+  </data>
+  <data name="Invoices.ConvertedNotice" xml:space="preserve">
+    <value>この見積請求書は変換済みのため、変更できません。</value>
+  </data>
 </root>

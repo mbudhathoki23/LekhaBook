@@ -30,6 +30,10 @@ else
     var expense = Totals(TransactionType.Expense);
     var income = Totals(TransactionType.OtherIncome);
 
+    @if (IsPartial)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3 partial-report">@Loc["Reports.IncomeExpense.Partial"]</MudAlert>
+    }
     <MudGrid Spacing="2" Class="mb-3">
         <MudItem xs="4"><SummaryFigure Label="@Loc["Reports.Income"]" Value="@Money.Format(income.Sum(c => c.Amount))" /></MudItem>
         <MudItem xs="4"><SummaryFigure Label="@Loc["Nav.Expense"]" Value="@Money.Format(expense.Sum(c => c.Amount))" /></MudItem>
@@ -44,6 +48,9 @@ else
 
 @code {
     protected override bool CanRead => ReportCatalog.IncomeExpenseSummary.IsAllowed(Session);
+
+    /// <summary>Entries this person may not view are left out of what was read, so the net would be wrong without a word.</summary>
+    private bool IsPartial => !Session.Can(Permission.SalesView) || !Session.Can(Permission.PurchasesView);
 
     /// <summary>The heads of <paramref name="type"/>, after what was sold (with income) or bought (with expense).</summary>
     private List<CategoryTotal> Totals(TransactionType type)
@@ -66,6 +73,7 @@ else
             rows.AddRange(Totals(type).Select(c => new string?[] { label, c.Name, c.Count.ToString(), CsvText.Amount(c.Amount) }));
         }
 
+        if (IsPartial) rows.Add([Loc["Reports.IncomeExpense.Partial"]]);
         return CsvText.Build(rows);
     }
 }

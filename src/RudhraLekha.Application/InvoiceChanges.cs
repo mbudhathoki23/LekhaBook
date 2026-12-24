@@ -110,6 +110,19 @@ public static class InvoiceChanges
         };
     }
 
+    /// <summary>
+    /// Whether a saved document is what was sent. It isn't when the reply to an earlier save was lost: sending that
+    /// document again, corrected, returns the first one.
+    /// </summary>
+    public static bool Holds(InvoiceDto saved, SaveInvoiceRequest sent) =>
+        (saved.Summary.Date, saved.Summary.DueDate, saved.Summary.PartyId, Text(saved.Summary.SupplierBillNo), Text(saved.Remarks), saved.Summary.Totals)
+            == (sent.Date, sent.DueDate, sent.PartyId, Text(sent.SupplierBillNo), Text(sent.Remarks), sent.Totals)
+        && (saved.DiscountType, saved.DiscountValue) == (sent.DiscountType, sent.DiscountValue)
+        && saved.Lines.Select(l => (Text(l.Description), l.Quantity, Text(l.Unit), l.Rate, l.Taxable, l.TaxRate, l.DiscountType, l.DiscountValue))
+            .SequenceEqual(sent.Lines.Select(l => (Text(l.Description), l.Quantity, Text(l.Unit), l.Rate, l.Taxable, l.TaxRate, l.DiscountType, l.DiscountValue)));
+
+    private static string Text(string? value) => value?.Trim() ?? string.Empty;
+
     /// <summary>Whether saving <paramref name="draft"/> would change nothing the user can enter: a repeated push.</summary>
     public static bool SameContent(Invoice saved, Invoice draft) =>
         saved.Kind == draft.Kind && saved.Date == draft.Date && saved.DueDate == draft.DueDate && saved.PartyId == draft.PartyId

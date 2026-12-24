@@ -199,8 +199,8 @@ else
     /// Pages that only show the books: rebuilding one loses nothing the user typed. Everything else (forms, settings,
     /// import, security, upgrade, billing) keeps its state and shows new data when next opened.
     /// </summary>
-    private bool CanReload => CurrentPath is "dashboard" or "parties" or "accounts" or "transactions"
-        || (CurrentPath.Split('/') is ["parties" or "accounts", var id] && Guid.TryParse(id, out _));
+    private bool CanReload => CurrentPath is "dashboard" or "parties" or "accounts" or "transactions" or "sales" or "purchases" or "products"
+        || (CurrentPath.Split('/') is ["parties" or "accounts" or "invoices", var id] && Guid.TryParse(id, out _));
 
     private void OnThemeChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
 

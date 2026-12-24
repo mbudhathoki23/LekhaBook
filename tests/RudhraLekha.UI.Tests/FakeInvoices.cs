@@ -13,6 +13,9 @@ internal sealed class FakeInvoices : IInvoiceService
     public List<Guid> Voided { get; } = [];
     public bool FailNext { get; set; }
 
+    /// <summary>The next save arrives, but its reply is lost.</summary>
+    public bool LoseReply { get; set; }
+
     public static InvoiceDto Document(SaveInvoiceRequest r, string? number = "INV-2083/84-0001", string status = "Posted", string party = "Buyer") => new(
         new(r.Id, r.Kind, number, r.Date, r.DueDate, r.PartyId, party, "300000001", r.SupplierBillNo, r.Totals, true, status, null, null, Guid.Empty, DateTime.UtcNow),
         "Pokhara", r.Remarks, r.DiscountType, r.DiscountValue, r.SourceInvoiceId,
@@ -28,6 +31,13 @@ internal sealed class FakeInvoices : IInvoiceService
     public Task<ApiResult<InvoiceDto>> AddInvoiceAsync(Guid companyId, SaveInvoiceRequest request)
     {
         Added.Add(request);
+        if (Saved.FirstOrDefault(d => d.Summary.Id == request.Id) is { } first) return Ok(first); // as the server answers a repeat
+        if (LoseReply)
+        {
+            (LoseReply, FailNext) = (false, true);
+            Saved.Add(Document(request));
+        }
+
         return SaveAsync(request);
     }
 

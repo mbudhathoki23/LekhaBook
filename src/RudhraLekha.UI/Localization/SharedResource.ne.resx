@@ -3062,4 +3062,13 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Reports.Vat.Note" xml:space="preserve">
     <value>यस एपमा सुरक्षित कागजातबाट। विवरण पेश गर्नुअघि जाँच गर्नुहोस्।</value>
   </data>
+  <data name="Reports.UnclaimableVat" xml:space="preserve">
+    <value>दाबी गर्न नमिल्ने भ्याट</value>
+  </data>
+  <data name="Reports.IncomeExpense.Partial" xml:space="preserve">
+    <value>तपाईंलाई हेर्ने अनुमति नभएकाले यी जम्मामा बिक्री वा खरिद समावेश छैन।</value>
+  </data>
+  <data name="Invoices.ConvertedNotice" xml:space="preserve">
+    <value>यो प्रोफर्मा रूपान्तरण भइसकेकाले परिवर्तन गर्न मिल्दैन।</value>
+  </data>
 </root>

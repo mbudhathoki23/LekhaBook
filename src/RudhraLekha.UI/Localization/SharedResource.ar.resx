@@ -3062,4 +3062,13 @@
   <data name="Reports.Vat.Note" xml:space="preserve">
     <value>من المستندات المحفوظة في هذا التطبيق. راجعها قبل تقديم الإقرار.</value>
   </data>
+  <data name="Reports.UnclaimableVat" xml:space="preserve">
+    <value>ضريبة لا يمكن استردادها</value>
+  </data>
+  <data name="Reports.IncomeExpense.Partial" xml:space="preserve">
+    <value>لا تشمل هذه الإجماليات المبيعات أو المشتريات لأنك لا تملك إذن عرضها.</value>
+  </data>
+  <data name="Invoices.ConvertedNotice" xml:space="preserve">
+    <value>تم تحويل هذه الفاتورة الأولية، لذا لا يمكن تغييرها.</value>
+  </data>
 </root>

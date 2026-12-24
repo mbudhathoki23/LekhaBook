@@ -132,6 +132,60 @@ public sealed class InvoiceScreenTests : ComponentTestContext
         Assert.Equal(_invoices.Added[0].Id, Assert.Single(_files.Saved).InvoiceId);
     }
 
+    [Theory]
+    [InlineData(100, 0)]
+    [InlineData(150, 1)]
+    public async Task A_correction_after_a_lost_reply_is_saved_as_an_edit(int secondRate, int edits)
+    {
+        var page = NewDocument("SalesInvoice");
+        ChooseParty(page);
+        Line(page, 0, "Rice", 1, 100);
+        _invoices.LoseReply = true;
+        await SaveAsync(page);
+        Line(page, 0, "Rice", 1, secondRate);
+        await SaveAsync(page);
+
+        Assert.Equal(edits, _invoices.Updated.Count);
+        Assert.All(_invoices.Updated, u => Assert.Equal((_invoices.Added[0].Id, 150m), (u.Id, u.Lines[0].Rate)));
+    }
+
+    [Fact]
+    public async Task Taking_out_the_party_of_a_saved_document_asks_for_another()
+    {
+        var saved = FakeInvoices.Document(Request("SalesInvoice", _company.Party));
+        _invoices.Saved.Add(saved);
+        var page = Render<InvoiceForm>(p => p.Add(c => c.InvoiceId, saved.Summary.Id));
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-enter-save]")));
+        await page.InvokeAsync(() => page.FindComponent<MudAutocomplete<PartyDto>>().Instance.ValueChanged.InvokeAsync(null));
+        await SaveAsync(page);
+
+        Assert.Empty(_invoices.Updated);
+        Assert.NotEmpty(page.FindAll(".mud-input-error"));
+    }
+
+    [Fact]
+    public void A_converted_proforma_cannot_be_opened_for_editing()
+    {
+        var saved = FakeInvoices.Document(Request("SalesProforma", _company.Party), "PRO-1");
+        _invoices.Saved.Add(saved with { Summary = saved.Summary with { ConvertedToId = Guid.CreateVersion7() } });
+        var page = Render<InvoiceForm>(p => p.Add(c => c.InvoiceId, saved.Summary.Id));
+
+        page.WaitForAssertion(() => Assert.Contains("has been converted", page.Markup, StringComparison.Ordinal));
+        Assert.Empty(page.FindAll("[data-enter-save]"));
+    }
+
+    [Fact]
+    public void A_business_outside_vat_adds_none_when_it_picks_a_taxable_product()
+    {
+        _company.VatRegistered = false;
+        _invoices.Products.Add(new ProductDto(Guid.CreateVersion7(), "Dal", "kg", 150, 120, true, true));
+        var page = NewDocument("PurchaseBill");
+        Describe(page, 0, "dal");
+
+        var line = page.FindComponent<InvoiceLineEditor>().Instance.Line;
+        Assert.Equal((120m, false), (line.Rate!.Value, line.Taxable));
+    }
+
     [Fact]
     public async Task Converting_a_proforma_copies_it_and_keeps_the_link()
     {
@@ -241,6 +295,35 @@ public sealed class InvoiceScreenTests : ComponentTestContext
         Assert.Contains("Net VAT to pay", page.Markup, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Paper_shows_the_vat_of_each_rate()
+    {
+        var request = InvoiceChanges.WithTotals(new SaveInvoiceRequest(Guid.CreateVersion7(), "SalesInvoice", Day, _company.Party,
+            [new("Rice", 1, 100, Taxable: true, TaxRate: 13), new("Tea", 1, 200, Taxable: true, TaxRate: 10)], null!));
+        _invoices.Saved.Add(FakeInvoices.Document(request));
+        var page = Render<InvoicePrint>(p => p.Add(x => x.InvoiceId, request.Id));
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".invoice-totals")));
+        var totals = page.FindAll(".invoice-totals > div").Select(d => (d.Children[0].TextContent, d.Children[1].TextContent)).ToList();
+        Assert.Contains(("VAT 13%", "13.00"), totals);
+        Assert.Contains(("VAT 10%", "20.00"), totals);
+    }
+
+    [Fact]
+    public void The_purchase_register_marks_vat_that_cannot_be_claimed()
+    {
+        var bill = FakeInvoices.Document(Request("PurchaseBill"), "PB-1");
+        _invoices.Saved.AddRange([bill with { Summary = bill.Summary with { TaxClaimable = false } }, FakeInvoices.Document(Request("PurchaseBill"), "PB-2")]);
+        Navigation.NavigateTo("reports/purchase-register");
+        var page = Render<RegisterReport>();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindComponents<ReportHeader>()));
+        page.InvokeAsync(() => page.FindComponent<ReportHeader>().Instance.PeriodChanged.InvokeAsync((PeriodPreset.AllTime, ReportRange.All)));
+
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("tbody tr").Count));
+        Assert.Equal(["13.00*", "13.00"], page.FindAll("tbody tr").Select(r => r.Children[^2].TextContent));
+        Assert.Contains("* VAT that can&#39;t be claimed: Rs. 13.00", page.Markup.Replace("'", "&#39;"), StringComparison.Ordinal);
+    }
+
     private IRenderedComponent<InvoiceForm> NewDocument(string kind)
     {
         Navigation.NavigateTo($"invoices/new?kind={kind}");
@@ -285,7 +368,7 @@ public sealed class InvoiceScreenTests : ComponentTestContext
     {
         public List<string> Titles { get; } = [];
 
-        public Task PrintAsync(string title)
+        public Task PrintAsync(string title, bool landscape = false)
         {
             Titles.Add(title);
             return Task.CompletedTask;

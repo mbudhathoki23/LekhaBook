@@ -9,7 +9,14 @@
     {
         <div><dt>@Loc["Invoices.Taxable"]</dt><dd><bdi dir="ltr">@Money.Number(Totals.Taxable)</bdi></dd></div>
         <div><dt>@Loc["Invoices.Exempt"]</dt><dd><bdi dir="ltr">@Money.Number(Totals.Exempt)</bdi></dd></div>
-        <div><dt>@(TaxRate is { } rate ? Loc["Invoices.VatAt", InvoiceLabels.Quantity(rate)] : Loc["Invoices.Vat"])</dt><dd><bdi dir="ltr">@Money.Number(Totals.Tax)</bdi></dd></div>
+        @if (TaxByRate.Count == 0)
+        {
+            <div><dt>@Loc["Invoices.Vat"]</dt><dd><bdi dir="ltr">@Money.Number(Totals.Tax)</bdi></dd></div>
+        }
+        @foreach (var (rate, tax) in TaxByRate)
+        {
+            <div><dt>@Loc["Invoices.VatAt", InvoiceLabels.Quantity(rate)]</dt><dd><bdi dir="ltr">@Money.Number(tax)</bdi></dd></div>
+        }
     }
     <div class="grand-total"><dt>@Loc["Invoices.GrandTotal"]</dt><dd><bdi dir="ltr">@Money.Format(Totals.Total)</bdi></dd></div>
 </dl>
@@ -25,7 +32,10 @@
     [Parameter]
     public decimal? DiscountPercent { get; set; }
 
-    /// <summary>The one rate on the document; null when there are several.</summary>
+    /// <summary>The lines of a saved document, to show its VAT for each rate; one figure without them.</summary>
     [Parameter]
-    public decimal? TaxRate { get; set; }
+    public IReadOnlyList<InvoiceLineDto> Lines { get; set; } = [];
+
+    private IReadOnlyList<(decimal Rate, decimal Tax)> TaxByRate =>
+        Domain.InvoiceMath.TaxByRate(Lines.Select(l => (l.Taxable, l.TaxRate, l.Net - l.BillDiscount)));
 }

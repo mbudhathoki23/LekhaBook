@@ -24,6 +24,11 @@ public partial class MainPage : ContentPage
 	}
 #endif
 
+#if IOS
+	/// <summary>The native view that shows the screens, for printing them.</summary>
+	internal WebKit.WKWebView? WebView => blazorWebView.Handler?.PlatformView as WebKit.WKWebView;
+#endif
+
 #if ANDROID
 	/// <summary>The native view that shows the screens, for printing them.</summary>
 	internal Android.Webkit.WebView? WebView => blazorWebView.Handler?.PlatformView as Android.Webkit.WebView;

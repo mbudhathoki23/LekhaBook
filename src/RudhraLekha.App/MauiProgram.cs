@@ -30,6 +30,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ILanguageService, DeviceLanguageService>();
 #if ANDROID
         builder.Services.AddSingleton<IPrintService, AndroidPrintService>();
+#elif IOS
+        builder.Services.AddSingleton<IPrintService, ApplePrintService>();
 #endif
 
         // Sign-in: one user per app install, so the session is a singleton. Tokens live in SecureStorage.

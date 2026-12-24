@@ -6,13 +6,14 @@ namespace RudhraLekha.UI.Services;
 public interface IPrintService
 {
     /// <param name="title">The name of the print job, and of the file when it is saved as a PDF.</param>
-    Task PrintAsync(string title);
+    /// <param name="landscape">For wide tables. A browser takes this from the page's own styles instead.</param>
+    Task PrintAsync(string title, bool landscape = false);
 }
 
-/// <summary>The browser's own print dialog, for the web app and Windows. Android's web view has none.</summary>
+/// <summary>The browser's own print dialog, for the web app and Windows. The Android and iOS web views have none.</summary>
 public sealed class BrowserPrintService(IJSRuntime js) : IPrintService
 {
-    public async Task PrintAsync(string title)
+    public async Task PrintAsync(string title, bool landscape = false)
     {
         try
         {

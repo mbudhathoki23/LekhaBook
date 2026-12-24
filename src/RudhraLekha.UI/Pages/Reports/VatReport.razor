@@ -96,6 +96,11 @@ else
         {
             r.Label, r.Taxable is { } t ? CsvText.Amount(t) : "", r.Exempt is { } x ? CsvText.Amount(x) : "", CsvText.Amount(r.Tax),
         }));
+        if (Summary.UnclaimableTax > 0)
+        {
+            rows.Add([Loc["Reports.UnclaimableVat"], "", "", CsvText.Amount(Summary.UnclaimableTax)]);
+        }
+
         return CsvText.Build(rows);
     }
 }

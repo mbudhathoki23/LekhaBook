@@ -21,7 +21,6 @@ else
 {
     var summary = document.Summary;
     var totals = summary.Totals;
-    var rates = document.Lines.Where(l => l.Taxable).Select(l => l.TaxRate).Distinct().ToList();
     <div class="print-actions no-print">
         <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Href="@InvoiceLabels.Href(InvoiceId)" Class="rtl-flip-icon">@Loc["Common.Back"]</MudButton>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" OnClick="() => Printer.PrintAsync(FileTitle)" Class="invoice-print">@Loc["Reports.Print"]</MudButton>
@@ -33,6 +32,8 @@ else
         @if (Mark is { } mark)
         {
             <p class="sheet-mark">@Loc[mark]</p>
+            @* On paper it is repeated behind every page, so no page passes for a live document. *@
+            <div class="sheet-mark-page" aria-hidden="true">@Loc[mark]</div>
         }
         <header class="sheet-header">
             <div class="sheet-company">
@@ -133,7 +134,7 @@ else
             </div>
             <div class="sheet-totals">
                 <InvoiceTotalsList Totals="totals" DiscountPercent="@(document.DiscountType == "Percent" ? document.DiscountValue : null)"
-                                   TaxRate="@(rates.Count == 1 ? rates[0] : null)" />
+                                   ShowTax="@(_company?.VatRegistered == true)" Lines="document.Lines" />
             </div>
             <div class="sheet-signature">@Loc["Invoices.Print.Signature"]</div>
         </footer>
