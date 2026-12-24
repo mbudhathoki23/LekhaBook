@@ -14,10 +14,6 @@
     [Parameter]
     public int Size { get; set; } = 96;
 
-    /// <summary>Raised after each load, saying whether the company has a logo to show.</summary>
-    [Parameter]
-    public EventCallback<bool> HasLogoChanged { get; set; }
-
     private Guid _loadedFor;
     private int _generation;
     private string? _dataUrl;
@@ -45,6 +41,5 @@
         _dataUrl = result.Ok && result.Value is { } file && UploadRules.IsLogoType(file.ContentType)
             ? FileDataUrl.From(file.ContentType, file.Content) : null;
         StateHasChanged();
-        await HasLogoChanged.InvokeAsync(_dataUrl is not null);
     }
 }

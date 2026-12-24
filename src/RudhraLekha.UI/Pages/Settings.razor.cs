@@ -16,7 +16,6 @@ public partial class Settings
     private bool _disposed;
     private bool _busy;
     private CompanyLogo? _logo;
-    private bool _hasLogo;
 
     private SessionSelection? Owner => _disposed ? null : SessionSelection.Current(Session);
     private bool CanChangeCompany => Session.Can(Permission.SettingsBusiness);
