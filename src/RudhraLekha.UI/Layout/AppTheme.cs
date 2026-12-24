@@ -7,6 +7,9 @@ public static class AppTheme
 {
     private const string Ink = "#191D29";
 
+    // No font files ship with the app, so name each platform's own: Android, Windows, then Apple and the rest.
+    private static readonly string[] Fonts = ["Roboto", "Segoe UI", "system-ui", "Nirmala UI", "Noto Sans Devanagari", "sans-serif"];
+
     public static MudTheme Theme { get; } = new()
     {
         PaletteLight = new PaletteLight
@@ -41,6 +44,7 @@ public static class AppTheme
         },
         Typography = new Typography
         {
+            Default = new DefaultTypography { FontFamily = Fonts },
             Button = new ButtonTypography { FontWeight = "600", LetterSpacing = "normal", TextTransform = "none" },
         },
         LayoutProperties = new LayoutProperties
