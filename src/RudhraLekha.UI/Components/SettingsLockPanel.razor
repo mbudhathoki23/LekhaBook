@@ -7,7 +7,7 @@
 <MudPaper Class="pa-6 mx-auto mt-4" Elevation="2" Style="max-width: 420px;">
     <MudStack AlignItems="AlignItems.Center" Spacing="2" Class="mb-4">
         <MudAvatar Color="Color.Primary" Size="Size.Large"><MudIcon Icon="@Icons.Material.Filled.Lock" /></MudAvatar>
-        <MudText Typo="Typo.h5" tabindex="-1">@Loc["Lock.Title"]</MudText>
+        <MudText Typo="Typo.h5" HtmlTag="h2" tabindex="-1">@Loc["Lock.Title"]</MudText>
         <MudText Typo="Typo.body2" Class="mud-text-secondary" Align="Align.Center">
             @Loc[_hasPassword == true ? "Lock.EnterHelp" : "Lock.SetupHelp"]
         </MudText>

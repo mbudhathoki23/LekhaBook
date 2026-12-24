@@ -8,7 +8,7 @@
 <PageTitle>@Loc["Parties.Title"] · Rudhra Lekha</PageTitle>
 
 <div class="page-header">
-    <MudText Typo="Typo.h5" tabindex="-1">@Loc["Parties.Title"] @(_parties is null ? "" : $"({_parties.Count})")</MudText>
+    <MudText Typo="Typo.h5" Class="page-title" HtmlTag="h1" tabindex="-1">@Loc["Parties.Title"] @(_parties is null ? "" : $"({_parties.Count})")</MudText>
     <MudSpacer />
     @if (CanAdd)
     {

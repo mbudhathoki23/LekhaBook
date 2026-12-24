@@ -5,13 +5,6 @@
     --outgoing: color-mix(in srgb, var(--mud-palette-error) 62%, var(--mud-palette-text-primary));
 }
 
-.dashboard-title {
-    font-size: clamp(1.65rem, 2.5vw, 2.125rem);
-    font-weight: 700;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-}
-
 .dashboard-section-title {
     margin-block-end: 10px;
     font-size: 1.125rem;

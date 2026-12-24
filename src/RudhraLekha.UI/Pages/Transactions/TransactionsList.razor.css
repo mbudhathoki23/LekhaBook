@@ -15,10 +15,6 @@
 
 .transaction-header h1 {
     min-width: 0;
-    font-size: clamp(1.65rem, 2.5vw, 2.125rem);
-    font-weight: 700;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
 }
 
 .transaction-header ::deep .add-transaction {

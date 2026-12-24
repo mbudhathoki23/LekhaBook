@@ -10,7 +10,7 @@
 
 <PageTitle>@Loc["Auth.SignIn.PageTitle"]</PageTitle>
 
-<MudText Typo="Typo.h5" HtmlTag="h1" Class="mb-1" tabindex="-1">@Loc[_requiresTwoFactor ? "Security.VerifyTitle" : "Auth.SignIn.Title"]</MudText>
+<MudText Typo="Typo.h5" HtmlTag="h1" Class="page-title mb-1" tabindex="-1">@Loc[_requiresTwoFactor ? "Security.VerifyTitle" : "Auth.SignIn.Title"]</MudText>
 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">@Loc[_requiresTwoFactor ? "Security.VerifyHelp" : "Auth.SignIn.Subtitle"]</MudText>
 
 @if (Error == "expired")

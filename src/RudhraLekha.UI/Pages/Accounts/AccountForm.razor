@@ -7,7 +7,7 @@
 
 <PageTitle>@(IsNew ? Loc["Accounts.Add"] : Loc["Accounts.Form.EditTitle"]) · Rudhra Lekha</PageTitle>
 
-<MudText Typo="Typo.h5" Class="mb-3" tabindex="-1">@(IsNew ? Loc["Accounts.Add"] : Loc["Accounts.Form.EditTitle"])</MudText>
+<MudText Typo="Typo.h5" Class="page-title mb-3" HtmlTag="h1" tabindex="-1">@(IsNew ? Loc["Accounts.Add"] : Loc["Accounts.Form.EditTitle"])</MudText>
 
 @if (LoadFailure is not null)
 {

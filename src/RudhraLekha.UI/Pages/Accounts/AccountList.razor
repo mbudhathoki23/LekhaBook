@@ -7,7 +7,7 @@
 <PageTitle>@Loc["Accounts.List.Title"] · Rudhra Lekha</PageTitle>
 
 <div class="page-header">
-    <MudText Typo="Typo.h5" tabindex="-1">@Loc["Accounts.List.Title"] @(_accounts is null ? "" : $"({_accounts.Count})")</MudText>
+    <MudText Typo="Typo.h5" Class="page-title" HtmlTag="h1" tabindex="-1">@Loc["Accounts.List.Title"] @(_accounts is null ? "" : $"({_accounts.Count})")</MudText>
     <MudSpacer />
     @if (Session.Can(Permission.AccountsAdd))
     {

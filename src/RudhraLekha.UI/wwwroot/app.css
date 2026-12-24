@@ -67,8 +67,20 @@
     }
 }
 
-h1:focus, .mud-typography:focus {
+/* Navigation focuses the page title so screen readers announce it; it isn't a control. */
+h1:focus, .mud-typography[tabindex="-1"]:focus {
     outline: none;
+}
+
+/* The one title of every page. */
+.page-title,
+.mud-typography.page-title {
+    font-size: clamp(1.5rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
 }
 
 .page-content {
@@ -410,8 +422,6 @@ h1:focus, .mud-typography:focus {
 
 .transaction-heading {
     margin-bottom: 14px;
-    font-weight: 650;
-    overflow-wrap: anywhere;
 }
 
 .page-content .transaction-form {

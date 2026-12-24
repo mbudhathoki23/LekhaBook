@@ -11,7 +11,7 @@
 <PageTitle>@Loc["Staff.PageTitle"]</PageTitle>
 
 <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
-    <MudText Typo="Typo.h5" tabindex="-1">@Loc["Settings.Staff"]</MudText>
+    <MudText Typo="Typo.h5" Class="page-title" HtmlTag="h1" tabindex="-1">@Loc["Settings.Staff"]</MudText>
     <MudSpacer />
     @if (Session.Can(P.StaffCreate) && !_showInvite && Session.CurrentCompany?.IsReadOnly(DateTime.UtcNow) != true)
     {
