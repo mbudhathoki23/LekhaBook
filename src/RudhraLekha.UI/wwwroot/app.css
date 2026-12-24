@@ -2,6 +2,10 @@
 
 :root {
     --bottom-nav-height: 60px;
+
+    /* Money in and money out, the same green and red as party balances. */
+    --incoming: var(--mud-palette-success);
+    --outgoing: var(--mud-palette-error);
 }
 
 .authenticator-qr { display: block; max-width: 100%; height: auto; background: white; }

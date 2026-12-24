@@ -1,8 +1,6 @@
 .dashboard {
     display: grid;
     gap: clamp(16px, 2.5vw, 28px);
-    --incoming: color-mix(in srgb, var(--mud-palette-success) 52%, var(--mud-palette-text-primary));
-    --outgoing: color-mix(in srgb, var(--mud-palette-error) 62%, var(--mud-palette-text-primary));
 }
 
 .dashboard-section-title {

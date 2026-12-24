@@ -1,8 +1,6 @@
 .transaction-list {
     display: grid;
     gap: clamp(12px, 2vw, 20px);
-    --incoming: color-mix(in srgb, var(--mud-palette-success) 56%, var(--mud-palette-text-primary));
-    --outgoing: color-mix(in srgb, var(--mud-palette-error) 68%, var(--mud-palette-text-primary));
 }
 
 .transaction-header {
@@ -124,12 +122,12 @@
 
 .transaction-icon.incoming,
 .transaction-amount.incoming {
-    color: var(--incoming, var(--mud-palette-text-primary));
+    color: var(--incoming);
 }
 
 .transaction-icon.outgoing,
 .transaction-amount.outgoing {
-    color: var(--outgoing, var(--mud-palette-text-primary));
+    color: var(--outgoing);
 }
 
 .transaction-description {
