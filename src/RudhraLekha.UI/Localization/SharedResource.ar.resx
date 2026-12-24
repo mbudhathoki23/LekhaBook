@@ -3017,4 +3017,49 @@
   <data name="Tax.Failed" xml:space="preserve">
     <value>تعذر حفظ إعدادات الضريبة.</value>
   </data>
+  <data name="Reports.Income" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
+  <data name="Reports.Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Reports.Group.Documents" xml:space="preserve">
+    <value>المبيعات والمشتريات والضريبة</value>
+  </data>
+  <data name="Reports.SalesRegister" xml:space="preserve">
+    <value>سجل المبيعات</value>
+  </data>
+  <data name="Reports.SalesRegister.Help" xml:space="preserve">
+    <value>كل فواتير المبيعات خلال فترة مع الضريبة</value>
+  </data>
+  <data name="Reports.PurchaseRegister" xml:space="preserve">
+    <value>سجل المشتريات</value>
+  </data>
+  <data name="Reports.PurchaseRegister.Help" xml:space="preserve">
+    <value>كل فواتير المشتريات خلال فترة مع الضريبة</value>
+  </data>
+  <data name="Reports.Vat" xml:space="preserve">
+    <value>ملخص الضريبة</value>
+  </data>
+  <data name="Reports.Vat.Help" xml:space="preserve">
+    <value>ضريبة المبيعات وضريبة المشتريات والفرق</value>
+  </data>
+  <data name="Reports.Vat.Output" xml:space="preserve">
+    <value>المبيعات (ضريبة المخرجات)</value>
+  </data>
+  <data name="Reports.Vat.Input" xml:space="preserve">
+    <value>المشتريات (ضريبة المدخلات)</value>
+  </data>
+  <data name="Reports.Vat.ToPay" xml:space="preserve">
+    <value>صافي الضريبة المستحقة</value>
+  </data>
+  <data name="Reports.Vat.Credit" xml:space="preserve">
+    <value>صافي رصيد الضريبة</value>
+  </data>
+  <data name="Reports.Vat.Unclaimable" xml:space="preserve">
+    <value>غير مشمول: ضريبة {0} على مشتريات تمت قبل تسجيل النشاط في الضريبة، وهي جزء من تكلفتها.</value>
+  </data>
+  <data name="Reports.Vat.Note" xml:space="preserve">
+    <value>من المستندات المحفوظة في هذا التطبيق. راجعها قبل تقديم الإقرار.</value>
+  </data>
 </root>

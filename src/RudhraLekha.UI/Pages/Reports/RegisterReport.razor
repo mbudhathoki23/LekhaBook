@@ -1,0 +1,127 @@
+@page "/reports/sales-register"
+@page "/reports/purchase-register"
+@using RudhraLekha.Application
+@using RudhraLekha.Domain
+@inherits ReportPage
+@inject IInvoiceService Invoices
+
+@* Every sales invoice or purchase bill in a period, void ones included so that no number is missing. *@
+<PageTitle>@Title · Rudhra Lekha</PageTitle>
+
+@if (!CanRead)
+{
+    <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
+    return;
+}
+
+<ReportHeader Title="@Title" Preset="Preset" Range="Period" Today="Periods?.Today ?? default"
+              FiscalYearStartMonth="Periods?.FiscalYearStartMonth ?? 4" PeriodChanged="SetPeriod"
+              Csv="@(Ready && _documents is not null ? BuildCsv : null)" FileName="@Path.Split('/')[^1]" />
+
+@if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+}
+else if (!Ready || _documents is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
+}
+else if (Rows is not { Count: > 0 } rows)
+{
+    <MudText Typo="Typo.body2" Class="mud-text-secondary pa-3">@Loc["Reports.Empty"]</MudText>
+}
+else
+{
+    @* Eight or nine columns need the wide side of the paper. *@
+    <style>@@page { size: A4 landscape; }</style>
+    <div>
+        <MudSimpleTable Dense="true" Elevation="1" Class="register">
+            <thead>
+                <tr>
+                    <th>@Loc["Common.Date"]</th>
+                    <th>@Loc["Invoices.Number"]</th>
+                    @if (!IsSales)
+                    {
+                        <th>@Loc["Invoices.SupplierBillNo"]</th>
+                    }
+                    <th>@Loc["Common.Party"]</th>
+                    <th>@Loc["Statement.Pan"]</th>
+                    <th class="text-right">@Loc["Invoices.Taxable"]</th>
+                    <th class="text-right">@Loc["Invoices.Exempt"]</th>
+                    <th class="text-right">@Loc["Invoices.Vat"]</th>
+                    <th class="text-right">@Loc["Common.Total"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in rows)
+                {
+                    <tr @key="row.Document.Id">
+                        <td class="text-nowrap">@Session.FormatDate(row.Document.Date)</td>
+                        <td class="text-nowrap"><MudLink Href="@InvoiceLabels.Href(row.Document.Id)"><bdi>@NumberOf(row)</bdi></MudLink>@(row.IsVoid ? $" ({Loc["Invoices.Status.Void"]})" : "")</td>
+                        @if (!IsSales)
+                        {
+                            <td><bdi>@row.Document.SupplierBillNo</bdi></td>
+                        }
+                        <td>@row.Document.PartyName</td>
+                        <td><bdi>@row.Document.PartyPan</bdi></td>
+                        <td class="text-right text-nowrap">@Money.Number(row.Taxable)</td>
+                        <td class="text-right text-nowrap">@Money.Number(row.Exempt)</td>
+                        <td class="text-right text-nowrap">@Money.Number(row.Tax)</td>
+                        <td class="text-right text-nowrap">@Money.Number(row.Total)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="@(IsSales ? 4 : 5)">@Loc["Common.Total"]</th>
+                    <th class="text-right text-nowrap">@Money.Number(rows.Sum(r => r.Taxable))</th>
+                    <th class="text-right text-nowrap">@Money.Number(rows.Sum(r => r.Exempt))</th>
+                    <th class="text-right text-nowrap">@Money.Number(rows.Sum(r => r.Tax))</th>
+                    <th class="text-right text-nowrap">@Money.Number(rows.Sum(r => r.Total))</th>
+                </tr>
+            </tfoot>
+        </MudSimpleTable>
+    </div>
+}
+
+@code {
+    private List<InvoiceSummaryDto>? _documents;
+
+    protected override bool CanRead => Report.IsAllowed(Session);
+
+    private bool IsSales => Path != "reports/purchase-register";
+
+    private ReportLink Report => IsSales ? ReportCatalog.SalesRegister : ReportCatalog.PurchaseRegister;
+
+    private string Title => Loc[$"Reports.{Report.Key}"];
+
+    private List<RegisterRow> Rows =>
+        InvoiceReports.Register(_documents ?? [], IsSales ? InvoiceKind.SalesInvoice : InvoiceKind.PurchaseBill, Period);
+
+    private string NumberOf(RegisterRow row) => row.Document.Number ?? Loc["Invoices.Status.Provisional"];
+
+    protected override async Task ReadReportAsync(Selection page)
+    {
+        _documents = null;
+        var documents = await Invoices.GetInvoicesAsync(page.CompanyId);
+        if (Loaded(page, documents)) _documents = documents.Value;
+    }
+
+    private string BuildCsv()
+    {
+        var rows = new List<string?[]>
+        {
+            new string?[]
+            {
+                Loc["Common.Date"], Loc["Invoices.Number"], Loc["Reports.Status"], Loc["Invoices.SupplierBillNo"], Loc["Common.Party"], Loc["Statement.Pan"],
+                Loc["Invoices.Taxable"], Loc["Invoices.Exempt"], Loc["Invoices.Vat"], Loc["Common.Total"],
+            },
+        };
+        rows.AddRange(Rows.Select(r => new string?[]
+        {
+            Session.FormatDate(r.Document.Date), NumberOf(r), Loc[r.IsVoid ? "Invoices.Status.Void" : "Invoices.Status.Posted"], r.Document.SupplierBillNo,
+            r.Document.PartyName, r.Document.PartyPan, CsvText.Amount(r.Taxable), CsvText.Amount(r.Exempt), CsvText.Amount(r.Tax), CsvText.Amount(r.Total),
+        }));
+        return CsvText.Build(rows);
+    }
+}

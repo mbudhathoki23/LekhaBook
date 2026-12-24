@@ -7,7 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 using MudBlazor;
 using RudhraLekha.Application;
 using RudhraLekha.Contracts;
+using RudhraLekha.UI.Components;
 using RudhraLekha.UI.Pages.Invoices;
+using RudhraLekha.UI.Pages.Reports;
 using RudhraLekha.UI.Pages.Transactions;
 using RudhraLekha.UI.Services;
 
@@ -32,6 +34,7 @@ public sealed class InvoiceScreenTests : ComponentTestContext
         Services.AddSingleton<IAttachmentService>(_files);
         Services.AddSingleton<IDocumentCapture>(new FakeCapture());
         Services.AddSingleton<IPrintService>(_printer);
+        Services.AddSingleton<IPlatformInfo>(new Browser());
         _options = Render<MudPopoverProvider>();
         _dialogs = Render<MudDialogProvider>();
     }
@@ -209,6 +212,35 @@ public sealed class InvoiceScreenTests : ComponentTestContext
         Assert.Equal([$"invoices/{document}", $"transactions/{plain.Id}/edit"], rows.Select(DocumentEntries.Href));
     }
 
+    [Fact]
+    public void A_register_lists_void_numbers_without_counting_them()
+    {
+        _invoices.Saved.AddRange([FakeInvoices.Document(Request("SalesInvoice"), "INV-1"), FakeInvoices.Document(Request("SalesInvoice"), "INV-2", "Void"),
+            FakeInvoices.Document(Request("SalesProforma"), "PRO-1"), FakeInvoices.Document(Request("PurchaseBill"), "PB-1")]);
+        Navigation.NavigateTo("reports/sales-register");
+        var page = Render<RegisterReport>();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindComponents<ReportHeader>()));
+        page.InvokeAsync(() => page.FindComponent<ReportHeader>().Instance.PeriodChanged.InvokeAsync((PeriodPreset.AllTime, ReportRange.All)));
+
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("tbody tr").Count));
+        Assert.Contains("(Void)", page.FindAll("tbody tr")[1].TextContent, StringComparison.Ordinal);
+        Assert.Equal(["100.00", "0.00", "13.00", "113.00"], page.FindAll("tfoot th.text-right").Select(c => c.TextContent));
+    }
+
+    [Fact]
+    public void The_vat_summary_nets_sales_against_purchases()
+    {
+        _invoices.Saved.AddRange([FakeInvoices.Document(Request("SalesInvoice"), "INV-1"), FakeInvoices.Document(Request("SalesInvoice"), "INV-2"),
+            FakeInvoices.Document(Request("PurchaseBill"), "PB-1")]);
+        Navigation.NavigateTo("reports/vat");
+        var page = Render<VatReport>();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindComponents<ReportHeader>()));
+        page.InvokeAsync(() => page.FindComponent<ReportHeader>().Instance.PeriodChanged.InvokeAsync((PeriodPreset.AllTime, ReportRange.All)));
+
+        page.WaitForAssertion(() => Assert.Equal(["26.00", "13.00", "13.00"], page.FindAll("tbody tr").Select(r => r.Children.Last().TextContent)));
+        Assert.Contains("Net VAT to pay", page.Markup, StringComparison.Ordinal);
+    }
+
     private IRenderedComponent<InvoiceForm> NewDocument(string kind)
     {
         Navigation.NavigateTo($"invoices/new?kind={kind}");
@@ -242,6 +274,12 @@ public sealed class InvoiceScreenTests : ComponentTestContext
 
     private SaveInvoiceRequest Request(string kind, Guid? party = null, bool taxed = true) => InvoiceChanges.WithTotals(new SaveInvoiceRequest(
         Guid.CreateVersion7(), kind, Day, party ?? _company.Party, [new("Rice", 1, 100, "kg", Taxable: taxed, TaxRate: taxed ? 13 : 0)], null!));
+
+    private sealed class Browser : IPlatformInfo
+    {
+        public string FormFactor => "Desktop";
+        public string Platform => "Web";
+    }
 
     private sealed class PrintLog : IPrintService
     {

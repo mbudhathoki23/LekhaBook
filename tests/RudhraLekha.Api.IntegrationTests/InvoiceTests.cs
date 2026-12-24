@@ -124,6 +124,38 @@ public sealed class InvoiceTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [PostgresFact]
+    public async Task Registers_and_the_vat_summary_equal_the_ledgers()
+    {
+        var books = await SetUpAsync();
+        await books.SaveAsync(Document("SalesInvoice", books.Customer));
+        await books.SaveAsync(Plain("SalesInvoice", books.Customer, 250.55m));
+        await books.SaveAsync(Document("PurchaseBill", books.Supplier));
+        await books.SaveAsync(Document("SalesProforma", books.Customer));
+        await books.VoidAsync((await books.SaveAsync(Document("SalesInvoice", books.Customer))).Summary.Id);
+        await books.SetTaxAsync(false, 13);
+        await books.SaveAsync(Document("PurchaseBill", books.Supplier));
+
+        var documents = await books.GetAsync<List<InvoiceSummaryDto>>("invoices");
+        var sales = InvoiceReports.Register(documents, InvoiceKind.SalesInvoice, ReportRange.All);
+        var purchases = InvoiceReports.Register(documents, InvoiceKind.PurchaseBill, ReportRange.All);
+        var vat = InvoiceReports.Vat(documents, ReportRange.All);
+
+        await using var scope = api.Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PostgresDbContext>();
+        var posted = db.Transactions.Where(t => t.CompanyId == books.CompanyId && t.Status == TransactionStatus.Posted);
+        async Task<decimal> CreditOf(BookRole role) =>
+            await posted.Where(t => db.Accounts.Any(a => a.Id == t.FromAccountId && a.Role == role)).SumAsync(t => t.Amount)
+            - await posted.Where(t => db.Accounts.Any(a => a.Id == t.ToAccountId && a.Role == role)).SumAsync(t => t.Amount);
+        Assert.Equal((3, 2), (sales.Count, purchases.Count));
+        Assert.Equal(await books.BalanceAsync(books.Customer), sales.Sum(r => r.Total));
+        Assert.Equal(await books.BalanceAsync(books.Supplier), -purchases.Sum(r => r.Total));
+        Assert.Equal(await CreditOf(BookRole.Sales), sales.Sum(r => r.Taxable + r.Exempt));
+        Assert.Equal(-await CreditOf(BookRole.Purchases), purchases.Sum(r => r.Taxable + r.Exempt) + vat.UnclaimableTax);
+        Assert.Equal(await CreditOf(BookRole.Vat), vat.Net);
+        Assert.Equal((111.15m, 111.15m, 111.15m), (vat.OutputTax, vat.InputTax, vat.UnclaimableTax));
+    }
+
+    [PostgresFact]
     public async Task Wrong_documents_are_refused_and_change_nothing()
     {
         var books = await SetUpAsync();

@@ -3017,4 +3017,49 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Tax.Failed" xml:space="preserve">
     <value>VAT設定を保存できませんでした。</value>
   </data>
+  <data name="Reports.Income" xml:space="preserve">
+    <value>収入</value>
+  </data>
+  <data name="Reports.Status" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="Reports.Group.Documents" xml:space="preserve">
+    <value>売上・仕入・VAT</value>
+  </data>
+  <data name="Reports.SalesRegister" xml:space="preserve">
+    <value>売上帳</value>
+  </data>
+  <data name="Reports.SalesRegister.Help" xml:space="preserve">
+    <value>期間内のすべての売上請求書とVAT</value>
+  </data>
+  <data name="Reports.PurchaseRegister" xml:space="preserve">
+    <value>仕入帳</value>
+  </data>
+  <data name="Reports.PurchaseRegister.Help" xml:space="preserve">
+    <value>期間内のすべての仕入請求書とVAT</value>
+  </data>
+  <data name="Reports.Vat" xml:space="preserve">
+    <value>VAT集計</value>
+  </data>
+  <data name="Reports.Vat.Help" xml:space="preserve">
+    <value>売上VAT、仕入VATと差額</value>
+  </data>
+  <data name="Reports.Vat.Output" xml:space="preserve">
+    <value>売上（売上VAT）</value>
+  </data>
+  <data name="Reports.Vat.Input" xml:space="preserve">
+    <value>仕入（仕入VAT）</value>
+  </data>
+  <data name="Reports.Vat.ToPay" xml:space="preserve">
+    <value>納付するVAT（純額）</value>
+  </data>
+  <data name="Reports.Vat.Credit" xml:space="preserve">
+    <value>VAT控除残高</value>
+  </data>
+  <data name="Reports.Vat.Unclaimable" xml:space="preserve">
+    <value>対象外: VAT未登録時の仕入のVAT {0}。原価に含まれます。</value>
+  </data>
+  <data name="Reports.Vat.Note" xml:space="preserve">
+    <value>このアプリに保存された伝票から作成しています。申告前に確認してください。</value>
+  </data>
 </root>

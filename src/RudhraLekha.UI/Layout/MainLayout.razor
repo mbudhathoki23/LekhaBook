@@ -71,7 +71,7 @@ else
             <MudContainer MaxWidth="MaxWidth.Large" Class="@(IsFormPage ? "page-content page-content-form" : "page-content")">
                 @if (Session.IsLocalMode && CurrentPath != "upgrade")
                 {
-                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">
+                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3 no-print">
                         <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="2">
                             <span>@Loc["Shell.LocalModeBanner"]</span>
                             <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
@@ -83,7 +83,7 @@ else
                 }
                 else if (Session.IsOffline)
                 {
-                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">
+                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3 no-print">
                         @Loc["Shell.Offline"]
                     </MudAlert>
                 }
@@ -91,7 +91,7 @@ else
                     && !(CurrentPath == "billing" && current.Role == "Owner")) @* Billing says it for the owner. *@
                 {
                     var viewOnly = current.IsReadOnly(DateTime.UtcNow);
-                    <MudAlert Severity="@(viewOnly ? Severity.Warning : Severity.Info)" Dense="true" Class="mb-3 plan-notice">
+                    <MudAlert Severity="@(viewOnly ? Severity.Warning : Severity.Info)" Dense="true" Class="mb-3 plan-notice no-print">
                         <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="2">
                             <span>@(viewOnly ? Loc["Shell.ViewOnly"] : Loc["Shell.ViewOnlyFrom", Session.FormatDay(viewOnlyFrom)])</span>
                             @if (current.Role == "Owner")

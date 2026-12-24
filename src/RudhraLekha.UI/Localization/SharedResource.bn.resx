@@ -3017,4 +3017,49 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   <data name="Tax.Failed" xml:space="preserve">
     <value>ভ্যাট সেটিংস সংরক্ষণ করা যায়নি।</value>
   </data>
+  <data name="Reports.Income" xml:space="preserve">
+    <value>আয়</value>
+  </data>
+  <data name="Reports.Status" xml:space="preserve">
+    <value>অবস্থা</value>
+  </data>
+  <data name="Reports.Group.Documents" xml:space="preserve">
+    <value>বিক্রয়, ক্রয় ও ভ্যাট</value>
+  </data>
+  <data name="Reports.SalesRegister" xml:space="preserve">
+    <value>বিক্রয় রেজিস্টার</value>
+  </data>
+  <data name="Reports.SalesRegister.Help" xml:space="preserve">
+    <value>একটি সময়ের সব বিক্রয় চালান, ভ্যাটসহ</value>
+  </data>
+  <data name="Reports.PurchaseRegister" xml:space="preserve">
+    <value>ক্রয় রেজিস্টার</value>
+  </data>
+  <data name="Reports.PurchaseRegister.Help" xml:space="preserve">
+    <value>একটি সময়ের সব ক্রয় বিল, ভ্যাটসহ</value>
+  </data>
+  <data name="Reports.Vat" xml:space="preserve">
+    <value>ভ্যাট সারাংশ</value>
+  </data>
+  <data name="Reports.Vat.Help" xml:space="preserve">
+    <value>বিক্রয়ের ভ্যাট, ক্রয়ের ভ্যাট ও পার্থক্য</value>
+  </data>
+  <data name="Reports.Vat.Output" xml:space="preserve">
+    <value>বিক্রয় (আউটপুট ভ্যাট)</value>
+  </data>
+  <data name="Reports.Vat.Input" xml:space="preserve">
+    <value>ক্রয় (ইনপুট ভ্যাট)</value>
+  </data>
+  <data name="Reports.Vat.ToPay" xml:space="preserve">
+    <value>পরিশোধযোগ্য নিট ভ্যাট</value>
+  </data>
+  <data name="Reports.Vat.Credit" xml:space="preserve">
+    <value>নিট ভ্যাট ক্রেডিট</value>
+  </data>
+  <data name="Reports.Vat.Unclaimable" xml:space="preserve">
+    <value>অন্তর্ভুক্ত নয়: ব্যবসা ভ্যাট নিবন্ধিত না থাকাকালীন ক্রয়ের ভ্যাট {0}। এটি খরচের অংশ।</value>
+  </data>
+  <data name="Reports.Vat.Note" xml:space="preserve">
+    <value>এই অ্যাপে সংরক্ষিত নথি থেকে। রিটার্ন জমার আগে যাচাই করুন।</value>
+  </data>
 </root>

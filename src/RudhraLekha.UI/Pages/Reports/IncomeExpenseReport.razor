@@ -3,7 +3,8 @@
 @using RudhraLekha.Domain
 @inherits CategoryReportPage
 
-@* Expense and other income by category over a period. Party payments are not income or expense. *@
+@* Expense and other income by category over a period, with sales and purchases without their VAT. Party payments are
+   not income or expense. *@
 <PageTitle>@Loc["Reports.IncomeExpense"] · Rudhra Lekha</PageTitle>
 
 @if (!CanRead)
@@ -30,21 +31,29 @@ else
     var income = Totals(TransactionType.OtherIncome);
 
     <MudGrid Spacing="2" Class="mb-3">
-        <MudItem xs="4"><SummaryFigure Label="@Loc["Nav.OtherIncome"]" Value="@Money.Format(income.Sum(c => c.Amount))" /></MudItem>
+        <MudItem xs="4"><SummaryFigure Label="@Loc["Reports.Income"]" Value="@Money.Format(income.Sum(c => c.Amount))" /></MudItem>
         <MudItem xs="4"><SummaryFigure Label="@Loc["Nav.Expense"]" Value="@Money.Format(expense.Sum(c => c.Amount))" /></MudItem>
         <MudItem xs="4"><SummaryFigure Label="@Loc["Home.Net"]" Value="@Money.Format(income.Sum(c => c.Amount) - expense.Sum(c => c.Amount))" /></MudItem>
     </MudGrid>
 
     <MudText Typo="Typo.subtitle1" Class="mb-2">@Loc["Nav.Expense"]</MudText>
     <CategoryTable Totals="expense" />
-    <MudText Typo="Typo.subtitle1" Class="mt-4 mb-2">@Loc["Nav.OtherIncome"]</MudText>
+    <MudText Typo="Typo.subtitle1" Class="mt-4 mb-2">@Loc["Reports.Income"]</MudText>
     <CategoryTable Totals="income" />
 }
 
 @code {
     protected override bool CanRead => ReportCatalog.IncomeExpenseSummary.IsAllowed(Session);
 
-    private List<CategoryTotal> Totals(TransactionType type) => EntryReports.ByCategory(Entries, Categories, type, Period);
+    /// <summary>The heads of <paramref name="type"/>, after what was sold (with income) or bought (with expense).</summary>
+    private List<CategoryTotal> Totals(TransactionType type)
+    {
+        var (documents, label) = type == TransactionType.OtherIncome
+            ? (TransactionType.Sale, Loc["Nav.Sales"]) : (TransactionType.Purchase, Loc["Nav.Purchases"]);
+        var traded = EntryReports.InPeriod(Entries, Period).Where(e => e.Type == documents.ToString()).ToList();
+        var heads = EntryReports.ByCategory(Entries, Categories, type, Period);
+        return traded.Count == 0 ? heads : [new(Guid.Empty, label, traded.Count, traded.Sum(e => e.Amount)), .. heads];
+    }
 
     private string BuildCsv()
     {
@@ -52,7 +61,7 @@ else
         {
             new string?[] { Loc["Statement.Type"], Loc["Common.Category"], Loc["Transactions.List.Count"], Loc["Reports.Amount"] },
         };
-        foreach (var (type, label) in new[] { (TransactionType.Expense, Loc["Nav.Expense"]), (TransactionType.OtherIncome, Loc["Nav.OtherIncome"]) })
+        foreach (var (type, label) in new[] { (TransactionType.Expense, Loc["Nav.Expense"]), (TransactionType.OtherIncome, Loc["Reports.Income"]) })
         {
             rows.AddRange(Totals(type).Select(c => new string?[] { label, c.Name, c.Count.ToString(), CsvText.Amount(c.Amount) }));
         }

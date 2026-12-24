@@ -8,10 +8,11 @@ namespace RudhraLekha.UI.Pages.Reports;
 /// <param name="Key">Resource keys are <c>Reports.{Key}</c> and <c>Reports.{Key}.Help</c>.</param>
 /// <param name="Permission">The <c>reports.*</c> grant (AGENT_PLAN § 4.2).</param>
 /// <param name="Needs">The data rights the report reads; any one of them is enough.</param>
-public sealed record ReportLink(string Group, string Key, string Href, string Icon, string Permission, IReadOnlyList<string> Needs)
+/// <param name="NeedsAll">Every one of <paramref name="Needs"/> is needed, because a part would give a wrong total.</param>
+public sealed record ReportLink(string Group, string Key, string Href, string Icon, string Permission, IReadOnlyList<string> Needs, bool NeedsAll = false)
 {
     public bool IsAllowed(ISessionService session) =>
-        session.Can(Permission) && (Needs.Count == 0 || Needs.Any(session.Can));
+        session.Can(Permission) && (Needs.Count == 0 || (NeedsAll ? Needs.All(session.Can) : Needs.Any(session.Can)));
 }
 
 /// <summary>The v1 report list (docs/discovery/05-reports.md).</summary>
@@ -44,6 +45,16 @@ public static class ReportCatalog
     public static readonly ReportLink BankStatement =
         new("Business", "Bank", "reports/bank", Icons.Material.Filled.AccountBalance, Domain.Permission.ReportsBusinessStatus, Accounts);
 
+    public static readonly ReportLink SalesRegister =
+        new("Documents", "SalesRegister", "reports/sales-register", Icons.Material.Filled.PointOfSale, Domain.Permission.ReportsTransactions, [Domain.Permission.SalesView]);
+
+    public static readonly ReportLink PurchaseRegister =
+        new("Documents", "PurchaseRegister", "reports/purchase-register", Icons.Material.Filled.ShoppingCart, Domain.Permission.ReportsTransactions, [Domain.Permission.PurchasesView]);
+
+    public static readonly ReportLink Vat =
+        new("Documents", "Vat", "reports/vat", Icons.Material.Filled.Percent, Domain.Permission.ReportsTransactions,
+            [Domain.Permission.SalesView, Domain.Permission.PurchasesView], NeedsAll: true);
+
     public static readonly IReadOnlyList<ReportLink> All =
-        [DayBook, AllEntries, PartyStatement, AllParties, IncomeExpenseSummary, CashStatement, BankStatement];
+        [DayBook, AllEntries, SalesRegister, PurchaseRegister, Vat, PartyStatement, AllParties, IncomeExpenseSummary, CashStatement, BankStatement];
 }

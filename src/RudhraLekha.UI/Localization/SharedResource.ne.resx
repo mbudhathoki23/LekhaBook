@@ -3017,4 +3017,49 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Tax.Failed" xml:space="preserve">
     <value>भ्याट सेटिङ सुरक्षित गर्न सकिएन।</value>
   </data>
+  <data name="Reports.Income" xml:space="preserve">
+    <value>आम्दानी</value>
+  </data>
+  <data name="Reports.Status" xml:space="preserve">
+    <value>स्थिति</value>
+  </data>
+  <data name="Reports.Group.Documents" xml:space="preserve">
+    <value>बिक्री, खरिद र भ्याट</value>
+  </data>
+  <data name="Reports.SalesRegister" xml:space="preserve">
+    <value>बिक्री खाता</value>
+  </data>
+  <data name="Reports.SalesRegister.Help" xml:space="preserve">
+    <value>अवधिभित्रका सबै बिक्री बिल, भ्याटसहित</value>
+  </data>
+  <data name="Reports.PurchaseRegister" xml:space="preserve">
+    <value>खरिद खाता</value>
+  </data>
+  <data name="Reports.PurchaseRegister.Help" xml:space="preserve">
+    <value>अवधिभित्रका सबै खरिद बिल, भ्याटसहित</value>
+  </data>
+  <data name="Reports.Vat" xml:space="preserve">
+    <value>भ्याट सारांश</value>
+  </data>
+  <data name="Reports.Vat.Help" xml:space="preserve">
+    <value>बिक्रीको भ्याट, खरिदको भ्याट र फरक</value>
+  </data>
+  <data name="Reports.Vat.Output" xml:space="preserve">
+    <value>बिक्री (उत्पादन भ्याट)</value>
+  </data>
+  <data name="Reports.Vat.Input" xml:space="preserve">
+    <value>खरिद (इनपुट भ्याट)</value>
+  </data>
+  <data name="Reports.Vat.ToPay" xml:space="preserve">
+    <value>तिर्नुपर्ने खुद भ्याट</value>
+  </data>
+  <data name="Reports.Vat.Credit" xml:space="preserve">
+    <value>खुद भ्याट क्रेडिट</value>
+  </data>
+  <data name="Reports.Vat.Unclaimable" xml:space="preserve">
+    <value>समावेश नगरिएको: व्यवसाय भ्याटमा दर्ता नहुँदाको खरिदको भ्याट {0}। यो लागतकै भाग हो।</value>
+  </data>
+  <data name="Reports.Vat.Note" xml:space="preserve">
+    <value>यस एपमा सुरक्षित कागजातबाट। विवरण पेश गर्नुअघि जाँच गर्नुहोस्।</value>
+  </data>
 </root>

@@ -1,0 +1,22 @@
+@media print {
+    div ::deep .register,
+    div ::deep .register .mud-table-container {
+        overflow: visible !important;
+        box-shadow: none;
+    }
+
+    div ::deep .register th,
+    div ::deep .register td {
+        padding: 3px 5px !important;
+        font-size: 9pt;
+    }
+
+    div ::deep .register thead {
+        display: table-header-group;
+    }
+
+    /* The totals belong to the end of the list, not to every page. */
+    div ::deep .register tfoot {
+        display: table-row-group;
+    }
+}

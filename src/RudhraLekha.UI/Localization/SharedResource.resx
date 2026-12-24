@@ -2945,4 +2945,49 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Tax.Failed" xml:space="preserve">
     <value>The VAT settings could not be saved.</value>
   </data>
+  <data name="Reports.Income" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="Reports.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Reports.Group.Documents" xml:space="preserve">
+    <value>Sales, purchases and VAT</value>
+  </data>
+  <data name="Reports.SalesRegister" xml:space="preserve">
+    <value>Sales register</value>
+  </data>
+  <data name="Reports.SalesRegister.Help" xml:space="preserve">
+    <value>Every sales invoice in a period, with VAT</value>
+  </data>
+  <data name="Reports.PurchaseRegister" xml:space="preserve">
+    <value>Purchase register</value>
+  </data>
+  <data name="Reports.PurchaseRegister.Help" xml:space="preserve">
+    <value>Every purchase bill in a period, with VAT</value>
+  </data>
+  <data name="Reports.Vat" xml:space="preserve">
+    <value>VAT summary</value>
+  </data>
+  <data name="Reports.Vat.Help" xml:space="preserve">
+    <value>VAT on sales, VAT on purchases and the difference</value>
+  </data>
+  <data name="Reports.Vat.Output" xml:space="preserve">
+    <value>Sales (output VAT)</value>
+  </data>
+  <data name="Reports.Vat.Input" xml:space="preserve">
+    <value>Purchases (input VAT)</value>
+  </data>
+  <data name="Reports.Vat.ToPay" xml:space="preserve">
+    <value>Net VAT to pay</value>
+  </data>
+  <data name="Reports.Vat.Credit" xml:space="preserve">
+    <value>Net VAT credit</value>
+  </data>
+  <data name="Reports.Vat.Unclaimable" xml:space="preserve">
+    <value>Not included: {0} VAT on purchases made while the business wasn't VAT registered. It is part of their cost.</value>
+  </data>
+  <data name="Reports.Vat.Note" xml:space="preserve">
+    <value>From the saved documents in this app. Check it before you file a return.</value>
+  </data>
 </root>

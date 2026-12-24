@@ -3017,4 +3017,49 @@
   <data name="Tax.Failed" xml:space="preserve">
     <value>无法保存增值税设置。</value>
   </data>
+  <data name="Reports.Income" xml:space="preserve">
+    <value>收入</value>
+  </data>
+  <data name="Reports.Status" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Reports.Group.Documents" xml:space="preserve">
+    <value>销售、采购与增值税</value>
+  </data>
+  <data name="Reports.SalesRegister" xml:space="preserve">
+    <value>销售登记簿</value>
+  </data>
+  <data name="Reports.SalesRegister.Help" xml:space="preserve">
+    <value>某期间的所有销售发票及增值税</value>
+  </data>
+  <data name="Reports.PurchaseRegister" xml:space="preserve">
+    <value>采购登记簿</value>
+  </data>
+  <data name="Reports.PurchaseRegister.Help" xml:space="preserve">
+    <value>某期间的所有采购账单及增值税</value>
+  </data>
+  <data name="Reports.Vat" xml:space="preserve">
+    <value>增值税汇总</value>
+  </data>
+  <data name="Reports.Vat.Help" xml:space="preserve">
+    <value>销项税、进项税及差额</value>
+  </data>
+  <data name="Reports.Vat.Output" xml:space="preserve">
+    <value>销售（销项税）</value>
+  </data>
+  <data name="Reports.Vat.Input" xml:space="preserve">
+    <value>采购（进项税）</value>
+  </data>
+  <data name="Reports.Vat.ToPay" xml:space="preserve">
+    <value>应缴增值税净额</value>
+  </data>
+  <data name="Reports.Vat.Credit" xml:space="preserve">
+    <value>增值税留抵净额</value>
+  </data>
+  <data name="Reports.Vat.Unclaimable" xml:space="preserve">
+    <value>未包含：企业未登记增值税期间采购的增值税 {0}，已计入成本。</value>
+  </data>
+  <data name="Reports.Vat.Note" xml:space="preserve">
+    <value>根据本应用中保存的单据生成。申报前请核对。</value>
+  </data>
 </root>
