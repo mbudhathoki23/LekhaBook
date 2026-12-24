@@ -160,8 +160,13 @@
     font-size: .8125rem;
 }
 
-.transaction-meta time {
+.transaction-meta time,
+.transaction-type {
     flex: 0 0 auto;
+}
+
+.transaction-type + time::before {
+    content: "· ";
 }
 
 .transaction-note {
@@ -245,7 +250,8 @@
         -webkit-line-clamp: 2;
     }
 
-    .transaction-note::before {
+    .transaction-note::before,
+    .transaction-type + time::before {
         content: none;
     }
 

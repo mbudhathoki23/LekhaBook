@@ -82,14 +82,20 @@
                     <ul class="transaction-rows" role="list">
                         @foreach (var txn in shown)
                         {
+                            var type = Loc[MasterLabels.TransactionType(txn.Type)].Value;
+                            var counterparty = Counterparty(txn);
                             <li @key="txn.Id">
                                 <a class="transaction-row" href="@($"transactions/{txn.Id}/edit")">
                                     <span class="transaction-icon @TransactionTone(txn.Type)">
                                         <MudIcon Icon="@TransactionIcon(txn.Type)" Size="Size.Small" aria-hidden="true" />
                                     </span>
                                     <span class="transaction-description">
-                                        <strong>@Loc[MasterLabels.TransactionType(txn.Type)]</strong>
+                                        <strong>@(counterparty ?? type)</strong>
                                         <span class="transaction-meta">
+                                            @if (counterparty is not null)
+                                            {
+                                                <span class="transaction-type">@type</span>
+                                            }
                                             <time datetime="@txn.Date.ToString("O")">@Session.FormatDate(txn.Date)</time>
                                             @if (!string.IsNullOrWhiteSpace(txn.Remarks))
                                             {
@@ -119,6 +125,7 @@
 
 @code {
     private List<TransactionDto>? _transactions;
+    private Dictionary<Guid, string> _names = [];
     private ApiResult<List<TransactionDto>>? _error;
     private string? _search;
     private string _type = "all";
@@ -137,6 +144,7 @@
             {
                 var s = _search.Trim();
                 query = query.Where(t => t.Type.Contains(s, StringComparison.CurrentCultureIgnoreCase)
+                                         || (Counterparty(t)?.Contains(s, StringComparison.CurrentCultureIgnoreCase) ?? false)
                                          || (t.Remarks?.Contains(s, StringComparison.CurrentCultureIgnoreCase) ?? false)
                                          || Session.FormatDate(t.Date).Contains(s, StringComparison.Ordinal)); // as shown: miti or AD
             }
@@ -176,12 +184,27 @@
         var result = await Data.GetTransactionsAsync(company.CompanyId);
         if (result.Ok)
         {
+            _names = await AccountNames.LoadAsync(Data, Session, company.CompanyId);
             _transactions = result.Value!;
         }
         else
         {
             _error = result;
         }
+    }
+
+    /// <summary>The party, category or account the entry is with. Null when this user can't read its name.</summary>
+    private string? Counterparty(TransactionDto entry)
+    {
+        var from = _names.GetValueOrDefault(entry.FromAccountId);
+        var to = _names.GetValueOrDefault(entry.ToAccountId);
+        return entry.Type switch
+        {
+            "PaymentIn" or "OtherIncome" => from,
+            "PaymentOut" or "Expense" => to,
+            "TransferMoney" => from is null || to is null ? from ?? to : $"{from} – {to}",
+            _ => from ?? to, // an adjustment: the system account on the other side has no readable name
+        };
     }
 
     private static string TransactionTone(string type) => type switch
