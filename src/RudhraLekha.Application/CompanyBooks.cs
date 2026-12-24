@@ -7,8 +7,10 @@ public sealed record CompanyBooks(
     Company Company,
     IReadOnlyList<PartyCategory> Categories,
     IReadOnlyList<Account> Accounts,
-    IReadOnlyList<Transaction> Transactions)
+    IReadOnlyList<Transaction> Transactions,
+    IReadOnlyList<Product> Products,
+    IReadOnlyList<Invoice> Invoices)
 {
     public static CompanyBooks Create(Company company, Guid userId) =>
-        new(company, [], CompanySeeder.DefaultAccounts(company.Id, company.CreatedAtUtc, userId), []);
+        new(company, [], CompanySeeder.DefaultAccounts(company.Id, company.CreatedAtUtc, userId), [], [], []);
 }

@@ -41,6 +41,8 @@ public sealed partial class DeviceSyncTests
 
         public SqliteDataService Data { get; private set; } = null!;
 
+        public SqliteInvoiceService Invoices { get; private set; } = null!;
+
         public SqliteBookExtrasService Extras { get; private set; } = null!;
 
         public SqliteAttachmentService Files { get; private set; } = null!;
@@ -77,6 +79,7 @@ public sealed partial class DeviceSyncTests
             phone.Engine = new DeviceSyncEngine(databases, store, session, phone._connectivity, client, new CompanyApi(client),
                 files, NullLogger<DeviceSyncEngine>.Instance);
             phone.Data = new SqliteDataService(store, session, phone.Engine);
+            phone.Invoices = new SqliteInvoiceService(store, session, phone.Engine);
             phone.Extras = new SqliteBookExtrasService(store, session, phone.Engine);
             phone.Backup = new LocalBackupService(store, session);
             phone.Companies = new HybridCompanyService(store, new CompanyApi(client), session, phone._connectivity, phone.Engine);
@@ -171,6 +174,8 @@ public sealed partial class DeviceSyncTests
 
         public bool DropUploadReply { get; set; }
 
+        public bool DropPushReply { get; set; }
+
         public string HoldPath { get; set; } = "/sync/push";
 
         public TaskCompletionSource? HoldPush { get; set; }
@@ -204,6 +209,14 @@ public sealed partial class DeviceSyncTests
                 response.EnsureSuccessStatusCode();
                 response.Dispose();
                 throw new HttpRequestException("Response lost after upload.");
+            }
+
+            if (DropPushReply && path.EndsWith("/sync/push", StringComparison.Ordinal))
+            {
+                DropPushReply = false;
+                response.EnsureSuccessStatusCode();
+                response.Dispose();
+                throw new HttpRequestException("Response lost after push.");
             }
 
             return response;

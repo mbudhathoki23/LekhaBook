@@ -2693,4 +2693,52 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Settings.Version" xml:space="preserve">
     <value>バージョン {0}</value>
   </data>
+  <data name="Validation.Field.Description" xml:space="preserve">
+    <value>内容</value>
+  </data>
+  <data name="Validation.Field.Unit" xml:space="preserve">
+    <value>単位</value>
+  </data>
+  <data name="Validation.Field.SupplierBillNo" xml:space="preserve">
+    <value>仕入先の請求書番号</value>
+  </data>
+  <data name="Validation.Invoice.Party" xml:space="preserve">
+    <value>取引先を選んでください。</value>
+  </data>
+  <data name="Validation.Invoice.DueDate" xml:space="preserve">
+    <value>支払期日を日付より前にはできません。</value>
+  </data>
+  <data name="Validation.Invoice.NoLines" xml:space="preserve">
+    <value>明細を1行以上追加してください。</value>
+  </data>
+  <data name="Validation.Invoice.TooManyLines" xml:space="preserve">
+    <value>明細は最大{0}行です。</value>
+  </data>
+  <data name="Validation.Invoice.Quantity" xml:space="preserve">
+    <value>数量は0より大きく、小数点以下3桁までにしてください。</value>
+  </data>
+  <data name="Validation.Invoice.Rate" xml:space="preserve">
+    <value>単価は0以上、小数点以下2桁までにしてください。</value>
+  </data>
+  <data name="Validation.Invoice.Discount" xml:space="preserve">
+    <value>割引は0以上、100%以下で、対象の金額を超えないようにしてください。</value>
+  </data>
+  <data name="Validation.Invoice.TaxRate" xml:space="preserve">
+    <value>VATは0～100%、小数点以下2桁までにしてください。</value>
+  </data>
+  <data name="Validation.Invoice.TooLarge" xml:space="preserve">
+    <value>金額が大きすぎます。</value>
+  </data>
+  <data name="Validation.Invoice.Total" xml:space="preserve">
+    <value>合計は0より大きくしてください。</value>
+  </data>
+  <data name="Validation.Invoice.Totals" xml:space="preserve">
+    <value>合計が明細と一致しません。アプリを更新してもう一度お試しください。</value>
+  </data>
+  <data name="Validation.Tax.Rate" xml:space="preserve">
+    <value>VAT率は0より大きく100%以下、小数点以下2桁までにしてください。</value>
+  </data>
+  <data name="Validation.Tax.PanNeeded" xml:space="preserve">
+    <value>VATを有効にする前にPANを入力してください。</value>
+  </data>
 </root>

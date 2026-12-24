@@ -79,6 +79,16 @@ public sealed class HybridCompanyService(
         return r;
     }
 
+    public async Task<ApiResult<bool>> UpdateTaxAsync(Guid companyId, UpdateTaxRequest request)
+    {
+        if (session.IsLocalMode) return (await store.UpdateTaxAsync(companyId, request)).ToApi();
+
+        var user = CurrentUserId;
+        var result = await remote.UpdateTaxAsync(companyId, request);
+        if (result.Ok && user == CurrentUserId) await store.UpdateTaxAsync(companyId, request);
+        return result;
+    }
+
     public async Task<ApiResult<AttachmentFile>> GetLogoAsync(Guid companyId)
     {
         if (!DeviceRules.IsMember(session, companyId)) return new(null, "You are not a member of this company.", 403);

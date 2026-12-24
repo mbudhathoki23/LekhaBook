@@ -2621,4 +2621,52 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Settings.Version" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="Validation.Field.Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Validation.Field.Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Validation.Field.SupplierBillNo" xml:space="preserve">
+    <value>Supplier's bill no.</value>
+  </data>
+  <data name="Validation.Invoice.Party" xml:space="preserve">
+    <value>Choose a party.</value>
+  </data>
+  <data name="Validation.Invoice.DueDate" xml:space="preserve">
+    <value>The due date can't be before the date.</value>
+  </data>
+  <data name="Validation.Invoice.NoLines" xml:space="preserve">
+    <value>Add at least one line.</value>
+  </data>
+  <data name="Validation.Invoice.TooManyLines" xml:space="preserve">
+    <value>A document can have at most {0} lines.</value>
+  </data>
+  <data name="Validation.Invoice.Quantity" xml:space="preserve">
+    <value>Quantity must be more than 0 with at most 3 decimals.</value>
+  </data>
+  <data name="Validation.Invoice.Rate" xml:space="preserve">
+    <value>Rate can't be negative and can have at most 2 decimals.</value>
+  </data>
+  <data name="Validation.Invoice.Discount" xml:space="preserve">
+    <value>The discount can't be negative, over 100% or more than the amount it applies to.</value>
+  </data>
+  <data name="Validation.Invoice.TaxRate" xml:space="preserve">
+    <value>VAT must be from 0 to 100% with at most 2 decimals.</value>
+  </data>
+  <data name="Validation.Invoice.TooLarge" xml:space="preserve">
+    <value>The amount is too large.</value>
+  </data>
+  <data name="Validation.Invoice.Total" xml:space="preserve">
+    <value>The total must be more than 0.</value>
+  </data>
+  <data name="Validation.Invoice.Totals" xml:space="preserve">
+    <value>The totals don't match the lines. Update the app and try again.</value>
+  </data>
+  <data name="Validation.Tax.Rate" xml:space="preserve">
+    <value>The VAT rate must be more than 0 and at most 100% with at most 2 decimals.</value>
+  </data>
+  <data name="Validation.Tax.PanNeeded" xml:space="preserve">
+    <value>Enter the PAN before turning on VAT.</value>
+  </data>
 </root>

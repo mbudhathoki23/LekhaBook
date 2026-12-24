@@ -25,7 +25,7 @@ public sealed record LocalSyncIssue(long Id, Guid CompanyId, string EntityType, 
 
 public sealed record LocalDataSummary(int Companies, int Parties, int MoneyAccounts, int Transactions, int Attachments);
 
-public sealed record LocalAttachmentToUpload(Guid AttachmentId, Guid TransactionId, string FileName, string ContentType, string LocalPath);
+public sealed record LocalAttachmentToUpload(Guid AttachmentId, Guid? TransactionId, Guid? InvoiceId, string FileName, string ContentType, string LocalPath);
 
 public sealed record LocalCompanyMigrationBundle(
     MigrateOfflineCompanyRequest Snapshot,
@@ -140,6 +140,8 @@ public sealed partial class LocalBooksStore(
         db.Companies.Add(company);
         db.PartyCategories.AddRange(books.Categories);
         db.Accounts.AddRange(books.Accounts);
+        db.Products.AddRange(books.Products);
+        db.Invoices.AddRange(books.Invoices);
         db.Transactions.AddRange(books.Transactions);
         await db.SaveChangesAsync(ct);
 
@@ -170,6 +172,8 @@ public sealed partial class LocalBooksStore(
                 Currency = details.Currency,
                 TimeZoneId = details.TimeZoneId,
                 FiscalYearStartMonth = details.FiscalYearStartMonth,
+                VatRegistered = details.VatRegistered,
+                VatRate = details.VatRate,
                 CreatedAtUtc = UtcNow,
                 UpdatedAtUtc = UtcNow,
             });
@@ -185,6 +189,8 @@ public sealed partial class LocalBooksStore(
             company.Currency = details.Currency;
             company.TimeZoneId = details.TimeZoneId;
             company.FiscalYearStartMonth = details.FiscalYearStartMonth;
+            company.VatRegistered = details.VatRegistered;
+            company.VatRate = details.VatRate;
             company.UpdatedAtUtc = UtcNow;
             if (!details.HasLogo)
             {
@@ -209,7 +215,8 @@ public sealed partial class LocalBooksStore(
 
         return LocalResult<CompanyDetails>.Success(new CompanyDetails(
             c.Id, c.Name, c.Phone, c.Email, c.Address, c.Pan,
-            c.Calendar.ToString(), c.Currency, c.TimeZoneId, c.FiscalYearStartMonth, HasLogo: c.LogoStorageKey != null));
+            c.Calendar.ToString(), c.Currency, c.TimeZoneId, c.FiscalYearStartMonth, HasLogo: c.LogoStorageKey != null,
+            VatRegistered: c.VatRegistered, VatRate: c.VatRate));
     }
 
     public async Task<LocalResult<bool>> UpdateCalendarAsync(Guid companyId, string calendar, CancellationToken ct = default)
@@ -230,6 +237,24 @@ public sealed partial class LocalBooksStore(
         }
 
         company.Calendar = mode;
+        company.UpdatedAtUtc = UtcNow;
+        await db.SaveChangesAsync(ct);
+        return LocalResult<bool>.Success(true, 204);
+    }
+
+    public async Task<LocalResult<bool>> UpdateTaxAsync(Guid companyId, UpdateTaxRequest request, CancellationToken ct = default)
+    {
+        if (TaxSettings.Validate(request) is { Count: > 0 } errors) return LocalResult<bool>.BadRequest(JoinErrors(errors));
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        using var held = await LockQueueAsync(ct);
+        if (!IsCurrent(db)) return LocalResult<bool>.UserChanged();
+        if (await db.Companies.SingleOrDefaultAsync(c => c.Id == companyId && !c.IsDeleted, ct) is not { } company)
+        {
+            return LocalResult<bool>.NotFound();
+        }
+
+        TaxSettings.Apply(company, request);
         company.UpdatedAtUtc = UtcNow;
         await db.SaveChangesAsync(ct);
         return LocalResult<bool>.Success(true, 204);

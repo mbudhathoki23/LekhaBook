@@ -26,6 +26,7 @@ public static partial class CompanyEndpoints
         var company = api.MapGroup("/companies/{companyId:guid}").RequireCompanyMember();
         company.MapGet("", GetCompany);
         company.MapPut("/calendar", UpdateCalendar).RequirePermission(Permission.SettingsBusiness);
+        company.MapPut("/tax", UpdateTax).RequirePermission(Permission.SettingsBusiness);
         company.MapGet("/members", ListMembers).RequirePermission(Permission.StaffView);
         company.MapPut("/members/{memberId:guid}", UpdateMember).RequirePermission(Permission.StaffEdit);
         company.MapDelete("/members/{memberId:guid}", RevokeMember).RequirePermission(Permission.StaffDelete).AllowWhenReadOnly();
@@ -138,7 +139,8 @@ public static partial class CompanyEndpoints
         return TypedResults.Ok(new CompanyDetails(
             c.Id, c.Name, c.Phone, c.Email, c.Address, c.Pan,
             c.Calendar.ToString(), c.Currency, c.TimeZoneId, c.FiscalYearStartMonth, HasLogo: c.LogoStorageKey != null,
-            ReadOnlyFromUtc: readOnly.TryGetValue(companyId, out var date) ? date : null));
+            ReadOnlyFromUtc: readOnly.TryGetValue(companyId, out var date) ? date : null,
+            VatRegistered: c.VatRegistered, VatRate: c.VatRate));
     }
 
     /// <summary>Changes only how dates are shown and typed; stored dates are AD either way.</summary>
@@ -163,6 +165,40 @@ public static partial class CompanyEndpoints
             await db.SaveChangesAsync();
         }
 
+        return TypedResults.NoContent();
+    }
+
+    /// <summary>Applies to new documents only: a saved one keeps the VAT it was issued with (D50, D52).</summary>
+    private static async Task<Results<NoContent, NotFound, ValidationProblem>> UpdateTax(
+        Guid companyId, UpdateTaxRequest request, CompanyAccess access, PostgresDbContext db, TimeProvider clock)
+    {
+        if (TaxSettings.Validate(request) is { Count: > 0 } errors)
+        {
+            return TypedResults.ValidationProblem(errors);
+        }
+
+        var company = await db.Companies.SingleOrDefaultAsync(c => c.Id == companyId && !c.IsDeleted);
+        if (company is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        var now = clock.GetUtcNow().UtcDateTime;
+        var before = System.Text.Json.JsonSerializer.Serialize(new UpdateTaxRequest(company.VatRegistered, company.VatRate, company.Pan));
+        TaxSettings.Apply(company, request);
+        company.UpdatedAtUtc = now;
+        db.AuditLogs.Add(new AuditLog
+        {
+            CompanyId = companyId,
+            EntityType = nameof(Company),
+            EntityId = companyId,
+            Action = "UpdateTax",
+            BeforeJson = before,
+            AfterJson = System.Text.Json.JsonSerializer.Serialize(new UpdateTaxRequest(company.VatRegistered, company.VatRate, company.Pan)),
+            UserId = (await access.RequireMemberAsync()).UserId,
+            AtUtc = now,
+        });
+        await db.SaveChangesAsync();
         return TypedResults.NoContent();
     }
 

@@ -123,7 +123,7 @@ public sealed partial class LocalBooksStore
             return LocalResult<bool>.NotFound();
         }
 
-        if (MasterRules.CheckDeleteMoneyAccount(account, await db.IsUsedByTransactionsAsync(companyId, accountId, ct)) is { } blocked)
+        if (MasterRules.CheckDeleteMoneyAccount(account, await db.IsAccountInUseAsync(companyId, accountId, ct)) is { } blocked)
         {
             return LocalResult<bool>.Conflict(blocked);
         }

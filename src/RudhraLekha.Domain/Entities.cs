@@ -63,6 +63,12 @@ public sealed class Company
 
     public string? LogoContentType { get; set; }
 
+    /// <summary>Whether the company may charge VAT on sales and claim it on purchases.</summary>
+    public bool VatRegistered { get; set; }
+
+    /// <summary>VAT percentage offered on new documents. Saved documents keep their own.</summary>
+    public decimal VatRate { get; set; } = 13m;
+
     public long Version { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }
@@ -114,6 +120,9 @@ public sealed class Account : SyncEntity
 
     public Guid? PhotoAttachmentId { get; set; }
 
+    /// <summary>Set on the built-in Sales, Purchases and VAT accounts that documents post to.</summary>
+    public BookRole? Role { get; set; }
+
     // ---- Bank / wallet fields ----
     public string? AccountHolderName { get; set; }
 
@@ -154,13 +163,18 @@ public sealed class Transaction : SyncEntity
 
     public TransactionStatus Status { get; set; } = TransactionStatus.Posted;
 
+    /// <summary>The sales or purchase document this entry belongs to. Such an entry only changes with it.</summary>
+    public Guid? InvoiceId { get; set; }
+
     public bool CountsTowardBalance => Status == TransactionStatus.Posted && !IsDeleted;
 }
 
-/// <summary>Photo or PDF proof for a transaction, or a party's photo.</summary>
+/// <summary>Photo or PDF proof for a transaction or a document, or a party's photo.</summary>
 public sealed class Attachment : SyncEntity
 {
     public Guid? TransactionId { get; set; }
+
+    public Guid? InvoiceId { get; set; }
 
     public Guid? AccountId { get; set; }
 

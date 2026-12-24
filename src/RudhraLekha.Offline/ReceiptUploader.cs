@@ -16,12 +16,12 @@ internal sealed class ReceiptUploader(Guid companyId, ApiAttachmentService remot
     public async Task<AttachmentDto?> UploadAsync(LocalAttachmentToUpload file, CancellationToken ct)
     {
         if (!File.Exists(file.LocalPath)) return null;
-        if (!_receipts.TryGetValue(file.TransactionId, out var receipts))
+        if (!_receipts.TryGetValue(Parent(file), out var receipts))
         {
-            var listing = await remote.GetAttachmentsAsync(companyId, file.TransactionId, ct);
+            var listing = await remote.GetAttachmentsAsync(companyId, file.TransactionId, file.InvoiceId, ct);
             if (!listing.Ok || listing.Value is null) return null;
             receipts = listing.Value;
-            _receipts.Add(file.TransactionId, receipts);
+            _receipts.Add(Parent(file), receipts);
         }
 
         // On Windows a user can remove the receipt while the request is in flight.
@@ -44,10 +44,12 @@ internal sealed class ReceiptUploader(Guid companyId, ApiAttachmentService remot
         }
 
         stream.Position = 0;
-        var result = await remote.UploadReceiptAsync(companyId, file.TransactionId, file.AttachmentId, stream,
+        var result = await remote.UploadReceiptAsync(companyId, file.TransactionId, file.InvoiceId, file.AttachmentId, stream,
             file.FileName, file.ContentType, ct);
         if (!result.Ok || result.Value is null) return null;
         known.Add(result.Value.Id);
         return result.Value;
     }
+
+    private static Guid Parent(LocalAttachmentToUpload file) => (file.TransactionId ?? file.InvoiceId)!.Value;
 }

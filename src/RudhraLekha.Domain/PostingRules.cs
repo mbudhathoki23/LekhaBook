@@ -19,6 +19,7 @@ public static class PostingRules
         Income,
         Expense,
         Adjustment,
+        Tax,
     }
 
     private static readonly Dictionary<TransactionType, Rule> Rules = new()
@@ -32,6 +33,10 @@ public static class PostingRules
         [TransactionType.AddMoney] = new(AccountRole.Adjustment, AccountRole.Money),
         [TransactionType.ReduceMoney] = new(AccountRole.Money, AccountRole.Adjustment),
         [TransactionType.TransferMoney] = new(AccountRole.Money, AccountRole.Money),
+        [TransactionType.Sale] = new(AccountRole.Income, AccountRole.Party),
+        [TransactionType.SaleTax] = new(AccountRole.Tax, AccountRole.Party),
+        [TransactionType.Purchase] = new(AccountRole.Party, AccountRole.Expense),
+        [TransactionType.PurchaseTax] = new(AccountRole.Party, AccountRole.Tax),
     };
 
     /// <summary>The account kinds a form should offer for each side of <paramref name="type"/>.</summary>
@@ -64,6 +69,7 @@ public static class PostingRules
         AccountRole.Income => account.Type == AccountType.Income,
         AccountRole.Expense => account.Type == AccountType.Expense,
         AccountRole.Adjustment => account.Type == AccountType.System,
+        AccountRole.Tax => account.Type == AccountType.Tax,
         _ => false,
     };
 
@@ -99,6 +105,11 @@ public static class PostingRules
             errors.Add("Accounts don't match the transaction.");
         }
 
+        if (transaction.Type.IsInvoiceEntry() != transaction.InvoiceId.HasValue)
+        {
+            errors.Add("Sales and purchase entries belong to a document.");
+        }
+
         if (from.Id == to.Id)
         {
             errors.Add("From and To must be different accounts.");
@@ -131,6 +142,7 @@ public static class PostingRules
     {
         AccountRole.Money => "money (Cash, Bank, Cheque or Wallet)",
         AccountRole.Adjustment => "system Adjustment",
+        AccountRole.Tax => "VAT",
         _ => role.ToString(),
     };
 }

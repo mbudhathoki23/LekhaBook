@@ -29,8 +29,11 @@ internal sealed record WriteResult(
 {
     public bool Ok => Status is WriteStatus.Created or WriteStatus.Saved or WriteStatus.Replayed;
 
-    public SyncEntity? ChangedRow => Status is WriteStatus.Created or WriteStatus.Saved
-        ? Row ?? throw new InvalidOperationException("A successful write must identify its changed row.")
+    /// <summary>Every row a document write changed, in the order they get their versions. Other writes change only <see cref="Row"/>.</summary>
+    public IReadOnlyList<SyncEntity>? Rows { get; init; }
+
+    public IReadOnlyList<SyncEntity>? ChangedRows => Status is WriteStatus.Created or WriteStatus.Saved
+        ? Rows ?? [Row ?? throw new InvalidOperationException("A successful write must identify its changed row.")]
         : null;
 
     public static WriteResult Invalid(string field, string message) =>
@@ -61,7 +64,7 @@ internal sealed partial class BooksWriter(PostgresDbContext db, TimeProvider clo
         try
         {
             return await db.WriteWithVersionAsync(companyId, member.UserId, clock.GetUtcNow().UtcDateTime,
-                prepare, static result => result.ChangedRow);
+                prepare, static result => result.ChangedRows);
         }
         catch (DbUpdateException ex) when (IsRecordIdConflict(ex))
         {
@@ -74,7 +77,8 @@ internal sealed partial class BooksWriter(PostgresDbContext db, TimeProvider clo
     internal static bool IsRecordIdConflict(DbUpdateException ex) => ex.InnerException is PostgresException
     {
         SqlState: PostgresErrorCodes.UniqueViolation,
-        ConstraintName: "PK_Accounts" or "PK_PartyCategories" or "PK_Transactions" or "PK_Attachments" or "PK_Companies",
+        ConstraintName: "PK_Accounts" or "PK_PartyCategories" or "PK_Transactions" or "PK_Attachments" or "PK_Companies"
+            or "PK_Invoices" or "PK_Products",
     };
 
     private async Task<(string Zone, DateOnly Today)> TodayAsync()

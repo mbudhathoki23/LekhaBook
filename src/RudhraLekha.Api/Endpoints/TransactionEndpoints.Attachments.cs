@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using RudhraLekha.Api.Security;
 using RudhraLekha.Application;
 using RudhraLekha.Contracts;
+using RudhraLekha.Data;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
 using static RudhraLekha.Api.Endpoints.BookHttpResults;
@@ -33,7 +34,10 @@ public static partial class TransactionEndpoints
             return Invalid("file", error);
         }
 
-        if (!Guid.TryParse(form["transactionId"].ToString(), out var transactionId))
+        // Exactly one of the two says what the file belongs to.
+        Guid? transactionId = Guid.TryParse(form["transactionId"].ToString(), out var entryId) ? entryId : null;
+        Guid? invoiceId = Guid.TryParse(form["invoiceId"].ToString(), out var documentId) ? documentId : null;
+        if (transactionId is null == invoiceId is null)
         {
             return Invalid("transactionId", "Transaction not found.");
         }
@@ -52,6 +56,7 @@ public static partial class TransactionEndpoints
             Id = id,
             CompanyId = companyId,
             TransactionId = transactionId,
+            InvoiceId = invoiceId,
             FileName = file.FileName,
             ContentType = file.ContentType,
             SizeBytes = file.Length,
@@ -64,7 +69,7 @@ public static partial class TransactionEndpoints
             () => writer.CreateAttachmentAsync(attachment, requested), static r => r.Status == WriteStatus.Created);
         if (result.Status == WriteStatus.Replayed && result.Row is Attachment existing)
         {
-            return await ReplayAttachmentAsync(existing, companyId, transactionId, member.UserId, file);
+            return await ReplayAttachmentAsync(existing, attachment, member.UserId, file);
         }
 
         return result.Status == WriteStatus.Created
@@ -73,12 +78,12 @@ public static partial class TransactionEndpoints
     }
 
     private static async Task<Results<Created<AttachmentDto>, Ok<AttachmentDto>, ValidationProblem, ProblemHttpResult>> ReplayAttachmentAsync(
-        Attachment saved, Guid companyId, Guid transactionId, Guid userId, IFormFile file)
+        Attachment saved, Attachment sent, Guid userId, IFormFile file)
     {
-        if (saved.CompanyId == companyId && saved.TransactionId == transactionId && !saved.IsDeleted
+        if (saved.CompanyId == sent.CompanyId && saved.TransactionId == sent.TransactionId && saved.InvoiceId == sent.InvoiceId && !saved.IsDeleted
             && saved.CreatedBy == userId && saved.FileName == file.FileName && saved.SizeBytes == file.Length
             && string.Equals(saved.ContentType, file.ContentType, StringComparison.OrdinalIgnoreCase)
-            && saved.StorageKey is { } key && FileStore.StoragePath(companyId, key) is { } path && File.Exists(path))
+            && saved.StorageKey is { } key && FileStore.StoragePath(sent.CompanyId, key) is { } path && File.Exists(path))
         {
             await using var upload = file.OpenReadStream();
             if (await ReceiptContent.MatchesAsync(upload, await File.ReadAllBytesAsync(path), CancellationToken.None))
@@ -95,13 +100,13 @@ public static partial class TransactionEndpoints
         var member = await access.RequireMemberAsync();
         var attachment = await db.Attachments.AsNoTracking()
             .SingleOrDefaultAsync(a => a.Id == id && a.CompanyId == companyId && !a.IsDeleted);
-        if (attachment?.TransactionId is not { } transactionId
-            || await FindAsync(db, companyId, transactionId) is not { } transaction)
+        if (attachment is null
+            || await ViewPermissionAsync(db, companyId, attachment.TransactionId, attachment.InvoiceId) is not { } permission)
         {
             return TypedResults.NotFound();
         }
 
-        if (!member.Has(EntryRules.ViewPermissionFor(transaction.Type)))
+        if (!member.Has(permission))
         {
             return Forbidden("You don't have permission to view this entry.");
         }
@@ -113,25 +118,34 @@ public static partial class TransactionEndpoints
     }
 
     private static async Task<Results<Ok<List<AttachmentDto>>, NotFound, ProblemHttpResult>> ListAttachments(
-        Guid companyId, CompanyAccess access, PostgresDbContext db, Guid transactionId)
+        Guid companyId, CompanyAccess access, PostgresDbContext db, Guid? transactionId, Guid? invoiceId)
     {
         var member = await access.RequireMemberAsync();
-        if (await FindAsync(db, companyId, transactionId) is not { } transaction)
+        if (await ViewPermissionAsync(db, companyId, transactionId, invoiceId) is not { } permission)
         {
             return TypedResults.NotFound();
         }
 
-        if (!member.Has(EntryRules.ViewPermissionFor(transaction.Type)))
+        if (!member.Has(permission))
         {
             return Forbidden("You don't have permission to view this entry.");
         }
 
         var attachments = await db.Attachments.AsNoTracking()
-            .Where(a => a.CompanyId == companyId && a.TransactionId == transactionId && !a.IsDeleted)
+            .Where(a => a.CompanyId == companyId && a.TransactionId == transactionId && a.InvoiceId == invoiceId && !a.IsDeleted)
             .OrderByDescending(a => a.CreatedAtUtc)
             .ToListAsync();
         return TypedResults.Ok(attachments.Select(BookDtos.Attachment).ToList());
     }
+
+    /// <summary>What a member needs to see files of this entry or document, or null when there is no such thing here.</summary>
+    private static async Task<string?> ViewPermissionAsync(PostgresDbContext db, Guid companyId, Guid? transactionId, Guid? invoiceId) =>
+        (transactionId, invoiceId) switch
+        {
+            ({ } id, null) => await FindAsync(db, companyId, id) is { } entry ? EntryRules.ViewPermissionFor(entry.Type) : null,
+            (null, { } id) => await db.FindInvoiceAsync(companyId, id) is { } invoice ? InvoiceRules.ViewPermission(invoice.Kind) : null,
+            _ => null,
+        };
 
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> DeleteAttachment(
         Guid companyId, Guid id, CompanyAccess access, PostgresDbContext db, TimeProvider clock)

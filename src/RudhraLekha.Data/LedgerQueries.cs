@@ -42,25 +42,30 @@ public static class LedgerQueries
         return new AccountLedger(account, lines, names);
     }
 
-    /// <summary>One query for all proof on the statement. A caller still decides which lines may show it.</summary>
+    /// <summary>
+    /// One query for all proof on the statement, by the document or else the entry it hangs on. A caller still decides
+    /// which lines may show it.
+    /// </summary>
     public static async Task<ILookup<Guid, Attachment>> GetLedgerAttachmentsAsync(
         this RudhraLekhaDbContext db, AccountLedger ledger, CancellationToken ct = default)
     {
-        var ids = ledger.Lines.Select(l => l.Transaction.Id).ToList();
+        var ids = ledger.Lines.Select(l => l.Transaction.InvoiceId ?? l.Transaction.Id).ToList();
         var attachments = ids.Count == 0
             ? []
             : await db.Attachments.AsNoTracking()
                 .Where(a => a.CompanyId == ledger.Account.CompanyId && !a.IsDeleted
-                    && a.TransactionId != null && ids.Contains(a.TransactionId.Value))
+                    && ((a.TransactionId != null && ids.Contains(a.TransactionId.Value))
+                        || (a.InvoiceId != null && ids.Contains(a.InvoiceId.Value))))
                 .OrderBy(a => a.CreatedAtUtc).ThenBy(a => a.Id)
                 .ToListAsync(ct);
-        return attachments.ToLookup(a => a.TransactionId!.Value);
+        return attachments.ToLookup(a => (a.InvoiceId ?? a.TransactionId)!.Value);
     }
 
-    /// <summary>Whether any transaction that isn't deleted (posted or void) uses the account.</summary>
-    public static Task<bool> IsUsedByTransactionsAsync(
+    /// <summary>Whether any entry or document that isn't deleted (posted or void) uses the account.</summary>
+    public static async Task<bool> IsAccountInUseAsync(
         this RudhraLekhaDbContext db, Guid companyId, Guid accountId, CancellationToken cancellationToken = default) =>
-        db.Transactions.AnyAsync(
+        await db.Transactions.AnyAsync(
             t => t.CompanyId == companyId && !t.IsDeleted && (t.FromAccountId == accountId || t.ToAccountId == accountId),
-            cancellationToken);
+            cancellationToken)
+        || await db.Invoices.AnyAsync(i => i.CompanyId == companyId && !i.IsDeleted && i.PartyId == accountId, cancellationToken);
 }

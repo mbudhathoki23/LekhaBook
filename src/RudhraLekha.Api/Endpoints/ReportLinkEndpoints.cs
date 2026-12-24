@@ -178,7 +178,7 @@ public static class ReportLinkEndpoints
         }
 
         var files = (await SharedFilesAsync(db, shared, ledger.Lines.Select(l => l.Transaction).ToList()))
-            .ToLookup(a => a.TransactionId!.Value);
+            .ToLookup(a => (a.InvoiceId ?? a.TransactionId)!.Value);
         var company = shared.Company;
         var account = shared.Account;
         var isParty = account.Type == AccountType.Party;
@@ -208,7 +208,7 @@ public static class ReportLinkEndpoints
                 ledger.OtherSide(l.Transaction),
                 l.Transaction.Remarks,
                 l.Transaction.ChequeNo,
-                files[l.Transaction.Id].Select(a => new PublicReportFile(a.Id, a.FileName, a.ContentType)).ToList())).ToList()));
+                files[l.Transaction.InvoiceId ?? l.Transaction.Id].Select(a => new PublicReportFile(a.Id, a.FileName, a.ContentType)).ToList())).ToList()));
     }
 
     private static async Task<Results<FileContentHttpResult, NotFound>> Logo(
@@ -241,15 +241,17 @@ public static class ReportLinkEndpoints
 
         var attachment = await db.Attachments.AsNoTracking()
             .SingleOrDefaultAsync(a => a.Id == attachmentId && a.CompanyId == shared.Link.CompanyId && !a.IsDeleted);
-        if (attachment?.TransactionId is not { } transactionId)
+        if (attachment is null)
         {
             return TypedResults.NotFound();
         }
 
         var accountId = shared.Account.Id;
-        var entry = await db.Transactions.AsNoTracking().SingleOrDefaultAsync(t =>
-            t.Id == transactionId && t.CompanyId == shared.Link.CompanyId && !t.IsDeleted
-            && t.Status == TransactionStatus.Posted && (t.FromAccountId == accountId || t.ToAccountId == accountId));
+        var entry = await db.Transactions.AsNoTracking().Where(t =>
+                (attachment.InvoiceId != null ? t.InvoiceId == attachment.InvoiceId : t.Id == attachment.TransactionId)
+                && t.CompanyId == shared.Link.CompanyId && !t.IsDeleted
+                && t.Status == TransactionStatus.Posted && (t.FromAccountId == accountId || t.ToAccountId == accountId))
+            .FirstOrDefaultAsync();
         if (entry is null
             || (await SharedFilesAsync(db, shared, [entry])).All(a => a.Id != attachmentId)
             || attachment.StorageKey is not { } key
@@ -301,9 +303,10 @@ public static class ReportLinkEndpoints
             return [];
         }
 
-        var ids = entries.Where(t => shared.Creator.Has(EntryRules.ViewPermissionFor(t.Type))).Select(t => t.Id).ToList();
+        var ids = entries.Where(t => shared.Creator.Has(EntryRules.ViewPermissionFor(t.Type))).Select(t => t.InvoiceId ?? t.Id).ToList();
         var attachments = await db.Attachments.AsNoTracking()
-            .Where(a => a.CompanyId == shared.Link.CompanyId && !a.IsDeleted && a.TransactionId != null && ids.Contains(a.TransactionId.Value))
+            .Where(a => a.CompanyId == shared.Link.CompanyId && !a.IsDeleted
+                && ((a.TransactionId != null && ids.Contains(a.TransactionId.Value)) || (a.InvoiceId != null && ids.Contains(a.InvoiceId.Value))))
             .OrderBy(a => a.CreatedAtUtc).ThenBy(a => a.Id)
             .ToListAsync();
         return attachments.Where(a => UploadRules.IsAttachmentType(a.ContentType)).ToList();

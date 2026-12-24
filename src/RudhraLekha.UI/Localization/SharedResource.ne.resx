@@ -2693,4 +2693,52 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Settings.Version" xml:space="preserve">
     <value>संस्करण {0}</value>
   </data>
+  <data name="Validation.Field.Description" xml:space="preserve">
+    <value>विवरण</value>
+  </data>
+  <data name="Validation.Field.Unit" xml:space="preserve">
+    <value>एकाइ</value>
+  </data>
+  <data name="Validation.Field.SupplierBillNo" xml:space="preserve">
+    <value>आपूर्तिकर्ताको बिल नं.</value>
+  </data>
+  <data name="Validation.Invoice.Party" xml:space="preserve">
+    <value>पार्टी छान्नुहोस्।</value>
+  </data>
+  <data name="Validation.Invoice.DueDate" xml:space="preserve">
+    <value>भुक्तानी म्याद मितिभन्दा अगाडि हुन सक्दैन।</value>
+  </data>
+  <data name="Validation.Invoice.NoLines" xml:space="preserve">
+    <value>कम्तीमा एउटा लाइन थप्नुहोस्।</value>
+  </data>
+  <data name="Validation.Invoice.TooManyLines" xml:space="preserve">
+    <value>एउटा कागजातमा बढीमा {0} लाइन हुन सक्छन्।</value>
+  </data>
+  <data name="Validation.Invoice.Quantity" xml:space="preserve">
+    <value>परिमाण ० भन्दा बढी र बढीमा ३ दशमलवको हुनुपर्छ।</value>
+  </data>
+  <data name="Validation.Invoice.Rate" xml:space="preserve">
+    <value>दर ऋणात्मक हुन सक्दैन र बढीमा २ दशमलवको हुन सक्छ।</value>
+  </data>
+  <data name="Validation.Invoice.Discount" xml:space="preserve">
+    <value>छुट ऋणात्मक, १००% भन्दा बढी वा लागू हुने रकमभन्दा बढी हुन सक्दैन।</value>
+  </data>
+  <data name="Validation.Invoice.TaxRate" xml:space="preserve">
+    <value>भ्याट ० देखि १००% सम्म र बढीमा २ दशमलवको हुनुपर्छ।</value>
+  </data>
+  <data name="Validation.Invoice.TooLarge" xml:space="preserve">
+    <value>रकम धेरै ठूलो भयो।</value>
+  </data>
+  <data name="Validation.Invoice.Total" xml:space="preserve">
+    <value>जम्मा रकम ० भन्दा बढी हुनुपर्छ।</value>
+  </data>
+  <data name="Validation.Invoice.Totals" xml:space="preserve">
+    <value>जम्मा रकम लाइनहरूसँग मिलेन। एप अपडेट गरी फेरि प्रयास गर्नुहोस्।</value>
+  </data>
+  <data name="Validation.Tax.Rate" xml:space="preserve">
+    <value>भ्याट दर ० भन्दा बढी, बढीमा १००% र बढीमा २ दशमलवको हुनुपर्छ।</value>
+  </data>
+  <data name="Validation.Tax.PanNeeded" xml:space="preserve">
+    <value>भ्याट सुरु गर्नुअघि प्यान नम्बर राख्नुहोस्।</value>
+  </data>
 </root>

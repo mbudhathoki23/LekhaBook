@@ -24,6 +24,9 @@ public sealed class PostgresDbContext(DbContextOptions<PostgresDbContext> option
     {
         base.OnModelCreating(modelBuilder);
 
+        // The company lock already hands out each number once. Provisional copies on devices have none.
+        modelBuilder.Entity<Invoice>().HasIndex(x => new { x.CompanyId, x.Kind, x.FiscalYear, x.Sequence }).IsUnique();
+
         modelBuilder.Entity<CompanySyncState>(e =>
         {
             e.ToTable("CompanySyncStates");

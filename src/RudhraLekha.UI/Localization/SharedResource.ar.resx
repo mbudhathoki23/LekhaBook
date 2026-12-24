@@ -2693,4 +2693,52 @@
   <data name="Settings.Version" xml:space="preserve">
     <value>الإصدار {0}</value>
   </data>
+  <data name="Validation.Field.Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Validation.Field.Unit" xml:space="preserve">
+    <value>الوحدة</value>
+  </data>
+  <data name="Validation.Field.SupplierBillNo" xml:space="preserve">
+    <value>رقم فاتورة المورّد</value>
+  </data>
+  <data name="Validation.Invoice.Party" xml:space="preserve">
+    <value>اختر طرفًا.</value>
+  </data>
+  <data name="Validation.Invoice.DueDate" xml:space="preserve">
+    <value>لا يمكن أن يسبق تاريخ الاستحقاق تاريخ المستند.</value>
+  </data>
+  <data name="Validation.Invoice.NoLines" xml:space="preserve">
+    <value>أضف سطرًا واحدًا على الأقل.</value>
+  </data>
+  <data name="Validation.Invoice.TooManyLines" xml:space="preserve">
+    <value>يمكن أن يحتوي المستند على {0} سطر كحد أقصى.</value>
+  </data>
+  <data name="Validation.Invoice.Quantity" xml:space="preserve">
+    <value>يجب أن تكون الكمية أكبر من 0 وبثلاث منازل عشرية كحد أقصى.</value>
+  </data>
+  <data name="Validation.Invoice.Rate" xml:space="preserve">
+    <value>لا يمكن أن يكون السعر سالبًا، وبمنزلتين عشريتين كحد أقصى.</value>
+  </data>
+  <data name="Validation.Invoice.Discount" xml:space="preserve">
+    <value>لا يمكن أن يكون الخصم سالبًا أو أكثر من 100% أو أكبر من المبلغ الذي ينطبق عليه.</value>
+  </data>
+  <data name="Validation.Invoice.TaxRate" xml:space="preserve">
+    <value>يجب أن تكون الضريبة من 0 إلى 100% وبمنزلتين عشريتين كحد أقصى.</value>
+  </data>
+  <data name="Validation.Invoice.TooLarge" xml:space="preserve">
+    <value>المبلغ كبير جدًا.</value>
+  </data>
+  <data name="Validation.Invoice.Total" xml:space="preserve">
+    <value>يجب أن يكون الإجمالي أكبر من 0.</value>
+  </data>
+  <data name="Validation.Invoice.Totals" xml:space="preserve">
+    <value>الإجماليات لا تطابق الأسطر. حدّث التطبيق ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Validation.Tax.Rate" xml:space="preserve">
+    <value>يجب أن يكون معدل الضريبة أكبر من 0 ولا يتجاوز 100% وبمنزلتين عشريتين كحد أقصى.</value>
+  </data>
+  <data name="Validation.Tax.PanNeeded" xml:space="preserve">
+    <value>أدخل رقم PAN قبل تفعيل الضريبة.</value>
+  </data>
 </root>

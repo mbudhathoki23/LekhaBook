@@ -112,6 +112,8 @@ public sealed partial class LocalBooksStore
             return LocalResult<TransactionDto>.NotFound("That entry doesn't exist.");
         }
 
+        if (txn.InvoiceId is not null) return LocalResult<TransactionDto>.BadRequest(BelongsToDocument);
+
         if (txn.Status != TransactionStatus.Posted)
         {
             return LocalResult<TransactionDto>.NotFound("That entry was voided.");
@@ -175,6 +177,8 @@ public sealed partial class LocalBooksStore
         {
             return LocalResult<bool>.NotFound("That entry doesn't exist.");
         }
+
+        if (txn.InvoiceId is not null) return LocalResult<bool>.BadRequest(BelongsToDocument);
 
         if (txn.Status == TransactionStatus.Void)
         {

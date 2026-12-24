@@ -14,6 +14,9 @@ public sealed class CompanyApi(RudhraLekhaApi api) : ICompanyApi
     public Task<ApiResult<bool>> UpdateCalendarAsync(Guid companyId, string calendar) =>
         api.SendAsync<bool>(HttpMethod.Put, $"/api/companies/{companyId}/calendar", new UpdateCalendarRequest(calendar));
 
+    public Task<ApiResult<bool>> UpdateTaxAsync(Guid companyId, UpdateTaxRequest request) =>
+        api.SendAsync<bool>(HttpMethod.Put, $"/api/companies/{companyId}/tax", request);
+
     public Task<ApiResult<List<MemberDto>>> GetMembersAsync(Guid companyId) =>
         api.GetAsync<List<MemberDto>>($"/api/companies/{companyId}/members");
 

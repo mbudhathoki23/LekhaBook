@@ -104,6 +104,9 @@ public sealed partial class LocalBooksStore
         await ApplyVersionsAsync<Transaction>(db, companyId, SyncEntityType.Transaction, accepted, ct);
         await ApplyVersionsAsync<Account>(db, companyId, SyncEntityType.Account, accepted, ct);
         await ApplyVersionsAsync<PartyCategory>(db, companyId, SyncEntityType.PartyCategory, accepted, ct);
+        await ApplyVersionsAsync<Product>(db, companyId, SyncEntityType.Product, accepted, ct);
+        await ApplyVersionsAsync<Invoice>(db, companyId, SyncEntityType.Invoice, accepted, ct);
+        await ApplyNumbersAsync(db, companyId, accepted, ct);
         await ApplyVersionsAsync<Attachment>(db, companyId, SyncEntityType.Attachment, accepted, ct);
         await db.SaveChangesAsync(ct);
         return accepted.Keys;
@@ -137,6 +140,27 @@ public sealed partial class LocalBooksStore
                 txn.VoucherNo = result.FinalVoucherNo;
                 txn.IsProvisionalNo = false;
             }
+
+            if (row is Invoice invoice && !string.IsNullOrWhiteSpace(result.FinalVoucherNo))
+            {
+                invoice.Number = result.FinalVoucherNo;
+            }
+        }
+    }
+
+    /// <summary>The number the server gave a document goes on its entries too. The rest of those rows arrives with the next pull.</summary>
+    private static async Task ApplyNumbersAsync(
+        SqliteDbContext db, Guid companyId, Dictionary<(string Type, Guid Id), PushItemResult> accepted, CancellationToken ct)
+    {
+        var numbers = accepted.Where(a => a.Key.Type == SyncEntityType.Invoice && !string.IsNullOrWhiteSpace(a.Value.FinalVoucherNo))
+            .ToDictionary(a => a.Key.Id, a => a.Value.FinalVoucherNo!);
+        if (numbers.Count == 0) return;
+        var ids = numbers.Keys.ToArray();
+        foreach (var entry in await db.Transactions.Where(t => t.CompanyId == companyId && t.InvoiceId != null
+            && ids.Contains(t.InvoiceId.Value)).ToListAsync(ct))
+        {
+            entry.VoucherNo = numbers[entry.InvoiceId!.Value];
+            entry.IsProvisionalNo = false;
         }
     }
 

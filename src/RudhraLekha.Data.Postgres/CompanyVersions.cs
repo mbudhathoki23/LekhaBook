@@ -16,7 +16,7 @@ public static class CompanyVersions
     {
         var company = books.Company;
         long version = 0;
-        foreach (var row in books.Categories.Cast<SyncEntity>().Concat(books.Accounts).Concat(books.Transactions))
+        foreach (var row in books.Categories.Cast<SyncEntity>().Concat(books.Accounts).Concat(books.Products).Concat(books.Invoices).Concat(books.Transactions))
         {
             row.Version = ++version;
         }
@@ -25,6 +25,8 @@ public static class CompanyVersions
         db.Companies.Add(company);
         db.PartyCategories.AddRange(books.Categories);
         db.Accounts.AddRange(books.Accounts);
+        db.Products.AddRange(books.Products);
+        db.Invoices.AddRange(books.Invoices);
         db.Transactions.AddRange(books.Transactions);
         db.CompanySyncStates.Add(new CompanySyncState { CompanyId = company.Id, LastVersion = version });
     }
@@ -43,15 +45,15 @@ public static class CompanyVersions
 
     /// <summary>
     /// Reserve one version before reading the accounts or entry a write depends on. Preparing a rejected change
-    /// or replay returns no row, so the counter, audit records and book changes all roll back together.
+    /// or replay returns no rows, so the counter, audit records and book changes all roll back together.
     /// </summary>
     public static Task<TResult> WriteWithVersionAsync<TResult>(
         this PostgresDbContext db, Guid companyId, Guid userId, DateTime nowUtc,
-        Func<Task<TResult>> prepare, Func<TResult, SyncEntity?> changedRow, CancellationToken cancellationToken = default) =>
+        Func<Task<TResult>> prepare, Func<TResult, IReadOnlyList<SyncEntity>?> changedRows, CancellationToken cancellationToken = default) =>
         CommitAsync<TResult>(db, companyId, 1, userId, nowUtc, async () =>
         {
             var result = await prepare();
-            return (result, changedRow(result) is { } row ? [row] : null);
+            return (result, changedRows(result));
         }, cancellationToken);
 
     /// <summary>

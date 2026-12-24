@@ -65,6 +65,11 @@ internal sealed partial class BooksWriter
             return new WriteResult(WriteStatus.NotFound, Error: "That entry doesn't exist.");
         }
 
+        if (transaction.InvoiceId is not null)
+        {
+            return WriteResult.Invalid("transaction", BelongsToDocument);
+        }
+
         if (transaction.Status != TransactionStatus.Posted)
         {
             return expectedVersion is null
@@ -134,6 +139,11 @@ internal sealed partial class BooksWriter
         if (transaction is null)
         {
             return new WriteResult(WriteStatus.NotFound, Error: "That entry doesn't exist.");
+        }
+
+        if (transaction.InvoiceId is not null)
+        {
+            return WriteResult.Invalid("transaction", BelongsToDocument);
         }
 
         var alreadyVoid = transaction.Status == TransactionStatus.Void;

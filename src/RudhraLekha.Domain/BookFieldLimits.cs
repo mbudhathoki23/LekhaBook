@@ -17,4 +17,7 @@ public static class BookFieldLimits
     public const int Remarks = 500;
     public const int ChequeNo = 40;
     public const int AttachmentName = 260;
+    public const int ProductUnit = 20;
+    public const int LineDescription = 300;
+    public const int SupplierBillNo = 40;
 }

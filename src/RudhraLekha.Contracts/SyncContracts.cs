@@ -15,6 +15,8 @@ public static class SyncEntityType
     public const string Transaction = "Transaction";
     public const string Adjustment = "Adjustment";
     public const string Attachment = "Attachment";
+    public const string Invoice = "Invoice";
+    public const string Product = "Product";
 
     /// <summary>Identify the actual row when matching queue entries, downloaded records and push replies.</summary>
     public static string RowType(string entityType) => entityType switch
@@ -37,6 +39,12 @@ public static class SyncProtocol
 {
     public const int MaxPushItems = 200;
     public const int DefaultPullSize = 500;
+
+    /// <summary>
+    /// Which rows a client can read, sent with every pull. 1 (or none) is the first release; 2 adds sales and purchase
+    /// documents, products and VAT (D56). The server refuses to send rows a client can't read.
+    /// </summary>
+    public const int Schema = 2;
 
     /// <summary>Options for queued changes and device reads. Existing server pull payloads keep their original casing.</summary>
     public static JsonSerializerOptions CreateJsonOptions() => new(JsonSerializerDefaults.Web)

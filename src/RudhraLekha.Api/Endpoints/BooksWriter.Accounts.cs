@@ -141,7 +141,7 @@ internal sealed partial class BooksWriter
             return WriteResult.Conflict("This party was changed elsewhere before deletion.");
         }
 
-        if (await db.IsUsedByTransactionsAsync(companyId, partyId))
+        if (await db.IsAccountInUseAsync(companyId, partyId))
         {
             return WriteResult.Conflict(MasterRules.PartyInUse);
         }
@@ -253,7 +253,7 @@ internal sealed partial class BooksWriter
             return WriteResult.Conflict("This account was changed elsewhere before deletion.");
         }
 
-        var inUse = await db.IsUsedByTransactionsAsync(companyId, accountId);
+        var inUse = await db.IsAccountInUseAsync(companyId, accountId);
         if (MasterRules.CheckDeleteMoneyAccount(account, inUse) is { } blocked)
         {
             return WriteResult.Conflict(blocked);

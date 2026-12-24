@@ -21,6 +21,10 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
 
     public DbSet<Attachment> Attachments => Set<Attachment>();
 
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+
+    public DbSet<Product> Products => Set<Product>();
+
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -41,6 +45,9 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
         StoreAsString<CalendarMode>(configurationBuilder);
         StoreAsString<CompanyRole>(configurationBuilder);
         StoreAsString<MemberStatus>(configurationBuilder);
+        StoreAsString<InvoiceKind>(configurationBuilder);
+        StoreAsString<DiscountType>(configurationBuilder);
+        StoreAsString<BookRole>(configurationBuilder);
     }
 
     private static void StoreAsString<TEnum>(ModelConfigurationBuilder builder)
@@ -64,6 +71,7 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
             e.Property(x => x.TimeZoneId).HasMaxLength(BookFieldLimits.TimeZoneId);
             e.Property(x => x.LogoStorageKey).HasMaxLength(64);
             e.Property(x => x.LogoContentType).HasMaxLength(32);
+            e.Property(x => x.VatRate).HasDefaultValue(13m);
         });
 
         modelBuilder.Entity<PartyCategory>(e =>
@@ -103,6 +111,7 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
             e.HasIndex(x => new { x.CompanyId, x.ToAccountId, x.Date });
             e.HasIndex(x => new { x.CompanyId, x.Date });
             e.HasIndex(x => new { x.CompanyId, x.Type, x.VoucherNo });
+            e.HasOne<Invoice>().WithMany().HasForeignKey(x => x.InvoiceId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Attachment>(e =>
@@ -113,7 +122,46 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
             e.Property(x => x.ContentType).HasMaxLength(100);
             e.Property(x => x.StorageKey).HasMaxLength(500);
             e.HasOne<Transaction>().WithMany().HasForeignKey(x => x.TransactionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Invoice>().WithMany().HasForeignKey(x => x.InvoiceId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Account>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Product>(e =>
+        {
+            e.ToTable("Products");
+            ConfigureSyncEntity(e);
+            e.Property(x => x.Name).HasMaxLength(BookFieldLimits.Name);
+            e.Property(x => x.Unit).HasMaxLength(BookFieldLimits.ProductUnit);
+        });
+
+        modelBuilder.Entity<Invoice>(e =>
+        {
+            e.ToTable("Invoices");
+            ConfigureSyncEntity(e);
+            e.Ignore(x => x.Totals);
+            e.Property(x => x.Number).HasMaxLength(BookFieldLimits.VoucherNo);
+            e.Property(x => x.PartyName).HasMaxLength(BookFieldLimits.Name);
+            e.Property(x => x.PartyAddress).HasMaxLength(BookFieldLimits.Address);
+            e.Property(x => x.PartyPan).HasMaxLength(BookFieldLimits.Pan);
+            e.Property(x => x.SupplierBillNo).HasMaxLength(BookFieldLimits.SupplierBillNo);
+            e.Property(x => x.Remarks).HasMaxLength(BookFieldLimits.Remarks);
+            e.HasOne<Account>().WithMany().HasForeignKey(x => x.PartyId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.CompanyId, x.Kind, x.Date });
+            e.HasIndex(x => new { x.CompanyId, x.SourceInvoiceId });
+
+            // A document is always read, sent and saved with its lines.
+            e.HasMany(x => x.Lines).WithOne().HasForeignKey(x => x.InvoiceId).OnDelete(DeleteBehavior.Cascade);
+            e.Navigation(x => x.Lines).AutoInclude();
+        });
+
+        modelBuilder.Entity<InvoiceLine>(e =>
+        {
+            e.ToTable("InvoiceLines");
+            e.HasKey(x => new { x.InvoiceId, x.LineNo });
+            e.Property(x => x.LineNo).ValueGeneratedNever();
+            e.Property(x => x.Description).HasMaxLength(BookFieldLimits.LineDescription);
+            e.Property(x => x.Unit).HasMaxLength(BookFieldLimits.ProductUnit);
+            e.Property(x => x.Quantity).HasPrecision(18, 3);
         });
 
         modelBuilder.Entity<AuditLog>(e =>

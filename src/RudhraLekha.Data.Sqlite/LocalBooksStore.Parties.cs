@@ -154,7 +154,7 @@ public sealed partial class LocalBooksStore
             return LocalResult<bool>.NotFound();
         }
 
-        if (await db.IsUsedByTransactionsAsync(companyId, partyId, ct))
+        if (await db.IsAccountInUseAsync(companyId, partyId, ct))
         {
             return LocalResult<bool>.Conflict(MasterRules.PartyInUse);
         }

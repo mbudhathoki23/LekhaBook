@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using RudhraLekha.Client;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Sqlite;
+using RudhraLekha.Domain;
 using RudhraLekha.UI.Services;
 
 namespace RudhraLekha.Offline;
@@ -314,6 +315,10 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             var accepted = await _localStore.RecordPushResultsAsync(companyId, batch, result.Value, ct);
             if (accepted.Count == 0) return;
             _sent.UnionWith(accepted);
+            foreach (var (_, id) in accepted.Where(a => a.Type == SyncEntityType.Invoice))
+            {
+                _sent.UnionWith(InvoiceRules.EntryIds(id).Select(entry => (SyncEntityType.Transaction, entry)));
+            }
         }
     }
 
@@ -349,7 +354,7 @@ public sealed class DeviceSyncEngine : ISyncService, IDisposable
             ct.ThrowIfCancellationRequested();
             if (!HasSession(target)) return 0;
             var response = await _api.GetAsync<PullResponse>(
-                $"/api/companies/{companyId}/sync/pull?since={since}&take={take}");
+                $"/api/companies/{companyId}/sync/pull?since={since}&take={take}&schema={SyncProtocol.Schema}");
 
             if (!response.Ok || response.Value is null)
             {

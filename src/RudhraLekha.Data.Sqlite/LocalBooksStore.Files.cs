@@ -81,7 +81,8 @@ public sealed partial class LocalBooksStore
     // ---------------- Attachments (Offline-first file storage + upload queue) ----------------
 
     public async Task<LocalResult<AttachmentDto>> SaveLocalAttachmentAsync(
-        Guid companyId, Guid transactionId, string fileName, string contentType, byte[] bytes, Guid userId, bool pendingUpload, CancellationToken ct = default)
+        Guid companyId, Guid? transactionId, string fileName, string contentType, byte[] bytes, Guid userId, bool pendingUpload,
+        Guid? invoiceId = null, CancellationToken ct = default)
     {
         if (ReceiptContent.Validate(fileName, contentType, bytes.LongLength) is { } error)
         {
@@ -92,14 +93,21 @@ public sealed partial class LocalBooksStore
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         if (!db.IsOwnedBy(userId)) return LocalResult<AttachmentDto>.UserChanged();
 
-        var txn = await db.Transactions.AsNoTracking()
-            .SingleOrDefaultAsync(t => t.Id == transactionId && t.CompanyId == companyId && !t.IsDeleted && t.Status == TransactionStatus.Posted, ct);
-        if (txn is null)
+        // One live parent: an entry, or a document (whose own entries never hold files).
+        var found = (transactionId, invoiceId) switch
+        {
+            ({ } entry, null) => await db.Transactions.AnyAsync(t => t.Id == entry && t.CompanyId == companyId && !t.IsDeleted
+                && t.Status == TransactionStatus.Posted && t.InvoiceId == null, ct),
+            (null, { } document) => await db.Invoices.AnyAsync(i => i.Id == document && i.CompanyId == companyId && !i.IsDeleted
+                && i.Status == TransactionStatus.Posted, ct),
+            _ => false,
+        };
+        if (!found)
         {
             return LocalResult<AttachmentDto>.BadRequest("Transaction not found.");
         }
 
-        var count = await db.Attachments.CountAsync(a => a.CompanyId == companyId && a.TransactionId == transactionId && !a.IsDeleted, ct);
+        var count = await db.Attachments.CountAsync(a => a.CompanyId == companyId && a.TransactionId == transactionId && a.InvoiceId == invoiceId && !a.IsDeleted, ct);
         if (count >= UploadRules.MaxAttachmentsPerEntry)
         {
             return LocalResult<AttachmentDto>.BadRequest($"An entry can have at most {UploadRules.MaxAttachmentsPerEntry} attachments.");
@@ -113,6 +121,7 @@ public sealed partial class LocalBooksStore
             Id = id,
             CompanyId = companyId,
             TransactionId = transactionId,
+            InvoiceId = invoiceId,
             FileName = fileName,
             ContentType = contentType.ToLowerInvariant(),
             SizeBytes = bytes.Length,
@@ -132,11 +141,13 @@ public sealed partial class LocalBooksStore
         return LocalResult<AttachmentDto>.Success(BookDtos.Attachment(attachment), 201);
     }
 
-    public async Task<Guid?> AttachmentTransactionAsync(Guid companyId, Guid attachmentId, CancellationToken ct = default)
+    /// <summary>The entry or the document a file hangs on, or null when the file isn't here.</summary>
+    public async Task<(Guid? TransactionId, Guid? InvoiceId)?> AttachmentParentAsync(Guid companyId, Guid attachmentId, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        return await db.Attachments.AsNoTracking().Where(a => a.CompanyId == companyId && a.Id == attachmentId && !a.IsDeleted)
-            .Select(a => a.TransactionId).SingleOrDefaultAsync(ct);
+        var parent = await db.Attachments.AsNoTracking().Where(a => a.CompanyId == companyId && a.Id == attachmentId && !a.IsDeleted)
+            .Select(a => new { a.TransactionId, a.InvoiceId }).SingleOrDefaultAsync(ct);
+        return parent is null ? null : (parent.TransactionId, parent.InvoiceId);
     }
 
     public Task<LocalResult<List<AttachmentDto>>> GetAttachmentsAsync(Guid companyId, Guid? transactionId, CancellationToken ct = default) =>
@@ -160,6 +171,16 @@ public sealed partial class LocalBooksStore
         }
 
         var list = await query.OrderByDescending(a => a.CreatedAtUtc).ToListAsync(ct);
+        return LocalResult<List<AttachmentDto>>.Success(list.Select(BookDtos.Attachment).ToList());
+    }
+
+    /// <summary>The caller has checked that the user may see this document.</summary>
+    public async Task<LocalResult<List<AttachmentDto>>> GetInvoiceAttachmentsAsync(Guid companyId, Guid invoiceId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var list = await db.Attachments.AsNoTracking()
+            .Where(a => a.CompanyId == companyId && a.InvoiceId == invoiceId && !a.IsDeleted)
+            .OrderByDescending(a => a.CreatedAtUtc).ToListAsync(ct);
         return LocalResult<List<AttachmentDto>>.Success(list.Select(BookDtos.Attachment).ToList());
     }
 

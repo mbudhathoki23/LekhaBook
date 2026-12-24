@@ -102,11 +102,14 @@ public static class BookQueries
         return errors.Count == 0 ? null : new Dictionary<string, string[]> { ["transaction"] = [.. errors] };
     }
 
-    /// <summary>The caller supplies the types it may show, and on the server holds the company version lock.</summary>
+    /// <summary>
+    /// The caller supplies the types it may show, and on the server holds the company version lock. Documents are left
+    /// out: a payment on the day of a sale for the same amount is not a repeat (D53).
+    /// </summary>
     public static Task<List<Transaction>> FindDuplicatesAsync(
         this RudhraLekhaDbContext db, Transaction transaction, Guid partyId, TransactionType[] visible, CancellationToken ct = default) =>
         db.PostedTransactions(transaction.CompanyId)
-            .Where(t => t.Id != transaction.Id && t.Date == transaction.Date && t.Amount == transaction.Amount
+            .Where(t => t.Id != transaction.Id && t.InvoiceId == null && t.Date == transaction.Date && t.Amount == transaction.Amount
                 && (t.FromAccountId == partyId || t.ToAccountId == partyId) && visible.Contains(t.Type))
             .OrderByDescending(t => t.CreatedAtUtc).ThenBy(t => t.Id)
             .ToListAsync(ct);

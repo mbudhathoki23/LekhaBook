@@ -140,6 +140,30 @@ public static class SyncEndpoints
                     ? WriteResult.Invalid("id", "An adjustment needs an id.")
                     : await writer.CreateAdjustmentAsync(adj.AccountId, adj.Adjustment);
 
+            case (SyncEntityType.Invoice, SyncOperation.Create):
+                return await writer.CreateInvoiceAsync(Read<SaveInvoiceRequest>(item));
+
+            case (SyncEntityType.Invoice, SyncOperation.Update):
+                var invoiceUpdate = Read<SyncInvoiceUpdatePayload>(item);
+                return invoiceUpdate.Invoice is null
+                    ? WriteResult.Invalid("invoice", "The change is missing.")
+                    : await writer.UpdateInvoiceAsync(invoiceUpdate.Id, invoiceUpdate.Invoice, item.BaseVersion);
+
+            case (SyncEntityType.Invoice, SyncOperation.Void):
+                return await writer.VoidInvoiceAsync(Read<SyncVoidPayload>(item).Id, item.BaseVersion);
+
+            case (SyncEntityType.Product, SyncOperation.Create):
+                return await writer.CreateProductAsync(Read<SaveProductRequest>(item));
+
+            case (SyncEntityType.Product, SyncOperation.Update):
+                var productUpdate = Read<SyncProductUpdatePayload>(item);
+                return productUpdate.Product is null
+                    ? WriteResult.Invalid("product", "The change is missing.")
+                    : await writer.UpdateProductAsync(productUpdate.Id, productUpdate.Product, item.BaseVersion);
+
+            case (SyncEntityType.Product, SyncOperation.Delete):
+                return await writer.DeleteProductAsync(Read<SyncDeletePayload>(item).Id, item.BaseVersion);
+
             case (SyncEntityType.Attachment, SyncOperation.Delete):
                 return await writer.DeleteAttachmentAsync(Read<SyncDeletePayload>(item).Id, replayDeleted: true);
 
@@ -157,7 +181,7 @@ public static class SyncEndpoints
     {
         // The device looks for "Conflict" to keep the change for review.
         var error = write.Ok ? null : write.Status == WriteStatus.Conflict ? $"Conflict: {write.Error}" : write.Error;
-        return new PushItemResult(item?.IdempotencyKey ?? string.Empty, write.Ok, error, FinalVoucherNo: null, write.Row?.Version);
+        return new PushItemResult(item?.IdempotencyKey ?? string.Empty, write.Ok, error, (write.Row as Invoice)?.Number, write.Row?.Version);
     }
 
     private static PushItemResult Refused(PushItem? item, string error) =>
@@ -168,8 +192,17 @@ public static class SyncEndpoints
     /// <summary>
     /// Every member gets the whole company's rows: balances computed on a device must be complete (plan § 4.2).
     /// </summary>
-    private static async Task<Ok<PullResponse>> Pull(Guid companyId, PostgresDbContext db, long since = 0, int take = SyncProtocol.DefaultPullSize)
+    private static async Task<Results<Ok<PullResponse>, ProblemHttpResult>> Pull(
+        Guid companyId, PostgresDbContext db, long since = 0, int take = SyncProtocol.DefaultPullSize, int schema = 1)
     {
+        // An older app stops at the first row it doesn't know. Say so, and never with 403: that wipes its books (D56).
+        if (schema < 2 && await HasDocumentsAsync(db, companyId, since))
+        {
+            return TypedResults.Problem(
+                "Update the app to keep syncing. This business now has sales, purchases or products that this version can't read.",
+                statusCode: StatusCodes.Status426UpgradeRequired);
+        }
+
         take = Math.Clamp(take, 1, MaxPullRows);
 
         // Read the latest version first. Versions follow commit order, so everything up to it is visible below;
@@ -182,6 +215,8 @@ public static class SyncEndpoints
         var rows = new List<PulledRow>();
         await AddAsync(rows, db.Accounts, SyncEntityType.Account, companyId, since, latest, take);
         await AddAsync(rows, db.PartyCategories, SyncEntityType.PartyCategory, companyId, since, latest, take);
+        await AddAsync(rows, db.Products, SyncEntityType.Product, companyId, since, latest, take);
+        await AddAsync(rows, db.Invoices, SyncEntityType.Invoice, companyId, since, latest, take);
         await AddAsync(rows, db.Transactions, SyncEntityType.Transaction, companyId, since, latest, take);
         await AddAsync(rows, db.Attachments, SyncEntityType.Attachment, companyId, since, latest, take);
 
@@ -190,6 +225,14 @@ public static class SyncEndpoints
         var cursor = page.Count == take ? page[^1].Version : Math.Max(latest, since);
         return TypedResults.Ok(new PullResponse(cursor, page));
     }
+
+    /// <summary>Whether anything changed after <paramref name="since"/> that a schema 1 client can't read.</summary>
+    private static async Task<bool> HasDocumentsAsync(PostgresDbContext db, Guid companyId, long since) =>
+        await db.Invoices.AnyAsync(x => x.CompanyId == companyId && x.Version > since)
+        || await db.Products.AnyAsync(x => x.CompanyId == companyId && x.Version > since)
+        || await db.Transactions.AnyAsync(x => x.CompanyId == companyId && x.Version > since && x.InvoiceId != null)
+        || await db.Attachments.AnyAsync(x => x.CompanyId == companyId && x.Version > since && x.InvoiceId != null)
+        || await db.Accounts.AnyAsync(x => x.CompanyId == companyId && x.Version > since && x.Type == AccountType.Tax);
 
     private static async Task AddAsync<T>(
         List<PulledRow> rows, IQueryable<T> table, string name, Guid companyId, long since, long latest, int take)

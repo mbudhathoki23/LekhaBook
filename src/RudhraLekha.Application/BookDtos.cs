@@ -37,12 +37,12 @@ public static class BookDtos
     public static TransactionDto Transaction(Transaction entry) =>
         new(entry.Id, entry.CompanyId, entry.Type.ToString(), entry.VoucherNo, entry.Date, entry.Amount,
             entry.FromAccountId, entry.ToAccountId, entry.Remarks, entry.ChequeNo, entry.ChequeDate,
-            entry.Status.ToString(), entry.CreatedBy ?? Guid.Empty, entry.CreatedAtUtc);
+            entry.Status.ToString(), entry.CreatedBy ?? Guid.Empty, entry.CreatedAtUtc, entry.InvoiceId);
 
     public static CategoryDto Category(Account account) => new(account.Id, account.Name, account.Type.ToString());
 
     public static AttachmentDto Attachment(Attachment file) =>
-        new(file.Id, file.TransactionId, file.AccountId, file.FileName, file.ContentType, file.SizeBytes, file.StorageKey, file.CreatedAtUtc);
+        new(file.Id, file.TransactionId, file.AccountId, file.FileName, file.ContentType, file.SizeBytes, file.StorageKey, file.CreatedAtUtc, file.InvoiceId);
 
     /// <summary>Every posted line contributes to the balance. Proof is shown only for permitted entry types.</summary>
     public static List<LedgerLineDto> LedgerLines(
@@ -55,7 +55,7 @@ public static class BookDtos
             return new LedgerLineDto(
                 entry.Id, entry.Type.ToString(), entry.VoucherNo, entry.Date, line.Debit, line.Credit, line.Balance,
                 otherSide(entry), entry.Remarks, entry.ChequeNo,
-                canView(entry.Type) ? attachments[entry.Id].Select(Attachment).ToList() : []);
+                canView(entry.Type) ? attachments[entry.InvoiceId ?? entry.Id].Select(Attachment).ToList() : [], entry.InvoiceId);
         }).ToList();
     }
 }

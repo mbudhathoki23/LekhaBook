@@ -75,6 +75,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDataService, SqliteDataService>();
         builder.Services.AddSingleton<ICompanyApi, HybridCompanyService>();
         builder.Services.AddSingleton<IBookExtrasApi, SqliteBookExtrasService>();
+        builder.Services.AddSingleton<IInvoiceService, SqliteInvoiceService>();
         builder.Services.AddSingleton<IAttachmentService, SqliteAttachmentService>();
         builder.Services.AddSingleton<IBackupService, LocalBackupService>();
         builder.Services.AddSingleton<IOfflineUpgradeService>(sp => new OfflineUpgradeService(

@@ -2693,4 +2693,52 @@
   <data name="Settings.Version" xml:space="preserve">
     <value>版本 {0}</value>
   </data>
+  <data name="Validation.Field.Description" xml:space="preserve">
+    <value>描述</value>
+  </data>
+  <data name="Validation.Field.Unit" xml:space="preserve">
+    <value>单位</value>
+  </data>
+  <data name="Validation.Field.SupplierBillNo" xml:space="preserve">
+    <value>供应商账单号</value>
+  </data>
+  <data name="Validation.Invoice.Party" xml:space="preserve">
+    <value>请选择往来方。</value>
+  </data>
+  <data name="Validation.Invoice.DueDate" xml:space="preserve">
+    <value>到期日不能早于单据日期。</value>
+  </data>
+  <data name="Validation.Invoice.NoLines" xml:space="preserve">
+    <value>请至少添加一行。</value>
+  </data>
+  <data name="Validation.Invoice.TooManyLines" xml:space="preserve">
+    <value>一张单据最多可有 {0} 行。</value>
+  </data>
+  <data name="Validation.Invoice.Quantity" xml:space="preserve">
+    <value>数量必须大于 0，最多 3 位小数。</value>
+  </data>
+  <data name="Validation.Invoice.Rate" xml:space="preserve">
+    <value>单价不能为负数，最多 2 位小数。</value>
+  </data>
+  <data name="Validation.Invoice.Discount" xml:space="preserve">
+    <value>折扣不能为负数、超过 100% 或大于所适用的金额。</value>
+  </data>
+  <data name="Validation.Invoice.TaxRate" xml:space="preserve">
+    <value>增值税率须在 0 至 100% 之间，最多 2 位小数。</value>
+  </data>
+  <data name="Validation.Invoice.TooLarge" xml:space="preserve">
+    <value>金额过大。</value>
+  </data>
+  <data name="Validation.Invoice.Total" xml:space="preserve">
+    <value>合计必须大于 0。</value>
+  </data>
+  <data name="Validation.Invoice.Totals" xml:space="preserve">
+    <value>合计与各行不符。请更新应用后重试。</value>
+  </data>
+  <data name="Validation.Tax.Rate" xml:space="preserve">
+    <value>增值税率必须大于 0 且不超过 100%，最多 2 位小数。</value>
+  </data>
+  <data name="Validation.Tax.PanNeeded" xml:space="preserve">
+    <value>启用增值税前请先输入 PAN。</value>
+  </data>
 </root>

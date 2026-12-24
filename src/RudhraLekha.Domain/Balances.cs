@@ -97,25 +97,28 @@ public static class Balances
 
     /// <summary>
     /// Statement lines for one account, oldest first, with a running balance that starts at the opening
-    /// balance. Same-day entries are ordered by creation time, then id.
+    /// balance. Same-day entries are ordered by creation time, then id. The entries of one document share a line.
     /// </summary>
     public static IReadOnlyList<LedgerLine> Ledger(Account account, IEnumerable<Transaction> transactions)
     {
         var running = SignedOpening(account);
         var lines = new List<LedgerLine>();
 
+        // A document is one line: its net amount and VAT together, headed by the net entry.
         var ordered = transactions
             .Where(t => t.CountsTowardBalance && (t.ToAccountId == account.Id || t.FromAccountId == account.Id))
-            .OrderBy(t => t.Date)
-            .ThenBy(t => t.CreatedAtUtc)
-            .ThenBy(t => t.Id);
+            .GroupBy(t => t.InvoiceId ?? t.Id)
+            .Select(g => g.OrderBy(t => t.Type).ToList())
+            .OrderBy(g => g[0].Date)
+            .ThenBy(g => g[0].CreatedAtUtc)
+            .ThenBy(g => g[0].Id);
 
-        foreach (var t in ordered)
+        foreach (var entries in ordered)
         {
-            var debit = t.ToAccountId == account.Id ? t.Amount : 0m;
-            var credit = t.FromAccountId == account.Id ? t.Amount : 0m;
+            var debit = entries.Where(t => t.ToAccountId == account.Id).Sum(t => t.Amount);
+            var credit = entries.Where(t => t.FromAccountId == account.Id).Sum(t => t.Amount);
             running += debit - credit;
-            lines.Add(new LedgerLine(t, debit, credit, running));
+            lines.Add(new LedgerLine(entries[0], debit, credit, running));
         }
 
         return lines;

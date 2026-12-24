@@ -12,7 +12,7 @@ public enum SnapshotPurpose
 }
 
 /// <summary>Validate a complete set of books before either provider starts writing records.</summary>
-public static class OfflineSnapshot
+public static partial class OfflineSnapshot
 {
     public static (CompanyBooks? Books, Dictionary<string, string[]> Errors) Read(
         MigrateOfflineCompanyRequest source, SnapshotPurpose purpose, Guid userId, DateTime nowUtc)
@@ -66,6 +66,8 @@ public static class OfflineSnapshot
             FiscalYearStartMonth = source.FiscalYearStartMonth is >= 1 and <= 12 ? source.FiscalYearStartMonth : 4,
             Currency = string.IsNullOrWhiteSpace(source.Currency) ? "NPR" : source.Currency.Trim(),
             TimeZoneId = string.IsNullOrWhiteSpace(source.TimeZoneId) ? CompanyClock.DefaultTimeZoneId : source.TimeZoneId.Trim(),
+            VatRegistered = source.VatRegistered,
+            VatRate = source.VatRate is > 0 and <= 100 ? source.VatRate : 13m,
             CreatedAtUtc = nowUtc,
             UpdatedAtUtc = nowUtc,
         };
@@ -80,7 +82,7 @@ public static class OfflineSnapshot
     private static bool TryParse<T>(string? value, out T parsed) where T : struct, Enum =>
         Enum.TryParse(value, ignoreCase: true, out parsed) && Enum.IsDefined(parsed);
 
-    private sealed class Reader(Guid companyId, Guid userId, DateTime now, bool restore)
+    private sealed partial class Reader(Guid companyId, Guid userId, DateTime now, bool restore)
     {
         // Maps are keyed by the original id even when the value has a new id on restore.
         private readonly Dictionary<Guid, PartyCategory> _categories = [];
@@ -106,6 +108,8 @@ public static class OfflineSnapshot
                 if (AddAccount(account) is { } error) return Invalid("accounts", error);
             }
 
+            if (AddDocuments(source, company) is { } documentError) return Invalid("invoices", documentError);
+
             var transactions = new List<Transaction>(source.Transactions.Count);
             var seen = new HashSet<Guid>();
             foreach (var entry in source.Transactions)
@@ -117,6 +121,8 @@ public static class OfflineSnapshot
 
                 if (AddTransaction(entry, transactions) is { } errors) return Invalid("transactions", [.. errors]);
             }
+
+            if (CheckPostings(transactions) is { } postingError) return Invalid("invoices", postingError);
 
             var accounts = _accounts.Values.ToList();
             if (purpose == SnapshotPurpose.FirstUpload)
@@ -132,7 +138,7 @@ public static class OfflineSnapshot
                 }
             }
 
-            return (new CompanyBooks(company, [.. _categories.Values], accounts, transactions), []);
+            return (new CompanyBooks(company, [.. _categories.Values], accounts, transactions, [.. _products.Values], [.. _invoices.Values]), []);
         }
 
         private string? AddAccount(MigrateAccountDto? item)
@@ -152,6 +158,13 @@ public static class OfflineSnapshot
                 return $"Account '{item.Name}' has an invalid opening balance.";
             }
 
+            BookRole? role = null;
+            if (item.Role is not null)
+            {
+                if (!TryParse<BookRole>(item.Role, out var parsed) || InvoiceRules.TypeOf(parsed) != type) return $"Account '{item.Name}' has an invalid role.";
+                role = parsed;
+            }
+
             PartyCategory? category = null;
             if (item.PartyCategoryId is { } id && !_categories.TryGetValue(id, out category))
             {
@@ -169,6 +182,7 @@ public static class OfflineSnapshot
             {
                 Name = item.Name.Trim(),
                 Type = type,
+                Role = role,
                 IsSystem = item.IsSystem,
                 IsActive = item.IsActive,
                 OpeningBalance = item.OpeningBalance,
@@ -217,6 +231,7 @@ public static class OfflineSnapshot
                 ChequeDate = item.ChequeDate,
                 Status = status,
             }, item.Id, item.IsDeleted);
+            if (item.InvoiceId is { } invoiceId && LinkToInvoice(entry, item.Id, invoiceId) is { } broken) return [broken];
             var errors = PostingRules.Validate(entry, from, to);
             if (errors.Count > 0) return errors;
             transactions.Add(entry);

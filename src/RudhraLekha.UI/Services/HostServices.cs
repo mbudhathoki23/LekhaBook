@@ -215,6 +215,30 @@ public interface IDataService
     Task<ApiResult<bool>> DeleteTransactionAsync(Guid companyId, Guid transactionId);
 }
 
+/// <summary>Sales invoices, purchase bills, proformas and the product list (D50–D57).</summary>
+public interface IInvoiceService
+{
+    /// <summary>Documents the user may see, newest first, voided ones included.</summary>
+    Task<ApiResult<List<InvoiceSummaryDto>>> GetInvoicesAsync(Guid companyId);
+
+    Task<ApiResult<InvoiceDto>> GetInvoiceAsync(Guid companyId, Guid invoiceId);
+
+    /// <summary>Adds a document; <see cref="SaveInvoiceRequest.Id"/> must be set (a new UUIDv7).</summary>
+    Task<ApiResult<InvoiceDto>> AddInvoiceAsync(Guid companyId, SaveInvoiceRequest request);
+
+    Task<ApiResult<InvoiceDto>> UpdateInvoiceAsync(Guid companyId, Guid invoiceId, SaveInvoiceRequest request);
+
+    Task<ApiResult<bool>> VoidInvoiceAsync(Guid companyId, Guid invoiceId);
+
+    Task<ApiResult<List<ProductDto>>> GetProductsAsync(Guid companyId);
+
+    Task<ApiResult<ProductDto>> AddProductAsync(Guid companyId, SaveProductRequest request);
+
+    Task<ApiResult<ProductDto>> UpdateProductAsync(Guid companyId, Guid productId, SaveProductRequest request);
+
+    Task<ApiResult<bool>> DeleteProductAsync(Guid companyId, Guid productId);
+}
+
 /// <summary>Company, staff and invitation calls (AGENT_PLAN § 9).</summary>
 public interface ICompanyApi
 {
@@ -247,6 +271,9 @@ public interface ICompanyApi
 
     /// <summary>Sets how the company's dates are shown and typed: "BS" or "AD". Stored dates don't change.</summary>
     Task<ApiResult<bool>> UpdateCalendarAsync(Guid companyId, string calendar);
+
+    /// <summary>VAT registration, rate and PAN. Saved documents keep what they were issued with.</summary>
+    Task<ApiResult<bool>> UpdateTaxAsync(Guid companyId, UpdateTaxRequest request);
 }
 
 /// <summary>Attachments: capture, pick, store, get (AGENT_PLAN § 7).</summary>
@@ -258,11 +285,11 @@ public interface IAttachmentService
     /// <summary>Pick a photo from gallery / choose a file (MAUI / Browser).</summary>
     Task<ApiResult<AttachmentDto>> PickAsync(Guid companyId, Guid? transactionId = null, CancellationToken ct = default);
 
-    /// <summary>Upload an attachment file (multipart) and create Attachment row.</summary>
-    Task<ApiResult<AttachmentDto>> UploadAttachmentAsync(Guid companyId, Stream fileStream, string fileName, string contentType, Guid? transactionId = null, CancellationToken ct = default);
+    /// <summary>Upload an attachment file (multipart) and create Attachment row. It belongs to an entry or to a sales or purchase document.</summary>
+    Task<ApiResult<AttachmentDto>> UploadAttachmentAsync(Guid companyId, Stream fileStream, string fileName, string contentType, Guid? transactionId = null, Guid? invoiceId = null, CancellationToken ct = default);
 
-    /// <summary>Get attachments for a transaction or company.</summary>
-    Task<ApiResult<List<AttachmentDto>>> GetAttachmentsAsync(Guid companyId, Guid? transactionId = null, CancellationToken ct = default);
+    /// <summary>Get attachments for a transaction, a document or the company.</summary>
+    Task<ApiResult<List<AttachmentDto>>> GetAttachmentsAsync(Guid companyId, Guid? transactionId = null, Guid? invoiceId = null, CancellationToken ct = default);
 
     /// <summary>Delete an attachment (soft-delete via IsDeleted; syncs like edits).</summary>
     Task<ApiResult<bool>> DeleteAttachmentAsync(Guid companyId, Guid attachmentId, CancellationToken ct = default);

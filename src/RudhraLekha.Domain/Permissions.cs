@@ -26,6 +26,23 @@ public static class Permission
     public const string PaymentOutEdit = "payments_out.edit";
     public const string PaymentOutDelete = "payments_out.delete";
 
+    /// <summary>Sales invoices and sales proformas.</summary>
+    public const string SalesCreate = "sales.create";
+    public const string SalesView = "sales.view";
+    public const string SalesEdit = "sales.edit";
+    public const string SalesDelete = "sales.delete";
+
+    /// <summary>Purchase bills and purchase proformas.</summary>
+    public const string PurchasesCreate = "purchases.create";
+    public const string PurchasesView = "purchases.view";
+    public const string PurchasesEdit = "purchases.edit";
+    public const string PurchasesDelete = "purchases.delete";
+
+    public const string ProductsCreate = "products.create";
+    public const string ProductsView = "products.view";
+    public const string ProductsEdit = "products.edit";
+    public const string ProductsDelete = "products.delete";
+
     public const string IncomeExpenseCreate = "income_expense.create";
     public const string IncomeExpenseView = "income_expense.view";
     public const string IncomeExpenseEdit = "income_expense.edit";
@@ -88,6 +105,7 @@ public static class Permission
     /// <summary>A full backup contains every party, account and entry, including records hidden by filtered views.</summary>
     public static bool CanExportBooks(IReadOnlyCollection<string> grants) =>
         grants.Contains(ReportsExport) && grants.Contains(AccountsView) && grants.Contains(IncomeExpenseView)
+        && grants.Contains(ProductsView)
         && Enum.GetValues<PartyType>().All(type => grants.Contains(MasterRules.PartyViewPermission(type)))
         && Enum.GetValues<TransactionType>().All(type => grants.Contains(EntryRules.ViewPermissionFor(type)));
 
@@ -158,6 +176,9 @@ public static class RoleTemplates
         Permission.SuppliersCreate, Permission.SuppliersView,
         Permission.PaymentInCreate, Permission.PaymentInView, Permission.PaymentInEdit, Permission.PaymentInDelete,
         Permission.PaymentOutCreate, Permission.PaymentOutView, Permission.PaymentOutEdit, Permission.PaymentOutDelete,
+        Permission.SalesCreate, Permission.SalesView, Permission.SalesEdit, Permission.SalesDelete,
+        Permission.PurchasesCreate, Permission.PurchasesView, Permission.PurchasesEdit, Permission.PurchasesDelete,
+        Permission.ProductsView,
         Permission.IncomeExpenseCreate, Permission.IncomeExpenseView, Permission.IncomeExpenseEdit, Permission.IncomeExpenseDelete,
         Permission.AccountsView, Permission.AccountsAdjust, Permission.PartyAdjustmentsManage,
         Permission.ReportsDashboard, Permission.ReportsParty,

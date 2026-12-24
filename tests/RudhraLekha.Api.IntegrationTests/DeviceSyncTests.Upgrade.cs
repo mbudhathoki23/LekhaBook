@@ -94,10 +94,19 @@ public sealed partial class DeviceSyncTests
 
         var upgrade = new OfflineUpgradeService(databases, files, session, companyApi, remote, engine);
 
+        // A numbered sale with VAT and its own photo goes along.
+        Assert.True((await store.UpdateTaxAsync(companyId, new UpdateTaxRequest(true, 13, "600000001"))).Ok);
+        var invoices = new SqliteInvoiceService(store, session, engine);
+        var sale = (await invoices.AddInvoiceAsync(companyId, Sale(party.Value.Id, 100, 13))).Value!.Summary;
+        using (var photo = new MemoryStream(Jpeg))
+        {
+            Assert.True((await attachments.UploadAttachmentAsync(companyId, photo, "sale.jpg", "image/jpeg", invoiceId: sale.Id)).Ok);
+        }
+
         // A missing local file must not silently disappear from an otherwise successful migration.
         await using (var db = databases.CreateDbContext())
         {
-            var saved = await db.LocalAttachmentFiles.SingleAsync();
+            var saved = await db.LocalAttachmentFiles.OrderBy(f => f.AttachmentId).FirstAsync();
             var path = saved.LocalPath;
             saved.LocalPath = Path.Combine(folder, "unavailable.jpg");
             await db.SaveChangesAsync();
@@ -117,7 +126,12 @@ public sealed partial class DeviceSyncTests
         // Back on the books kept on this device, so the user can see them and try again.
         Assert.True(session.IsLocalMode);
         Assert.Null(await tokens.LoadAsync());
-        Assert.Equal(entry.Value!.Id, Assert.Single((await data.GetTransactionsAsync(companyId)).Value!).Id);
+        Assert.Single((await data.GetTransactionsAsync(companyId)).Value!, t => t.Id == entry.Value!.Id);
+
+        // The books are on the server by now. A sale made there and one made here get the same number.
+        (await user.Http.PostAsJsonAsync($"/api/companies/{companyId}/invoices", Sale(party.Value.Id, 7))).EnsureSuccessStatusCode();
+        var late = (await invoices.AddInvoiceAsync(companyId, Sale(party.Value.Id, 9))).Value!.Summary;
+        Assert.EndsWith("-0002", late.Number);
 
         cable.BlockUploads = false;
         cable.BlockDownloads = true;
@@ -125,7 +139,7 @@ public sealed partial class DeviceSyncTests
         Assert.False(incomplete.Ok);
         Assert.True(session.IsLocalMode);
         Assert.True(databases.DatabaseExists(UserDatabaseFactory.LocalOfflineUserId));
-        Assert.Equal(entry.Value.Id, Assert.Single((await data.GetTransactionsAsync(companyId)).Value!).Id);
+        Assert.Single((await data.GetTransactionsAsync(companyId)).Value!, t => t.Id == entry.Value.Id);
 
         cable.BlockDownloads = false;
         var retried = await upgrade.UpgradeWithExistingAccountAsync(user.Email, "Passw0rd-123");
@@ -134,6 +148,13 @@ public sealed partial class DeviceSyncTests
         var onServer = await user.Http.GetFromJsonAsync<List<AttachmentDto>>(
             $"/api/companies/{companyId}/attachments?transactionId={entry.Value!.Id}");
         Assert.Single(onServer!);
+        var documents = (await user.Http.GetFromJsonAsync<List<InvoiceSummaryDto>>($"/api/companies/{companyId}/invoices"))!;
+        Assert.Equal(["0001", "0002", "0003"], documents.Select(d => d.Number![^4..]).Order());
+        Assert.Equal(sale.Number, documents.Single(d => d.Id == sale.Id).Number);
+        Assert.EndsWith("-0003", documents.Single(d => d.Id == late.Id).Number);
+        Assert.Single((await user.Http.GetFromJsonAsync<List<AttachmentDto>>($"/api/companies/{companyId}/attachments?invoiceId={sale.Id}"))!);
+        Assert.Equal(113m + 7m + 9m - 60m, (await user.Http.GetFromJsonAsync<PartyDto>(
+            $"/api/companies/{companyId}/parties/{party.Value.Id}"))!.Balance);
 
         SqliteConnection.ClearAllPools();
         try

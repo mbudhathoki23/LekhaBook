@@ -22,7 +22,7 @@ public static class SyncDownloads
             if (row is null || row.Version <= previous || row.Version > download.LatestVersion
                 || row.Id == Guid.Empty || string.IsNullOrWhiteSpace(row.Payload)
                 || row.EntityType is not (SyncEntityType.PartyCategory or SyncEntityType.Account
-                    or SyncEntityType.Transaction or SyncEntityType.Attachment))
+                    or SyncEntityType.Transaction or SyncEntityType.Attachment or SyncEntityType.Product or SyncEntityType.Invoice))
             {
                 throw new InvalidDataException("The server returned an unsupported or out-of-order change.");
             }
@@ -42,8 +42,26 @@ public static class SyncDownloads
         var rows = incoming.ToLookup(r => r.EntityType);
         await StageAsync<PartyCategory>(db, companyId, rows[SyncEntityType.PartyCategory], ct);
         await StageAsync<Account>(db, companyId, rows[SyncEntityType.Account], ct);
+        await StageAsync<Product>(db, companyId, rows[SyncEntityType.Product], ct);
+        await StageAsync<Invoice>(db, companyId, rows[SyncEntityType.Invoice], ct);
         await StageAsync<Transaction>(db, companyId, rows[SyncEntityType.Transaction], ct);
         await StageAsync<Attachment>(db, companyId, rows[SyncEntityType.Attachment], ct);
+        await RemoveUnpostedEntriesAsync(db, companyId, ct);
+    }
+
+    /// <summary>
+    /// A device works out a document's entries with the settings it knows. When the server posted fewer, for example
+    /// because VAT became part of the cost, the extra one exists only here and would keep changing a balance.
+    /// </summary>
+    private static async Task RemoveUnpostedEntriesAsync(SqliteDbContext db, Guid companyId, CancellationToken ct)
+    {
+        foreach (var invoice in db.ChangeTracker.Entries<Invoice>().Select(e => e.Entity).ToList())
+        {
+            var posted = invoice.IsLive
+                ? InvoiceRules.PostingsOf(invoice).Select(p => InvoiceRules.EntryId(invoice.Id, p.Type)).ToArray() : [];
+            db.Transactions.RemoveRange(await db.Transactions.Where(t => t.CompanyId == companyId && t.InvoiceId == invoice.Id
+                && t.Version == 0 && !posted.Contains(t.Id)).ToListAsync(ct));
+        }
     }
 
     private static async Task StageAsync<T>(
@@ -83,7 +101,8 @@ public static class SyncDownloads
                 // The first server echo is our confirmation. Carry the delete forward to the next push.
                 if (current is Attachment { Version: 0, IsDeleted: true, StorageKey: null } local
                     && entity is Attachment { IsDeleted: false } server
-                    && local.CreatedBy == server.CreatedBy && local.TransactionId == server.TransactionId)
+                    && local.CreatedBy == server.CreatedBy && local.TransactionId == server.TransactionId
+                    && local.InvoiceId == server.InvoiceId)
                 {
                     local.StorageKey = server.StorageKey;
                     local.Version = server.Version;
@@ -92,6 +111,7 @@ public static class SyncDownloads
                 }
 
                 db.Entry(current).CurrentValues.SetValues(entity);
+                if (current is Invoice document && entity is Invoice sent) db.ReplaceLines(document, sent.Lines);
             }
         }
     }

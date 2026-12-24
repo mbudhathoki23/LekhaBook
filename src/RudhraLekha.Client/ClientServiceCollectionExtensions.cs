@@ -49,6 +49,7 @@ public static class ClientServiceCollectionExtensions
             services.AddScoped<ApiAttachmentService>();
             services.AddScoped<IAttachmentService>(sp => sp.GetRequiredService<ApiAttachmentService>());
             services.AddScoped<IReportLinkApi, ReportLinkApi>();
+            services.AddScoped<IInvoiceService, InvoiceApi>();
             services.AddScoped<BookExtrasApi>();
             services.AddScoped<IBookExtrasApi>(sp => sp.GetRequiredService<BookExtrasApi>());
             services.AddScoped<IImportService, ImportApi>();
@@ -75,6 +76,7 @@ public static class ClientServiceCollectionExtensions
             services.AddSingleton<ApiAttachmentService>();
             services.AddSingleton<IAttachmentService>(sp => sp.GetRequiredService<ApiAttachmentService>());
             services.AddSingleton<IReportLinkApi, ReportLinkApi>();
+            services.AddSingleton<IInvoiceService, InvoiceApi>();
             services.AddSingleton<BookExtrasApi>();
             services.AddSingleton<IBookExtrasApi>(sp => sp.GetRequiredService<BookExtrasApi>());
             services.AddSingleton<IImportService, ImportApi>();

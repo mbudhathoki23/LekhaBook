@@ -49,6 +49,22 @@ public static class MasterValidation
         ["Validation.Field.AccountNumber"] = "Account number",
         ["Validation.Field.Remarks"] = "Remarks",
         ["Validation.Field.ChequeNo"] = "Cheque no.",
+        ["Validation.Field.Description"] = "Description",
+        ["Validation.Field.Unit"] = "Unit",
+        ["Validation.Field.SupplierBillNo"] = "Supplier's bill no.",
+        ["Validation.Invoice.Party"] = "Choose a party.",
+        ["Validation.Invoice.DueDate"] = "The due date can't be before the date.",
+        ["Validation.Invoice.NoLines"] = "Add at least one line.",
+        ["Validation.Invoice.TooManyLines"] = "A document can have at most {0} lines.",
+        ["Validation.Invoice.Quantity"] = "Quantity must be more than 0 with at most 3 decimals.",
+        ["Validation.Invoice.Rate"] = "Rate can't be negative and can have at most 2 decimals.",
+        ["Validation.Invoice.Discount"] = "The discount can't be negative, over 100% or more than the amount it applies to.",
+        ["Validation.Invoice.TaxRate"] = "VAT must be from 0 to 100% with at most 2 decimals.",
+        ["Validation.Invoice.TooLarge"] = "The amount is too large.",
+        ["Validation.Invoice.Total"] = "The total must be more than 0.",
+        ["Validation.Invoice.Totals"] = "The totals don't match the lines. Update the app and try again.",
+        ["Validation.Tax.Rate"] = "The VAT rate must be more than 0 and at most 100% with at most 2 decimals.",
+        ["Validation.Tax.PanNeeded"] = "Enter the PAN before turning on VAT.",
     };
 
     /// <summary>Account types a user can add on the Finance screen (Cheque is built in).</summary>
@@ -165,10 +181,13 @@ public static class MasterValidation
     public static Dictionary<string, string[]> Validate(UpdateTransactionRequest r, ValidationText? text = null) =>
         EntryFields(text ?? English, r.Amount, r.FromAccountId, r.ToAccountId, r.Remarks, r.ChequeNo);
 
-    /// <summary>A TransactionType name, or null. Numbers aren't accepted.</summary>
+    /// <summary>
+    /// The name of an entry type a user can add, or null. Numbers aren't accepted, nor are the entries that only a sales
+    /// or purchase document makes.
+    /// </summary>
     public static TransactionType? ParseTransactionType(string? value) =>
         Enum.GetValues<TransactionType>().Cast<TransactionType?>()
-            .FirstOrDefault(t => string.Equals(t.ToString(), value, StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(t => !t!.Value.IsInvoiceEntry() && string.Equals(t.ToString(), value, StringComparison.OrdinalIgnoreCase));
 
     private static Dictionary<string, string[]> EntryFields(
         ValidationText text, decimal amount, Guid from, Guid to, string? remarks, string? chequeNo)
@@ -214,10 +233,10 @@ public static class MasterValidation
     /// <summary>Trims, and turns blank into null.</summary>
     public static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private static string English(string key, params object[] args) =>
+    internal static string English(string key, params object[] args) =>
         string.Format(CultureInfo.InvariantCulture, Messages[key], args);
 
-    private static void Required(
+    internal static void Required(
         Dictionary<string, string[]> errors, ValidationText text, string key, string? value, int max, string field)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -230,7 +249,7 @@ public static class MasterValidation
         }
     }
 
-    private static void Optional(
+    internal static void Optional(
         Dictionary<string, string[]> errors, ValidationText text, string key, string? value, int max, string field)
     {
         if (value is not null && value.Trim().Length > max)

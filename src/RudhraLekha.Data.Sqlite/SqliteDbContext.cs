@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using RudhraLekha.Contracts;
+using RudhraLekha.Domain;
 
 namespace RudhraLekha.Data.Sqlite;
 
@@ -30,6 +31,10 @@ public sealed class SqliteDbContext(DbContextOptions<SqliteDbContext> options) :
         await Outbox.Where(o => o.CompanyId == companyId).ExecuteDeleteAsync(ct);
         await Attachments.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync(ct);
         await Transactions.Where(t => t.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        var invoiceIds = Invoices.Where(i => i.CompanyId == companyId).Select(i => i.Id);
+        await Set<InvoiceLine>().Where(l => invoiceIds.Contains(l.InvoiceId)).ExecuteDeleteAsync(ct);
+        await Invoices.Where(i => i.CompanyId == companyId).ExecuteDeleteAsync(ct);
+        await Products.Where(p => p.CompanyId == companyId).ExecuteDeleteAsync(ct);
         await Accounts.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync(ct);
         await PartyCategories.Where(c => c.CompanyId == companyId).ExecuteDeleteAsync(ct);
         await AuditLogs.Where(a => a.CompanyId == companyId).ExecuteDeleteAsync(ct);

@@ -31,13 +31,13 @@ public sealed partial class LocalBooksStore
             var snapshot = await ReadSnapshotAsync(db, c, ct);
             var receipts = await (
                 from a in db.Attachments.AsNoTracking()
-                where a.CompanyId == c.Id && !a.IsDeleted && a.TransactionId != null
+                where a.CompanyId == c.Id && !a.IsDeleted && (a.TransactionId != null || a.InvoiceId != null)
                 join f in db.LocalAttachmentFiles on a.Id equals f.AttachmentId into files
                 from file in files.DefaultIfEmpty()
-                select new { a.Id, EntryId = a.TransactionId!.Value, a.FileName, a.ContentType, file.LocalPath }).ToListAsync(ct);
+                select new { a.Id, a.TransactionId, a.InvoiceId, a.FileName, a.ContentType, file.LocalPath }).ToListAsync(ct);
 
             var uploads = receipts.Where(a => _files.CanReadReceipt(db, c.Id, a.LocalPath))
-                .Select(a => new LocalAttachmentToUpload(a.Id, a.EntryId, a.FileName, a.ContentType, a.LocalPath))
+                .Select(a => new LocalAttachmentToUpload(a.Id, a.TransactionId, a.InvoiceId, a.FileName, a.ContentType, a.LocalPath))
                 .ToList();
             var logo = c.LogoStorageKey is { } key ? _files.LogoPath(db, c.Id, key) : null;
             if (!File.Exists(logo) || c.LogoContentType is null) logo = null;
@@ -58,6 +58,8 @@ public sealed partial class LocalBooksStore
         var cats = await db.PartyCategories.AsNoTracking().Where(x => x.CompanyId == company.Id).ToListAsync(ct);
         var accounts = await db.Accounts.AsNoTracking().Where(x => x.CompanyId == company.Id).ToListAsync(ct);
         var txns = await db.Transactions.AsNoTracking().Where(x => x.CompanyId == company.Id).ToListAsync(ct);
+        var products = await db.Products.AsNoTracking().Where(x => x.CompanyId == company.Id).ToListAsync(ct);
+        var invoices = await db.Invoices.AsNoTracking().Where(x => x.CompanyId == company.Id).ToListAsync(ct);
         return new MigrateOfflineCompanyRequest(
             CompanyId: company.Id,
             Name: company.Name,
@@ -73,11 +75,18 @@ public sealed partial class LocalBooksStore
                 a.Id, a.Name, a.Type.ToString(), a.IsSystem, a.IsActive,
                 a.OpeningBalance, a.OpeningSide.ToString(), a.OpeningAsOf,
                 a.PartyType?.ToString(), a.Phone, a.Email, a.Address, a.Pan,
-                a.PartyCategoryId, a.AccountHolderName, a.AccountNumber, a.IsDeleted)).ToList(),
+                a.PartyCategoryId, a.AccountHolderName, a.AccountNumber, a.IsDeleted, a.Role?.ToString())).ToList(),
             Transactions: txns.Select(t => new MigrateTransactionDto(
                 t.Id, t.Type.ToString(), t.VoucherNo, t.IsManualNo, t.IsProvisionalNo,
                 t.Date, t.Amount, t.FromAccountId, t.ToAccountId,
-                t.Remarks, t.ChequeNo, t.ChequeDate, t.Status.ToString(), t.IsDeleted)).ToList());
+                t.Remarks, t.ChequeNo, t.ChequeDate, t.Status.ToString(), t.IsDeleted, t.InvoiceId)).ToList(),
+            VatRegistered: company.VatRegistered,
+            VatRate: company.VatRate,
+            Products: products.Select(p => new MigrateProductDto(
+                p.Id, p.Name, p.Unit, p.SaleRate, p.PurchaseRate, p.Taxable, p.IsActive, p.IsDeleted)).ToList(),
+            Invoices: invoices.Select(i => new MigrateInvoiceDto(
+                InvoiceChanges.ToRequest(i), i.Number, i.FiscalYear, i.Sequence, i.PartyName, i.PartyAddress, i.PartyPan,
+                i.TaxClaimable, i.Status.ToString(), i.IsDeleted)).ToList());
     }
 
     public async Task<LocalResult<string>> ExportCompanyBackupJsonAsync(Guid companyId, CancellationToken ct = default)

@@ -30,16 +30,16 @@ public sealed class SqliteAttachmentService(
         Task.FromResult(new ApiResult<AttachmentDto>(null, "Use IDocumentCapture + UploadAttachmentAsync.", 0));
 
     public async Task<ApiResult<AttachmentDto>> UploadAttachmentAsync(
-        Guid companyId, Stream fileStream, string fileName, string contentType, Guid? transactionId = null, CancellationToken ct = default)
+        Guid companyId, Stream fileStream, string fileName, string contentType, Guid? transactionId = null, Guid? invoiceId = null, CancellationToken ct = default)
     {
-        if (transactionId is not { } tid)
+        if (transactionId is null == invoiceId is null)
         {
             return new(null, "A transaction is required for attachments.", 400);
         }
 
         var user = CurrentUserId;
         // Adding or removing proof changes the entry, so it needs the same right as editing it.
-        if (await _rules.ChangeEntryAsync(companyId, tid, EntryAction.Edit) is { } denied)
+        if (await CheckEditAsync(companyId, transactionId, invoiceId) is { } denied)
         {
             return new(null, denied, 403);
         }
@@ -48,12 +48,22 @@ public sealed class SqliteAttachmentService(
         if (bytes is null) return new(null, "File too large.", 413);
         if (user != CurrentUserId) return new(null, "The active user has changed.", 403);
 
-        var saved = await store.SaveLocalAttachmentAsync(companyId, tid, fileName, contentType, bytes, user, PendingUpload, ct);
+        var saved = await store.SaveLocalAttachmentAsync(
+            companyId, transactionId, fileName, contentType, bytes, user, PendingUpload, invoiceId, ct);
         return saved.AfterWrite(sync, PendingUpload);
     }
 
-    public async Task<ApiResult<List<AttachmentDto>>> GetAttachmentsAsync(Guid companyId, Guid? transactionId = null, CancellationToken ct = default)
+    public async Task<ApiResult<List<AttachmentDto>>> GetAttachmentsAsync(
+        Guid companyId, Guid? transactionId = null, Guid? invoiceId = null, CancellationToken ct = default)
     {
+        if (invoiceId is { } document)
+        {
+            var invoice = await store.GetInvoiceAsync(companyId, document, _rules.VisibleInvoiceKinds(companyId), ct);
+            return invoice.Ok
+                ? (await store.GetInvoiceAttachmentsAsync(companyId, document, ct)).ToApi()
+                : new(null, invoice.Error, invoice.StatusCode);
+        }
+
         var visible = _rules.VisibleTransactionTypes(companyId);
         if (transactionId is { } entryId)
         {
@@ -67,12 +77,12 @@ public sealed class SqliteAttachmentService(
 
     public async Task<ApiResult<bool>> DeleteAttachmentAsync(Guid companyId, Guid attachmentId, CancellationToken ct = default)
     {
-        if (await store.AttachmentTransactionAsync(companyId, attachmentId, ct) is not { } tid)
+        if (await store.AttachmentParentAsync(companyId, attachmentId, ct) is not { } parent)
         {
             return new(false, "Not found.", 404);
         }
 
-        if (await _rules.ChangeEntryAsync(companyId, tid, EntryAction.Edit) is { } denied)
+        if (await CheckEditAsync(companyId, parent.TransactionId, parent.InvoiceId) is { } denied)
         {
             return new(false, denied, 403);
         }
@@ -84,10 +94,10 @@ public sealed class SqliteAttachmentService(
     public async Task<ApiResult<AttachmentFile>> GetContentAsync(Guid companyId, Guid attachmentId, CancellationToken ct = default)
     {
         if (!DeviceRules.IsMember(session, companyId)) return new(null, "You are not a member of this company.", 403);
-        if (await store.AttachmentTransactionAsync(companyId, attachmentId, ct) is { } entryId)
+        if (await store.AttachmentParentAsync(companyId, attachmentId, ct) is { } parent)
         {
-            var entry = await store.GetTransactionAsync(companyId, entryId, _rules.VisibleTransactionTypes(companyId), ct);
-            if (!entry.Ok) return new(null, entry.Error, entry.StatusCode);
+            var (error, status) = await CheckViewAsync(companyId, parent.TransactionId, parent.InvoiceId, ct);
+            if (error is not null) return new(null, error, status);
             if (await store.TryReadLocalAttachmentFileAsync(companyId, attachmentId, ct) is { } localFile)
             {
                 return new(localFile, null, 200);
@@ -105,5 +115,21 @@ public sealed class SqliteAttachmentService(
             await store.CacheDownloadedAttachmentAsync(companyId, attachmentId, file.FileName, file.Content, ct);
         }
         return downloaded;
+    }
+
+    private Task<string?> CheckEditAsync(Guid companyId, Guid? transactionId, Guid? invoiceId) => invoiceId is { } document
+        ? _rules.ChangeInvoiceAsync(companyId, document, EntryAction.Edit)
+        : _rules.ChangeEntryAsync(companyId, transactionId!.Value, EntryAction.Edit);
+
+    private async Task<(string? Error, int Status)> CheckViewAsync(Guid companyId, Guid? transactionId, Guid? invoiceId, CancellationToken ct)
+    {
+        if (invoiceId is { } document)
+        {
+            var invoice = await store.GetInvoiceAsync(companyId, document, _rules.VisibleInvoiceKinds(companyId), ct);
+            return (invoice.Error, invoice.StatusCode);
+        }
+
+        var entry = await store.GetTransactionAsync(companyId, transactionId ?? Guid.Empty, _rules.VisibleTransactionTypes(companyId), ct);
+        return (entry.Error, entry.StatusCode);
     }
 }

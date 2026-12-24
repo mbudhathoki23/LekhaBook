@@ -46,7 +46,7 @@ internal static class OutboxWriter
     /// <summary>An adjustment is queued separately on create but voided as a transaction.</summary>
     public static async Task RemoveAsync(SqliteDbContext db, SyncEntity row, string entityType, CancellationToken ct)
     {
-        var isVoid = entityType == SyncEntityType.Transaction;
+        var isVoid = entityType is SyncEntityType.Transaction or SyncEntityType.Invoice;
         var pending = await db.Outbox
             .Where(o => o.CompanyId == row.CompanyId && o.EntityId == row.Id
                 && (o.EntityType == entityType || (isVoid && o.EntityType == SyncEntityType.Adjustment)))

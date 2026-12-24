@@ -200,7 +200,7 @@ public sealed class RudhraLekhaApi(HttpClient http, ITokenStore tokenStore, Time
     /// <summary>Only non-seekable files need a replay buffer when an upload has to be sent again.</summary>
     internal async Task<ApiResult<T>> UploadAsync<T>(
         HttpMethod method, string path, Stream stream, string name, string contentType, long limit,
-        Guid? transactionId = null, Guid? attachmentId = null, CancellationToken ct = default)
+        Guid? transactionId = null, Guid? attachmentId = null, Guid? invoiceId = null, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
         if (stream.CanSeek && stream.Length - stream.Position > limit)
@@ -214,6 +214,7 @@ public sealed class RudhraLekhaApi(HttpClient http, ITokenStore tokenStore, Time
         content.Add(file, "file", name);
         file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
         if (transactionId.HasValue) content.Add(new StringContent(transactionId.Value.ToString()), "transactionId");
+        if (invoiceId.HasValue) content.Add(new StringContent(invoiceId.Value.ToString()), "invoiceId");
         if (attachmentId.HasValue) content.Add(new StringContent(attachmentId.Value.ToString()), "attachmentId");
 
         if (!stream.CanSeek)

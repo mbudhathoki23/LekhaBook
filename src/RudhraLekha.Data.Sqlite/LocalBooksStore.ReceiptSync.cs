@@ -19,14 +19,22 @@ public sealed partial class LocalBooksStore
                     join entry in db.Transactions on receipt.TransactionId equals (Guid?)entry.Id
                     where receipt.CompanyId == companyId && !receipt.IsDeleted && file.UploadStatus == UploadStatus.Pending
                         && entry.CompanyId == companyId && entry.Version > 0
-                    select new LocalAttachmentToUpload(receipt.Id, entry.Id, receipt.FileName, receipt.ContentType, file.LocalPath);
-        var pending = await ready.ToListAsync(ct);
+                    select new LocalAttachmentToUpload(receipt.Id, entry.Id, null, receipt.FileName, receipt.ContentType, file.LocalPath);
+        var documents = from file in db.LocalAttachmentFiles
+                        join receipt in db.Attachments on file.AttachmentId equals receipt.Id
+                        join invoice in db.Invoices on receipt.InvoiceId equals (Guid?)invoice.Id
+                        where receipt.CompanyId == companyId && !receipt.IsDeleted && file.UploadStatus == UploadStatus.Pending
+                            && invoice.CompanyId == companyId && invoice.Version > 0
+                        select new LocalAttachmentToUpload(receipt.Id, null, invoice.Id, receipt.FileName, receipt.ContentType, file.LocalPath);
+        List<LocalAttachmentToUpload> pending = [.. await ready.ToListAsync(ct), .. await documents.ToListAsync(ct)];
         pending.RemoveAll(item => !_files.CanReadReceipt(db, companyId, item.LocalPath));
         if (pending.Count == 0) return ([], []);
 
-        var entryIds = pending.Select(f => f.TransactionId).Distinct().ToArray();
-        var known = await db.Attachments.Where(a => a.CompanyId == companyId && a.TransactionId != null
-                && entryIds.Contains(a.TransactionId.Value))
+        var entryIds = pending.Where(f => f.TransactionId != null).Select(f => f.TransactionId!.Value).Distinct().ToArray();
+        var invoiceIds = pending.Where(f => f.InvoiceId != null).Select(f => f.InvoiceId!.Value).Distinct().ToArray();
+        var known = await db.Attachments.Where(a => a.CompanyId == companyId
+                && ((a.TransactionId != null && entryIds.Contains(a.TransactionId.Value))
+                    || (a.InvoiceId != null && invoiceIds.Contains(a.InvoiceId.Value))))
             .Select(a => a.Id).ToHashSetAsync(ct);
         return (pending, known);
     }
@@ -40,7 +48,7 @@ public sealed partial class LocalBooksStore
         if (!db.IsOwnedBy(userId)) return;
         var local = await db.Attachments.FindAsync([item.AttachmentId], ct);
         if (local is null || local.CompanyId != companyId || local.TransactionId != server.TransactionId
-            || local.TransactionId != item.TransactionId)
+            || local.TransactionId != item.TransactionId || local.InvoiceId != server.InvoiceId || local.InvoiceId != item.InvoiceId)
         {
             return;
         }
@@ -57,6 +65,7 @@ public sealed partial class LocalBooksStore
                 Id = server.Id,
                 CompanyId = companyId,
                 TransactionId = server.TransactionId,
+                InvoiceId = server.InvoiceId,
                 FileName = server.FileName,
                 ContentType = server.ContentType,
                 SizeBytes = server.SizeBytes,

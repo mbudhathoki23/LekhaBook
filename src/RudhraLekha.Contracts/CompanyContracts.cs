@@ -32,7 +32,7 @@ public sealed record UpdateCalendarRequest(string Calendar);
 public sealed record CompanyDetails(
     Guid CompanyId, string Name, string? Phone, string? Email, string? Address, string? Pan,
     string Calendar, string Currency, string TimeZoneId, int FiscalYearStartMonth, bool HasLogo = false,
-    DateTime? ReadOnlyFromUtc = null);
+    DateTime? ReadOnlyFromUtc = null, bool VatRegistered = false, decimal VatRate = 13);
 
 public sealed record MemberDto(
     Guid MemberId, Guid UserId, string DisplayName, string Role, string Status,
@@ -74,7 +74,8 @@ public sealed record MigrateAccountDto(
     Guid? PartyCategoryId,
     string? AccountHolderName,
     string? AccountNumber,
-    bool IsDeleted = false);
+    bool IsDeleted = false,
+    string? Role = null);
 
 public sealed record MigrateTransactionDto(
     Guid Id,
@@ -90,7 +91,8 @@ public sealed record MigrateTransactionDto(
     string? ChequeNo,
     DateOnly? ChequeDate,
     string Status,
-    bool IsDeleted = false);
+    bool IsDeleted = false,
+    Guid? InvoiceId = null);
 
 public sealed record MigrateOfflineCompanyRequest(
     Guid CompanyId,
@@ -104,7 +106,12 @@ public sealed record MigrateOfflineCompanyRequest(
     string TimeZoneId,
     IReadOnlyList<MigratePartyCategoryDto> PartyCategories,
     IReadOnlyList<MigrateAccountDto> Accounts,
-    IReadOnlyList<MigrateTransactionDto> Transactions);
+    IReadOnlyList<MigrateTransactionDto> Transactions,
+    // Optional, so a backup made before sales and purchases existed still restores.
+    bool VatRegistered = false,
+    decimal VatRate = 13,
+    IReadOnlyList<MigrateProductDto>? Products = null,
+    IReadOnlyList<MigrateInvoiceDto>? Invoices = null);
 
 public sealed record MigrateOfflineCompanyResponse(
     CompanySummary Company,

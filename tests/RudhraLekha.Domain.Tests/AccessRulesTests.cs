@@ -14,6 +14,7 @@ public sealed class AccessRulesTests
             Permission.ReportsExport, Permission.CustomersView, Permission.SuppliersView,
             Permission.AccountsView, Permission.IncomeExpenseView, Permission.PaymentInView,
             Permission.PaymentOutView, Permission.PartyAdjustmentsManage,
+            Permission.SalesView, Permission.PurchasesView, Permission.ProductsView,
         ];
 
         Assert.True(Permission.CanExportBooks(required));

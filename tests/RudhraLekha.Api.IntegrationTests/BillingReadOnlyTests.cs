@@ -62,6 +62,12 @@ public sealed class BillingReadOnlyTests(BillingApiFixture api) : IClassFixture<
         var add = await AddPartyAsync(owner.Http, company);
         var calendar = await owner.Http.PutAsJsonAsync($"{url}/calendar", new UpdateCalendarRequest("AD"));
         var push = await PushPartyAsync(owner.Http, company);
+        var product = await owner.Http.PostAsJsonAsync($"{url}/products", new SaveProductRequest("Rice", Id: Guid.CreateVersion7()));
+        var invoice = await owner.Http.PostAsJsonAsync($"{url}/invoices",
+            new SaveInvoiceRequest(Guid.CreateVersion7(), "SalesInvoice", Today, Guid.NewGuid(), [], new(0, 0, 0, 0, 0, 0)));
+        Assert.Equal(HttpStatusCode.PaymentRequired, product.StatusCode);
+        Assert.Equal(HttpStatusCode.PaymentRequired, invoice.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.Http.GetAsync($"{url}/invoices")).StatusCode);
 
         // 402, never 403: a device wipes a business it is refused 403 on.
         Assert.Equal(HttpStatusCode.PaymentRequired, add.StatusCode);

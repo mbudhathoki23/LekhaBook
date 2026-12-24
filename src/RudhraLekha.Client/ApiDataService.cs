@@ -84,19 +84,21 @@ public sealed class ApiAttachmentService(RudhraLekhaApi api) : IAttachmentServic
         api.GetFileAsync($"{Company(companyId)}/attachments/{attachmentId}");
 
     public Task<ApiResult<AttachmentDto>> UploadAttachmentAsync(
-        Guid companyId, Stream fileStream, string fileName, string contentType, Guid? transactionId = null, CancellationToken ct = default) =>
+        Guid companyId, Stream fileStream, string fileName, string contentType,
+        Guid? transactionId = null, Guid? invoiceId = null, CancellationToken ct = default) =>
         api.UploadAsync<AttachmentDto>(HttpMethod.Post, $"{Company(companyId)}/attachments", fileStream, fileName,
-            contentType, UploadRules.MaxAttachmentBytes, transactionId, ct: ct);
+            contentType, UploadRules.MaxAttachmentBytes, transactionId, invoiceId: invoiceId, ct: ct);
 
     /// <summary>Retry a device receipt under its original id even if a previous HTTP reply never arrived.</summary>
-    public Task<ApiResult<AttachmentDto>> UploadReceiptAsync(Guid companyId, Guid transactionId, Guid attachmentId,
+    public Task<ApiResult<AttachmentDto>> UploadReceiptAsync(Guid companyId, Guid? transactionId, Guid? invoiceId, Guid attachmentId,
         Stream stream, string name, string contentType, CancellationToken ct = default) =>
         api.UploadAsync<AttachmentDto>(HttpMethod.Post, $"{Company(companyId)}/attachments", stream, name,
-            contentType, UploadRules.MaxAttachmentBytes, transactionId, attachmentId, ct);
+            contentType, UploadRules.MaxAttachmentBytes, transactionId, attachmentId, invoiceId, ct);
 
-    public Task<ApiResult<List<AttachmentDto>>> GetAttachmentsAsync(Guid companyId, Guid? transactionId = null, CancellationToken ct = default)
+    public Task<ApiResult<List<AttachmentDto>>> GetAttachmentsAsync(
+        Guid companyId, Guid? transactionId = null, Guid? invoiceId = null, CancellationToken ct = default)
     {
-        var qs = transactionId.HasValue ? $"?transactionId={transactionId.Value}" : "";
+        var qs = transactionId.HasValue ? $"?transactionId={transactionId}" : invoiceId.HasValue ? $"?invoiceId={invoiceId}" : "";
         return api.GetAsync<List<AttachmentDto>>($"{Company(companyId)}/attachments{qs}");
     }
 

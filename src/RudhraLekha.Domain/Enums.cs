@@ -28,6 +28,11 @@ public enum AccountType
 
     /// <summary>Internal balancing account (Adjustment). Not shown in pickers.</summary>
     System,
+
+    // Pulled rows carry these as numbers: add new values at the end only.
+
+    /// <summary>VAT owed to (credit) or claimable from (debit) the government.</summary>
+    Tax,
 }
 
 public enum PartyType
@@ -58,6 +63,20 @@ public enum TransactionType
     AddMoney,
     ReduceMoney,
     TransferMoney,
+
+    // Pulled rows carry these as numbers: add new values at the end only.
+
+    /// <summary>Net amount of a sales invoice.</summary>
+    Sale,
+
+    /// <summary>VAT of a sales invoice.</summary>
+    SaleTax,
+
+    /// <summary>Net amount of a purchase bill.</summary>
+    Purchase,
+
+    /// <summary>VAT of a purchase bill.</summary>
+    PurchaseTax,
 }
 
 public enum TransactionStatus

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using RudhraLekha.Api.Security;
 using RudhraLekha.Application;
 using RudhraLekha.Contracts;
+using RudhraLekha.Data;
 using RudhraLekha.Data.Postgres;
 using RudhraLekha.Domain;
 
@@ -56,6 +57,7 @@ public static partial class CompanyEndpoints
             company.Name,
             Accounts = books.Accounts.Count,
             Transactions = books.Transactions.Count,
+            Invoices = books.Invoices.Count,
         });
         ProblemHttpResult? blocked;
         try
@@ -153,13 +155,18 @@ public static partial class CompanyEndpoints
         var haveCategories = await db.PartyCategories.Where(c => categoryIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id);
         var haveAccounts = await db.Accounts.Where(a => accountIds.Contains(a.Id)).ToDictionaryAsync(a => a.Id);
         var haveTransactions = await db.Transactions.Where(t => transactionIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id);
+        var productIds = books.Products.Select(p => p.Id).ToList();
+        var invoiceIds = books.Invoices.Select(i => i.Id).ToList();
+        var haveProducts = await db.Products.Where(p => productIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
+        var haveInvoices = await db.Invoices.Where(i => invoiceIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id);
         if (haveCategories.Values.Any(c => c.CompanyId != company.Id) || haveAccounts.Values.Any(a => a.CompanyId != company.Id)
-            || haveTransactions.Values.Any(t => t.CompanyId != company.Id))
+            || haveTransactions.Values.Any(t => t.CompanyId != company.Id)
+            || haveProducts.Values.Any(p => p.CompanyId != company.Id) || haveInvoices.Values.Any(i => i.CompanyId != company.Id))
         {
             return null;
         }
 
-        var allIds = categoryIds.Concat(accountIds).Concat(transactionIds).ToList();
+        var allIds = categoryIds.Concat(accountIds).Concat(transactionIds).Concat(productIds).Concat(invoiceIds).ToList();
         var editedHere = (await db.AuditLogs.Where(l => l.CompanyId == company.Id && allIds.Contains(l.EntityId))
             .Select(l => l.EntityId).ToListAsync()).ToHashSet();
         var hasSystem = await db.Accounts.AnyAsync(a => a.CompanyId == company.Id && a.Type == AccountType.System && !a.IsDeleted);
@@ -167,6 +174,8 @@ public static partial class CompanyEndpoints
 
         Merge(books.Categories, haveCategories);
         Merge(books.Accounts, haveAccounts, a => a.Type != AccountType.System || !hasSystem);
+        Merge(books.Products, haveProducts);
+        await MergeInvoicesAsync();
         Merge(books.Transactions, haveTransactions);
 
         if (changed.Count > 0)
@@ -176,13 +185,44 @@ public static partial class CompanyEndpoints
 
         return changed;
 
+        async Task MergeInvoicesAsync()
+        {
+            foreach (var incoming in books.Invoices)
+            {
+                if (haveInvoices.TryGetValue(incoming.Id, out var current))
+                {
+                    if (editedHere.Contains(current.Id)) continue;
+                    var sameLines = InvoiceChanges.SameContent(current, incoming);
+                    if (ApplyDeviceValues(db, current, incoming) | !sameLines) changed.Add(current);
+                    if (!sameLines) db.ReplaceLines(current, incoming.Lines);
+                    continue;
+                }
+
+                // The server may have given this number to a document added online since the first upload.
+                var (kind, year) = (incoming.Kind, incoming.FiscalYear!.Value);
+                var numbers = db.Invoices.Where(i => i.CompanyId == company.Id && i.Kind == kind && i.FiscalYear == year);
+                if (await numbers.AnyAsync(i => i.Sequence == incoming.Sequence))
+                {
+                    var last = Math.Max(await numbers.MaxAsync(i => i.Sequence) ?? 0,
+                        books.Invoices.Where(i => i.Kind == kind && i.FiscalYear == year).Max(i => i.Sequence) ?? 0);
+                    InvoiceQueries.SetNumber(incoming, year, last + 1, company.FiscalYearStartMonth);
+                    foreach (var entry in books.Transactions.Where(t => t.InvoiceId == incoming.Id)) entry.VoucherNo = incoming.Number!;
+                }
+
+                db.Add(incoming);
+                changed.Add(incoming);
+            }
+        }
+
         void Merge<T>(IReadOnlyList<T> rows, Dictionary<Guid, T> existing, Func<T, bool>? allowNew = null) where T : SyncEntity
         {
             foreach (var incoming in rows)
             {
                 if (existing.TryGetValue(incoming.Id, out var current))
                 {
-                    if (!editedHere.Contains(current.Id) && ApplyDeviceValues(db, current, incoming))
+                    // An entry of a document is only ever changed, and audited, through that document.
+                    var record = current is Transaction { InvoiceId: { } document } ? document : current.Id;
+                    if (!editedHere.Contains(record) && ApplyDeviceValues(db, current, incoming))
                     {
                         changed.Add(current);
                     }
@@ -207,7 +247,8 @@ public static partial class CompanyEndpoints
             if (name is nameof(SyncEntity.Id) or nameof(SyncEntity.CompanyId) or nameof(SyncEntity.Version)
                 or nameof(SyncEntity.CreatedAtUtc) or nameof(SyncEntity.CreatedBy) or nameof(SyncEntity.UpdatedAtUtc)
                 or nameof(SyncEntity.UpdatedBy) or nameof(SyncEntity.UpdatedOnDevice)
-                or nameof(Transaction.VoucherNo) or nameof(Transaction.IsProvisionalNo))
+                or nameof(Transaction.VoucherNo) or nameof(Transaction.IsProvisionalNo)
+                or nameof(Invoice.Number) or nameof(Invoice.FiscalYear) or nameof(Invoice.Sequence))
             {
                 continue;
             }

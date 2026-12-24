@@ -225,6 +225,40 @@ internal sealed class DeviceRules(ISessionService session, LocalBooksStore store
         return EntryRules.CheckChange(member, existing, action, newDate, await TodayAsync(companyId), await ZoneAsync(companyId));
     }
 
+    // ---------------- Sales and purchase documents ----------------
+
+    public IReadOnlySet<InvoiceKind> VisibleInvoiceKinds(Guid companyId)
+    {
+        var member = Member(companyId);
+        return Enum.GetValues<InvoiceKind>().Where(kind => member?.Has(InvoiceRules.ViewPermission(kind)) == true).ToHashSet();
+    }
+
+    public async Task<string?> AddInvoiceAsync(Guid companyId, SaveInvoiceRequest request) =>
+        ViewOnly(companyId) is { } viewOnly ? viewOnly
+        : Member(companyId) is not { } member ? NotAMember
+        : InvoiceChanges.ParseKind(request.Kind) is { } kind
+            ? InvoiceRules.CheckCreate(member, kind, request.Date, await TodayAsync(companyId))
+            : null;
+
+    public async Task<string?> ChangeInvoiceAsync(Guid companyId, Guid id, EntryAction action, DateOnly? newDate = null)
+    {
+        if (ViewOnly(companyId) is { } viewOnly) return viewOnly;
+        if (Member(companyId) is not { } member) return NotAMember;
+        if ((await store.GetInvoiceAsync(companyId, id, Enum.GetValues<InvoiceKind>())).Value?.Summary is not { } saved) return null;
+
+        var existing = new Invoice
+        {
+            Id = id,
+            CompanyId = companyId,
+            Kind = Enum.Parse<InvoiceKind>(saved.Kind),
+            PartyName = saved.PartyName,
+            Date = saved.Date,
+            CreatedBy = saved.CreatedBy,
+            CreatedAtUtc = saved.CreatedAtUtc,
+        };
+        return InvoiceRules.CheckChange(member, existing, action, newDate, await TodayAsync(companyId), await ZoneAsync(companyId));
+    }
+
     // ---------------- Helpers ----------------
 
     private CompanyMember? Member(Guid companyId)

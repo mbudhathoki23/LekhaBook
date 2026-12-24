@@ -39,6 +39,8 @@ public static class EntryRules
         TransactionType.Expense or TransactionType.OtherIncome => Permission.IncomeExpenseView,
         TransactionType.AddMoney or TransactionType.ReduceMoney or TransactionType.TransferMoney => Permission.AccountsView,
         TransactionType.PartyAdjustAdd or TransactionType.PartyAdjustReduce => Permission.PartyAdjustmentsManage,
+        TransactionType.Sale or TransactionType.SaleTax => Permission.SalesView,
+        TransactionType.Purchase or TransactionType.PurchaseTax => Permission.PurchasesView,
         _ => throw new ArgumentOutOfRangeException(nameof(type)),
     };
 
@@ -57,6 +59,8 @@ public static class EntryRules
         (TransactionType.AddMoney or TransactionType.ReduceMoney or TransactionType.TransferMoney, EntryAction.Create) => Permission.AccountsAdjust,
         (TransactionType.AddMoney or TransactionType.ReduceMoney or TransactionType.TransferMoney, _) => Permission.AccountsAdjustEdit,
         (TransactionType.PartyAdjustAdd or TransactionType.PartyAdjustReduce, _) => Permission.PartyAdjustmentsManage,
+        (TransactionType.Sale or TransactionType.SaleTax, _) => InvoiceRules.PermissionFor(InvoiceKind.SalesInvoice, action),
+        (TransactionType.Purchase or TransactionType.PurchaseTax, _) => InvoiceRules.PermissionFor(InvoiceKind.PurchaseBill, action),
         _ => throw new ArgumentOutOfRangeException(nameof(type)),
     };
 
@@ -64,16 +68,21 @@ public static class EntryRules
     /// Checks a create. <paramref name="entryDate"/> is the date typed on the form;
     /// <paramref name="companyToday"/> comes from <see cref="CompanyClock"/>.
     /// </summary>
-    public static string? CheckCreate(CompanyMember member, TransactionType type, DateOnly entryDate, DateOnly companyToday)
+    public static string? CheckCreate(CompanyMember member, TransactionType type, DateOnly entryDate, DateOnly companyToday) =>
+        CheckCreate(member, PermissionFor(type, EntryAction.Create), $"{type} entries", entryDate, companyToday);
+
+    /// <summary>The same check for anything dated: entries and documents.</summary>
+    internal static string? CheckCreate(
+        CompanyMember member, string permission, string what, DateOnly entryDate, DateOnly companyToday)
     {
         if (!member.IsActive)
         {
             return "Your access to this company has been removed.";
         }
 
-        if (!member.Has(PermissionFor(type, EntryAction.Create)))
+        if (!member.Has(permission))
         {
-            return $"You don't have permission to add {type} entries.";
+            return $"You don't have permission to add {what}.";
         }
 
         if (member.Has(Permission.RestrictLockDate) && entryDate != companyToday)
@@ -89,7 +98,16 @@ public static class EntryRules
     /// date after the change. "Same day" uses the server's <see cref="SyncEntity.CreatedAtUtc"/>, never the device clock.
     /// </summary>
     public static string? CheckChange(
-        CompanyMember member, Transaction existing, EntryAction action, DateOnly? newDate, DateOnly companyToday, string timeZoneId)
+        CompanyMember member, Transaction existing, EntryAction action, DateOnly? newDate, DateOnly companyToday, string timeZoneId) =>
+        CheckChange(member, PermissionFor(existing.Type, action), $"{existing.Type} entries",
+            new(existing.CreatedBy, existing.CreatedAtUtc, existing.Date), action, newDate, companyToday, timeZoneId);
+
+    /// <summary>Who added a record, when, and the date it carries.</summary>
+    internal readonly record struct Origin(Guid? CreatedBy, DateTime CreatedAtUtc, DateOnly Date);
+
+    internal static string? CheckChange(
+        CompanyMember member, string permission, string what, Origin existing, EntryAction action, DateOnly? newDate,
+        DateOnly companyToday, string timeZoneId)
     {
         if (action == EntryAction.Create)
         {
@@ -101,9 +119,9 @@ public static class EntryRules
             return "Your access to this company has been removed.";
         }
 
-        if (!member.Has(PermissionFor(existing.Type, action)))
+        if (!member.Has(permission))
         {
-            return $"You don't have permission to {action.ToString().ToLowerInvariant()} {existing.Type} entries.";
+            return $"You don't have permission to {action.ToString().ToLowerInvariant()} {what}.";
         }
 
         if (existing.CreatedBy != member.UserId && !member.Has(Permission.EntriesEditOthers))

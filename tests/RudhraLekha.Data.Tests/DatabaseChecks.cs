@@ -102,7 +102,7 @@ internal static class DatabaseChecks
 
         // Another company's id finds nothing.
         Assert.Null(await db.GetLedgerAsync(Guid.CreateVersion7(), books.Named("Cash").Id));
-        Assert.True(await db.IsUsedByTransactionsAsync(books.Company.Id, books.Named("Cash").Id));
+        Assert.True(await db.IsAccountInUseAsync(books.Company.Id, books.Named("Cash").Id));
     }
 
     private static async Task SqlBalancesMatchDomainAsync(RudhraLekhaDbContext db, SampleBooks.Result books)

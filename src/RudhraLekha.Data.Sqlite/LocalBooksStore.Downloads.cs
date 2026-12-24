@@ -33,6 +33,12 @@ public sealed partial class LocalBooksStore
         var pending = await db.Outbox.Where(o => o.CompanyId == companyId)
             .Select(o => new { o.EntityType, o.EntityId }).ToListAsync(ct);
         var queued = pending.Select(o => (SyncEntityType.RowType(o.EntityType), o.EntityId)).ToHashSet();
+        // The entries of a waiting document are part of that edit. Their ids follow from the document's.
+        foreach (var (_, id) in queued.Where(q => q.Item1 == SyncEntityType.Invoice).ToList())
+        {
+            queued.UnionWith(InvoiceRules.EntryIds(id).Select(entry => (SyncEntityType.Transaction, entry)));
+        }
+
         var incoming = download.Rows.Where(r => !queued.Contains((r.EntityType, r.Id))).ToList();
 
         if (!await db.Companies.AnyAsync(c => c.Id == companyId, ct))
