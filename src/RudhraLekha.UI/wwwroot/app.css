@@ -699,6 +699,20 @@ h1:focus, .mud-typography:focus {
     margin-top: 4px;
 }
 
+/* Statement rows stack on phones (Breakpoint.Xs): keep the particulars together and drop empty amounts. */
+@media screen and (max-width: 599.98px) {
+    .mud-table-cell .ledger-particulars {
+        min-width: 0;
+        margin-inline-start: 16px;
+        text-align: end;
+        overflow-wrap: anywhere;
+    }
+
+    .mud-table-row .mud-table-cell.ledger-empty {
+        display: none;
+    }
+}
+
 /* ---------- Company logo and settings ---------- */
 .company-logo {
     display: block;

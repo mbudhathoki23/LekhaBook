@@ -62,11 +62,13 @@ else
             <RowTemplate>
                 <MudTd DataLabel="@Loc["Common.Date"]" Class="text-nowrap">@Session.FormatDate(context.Date)</MudTd>
                 <MudTd DataLabel="@Loc["Ledger.Particulars"]">
-                    <MudLink Href="@($"transactions/{context.Id}/edit")">@Loc[MasterLabels.TransactionType(context.Type)]</MudLink>
-                    @if (!string.IsNullOrWhiteSpace(context.Remarks))
-                    {
-                        <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">@context.Remarks</MudText>
-                    }
+                    <div class="ledger-particulars">
+                        <MudLink Href="@($"transactions/{context.Id}/edit")">@Loc[MasterLabels.TransactionType(context.Type)]</MudLink>
+                        @if (!string.IsNullOrWhiteSpace(context.Remarks))
+                        {
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">@context.Remarks</MudText>
+                        }
+                    </div>
                 </MudTd>
                 <MudTd DataLabel="@Loc["Reports.FromAccount"]">@NameOf(context.FromAccountId)</MudTd>
                 <MudTd DataLabel="@Loc["Reports.ToAccount"]">@NameOf(context.ToAccountId)</MudTd>
