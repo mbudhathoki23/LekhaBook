@@ -57,6 +57,7 @@ internal sealed partial class BooksWriter
             return WriteResult.Forbidden(denied);
         }
 
+        if (InvoiceRules.IsReservedAccountId(companyId, request.Id)) return WriteResult.Conflict("That id is already in use.");
         if (request.Id is { } requestedId && await db.Accounts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == requestedId) is { } existing)
         {
             return existing.CompanyId == companyId && existing.Type == AccountType.Party && !existing.IsDeleted
@@ -171,6 +172,7 @@ internal sealed partial class BooksWriter
             return WriteResult.Forbidden(denied);
         }
 
+        if (InvoiceRules.IsReservedAccountId(companyId, request.Id)) return WriteResult.Conflict("That id is already in use.");
         if (request.Id is { } requestedId && await db.Accounts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == requestedId) is { } existing)
         {
             return existing.CompanyId == companyId && existing.IsMoneyAccount && !existing.IsDeleted
@@ -279,6 +281,7 @@ internal sealed partial class BooksWriter
 
         var name = request.Name.Trim();
         var headType = MasterValidation.ParseCategoryType(request.Type)!.Value;
+        if (InvoiceRules.IsReservedAccountId(companyId, request.Id)) return WriteResult.Conflict("That id is already in use.");
         if (await db.Accounts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == request.Id) is { } existing)
         {
             return existing.CompanyId == companyId && existing.Type == headType && !existing.IsDeleted

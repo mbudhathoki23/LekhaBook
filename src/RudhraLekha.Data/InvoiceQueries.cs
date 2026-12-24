@@ -243,12 +243,16 @@ public static class InvoiceQueries
     {
         var account = await db.Accounts.AsNoTracking()
             .Where(a => a.CompanyId == companyId && !a.IsDeleted && a.Role == role)
-            .OrderBy(a => a.CreatedAtUtc).ThenBy(a => a.Id)
+            .OrderByDescending(a => a.Version > 0).ThenBy(a => a.CreatedAtUtc).ThenBy(a => a.Id)
             .FirstOrDefaultAsync(ct);
         if (account is not null) return account;
 
         var nameTaken = await db.CategoryNameInUseAsync(companyId, InvoiceRules.TypeOf(role), InvoiceRules.NameOf(role), ct);
         account = InvoiceRules.NewAccount(companyId, role, nameTaken);
+        // Ids are chosen by clients and shared by all companies, so somebody may hold this one. That must not stop the
+        // company's documents for good; the account is found by its role from then on.
+        var taken = account.Id;
+        if (await db.Accounts.AnyAsync(a => a.Id == taken, ct)) account.Id = Guid.CreateVersion7();
         db.Accounts.Add(account);
         added.Add(account);
         return account;

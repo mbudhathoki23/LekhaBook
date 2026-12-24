@@ -110,6 +110,41 @@ public sealed partial class DeviceSyncTests
     }
 
     [PostgresFact]
+    public async Task An_edit_waiting_behind_a_lost_reply_does_not_replace_somebody_elses()
+    {
+        await using var phone = await Phone.ForNewCompanyAsync(api);
+        phone.GoOffline();
+        var id = (await SaveAsync(phone, Sale(phone.Party, 100))).Summary.Id;
+        phone.Cable.DropPushReply = true;
+        await phone.SyncAsync();
+        (await phone.Server.PutAsJsonAsync($"/api/companies/{phone.CompanyId}/invoices/{id}", Sale(phone.Party, 200))).EnsureSuccessStatusCode();
+        Assert.True((await phone.Invoices.UpdateInvoiceAsync(phone.CompanyId, id, Sale(phone.Party, 150))).Ok);
+
+        await phone.SyncAsync();
+
+        Assert.StartsWith("Conflict", Assert.Single(await phone.Engine.GetIssuesAsync()).Error);
+        Assert.Equal(200m, (await phone.ServerGetAsync<InvoiceDto>($"invoices/{id}")).Summary.Totals.Total);
+    }
+
+    [PostgresFact]
+    public async Task A_backup_made_between_sending_and_downloading_can_be_restored()
+    {
+        await using var phone = await Phone.ForNewCompanyAsync(api);
+        phone.GoOffline();
+        var id = (await SaveAsync(phone, Sale(phone.Party, 100))).Summary.Id;
+        phone.Cable.BlockDownloads = true;
+        await phone.SyncAsync();
+        Assert.NotNull((await phone.Invoices.GetInvoiceAsync(phone.CompanyId, id)).Value!.Summary.Number);
+
+        var backup = await phone.Backup.ExportCompanyJsonAsync(phone.CompanyId);
+        var request = System.Text.Json.JsonSerializer.Deserialize<MigrateOfflineCompanyRequest>(backup.Value!, Data.Sqlite.LocalBooksStore.SyncJson)!;
+        var (books, errors) = OfflineSnapshot.Read(request, SnapshotPurpose.Restore, Guid.NewGuid(), DateTime.UtcNow);
+
+        Assert.Empty(errors);
+        Assert.Equal(1, Assert.Single(books!.Invoices).Sequence);
+    }
+
+    [PostgresFact]
     public async Task A_queued_edit_keeps_its_entries_through_a_download_and_a_conflict_can_be_discarded()
     {
         await using var phone = await Phone.ForNewCompanyAsync(api);

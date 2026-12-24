@@ -75,6 +75,9 @@ public static class InvoiceRules
 
     public static Guid AccountId(Guid companyId, BookRole role) => DerivedId.Create(companyId, $"account:{role}");
 
+    /// <summary>Ids kept for the built-in accounts, so a party or account can't take one before the first document.</summary>
+    public static bool IsReservedAccountId(Guid companyId, Guid? id) => Enum.GetValues<BookRole>().Any(role => AccountId(companyId, role) == id);
+
     /// <summary>A new built-in account for <paramref name="role"/>. <paramref name="nameTaken"/> avoids a second category of the same name.</summary>
     public static Account NewAccount(Guid companyId, BookRole role, bool nameTaken) => new()
     {
@@ -101,6 +104,14 @@ public static class InvoiceRules
     };
 
     // ---------------- Numbers ----------------
+
+    /// <summary>Far above any real count, and safe to add to.</summary>
+    public const int MaxSequence = 999_999_999;
+
+    /// <summary>The count at the end of a number, or null when it has none.</summary>
+    public static int? SequenceOf(string number) =>
+        int.TryParse(number.AsSpan(number.LastIndexOf('-') + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var sequence)
+            && sequence is > 0 and <= MaxSequence ? sequence : null;
 
     public static string FormatNumber(InvoiceKind kind, int fiscalYear, int startMonth, int sequence)
     {

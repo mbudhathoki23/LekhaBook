@@ -19,9 +19,19 @@ internal sealed partial class BooksWriter
         // By id across companies: only to tell a retry from an id that is already taken.
         if (await db.Invoices.AsNoTracking().SingleOrDefaultAsync(i => i.Id == request.Id) is { } saved)
         {
-            return saved.CompanyId == companyId && !saved.IsDeleted && saved.CreatedBy == member.UserId
+            if (saved.CompanyId != companyId || saved.IsDeleted || saved.CreatedBy != member.UserId)
+            {
+                return WriteResult.Conflict("That id is already in use.");
+            }
+
+            // A device whose reply was lost gets this version for the edit it has waiting. When somebody else changed the
+            // document meanwhile, an older version makes that edit a conflict instead of replacing theirs.
+            if (InvoiceChanges.Read(companyId, request).Draft is not { } sent || !InvoiceChanges.SameContent(saved, sent)) saved.Version--;
+
+            // The reply holds the whole document as it is now, so rights taken away since then count.
+            return member.Has(InvoiceRules.ViewPermission(saved.Kind)) || member.Has(InvoiceRules.PermissionFor(saved.Kind, EntryAction.Create))
                 ? new WriteResult(WriteStatus.Replayed, saved)
-                : WriteResult.Conflict("That id is already in use.");
+                : WriteResult.Forbidden("You don't have permission to view this document.");
         }
 
         var (draft, errors) = InvoiceChanges.Read(companyId, request);

@@ -272,6 +272,40 @@ public sealed class InvoiceTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [PostgresFact]
+    public async Task Nobody_can_block_documents_by_taking_the_built_in_account_ids()
+    {
+        var (books, other) = (await SetUpAsync(), await SetUpAsync());
+        SavePartyRequest Squat(BookRole role) => new("Squatter", "Customer", Id: InvoiceRules.AccountId(books.CompanyId, role));
+
+        Assert.Equal(HttpStatusCode.Conflict, (await books.Http.PostAsJsonAsync($"{books.Url}/parties", Squat(BookRole.Sales))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await other.Http.PostAsJsonAsync($"{other.Url}/parties", Squat(BookRole.Sales))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await other.Http.PostAsJsonAsync($"{other.Url}/parties", Squat(BookRole.Vat))).StatusCode);
+
+        await books.SaveAsync(Document("SalesInvoice", books.Customer));
+        await books.SaveAsync(Document("SalesInvoice", books.Customer));
+        Assert.Equal(2 * 1393.65m, await books.BalanceAsync(books.Customer));
+        await books.TrialBalanceIsZeroAsync(api);
+        await using var scope = api.Factory.Services.CreateAsyncScope();
+        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<PostgresDbContext>().Accounts
+            .CountAsync(a => a.CompanyId == books.CompanyId && a.Role == BookRole.Sales));
+    }
+
+    [PostgresFact]
+    public async Task Repeating_a_save_does_not_show_a_document_to_someone_who_lost_the_right_to_it()
+    {
+        var books = await SetUpAsync();
+        var seller = await api.NewUserAsync();
+        var member = await ApiFixture.AddMemberAsync(books.Owner, books.CompanyId, seller, "EntryPerson", [Permission.SalesCreate, Permission.SalesView]);
+        var request = Document("SalesInvoice", books.Customer);
+        Assert.Equal(HttpStatusCode.OK, (await seller.Http.PostAsJsonAsync($"{books.Url}/invoices", request)).StatusCode);
+
+        (await books.Http.PutAsJsonAsync($"{books.Url}/members/{member.MemberId}",
+            new UpdateMemberRequest("EntryPerson", [Permission.PurchasesView]))).EnsureSuccessStatusCode();
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await seller.Http.PostAsJsonAsync($"{books.Url}/invoices", request)).StatusCode);
+    }
+
+    [PostgresFact]
     public async Task Products_are_added_once_changed_and_deleted()
     {
         var books = await SetUpAsync();

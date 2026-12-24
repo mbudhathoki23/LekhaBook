@@ -209,6 +209,13 @@ public static partial class CompanyEndpoints
                     foreach (var entry in books.Transactions.Where(t => t.InvoiceId == incoming.Id)) entry.VoucherNo = incoming.Number!;
                 }
 
+                // The proforma was also converted online. Both documents are real entries, but only one can be its conversion.
+                if (incoming.SourceInvoiceId is { } source && await db.Invoices.AnyAsync(i => i.CompanyId == company.Id
+                    && i.SourceInvoiceId == source && i.Status == TransactionStatus.Posted && !i.IsDeleted))
+                {
+                    incoming.SourceInvoiceId = null;
+                }
+
                 db.Add(incoming);
                 changed.Add(incoming);
             }
@@ -218,6 +225,12 @@ public static partial class CompanyEndpoints
         {
             foreach (var incoming in rows)
             {
+                if (!existing.ContainsKey(incoming.Id) && incoming is Transaction { InvoiceId: { } changedOnline }
+                    && editedHere.Contains(changedOnline))
+                {
+                    continue; // the document was edited or voided online: its entries stay as they are there
+                }
+
                 if (existing.TryGetValue(incoming.Id, out var current))
                 {
                     // An entry of a document is only ever changed, and audited, through that document.

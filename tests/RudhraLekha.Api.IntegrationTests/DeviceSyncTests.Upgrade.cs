@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using RudhraLekha.Client;
 using RudhraLekha.Contracts;
 using RudhraLekha.Data.Sqlite;
+using RudhraLekha.Domain;
 using RudhraLekha.Offline;
 using RudhraLekha.Testing;
 
@@ -53,6 +54,35 @@ public sealed partial class DeviceSyncTests
 
         Assert.Equal(2, third.TransactionsMigrated);
         Assert.Equal(99m, await AmountAsync(first));
+    }
+
+    [PostgresFact]
+    public async Task Retrying_an_upgrade_leaves_a_document_voided_online_alone()
+    {
+        var owner = await api.NewUserAsync("upgrader" + Guid.NewGuid().ToString("N")[..6]);
+        var (companyId, cash, party, sales, vat, adjust) = (Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(),
+            Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7());
+        MigrateAccountDto Account(Guid id, string name, string type, BookRole? role = null, string? partyType = null) =>
+            new(id, name, type, partyType is null, true, 0m, "Debit", Today, partyType, null, null, null, null, null, null, null, false, role?.ToString());
+        MigrateAccountDto[] accounts = [Account(cash, "Cash", "Cash"), Account(party, "Ram", "Party", partyType: "Customer"),
+            Account(sales, "Sales", "Income", BookRole.Sales), Account(vat, "VAT", "Tax", BookRole.Vat), Account(adjust, "Adjustment", "System")];
+        async Task MigrateAsync(SaveInvoiceRequest sale, params (TransactionType Type, Guid From, decimal Amount)[] entries)
+        {
+            var response = await owner.Http.PostAsJsonAsync("/api/companies/migrate", new MigrateOfflineCompanyRequest(
+                companyId, "Upgrade Pasal", null, null, "600000001", "BS", 4, "NPR", "Asia/Kathmandu", [], accounts,
+                entries.Select(e => new MigrateTransactionDto(InvoiceRules.EntryId(sale.Id, e.Type), e.Type.ToString(), "INV-1", false, true, Today,
+                    e.Amount, e.From, party, null, null, null, "Posted", false, sale.Id)).ToList(),
+                VatRegistered: true, VatRate: 13, Products: [], Invoices: [new(sale, "INV-1", 2083, 1, "Ram", null, null, true, "Posted")]));
+            Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        }
+
+        var plain = Sale(party, 100);
+        await MigrateAsync(plain, (TransactionType.Sale, sales, 100m));
+        (await owner.Http.DeleteAsync($"/api/companies/{companyId}/invoices/{plain.Id}")).EnsureSuccessStatusCode();
+        await MigrateAsync(Sale(party, 100, 13) with { Id = plain.Id }, (TransactionType.Sale, sales, 100m), (TransactionType.SaleTax, vat, 13m));
+
+        Assert.Equal(0m, (await owner.Http.GetFromJsonAsync<PartyDto>($"/api/companies/{companyId}/parties/{party}"))!.Balance);
+        Assert.Empty((await owner.Http.GetFromJsonAsync<List<TransactionDto>>($"/api/companies/{companyId}/transactions"))!);
     }
 
     [PostgresFact]

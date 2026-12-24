@@ -30,13 +30,17 @@ public static partial class OfflineSnapshot
 
             foreach (var invoice in invoices)
             {
-                if (AddInvoice(invoice) is { } error) return error;
+                if (AddInvoice(invoice, company) is { } error) return error;
             }
 
             // Only now is every document known, whatever order the file has them in.
-            foreach (var invoice in _invoices.Values)
+            var converted = new HashSet<Guid>();
+            foreach (var invoice in _invoices.Values.OrderBy(i => i.Date).ThenBy(i => i.Id))
             {
-                invoice.SourceInvoiceId = invoice.SourceInvoiceId is { } id ? _invoices.GetValueOrDefault(id)?.Id : null;
+                var proforma = invoice.SourceInvoiceId is { } id ? _invoices.GetValueOrDefault(id) : null;
+                var fits = proforma is not null && proforma.Kind.IsProforma() && proforma.Kind.Converted() == invoice.Kind
+                    && (!invoice.IsLive || (proforma.IsLive && converted.Add(proforma.Id)));
+                invoice.SourceInvoiceId = fits ? proforma!.Id : null;
             }
 
             return NumberInvoices(company);
@@ -53,8 +57,18 @@ public static partial class OfflineSnapshot
             return null;
         }
 
-        private string? AddInvoice(MigrateInvoiceDto? item)
+        private string? AddInvoice(MigrateInvoiceDto? item, Company company)
         {
+            // A device knows only the number between sending a document and downloading it again.
+            if (item is { Invoice: not null, Number: { } known, FiscalYear: null, Sequence: null })
+            {
+                item = item with
+                {
+                    FiscalYear = FiscalYears.Of(item.Invoice.Date, company.Calendar, company.FiscalYearStartMonth),
+                    Sequence = InvoiceRules.SequenceOf(known),
+                };
+            }
+
             if (item?.Invoice is null || item.Invoice.Id == Guid.Empty || _invoices.ContainsKey(item.Invoice.Id))
             {
                 return "Duplicate or missing document id.";
@@ -75,7 +89,8 @@ public static partial class OfflineSnapshot
                 return $"Document {name} has invalid party details.";
             }
 
-            if (item.Number is not null && (item.Number.Length > BookFieldLimits.VoucherNo || item.FiscalYear is null || item.Sequence is not > 0))
+            if (item.Number is not null && (item.Number.Length > BookFieldLimits.VoucherNo || item.FiscalYear is null
+                || item.Sequence is not (> 0 and <= InvoiceRules.MaxSequence)))
             {
                 return $"Document {name} has an invalid number.";
             }
