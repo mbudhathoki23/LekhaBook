@@ -298,6 +298,17 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
     margin-bottom: 12px;
 }
 
+/* Labelled selects carry a larger top margin than the unlabelled search box; line the boxes up. */
+.list-toolbar .mud-input-control,
+.transaction-filters .mud-input-control {
+    margin-block: 0;
+}
+
+.list-toolbar .mud-input,
+.transaction-filters .mud-input {
+    min-height: 44px;
+}
+
 .list-toolbar .list-search {
     flex: 1 1 240px;
 }
