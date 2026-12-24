@@ -29,16 +29,16 @@ else
 {
     <MudGrid Spacing="2" Class="mb-3">
         <MudItem xs="6">
-            <MudPaper Class="pa-3 summary-tile" Elevation="1" @onclick="@(() => SetSide("receive"))">
-                <MudText Typo="Typo.caption" Class="mud-text-secondary">@Loc["PartySide.ToReceive"]</MudText>
-                <MudText Typo="Typo.h6" Color="Color.Success">@Money.Format(_parties.Where(p => p.Balance > 0).Sum(p => p.Balance))</MudText>
-            </MudPaper>
+            <button type="button" class="mud-paper mud-elevation-1 pa-3 summary-tile" aria-pressed="@(_side == "receive" ? "true" : "false")" @onclick="@(() => SetSide("receive"))">
+                <MudText HtmlTag="span" Typo="Typo.caption" Class="d-block mud-text-secondary">@Loc["PartySide.ToReceive"]</MudText>
+                <MudText HtmlTag="span" Typo="Typo.h6" Color="Color.Success" Class="d-block">@Money.Format(_parties.Where(p => p.Balance > 0).Sum(p => p.Balance))</MudText>
+            </button>
         </MudItem>
         <MudItem xs="6">
-            <MudPaper Class="pa-3 summary-tile" Elevation="1" @onclick="@(() => SetSide("give"))">
-                <MudText Typo="Typo.caption" Class="mud-text-secondary">@Loc["PartySide.ToGive"]</MudText>
-                <MudText Typo="Typo.h6" Color="Color.Error">@Money.Format(-_parties.Where(p => p.Balance < 0).Sum(p => p.Balance))</MudText>
-            </MudPaper>
+            <button type="button" class="mud-paper mud-elevation-1 pa-3 summary-tile" aria-pressed="@(_side == "give" ? "true" : "false")" @onclick="@(() => SetSide("give"))">
+                <MudText HtmlTag="span" Typo="Typo.caption" Class="d-block mud-text-secondary">@Loc["PartySide.ToGive"]</MudText>
+                <MudText HtmlTag="span" Typo="Typo.h6" Color="Color.Error" Class="d-block">@Money.Format(-_parties.Where(p => p.Balance < 0).Sum(p => p.Balance))</MudText>
+            </button>
         </MudItem>
     </MudGrid>
 

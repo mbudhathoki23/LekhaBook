@@ -313,7 +313,23 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
 }
 
 .summary-tile {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: var(--mud-default-borderradius);
+    font: inherit;
+    text-align: start;
     cursor: pointer;
+}
+
+.summary-tile:hover {
+    background: color-mix(in srgb, var(--mud-palette-primary) 5%, var(--mud-palette-surface));
+}
+
+.summary-tile:focus-visible,
+.summary-tile[aria-pressed="true"] {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
 }
 
 .list-toolbar {
