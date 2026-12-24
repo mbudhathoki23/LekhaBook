@@ -344,8 +344,8 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
 }
 
 /* Labelled selects carry a larger top margin than the unlabelled search box; line the boxes up. */
-.list-toolbar .mud-input-control,
-.transaction-filters .mud-input-control {
+.list-toolbar .mud-input-control.mud-input-control-margin-dense,
+.transaction-filters .mud-input-control.mud-input-control-margin-dense {
     margin-block: 0;
 }
 
