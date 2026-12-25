@@ -1,8 +1,14 @@
 @page "/transactions"
+@using System.Net
+@using RudhraLekha.Application
 @using RudhraLekha.Domain
 @using RudhraLekha.UI.Formatting
 @inject IDataService Data
 @inject ISessionService Session
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@implements IDisposable
 
 <PageTitle>@Loc["Transactions.List.Title"] · Rudhra Lekha</PageTitle>
 
@@ -53,10 +59,10 @@
             else
             {
                 <div class="transaction-filters" role="search" aria-label="@Loc["Transactions.List.SearchAria"]">
-                    <MudTextField @bind-Value="_search" Immediate="true" DebounceInterval="200" Placeholder="@Loc["Transactions.List.SearchAria"]"
+                    <MudTextField @bind-Value="_search" @bind-Value:after="ForgetSaved" Immediate="true" DebounceInterval="200" Placeholder="@Loc["Transactions.List.SearchAria"]"
                                   Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined"
                                   Margin="Margin.Dense" Clearable="true" Class="transaction-search" aria-label="@Loc["Transactions.List.SearchAria"]" />
-                    <MudSelect T="string" @bind-Value="_type" Label="@Loc["Transactions.List.Type"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    <MudSelect T="string" @bind-Value="_type" @bind-Value:after="ForgetSaved" Label="@Loc["Transactions.List.Type"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
                         <MudSelectItem Value="@("all")">@Loc["Transactions.List.AllTypes"]</MudSelectItem>
                         <MudSelectItem Value="@("PaymentIn")">@Loc["TxnType.PaymentIn"]</MudSelectItem>
                         <MudSelectItem Value="@("PaymentOut")">@Loc["TxnType.PaymentOut"]</MudSelectItem>
@@ -66,7 +72,7 @@
                         <MudSelectItem Value="@("Sale")">@Loc["TxnType.Sale"]</MudSelectItem>
                         <MudSelectItem Value="@("Purchase")">@Loc["TxnType.Purchase"]</MudSelectItem>
                     </MudSelect>
-                    <MudSelect T="string" @bind-Value="_sort" Label="@Loc["Transactions.List.Sort"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    <MudSelect T="string" @bind-Value="_sort" @bind-Value:after="ForgetSaved" Label="@Loc["Transactions.List.Sort"]" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
                         <MudSelectItem Value="@("latest")">@Loc["Transactions.List.LatestFirst"]</MudSelectItem>
                         <MudSelectItem Value="@("oldest")">@Loc["Transactions.List.OldestFirst"]</MudSelectItem>
                         <MudSelectItem Value="@("amount-desc")">@Loc["Transactions.List.AmountHighLow"]</MudSelectItem>
@@ -75,51 +81,78 @@
                 </div>
 
                 var shown = Shown.ToList();
-                @if (shown.Count == 0)
-                {
-                    <p class="transaction-empty" role="status">@Loc["Transactions.List.NoMatch"]</p>
-                }
-                else
-                {
-                    <ul class="transaction-rows" role="list">
-                        @foreach (var txn in shown)
-                        {
-                            var type = Loc[MasterLabels.TransactionType(txn.Type)].Value;
-                            var counterparty = Counterparty(txn);
-                            <li @key="txn.Id">
-                                <a class="transaction-row" href="@DocumentEntries.Href(txn)">
-                                    <span class="transaction-icon @TransactionTone(txn.Type)">
-                                        <MudIcon Icon="@TransactionIcon(txn.Type)" Size="Size.Small" aria-hidden="true" />
-                                    </span>
-                                    <span class="transaction-description">
-                                        <strong>@(counterparty ?? type)</strong>
-                                        <span class="transaction-meta">
-                                            @if (counterparty is not null)
+                <SwipeRows>
+                    @if (shown.Count == 0)
+                    {
+                        <p class="transaction-empty" role="status">@Loc["Transactions.List.NoMatch"]</p>
+                    }
+                    else
+                    {
+                        <ul class="transaction-rows" role="list">
+                            @foreach (var txn in shown)
+                            {
+                                var type = Loc[MasterLabels.TransactionType(txn.Type)].Value;
+                                var counterparty = Counterparty(txn);
+                                var canEdit = CanChange(txn, EntryAction.Edit);
+                                var canVoid = CanChange(txn, EntryAction.Delete);
+                                <li @key="txn.Id" class="@(txn.Id == _justSaved ? "just-saved" : null)" data-swipe-row>
+                                    @if (canEdit || canVoid)
+                                    {
+                                        <div class="swipe-actions" data-swipe-actions inert>
+                                            @if (canEdit)
                                             {
-                                                <span class="transaction-type">@type</span>
+                                                <a class="swipe-action" href="@($"transactions/{txn.Id}/edit")">
+                                                    <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Small" aria-hidden="true" />
+                                                    @Loc["Common.Edit"]
+                                                </a>
+                                                <a class="swipe-action" href="@($"transactions/{txn.Id}/edit?show=attachments")">
+                                                    <MudIcon Icon="@Icons.Material.Filled.AttachFile" Size="Size.Small" aria-hidden="true" />
+                                                    @Loc["Transactions.Form.Attachments"]
+                                                </a>
                                             }
-                                            <time datetime="@txn.Date.ToString("O")">@Session.FormatDate(txn.Date)</time>
-                                            @if (!string.IsNullOrWhiteSpace(txn.Remarks))
+                                            @if (canVoid)
                                             {
-                                                <span class="transaction-note">@txn.Remarks</span>
+                                                <button type="button" class="swipe-action danger" disabled="@_voiding" @onclick="() => VoidAsync(txn)">
+                                                    <MudIcon Icon="@Icons.Material.Filled.Block" Size="Size.Small" aria-hidden="true" />
+                                                    @Loc["Transactions.Form.VoidEntry"]
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                    <a class="transaction-row" data-swipe-content draggable="false" href="@DocumentEntries.Href(txn)">
+                                        <span class="transaction-icon @TransactionTone(txn.Type)">
+                                            <MudIcon Icon="@TransactionIcon(txn.Type)" Size="Size.Small" aria-hidden="true" />
+                                        </span>
+                                        <span class="transaction-description">
+                                            <strong>@(counterparty ?? type)</strong>
+                                            <span class="transaction-meta">
+                                                @if (counterparty is not null)
+                                                {
+                                                    <span class="transaction-type">@type</span>
+                                                }
+                                                <time datetime="@txn.Date.ToString("O")">@Session.FormatDate(txn.Date)</time>
+                                                @if (!string.IsNullOrWhiteSpace(txn.Remarks))
+                                                {
+                                                    <span class="transaction-note">@txn.Remarks</span>
+                                                }
+                                            </span>
+                                        </span>
+                                        <span class="transaction-amount @TransactionTone(txn.Type)">
+                                            @Money.Format(txn.Amount)
+                                            @if (txn.Status == "Void")
+                                            {
+                                                <small>@Loc["Transactions.List.Void"]</small>
                                             }
                                         </span>
-                                    </span>
-                                    <span class="transaction-amount @TransactionTone(txn.Type)">
-                                        @Money.Format(txn.Amount)
-                                        @if (txn.Status == "Void")
-                                        {
-                                            <small>@Loc["Transactions.List.Void"]</small>
-                                        }
-                                    </span>
-                                    <span class="transaction-chevron rtl-flip-icon" aria-hidden="true">
-                                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
-                                    </span>
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                }
+                                        <span class="transaction-chevron rtl-flip-icon" aria-hidden="true">
+                                            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                                        </span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </SwipeRows>
             }
         </section>
     }
@@ -132,6 +165,9 @@
     private string? _search;
     private string _type = "all";
     private string _sort = "latest";
+    private Guid? _justSaved;
+    private bool _voiding;
+    private bool _disposed;
 
     private bool CanAdd => Enum.GetValues<TransactionType>().Any(t => Session.Can(EntryRules.PermissionFor(t, EntryAction.Create)));
 
@@ -171,6 +207,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _justSaved = SavedEntryNotice.Read(Navigation.HistoryEntryState, DateTimeOffset.UtcNow);
         await LoadAsync();
     }
 
@@ -194,6 +231,57 @@
             _error = result;
         }
     }
+
+    /// <summary>
+    /// What the entry's own page would offer. The server still decides (entries of others, past dates).
+    /// A document's entries only change through the document.
+    /// </summary>
+    private bool CanChange(TransactionDto entry, EntryAction action) =>
+        entry is { Status: not "Void", InvoiceId: null }
+        && MasterValidation.ParseTransactionType(entry.Type) is { } type
+        && (action != EntryAction.Edit || TransactionForm.Records(type))
+        && Session.Can(EntryRules.PermissionFor(type, action));
+
+    private async Task VoidAsync(TransactionDto entry)
+    {
+        if (_voiding || Session.CurrentCompany is not { } company) return;
+
+        _voiding = true;
+        try
+        {
+            // The open row covers its own name, so the question says which entry it means.
+            var name = Counterparty(entry) ?? Loc[MasterLabels.TransactionType(entry.Type)].Value;
+            var which = WebUtility.HtmlEncode($"{name} · {Money.Format(entry.Amount)} · {Session.FormatDate(entry.Date)}");
+            var message = new MarkupString($"<strong>{which}</strong><br>{WebUtility.HtmlEncode(Loc["Transactions.Form.VoidMessage"])}");
+            var confirmed = await Dialogs.ShowMessageBoxAsync(Loc["Transactions.Form.VoidTitle"], message,
+                yesText: Loc["Transactions.Form.VoidEntry"], cancelText: Loc["Common.Cancel"]);
+            if (confirmed != true || !IsShowing(company.CompanyId)) return;
+
+            var result = await Data.DeleteTransactionAsync(company.CompanyId, entry.Id);
+            if (!IsShowing(company.CompanyId)) return;
+            if (!result.Ok)
+            {
+                Snackbar.Add(result.Error ?? Loc["Transactions.Form.GenericError"], Severity.Error);
+                return;
+            }
+
+            Snackbar.Add(Loc["Transactions.Form.VoidedSnackbar"], Severity.Success);
+            // The list and its total leave voided entries out, as a fresh load does.
+            _transactions = _transactions?.Where(t => t.Id != entry.Id).ToList();
+        }
+        finally
+        {
+            _voiding = false;
+        }
+    }
+
+    /// <summary>Rows redrawn by a search, filter or sort must not flash again.</summary>
+    private void ForgetSaved() => _justSaved = null;
+
+    private bool IsShowing(Guid companyId) =>
+        !_disposed && Session.IsSignedIn && !Session.IsLocked && Session.CurrentCompany?.CompanyId == companyId;
+
+    public void Dispose() => _disposed = true;
 
     /// <summary>The party, category or account the entry is with. Null when this user can't read its name.</summary>
     private string? Counterparty(TransactionDto entry)

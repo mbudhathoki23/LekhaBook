@@ -19,6 +19,9 @@ public partial class TransactionForm
         TransactionType.OtherIncome, TransactionType.TransferMoney,
     ];
 
+    /// <summary>Whether this form can record and edit entries of <paramref name="type"/>.</summary>
+    internal static bool Records(TransactionType type) => FormTypes.Contains(type);
+
     private bool _uploading;
 
     private List<PartyDto> _parties = [];
@@ -43,6 +46,12 @@ public partial class TransactionForm
 
     [SupplyParameterFromQuery(Name = "type")]
     public string? TypeQuery { get; set; }
+
+    /// <summary>"attachments" opens the entry at its attachments, from the list's swipe action.</summary>
+    [SupplyParameterFromQuery(Name = "show")]
+    public string? ShowQuery { get; set; }
+
+    private bool OpensAtAttachments => ShowQuery == "attachments";
 
     protected override Guid? RecordId => TransactionId;
 
@@ -311,7 +320,10 @@ public partial class TransactionForm
 
             if (!andNew)
             {
-                Navigation.NavigateTo("transactions");
+                Navigation.NavigateTo("transactions", new NavigationOptions
+                {
+                    HistoryEntryState = SavedEntryNotice.For(result.Value!.Id, DateTimeOffset.UtcNow),
+                });
                 return;
             }
 

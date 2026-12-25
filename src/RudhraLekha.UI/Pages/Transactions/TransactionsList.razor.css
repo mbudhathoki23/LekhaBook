@@ -96,12 +96,13 @@
     gap: clamp(8px, 1.5vw, 16px);
     min-height: 64px;
     padding: 10px clamp(10px, 2vw, 20px);
+    background: var(--mud-palette-surface); /* opaque, also on hover: the swipe actions lie underneath */
     color: inherit;
     text-decoration: none;
 }
 
 .transaction-row:hover {
-    background: var(--mud-palette-action-default-hover);
+    background: color-mix(in srgb, var(--mud-palette-text-primary) 6%, var(--mud-palette-surface));
 }
 
 .transaction-row:focus-visible {

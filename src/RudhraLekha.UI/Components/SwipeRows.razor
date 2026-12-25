@@ -1,0 +1,49 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@*
+    Swipe-to-reveal actions for the rows inside, on touch screens (see wwwroot/js/swipeRows.js). Mark each row
+    data-swipe-row, its moving part data-swipe-content and its buttons data-swipe-actions, with class swipe-actions
+    and inert. Keep this component rendered while its rows come and go: the listeners are on its root.
+*@
+<div @ref="_root" class="swipe-rows">
+    @ChildContent
+</div>
+
+@code {
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private bool _disposed;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _disposed) return;
+        try
+        {
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/RudhraLekha.UI/js/swipeRows.js");
+            if (_disposed)
+            {
+                await module.ReleaseAsync();
+                return;
+            }
+
+            _module = module;
+            await module.InvokeVoidAsync("attach", _root);
+        }
+        catch (Exception ex) when (ex is JSException || BrowserInterop.IsUnavailable(ex))
+        {
+            // Swiping is a shortcut. If the script can't load or the page is closing, the rows still open on tap.
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        var module = _module;
+        _module = null;
+        return module.ReleaseAsync("detach", _root);
+    }
+}

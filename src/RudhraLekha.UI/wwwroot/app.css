@@ -527,6 +527,11 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
 .transaction-section-title {
     color: var(--mud-palette-primary);
     margin-bottom: 10px;
+    scroll-margin-block: 80px; /* clear of the app bar when opened from the list */
+}
+
+.transaction-section-title:focus {
+    outline: none;
 }
 
 .transaction-attachments .attachment-pickers {
@@ -1091,6 +1096,131 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
 .bs-calendar-selected small {
     background: var(--mud-palette-primary);
     color: var(--mud-palette-primary-text);
+}
+
+/* ---------- Swipe actions on list rows (SwipeRows.razor, js/swipeRows.js) ---------- */
+[data-swipe-row] {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Sideways drags are ours; the browser keeps scrolling and zooming. Give this part an opaque background. */
+[data-swipe-content] {
+    position: relative;
+    touch-action: pan-y pinch-zoom;
+}
+
+.swipe-actions {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    visibility: hidden;
+}
+
+[data-swipe-dragging] .swipe-actions,
+[data-swipe-open] .swipe-actions {
+    visibility: visible;
+}
+
+.swipe-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 84px;
+    min-height: 48px;
+    padding: 4px 2px;
+    border: 0;
+    border-inline-start: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-background);
+    color: var(--mud-palette-text-primary);
+    font: inherit;
+    font-size: .75rem;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.swipe-action.danger {
+    background: var(--mud-palette-error);
+    color: var(--mud-palette-error-text);
+}
+
+.swipe-action:active {
+    filter: brightness(.92);
+}
+
+.swipe-action:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+}
+
+/* ---------- Motion: short, and only as feedback ---------- */
+:root {
+    --motion-fast: 120ms;
+    --motion-normal: 220ms;
+    --motion-slow: 400ms;
+    --motion-ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* The entry just saved: a tint that fades. Colour only, so it also shows with reduced motion. */
+.just-saved [data-swipe-content] {
+    animation: just-saved 2.4s ease-out;
+}
+
+@keyframes just-saved {
+    0%, 40% {
+        background-color: color-mix(in srgb, var(--mud-palette-primary) 16%, var(--mud-palette-surface));
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-swipe-content] {
+        transition: transform var(--motion-normal) var(--motion-ease-out);
+    }
+
+    [data-swipe-dragging] [data-swipe-content] {
+        transition: none;
+    }
+
+    .swipe-actions {
+        transition: visibility 0s linear var(--motion-normal); /* stay until the row has closed over them */
+    }
+
+    [data-swipe-dragging] .swipe-actions,
+    [data-swipe-open] .swipe-actions {
+        transition: none;
+    }
+
+    /* `scale` is separate from `transform`, and pressing is instant; only the release eases. */
+    .mud-button:not(:active),
+    .summary-tile:not(:active) {
+        transition: background-color 250ms, box-shadow 250ms, border-color 250ms, scale var(--motion-fast) var(--motion-ease-out);
+    }
+
+    .mud-button:active,
+    .summary-tile:active {
+        scale: .97;
+    }
+
+    .flow-bar {
+        transform-origin: left;
+        animation: flow-bar-grow var(--motion-slow) var(--motion-ease-out);
+    }
+
+    [dir="rtl"] .flow-bar {
+        transform-origin: right;
+    }
+}
+
+@keyframes flow-bar-grow {
+    from {
+        transform: scaleX(0);
+    }
 }
 
 /* ---------- Right-to-left languages ---------- */

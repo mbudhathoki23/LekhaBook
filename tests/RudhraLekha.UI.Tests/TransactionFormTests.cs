@@ -103,6 +103,32 @@ public sealed class TransactionFormTests : ComponentTestContext
     }
 
     [Fact]
+    public async Task Saving_tells_the_list_which_entry_to_point_out()
+    {
+        var page = NewEntry();
+        SelectFirst(page, "Buyer");
+        Amount(page, 75);
+        await page.Find("[data-enter-save]").ClickAsync(new());
+
+        var state = Services.GetRequiredService<NavigationManager>().HistoryEntryState;
+        Assert.NotNull(SavedEntryNotice.Read(state, DateTimeOffset.UtcNow));
+    }
+
+    [Theory]
+    [InlineData("attachments", 1)]
+    [InlineData(null, 0)]
+    public void The_attachment_shortcut_opens_the_entry_at_its_attachments(string? show, int focused)
+    {
+        _books.Existing = _books.Entry(_session.CurrentCompany.CompanyId, TransactionType.PaymentIn, "Buyer", "Cash");
+        Services.GetRequiredService<NavigationManager>().NavigateTo(
+            $"transactions/{_books.Existing.Id}/edit" + (show is null ? "" : $"?show={show}"));
+        var page = Render<TransactionForm>(p => p.Add(c => c.TransactionId, _books.Existing.Id));
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-enter-save]")));
+        Assert.Equal(focused, JSInterop.Invocations.Count(i => i.Identifier == "Blazor._internal.domWrapper.focus"));
+    }
+
+    [Fact]
     public async Task Save_and_new_resets_the_draft_and_keeps_the_payment_method()
     {
         var page = NewEntry();

@@ -23,10 +23,14 @@ public partial class TransactionAttachments
     [Parameter] public bool Saving { get; set; }
     [Parameter] public EventCallback<bool> BusyChanged { get; set; }
 
+    /// <summary>Moves focus (and the page) to this section when it first shows.</summary>
+    [Parameter] public bool FocusOnOpen { get; set; }
+
     private readonly List<CapturedDocument> _staged = [];
     private List<AttachmentDto> _attachments = [];
     private readonly CancellationTokenSource _lifetime = new();
     private Guid? _userId;
+    private ElementReference _heading;
     private bool _uploading;
     private bool Current => !_lifetime.IsCancellationRequested && Session.IsSignedIn && !Session.IsLocked
         && Session.Me?.UserId == _userId && Session.CurrentCompany?.CompanyId == CompanyId;
@@ -45,6 +49,19 @@ public partial class TransactionAttachments
     {
         _userId = Session.Me?.UserId;
         return SavedId is { } id ? RunAsync(() => ReloadAsync(id)) : Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !FocusOnOpen) return;
+        try
+        {
+            await _heading.FocusAsync();
+        }
+        catch (Exception ex) when (BrowserInterop.IsUnavailable(ex))
+        {
+            // The page closed before the browser could move focus.
+        }
     }
 
     private async Task ReloadAsync(Guid id)

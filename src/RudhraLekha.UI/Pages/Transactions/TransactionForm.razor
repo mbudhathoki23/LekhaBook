@@ -34,7 +34,7 @@ else if (_existing is not null && (_existing.Status == "Void" || !FormTypes.Cont
 }
 else
 {
-    <EnterNavForm @ref="Form" Class="entry-form transaction-form">
+    <EnterNavForm @ref="Form" Class="entry-form transaction-form" AutoFocus="!OpensAtAttachments">
         <div class="transaction-form-layout">
             <MudPaper Class="transaction-entry-panel" Elevation="0" Outlined="true">
                 <fieldset class="transaction-fields" disabled="@Busy">
@@ -90,7 +90,7 @@ else
 
             <TransactionAttachments @key="(CurrentCompanyId, TransactionId, DraftId)" @ref="_files"
                                     CompanyId="CurrentCompanyId" TransactionId="TransactionId" CanEdit="CanEdit"
-                                    Saving="Busy" BusyChanged="busy => _uploading = busy" />
+                                    Saving="Busy" FocusOnOpen="OpensAtAttachments" BusyChanged="busy => _uploading = busy" />
         </div>
 
         @if (SaveError is not null)

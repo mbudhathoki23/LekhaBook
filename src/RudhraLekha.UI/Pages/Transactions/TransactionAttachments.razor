@@ -7,7 +7,7 @@
 @inject IDialogService Dialogs
 
 <MudPaper Class="transaction-entry-panel transaction-attachments" Elevation="0" Outlined="true">
-    <div class="transaction-section-title">
+    <div @ref="_heading" class="transaction-section-title" tabindex="-1">
         <MudIcon Icon="@Icons.Material.Filled.AttachFile" Size="Size.Small" aria-hidden="true" />
         <MudText Typo="Typo.subtitle2" HtmlTag="h2">@Loc["Transactions.Form.Attachments"]</MudText>
     </div>

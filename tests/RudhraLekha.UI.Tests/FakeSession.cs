@@ -52,5 +52,8 @@ internal sealed class FakeSession(bool isLocalMode = false, string role = "Owner
         return Task.CompletedTask;
     }
 
-    public bool Can(string permission) => true;
+    /// <summary>Permissions this user lacks; everything else is allowed.</summary>
+    public HashSet<string> Denied { get; } = [];
+
+    public bool Can(string permission) => !Denied.Contains(permission);
 }
