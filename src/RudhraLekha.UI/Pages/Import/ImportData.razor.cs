@@ -158,7 +158,7 @@ public partial class ImportData
 
     private static Guid? DefaultHead(ImportBooks books, string type, string? preferred)
     {
-        var heads = books.Categories.Where(c => c.Type == type).ToList();
+        var heads = books.Heads(type).ToList();
         return heads.Count == 0 ? null : (heads.FirstOrDefault(c => c.Name == preferred) ?? heads[0]).Id;
     }
 
@@ -196,7 +196,7 @@ public partial class ImportData
             {
                 return null;
             }
-            categories = result.Value!.Where(c => !c.BuiltIn).ToList();
+            categories = result.Value!; // the built-in ones too: a row may name one
         }
 
         var transactions = await Data.GetTransactionsAsync(company);

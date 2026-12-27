@@ -1742,6 +1742,9 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Import.Row.ChooseAccount" xml:space="preserve">
     <value>支払方法を選んでください</value>
   </data>
+  <data name="Import.Row.BuiltInCategory" xml:space="preserve">
+    <value>{0} は売上・仕入の書類専用です。この行は {1} に入ります</value>
+  </data>
   <data name="Import.Row.ChooseCategory" xml:space="preserve">
     <value>既定の科目を選んでください</value>
   </data>

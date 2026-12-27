@@ -1742,6 +1742,9 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   <data name="Import.Row.ChooseAccount" xml:space="preserve">
     <value>পেমেন্ট পদ্ধতি বাছুন</value>
   </data>
+  <data name="Import.Row.BuiltInCategory" xml:space="preserve">
+    <value>{0} শুধু বিক্রয় ও ক্রয়ের নথিতে ব্যবহার হয়। এটি {1}-এ যাবে</value>
+  </data>
   <data name="Import.Row.ChooseCategory" xml:space="preserve">
     <value>ডিফল্ট বিভাগ বাছুন</value>
   </data>

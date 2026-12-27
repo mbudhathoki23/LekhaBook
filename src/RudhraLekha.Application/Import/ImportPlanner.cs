@@ -457,7 +457,7 @@ public static class ImportPlanner
             if (remarks.Length > MasterValidation.RemarksMax)
             {
                 remarks = remarks[..(MasterValidation.RemarksMax - 1)] + "…";
-                row.Note = new ImportNote("Import.Row.RemarksShortened");
+                row.Note ??= new ImportNote("Import.Row.RemarksShortened");
             }
 
             var request = new CreateTransactionRequest(

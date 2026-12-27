@@ -1742,6 +1742,9 @@
   <data name="Import.Row.ChooseAccount" xml:space="preserve">
     <value>请选择付款方式</value>
   </data>
+  <data name="Import.Row.BuiltInCategory" xml:space="preserve">
+    <value>{0} 仅供销售和采购单据使用。此行将归入 {1}</value>
+  </data>
   <data name="Import.Row.ChooseCategory" xml:space="preserve">
     <value>请选择默认类别</value>
   </data>

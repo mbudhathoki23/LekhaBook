@@ -1742,6 +1742,9 @@
   <data name="Import.Row.ChooseAccount" xml:space="preserve">
     <value>اختر طريقة الدفع</value>
   </data>
+  <data name="Import.Row.BuiltInCategory" xml:space="preserve">
+    <value>لا تستخدم {0} إلا مستندات البيع والشراء. سيُسجَّل هذا في {1}</value>
+  </data>
   <data name="Import.Row.ChooseCategory" xml:space="preserve">
     <value>اختر فئة افتراضية</value>
   </data>

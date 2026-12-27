@@ -1742,6 +1742,9 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Import.Row.ChooseAccount" xml:space="preserve">
     <value>भुक्तानी विधि छान्नुहोस्</value>
   </data>
+  <data name="Import.Row.BuiltInCategory" xml:space="preserve">
+    <value>{0} बिक्री र खरिद कागजातले मात्र प्रयोग गर्छन्। यो {1} मा जानेछ</value>
+  </data>
   <data name="Import.Row.ChooseCategory" xml:space="preserve">
     <value>पूर्वनिर्धारित शीर्षक छान्नुहोस्</value>
   </data>

@@ -1670,6 +1670,9 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Import.Row.ChooseAccount" xml:space="preserve">
     <value>Choose a payment method</value>
   </data>
+  <data name="Import.Row.BuiltInCategory" xml:space="preserve">
+    <value>Only sales and purchase documents can use {0}. This goes to {1}</value>
+  </data>
   <data name="Import.Row.ChooseCategory" xml:space="preserve">
     <value>Choose a default category</value>
   </data>

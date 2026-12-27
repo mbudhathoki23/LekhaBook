@@ -117,13 +117,13 @@ else
                     }
                 </MudSelect>
                 <MudSelect T="Guid?" Value="_options.DefaultExpenseId" ValueChanged="v => Change(_options with { DefaultExpenseId = v })" Label="@Loc["Import.DefaultExpense"]" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Locked">
-                    @foreach (var head in _books.Categories.Where(c => c.Type == "Expense"))
+                    @foreach (var head in _books.Heads("Expense"))
                     {
                         <MudSelectItem T="Guid?" Value="head.Id">@head.Name</MudSelectItem>
                     }
                 </MudSelect>
                 <MudSelect T="Guid?" Value="_options.DefaultIncomeId" ValueChanged="v => Change(_options with { DefaultIncomeId = v })" Label="@Loc["Import.DefaultIncome"]" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Locked">
-                    @foreach (var head in _books.Categories.Where(c => c.Type == "Income"))
+                    @foreach (var head in _books.Heads("Income"))
                     {
                         <MudSelectItem T="Guid?" Value="head.Id">@head.Name</MudSelectItem>
                     }

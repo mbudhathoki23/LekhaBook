@@ -12,6 +12,7 @@ internal sealed class ImportAccounts
     private readonly Dictionary<string, ImportAccount> _parties = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, ImportAccount> _accounts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, ImportAccount> _categories = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _builtInCategories = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly ImportAccount? _defaultMoney;
     private readonly ImportAccount? _defaultExpense;
@@ -37,8 +38,15 @@ internal sealed class ImportAccounts
 
         foreach (var category in books.Categories)
         {
+            var key = $"{category.Type}:{Key(category.Name)}";
+            if (category.BuiltIn)
+            {
+                _builtInCategories.Add(key);
+                continue;
+            }
+
             var named = new ImportAccount(category.Id, category.Name);
-            _categories.TryAdd($"{category.Type}:{Key(category.Name)}", named);
+            _categories.TryAdd(key, named);
             if (category.Type == "Expense" && category.Id == options.DefaultExpenseId) _defaultExpense ??= named;
             if (category.Type == "Income" && category.Id == options.DefaultIncomeId) _defaultIncome ??= named;
         }
@@ -52,7 +60,9 @@ internal sealed class ImportAccounts
 
     public bool HasParty(string name) => _parties.ContainsKey(Key(name));
 
-    public bool HasCategory(string type, string name) => _categories.ContainsKey($"{type}:{Key(name)}");
+    /// <summary>Whether the name says what kind of entry a row is. A built-in category does, though the row can't use it.</summary>
+    public bool HasCategory(string type, string name) =>
+        $"{type}:{Key(name)}" is var key && (_categories.ContainsKey(key) || _builtInCategories.Contains(key));
 
     public bool TryAddParty(SavePartyRequest request) =>
         _parties.TryAdd(Key(request.Name), new ImportAccount(request.Id!.Value, request.Name));
@@ -121,13 +131,14 @@ internal sealed class ImportAccounts
 
     /// <summary>
     /// The expense or income head named by the row, else the chosen default; a name that matched no head is kept
-    /// in the remarks.
+    /// in the remarks. A row that named a built-in category, which only documents post to (D53), says so.
     /// </summary>
     public ImportAccount? Head(ImportRow row, string name, bool expense, out string? extraRemark)
     {
         extraRemark = null;
         var type = expense ? "Expense" : "Income";
-        if (_categories.TryGetValue($"{type}:{Key(name)}", out var head))
+        var key = $"{type}:{Key(name)}";
+        if (_categories.TryGetValue(key, out var head))
         {
             return head;
         }
@@ -140,6 +151,7 @@ internal sealed class ImportAccounts
         }
 
         extraRemark = name.Length > 0 ? name : null;
+        if (_builtInCategories.Contains(key)) row.Note = new ImportNote("Import.Row.BuiltInCategory", name, fallback.Name);
         return fallback;
     }
 

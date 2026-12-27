@@ -65,7 +65,11 @@ public sealed record ImportBooks(
     IReadOnlyList<MoneyAccountDto> Accounts,
     IReadOnlyList<CategoryDto> Categories,
     IReadOnlyList<TransactionDto> Entries,
-    DateOnly Today);
+    DateOnly Today)
+{
+    /// <summary>The categories an entry may use: not the built-in ones, which only documents post to (D53).</summary>
+    public IEnumerable<CategoryDto> Heads(string type) => Categories.Where(c => !c.BuiltIn && c.Type == type);
+}
 
 /// <summary>The choices made on the import screen.</summary>
 public sealed record ImportOptions

@@ -411,6 +411,53 @@ public class ImportTests
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
+    /// <summary>Only documents post to the built-in Sales and Purchases accounts (D53), so their names can't be matched.</summary>
+    private static ImportBooks BooksWithDocuments() => Books() with
+    {
+        Categories =
+        [
+            .. Books().Categories,
+            new CategoryDto(Guid.NewGuid(), "Purchases", "Expense", BuiltIn: true),
+            new CategoryDto(Guid.NewGuid(), "Sales", "Income", BuiltIn: true),
+        ],
+    };
+
+    [Theory]
+    [InlineData("purchases", "Expense", "General")]
+    [InlineData("Sales", "OtherIncome", "Commission")]
+    public void A_row_naming_a_built_in_category_goes_to_the_default_and_says_so(string category, string type, string head)
+    {
+        // Without a type or direction in the file, the category's kind still gives the type.
+        var row = Plan(ImportKind.Entries, [["Date", "Category", "Amount"], ["2026-11-01", category, "10"]], BooksWithDocuments()).Rows[0];
+
+        Assert.Equal((ImportRowStatus.Ready, type), (row.Status, row.Entry?.Type));
+        Assert.Contains(head, row.Title);
+        Assert.Equal(category, row.Entry!.Remarks);
+        Assert.Equal("Import.Row.BuiltInCategory", row.Note?.Key);
+        Assert.Equal([category, head], row.Note!.Args);
+    }
+
+    [Fact]
+    public void A_built_in_category_on_a_statement_line_is_explained_too()
+    {
+        var row = Plan(
+            ImportKind.Statement, [["Date", "Debit", "Credit", "Category"], ["2026-11-01", "10", "", "Purchases"], ["2026-11-02", "", "20", "Sales"]],
+            BooksWithDocuments(), o => o with { StatementAccountId = Bank }).Rows;
+
+        Assert.All(row, r => Assert.Equal("Import.Row.BuiltInCategory", r.Note?.Key));
+    }
+
+    [Fact]
+    public void A_built_in_category_is_never_the_default()
+    {
+        var books = BooksWithDocuments();
+        var purchases = books.Categories.Single(c => c.Name == "Purchases").Id;
+        var row = Plan(
+            ImportKind.Entries, [["Date", "Type", "Amount"], ["2026-11-01", "Expense", "10"]], books, o => o with { DefaultExpenseId = purchases }).Rows[0];
+
+        Assert.Equal((ImportRowStatus.Error, "Import.Row.ChooseCategory"), (row.Status, row.Note?.Key));
+    }
+
     [Fact]
     public async Task A_row_whose_new_party_is_refused_reports_why_and_is_not_posted()
     {
