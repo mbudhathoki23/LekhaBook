@@ -145,6 +145,9 @@ if (app.Configuration.GetValue("Proxy:TrustForwardedHeaders", false))
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
+    // TLS may end at the proxy, so requests can look like plain HTTP here. This marks every cookie Secure on its way out.
+    // Don't set it in the antiforgery options instead: they refuse requests that look like HTTP.
+    app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always });
 }
 if (embeddedApi)
 {

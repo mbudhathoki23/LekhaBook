@@ -97,6 +97,26 @@ public sealed class WebHostTests(WebHostTests.Host host) : IClassFixture<WebHost
         Assert.True(cookie.HttpOnly);
     }
 
+    [Theory]
+    [InlineData("/signin", "lb.bind", "Antiforgery")]
+    [InlineData("/culture/set?culture=ne", "lb.bind", "Culture")]
+    public async Task Production_marks_every_cookie_secure_when_the_proxy_terminates_tls(string path, params string[] expected)
+    {
+        using var production = host.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+        using var upstream = production.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("http://localhost"),
+            AllowAutoRedirect = false,
+        });
+
+        using var response = await upstream.GetAsync(path);
+
+        Assert.True(response.StatusCode is HttpStatusCode.OK or HttpStatusCode.Redirect, response.StatusCode.ToString());
+        var cookies = response.Headers.GetValues("Set-Cookie").ToList();
+        Assert.All(expected, name => Assert.Contains(cookies, c => c.Split('=')[0].Contains(name, StringComparison.Ordinal)));
+        Assert.All(cookies, c => Assert.Contains("; secure", c, StringComparison.OrdinalIgnoreCase));
+    }
+
     [Fact]
     public async Task Private_routes_stay_out_of_the_index_and_missing_pages_keep_the_site_error_page()
     {
