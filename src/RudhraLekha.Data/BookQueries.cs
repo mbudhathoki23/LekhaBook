@@ -35,6 +35,24 @@ public static class BookQueries
         return names.Contains(name, StringComparer.CurrentCultureIgnoreCase);
     }
 
+    /// <summary>
+    /// Why a new category can't have this name, or null when it can. A built-in account isn't offered for entries, so
+    /// "already a category" would send the user looking for one they can't see (D53).
+    /// </summary>
+    public static async Task<string?> CategoryNameErrorAsync(
+        this RudhraLekhaDbContext db, Guid companyId, AccountType type, string name, CancellationToken ct = default)
+    {
+        var accounts = await db.Accounts.AsNoTracking()
+            .Where(a => a.CompanyId == companyId && !a.IsDeleted && a.Type == type)
+            .Select(a => new { a.Name, a.Role })
+            .ToListAsync(ct);
+        var taken = accounts.Where(a => string.Equals(a.Name, name, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        if (taken.Count == 0) return null;
+        return taken.All(a => a.Role is not null)
+            ? $"\"{taken[0].Name}\" is kept for sales and purchase documents. Choose another name."
+            : "There is already a category with that name.";
+    }
+
     public static async Task<Account?> AdjustmentAccountAsync(
         this RudhraLekhaDbContext db, Guid companyId, Guid accountId, CancellationToken ct = default)
     {

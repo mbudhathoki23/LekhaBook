@@ -186,9 +186,9 @@ public sealed partial class LocalBooksStore
                 : LocalResult<CategoryDto>.Conflict("That id is already in use.");
         }
 
-        if (await db.CategoryNameInUseAsync(companyId, headType, name, ct))
+        if (await db.CategoryNameErrorAsync(companyId, headType, name, ct) is { } nameError)
         {
-            return LocalResult<CategoryDto>.Conflict("There is already a category with that name.");
+            return LocalResult<CategoryDto>.Conflict(nameError);
         }
 
         var now = UtcNow;

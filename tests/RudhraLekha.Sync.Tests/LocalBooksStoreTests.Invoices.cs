@@ -108,6 +108,20 @@ public sealed partial class LocalBooksStoreTests
     }
 
     [Fact]
+    public async Task A_category_named_like_a_built_in_account_is_refused_with_the_reason()
+    {
+        var (company, party) = await ShopAsync();
+        await SaveDocAsync(company, Doc("PurchaseBill", party, 70, 13));
+        Task<LocalResult<CategoryDto>> AddAsync(string name, string type) =>
+            _store.AddCategoryAsync(company, new(name, type, Guid.CreateVersion7()), _userId, false);
+
+        var builtIn = await AddAsync("purchases", "Expense");
+        Assert.Equal((409, "\"Purchases\" is kept for sales and purchase documents. Choose another name."), (builtIn.StatusCode, builtIn.Error));
+        Assert.Equal("There is already a category with that name.", (await AddAsync("fuel", "Expense")).Error);
+        Assert.True((await AddAsync("Purchases", "Income")).Ok);
+    }
+
+    [Fact]
     public async Task A_backup_brings_documents_back_whole_under_new_ids()
     {
         var (company, party) = await ShopAsync();

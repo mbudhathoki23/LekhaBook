@@ -289,9 +289,9 @@ internal sealed partial class BooksWriter
                 : WriteResult.Conflict("That id is already in use.");
         }
 
-        if (await db.CategoryNameInUseAsync(companyId, headType, name))
+        if (await db.CategoryNameErrorAsync(companyId, headType, name) is { } nameError)
         {
-            return WriteResult.Conflict("There is already a category with that name.");
+            return WriteResult.Conflict(nameError);
         }
 
         var account = new Account { Id = request.Id, CompanyId = companyId, Name = name, Type = headType };

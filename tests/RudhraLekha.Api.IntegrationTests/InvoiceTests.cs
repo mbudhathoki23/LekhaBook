@@ -454,6 +454,10 @@ public sealed class InvoiceTests(ApiFixture api) : IClassFixture<ApiFixture>
 
         Assert.Equal(HttpStatusCode.BadRequest, (await books.Http.PostAsJsonAsync($"{books.Url}/transactions", request)).StatusCode);
         Assert.DoesNotContain(await books.EntriesAsync(), e => e.Type == "Expense");
+
+        var sameName = await books.Http.PostAsJsonAsync($"{books.Url}/categories", new SaveCategoryRequest("Purchases", "Expense", Guid.CreateVersion7()));
+        Assert.Equal(HttpStatusCode.Conflict, sameName.StatusCode);
+        Assert.Contains("is kept for sales and purchase documents", await sameName.Content.ReadAsStringAsync());
     }
 
     private async Task<Books> SetUpAsync()
