@@ -3071,4 +3071,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Invoices.ConvertedNotice" xml:space="preserve">
     <value>यो प्रोफर्मा रूपान्तरण भइसकेकाले परिवर्तन गर्न मिल्दैन।</value>
   </data>
+  <data name="Invoices.Convert" xml:space="preserve">
+    <value>रूपान्तरण</value>
+  </data>
 </root>

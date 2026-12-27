@@ -3071,4 +3071,7 @@
   <data name="Invoices.ConvertedNotice" xml:space="preserve">
     <value>此形式发票已转换，无法更改。</value>
   </data>
+  <data name="Invoices.Convert" xml:space="preserve">
+    <value>转换</value>
+  </data>
 </root>

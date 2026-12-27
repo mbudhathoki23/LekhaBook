@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MudBlazor;
 using RudhraLekha.Application;
 using RudhraLekha.Contracts;
+using RudhraLekha.Domain;
 using RudhraLekha.UI.Components;
 using RudhraLekha.UI.Pages.Invoices;
 using RudhraLekha.UI.Pages.Reports;
@@ -322,6 +323,92 @@ public sealed class InvoiceScreenTests : ComponentTestContext
         page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("tbody tr").Count));
         Assert.Equal(["13.00*", "13.00"], page.FindAll("tbody tr").Select(r => r.Children[^2].TextContent));
         Assert.Contains("* VAT that can&#39;t be claimed: Rs. 13.00", page.Markup.Replace("'", "&#39;"), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("SalesInvoice", "Posted", false, "print,edit,void")]
+    [InlineData("PurchaseBill", "Posted", false, "print,edit,void")]
+    [InlineData("SalesInvoice", "Void", false, "print")]
+    [InlineData("SalesProforma", "Posted", false, "convert,edit,void")]
+    [InlineData("SalesProforma", "Posted", true, "print")]
+    public void A_row_offers_what_its_document_allows_and_hides_it_until_swiped(string kind, string status, bool converted, string actions)
+    {
+        var saved = AddDocument(kind, status, converted);
+        var row = Assert.Single(ShowList(kind).FindAll("[data-swipe-row]"));
+
+        Assert.True(row.QuerySelector("[data-swipe-actions]")!.HasAttribute("inert"));
+        Assert.Equal(actions.Split(',').Select(a => a switch
+        {
+            "convert" => $"invoices/new?kind=SalesInvoice&from={saved.Id}",
+            "void" => "button",
+            _ => $"invoices/{saved.Id}/{a}",
+        }), row.QuerySelectorAll(".swipe-action").Select(a => a.GetAttribute("href") ?? "button"));
+    }
+
+    [Theory]
+    [InlineData(Permission.SalesDelete, 2, 0)]
+    [InlineData(Permission.SalesEdit, 1, 1)]
+    public void Row_actions_follow_the_users_permissions(string denied, int links, int voids)
+    {
+        _session.Denied.Add(denied);
+        AddDocument("SalesInvoice");
+        var page = ShowList("SalesInvoice");
+
+        Assert.Equal((links, voids), (page.FindAll("a.swipe-action").Count, page.FindAll(".swipe-action.danger").Count));
+    }
+
+    [Fact]
+    public async Task Voiding_from_the_list_names_the_document_and_marks_its_row()
+    {
+        var saved = AddDocument("SalesInvoice");
+        var page = ShowList("SalesInvoice");
+
+        await AnswerVoidAsync(page, "Cancel");
+        Assert.Empty(_invoices.Voided);
+        await AnswerVoidAsync(page, "Void");
+
+        Assert.Equal([saved.Id], _invoices.Voided);
+        Assert.Single(page.FindAll(".invoice-void"));
+        Assert.Empty(page.FindAll(".swipe-action.danger"));
+    }
+
+    [Fact]
+    public async Task Switching_company_while_the_question_is_open_voids_nothing()
+    {
+        AddDocument("SalesInvoice");
+        var page = ShowList("SalesInvoice");
+
+        var voiding = page.Find(".swipe-action.danger").ClickAsync(new());
+        _dialogs.WaitForAssertion(() => Assert.Equal(2, _dialogs.FindAll(".mud-message-box button").Count));
+        await _session.SelectCompanyAsync(Guid.CreateVersion7());
+        await _dialogs.FindAll(".mud-message-box button").Single(b => b.TextContent.Contains("Void")).ClickAsync(new());
+        await voiding;
+
+        Assert.Empty(_invoices.Voided);
+    }
+
+    private async Task AnswerVoidAsync(IRenderedComponent<InvoiceList> page, string answer)
+    {
+        var voiding = page.Find(".swipe-action.danger").ClickAsync(new());
+        _dialogs.WaitForAssertion(() => Assert.Contains("INV-2083/84-0001", _dialogs.Find(".mud-message-box strong").TextContent, StringComparison.Ordinal));
+        await _dialogs.FindAll(".mud-message-box button").Single(b => b.TextContent.Contains(answer)).ClickAsync(new());
+        await voiding;
+    }
+
+    private InvoiceSummaryDto AddDocument(string kind, string status = "Posted", bool converted = false)
+    {
+        var document = FakeInvoices.Document(Request(kind), status: status);
+        document = document with { Summary = document.Summary with { ConvertedToId = converted ? Guid.CreateVersion7() : null } };
+        _invoices.Saved.Add(document);
+        return document.Summary;
+    }
+
+    private IRenderedComponent<InvoiceList> ShowList(string kind)
+    {
+        Navigation.NavigateTo(kind switch { "PurchaseBill" => "purchases", "SalesProforma" => "sales?tab=proforma", _ => "sales" });
+        var page = Render<InvoiceList>();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".row-item")));
+        return page;
     }
 
     private IRenderedComponent<InvoiceForm> NewDocument(string kind)

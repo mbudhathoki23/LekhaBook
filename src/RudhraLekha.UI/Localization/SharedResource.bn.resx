@@ -3071,4 +3071,7 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   <data name="Invoices.ConvertedNotice" xml:space="preserve">
     <value>এই প্রোফর্মা রূপান্তরিত হয়েছে, তাই পরিবর্তন করা যাবে না।</value>
   </data>
+  <data name="Invoices.Convert" xml:space="preserve">
+    <value>রূপান্তর</value>
+  </data>
 </root>

@@ -1,5 +1,6 @@
 @page "/sales"
 @page "/purchases"
+@using System.Net
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
 @inherits BookPage
@@ -72,33 +73,68 @@ else
     <MudText Typo="Typo.body2" Class="mud-text-secondary mb-2" role="status">
         @Loc["Invoices.Count", shown.Count] · @Money.Format(shown.Where(d => d.Status != "Void").Sum(d => d.Totals.Total))
     </MudText>
-    @if (shown.Count == 0)
-    {
-        <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">@Loc["Invoices.NoMatch"]</MudText>
-    }
-    else
-    {
-        <MudPaper Elevation="1" Class="row-list">
-            @foreach (var document in shown)
-            {
-                <a class="row-item" href="@InvoiceLabels.Href(document.Id)" @key="document.Id">
-                    <div class="row-main">
-                        <div class="row-title">@document.PartyName</div>
-                        <div class="row-sub">
-                            <bdi>@(document.Number ?? Loc["Invoices.Status.Provisional"])</bdi> · @Session.FormatDate(document.Date)@(document.SupplierBillNo is null ? "" : $" · {document.SupplierBillNo}")
+    <SwipeRows>
+        @if (shown.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">@Loc["Invoices.NoMatch"]</MudText>
+        }
+        else
+        {
+            <MudPaper Elevation="1" Class="row-list">
+                @foreach (var document in shown)
+                {
+                    <div class="document-row" @key="document.Id" data-swipe-row>
+                        @* Three at most, so the row stays partly in view on a narrow phone. The document's page has them all. *@
+                        <div class="swipe-actions" data-swipe-actions inert>
+                            @if (Kind.IsProforma() && CanChange(document, EntryAction.Create))
+                            {
+                                <a class="swipe-action" href="@($"invoices/new?kind={Kind.Converted()}&from={document.Id}")">
+                                    <MudIcon Icon="@Icons.Material.Filled.PublishedWithChanges" Size="Size.Small" aria-hidden="true" />
+                                    @Loc["Invoices.Convert"]
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="swipe-action" href="@($"invoices/{document.Id}/print")">
+                                    <MudIcon Icon="@Icons.Material.Filled.Print" Size="Size.Small" aria-hidden="true" />
+                                    @Loc["Reports.Print"]
+                                </a>
+                            }
+                            @if (CanChange(document, EntryAction.Edit))
+                            {
+                                <a class="swipe-action" href="@($"invoices/{document.Id}/edit")">
+                                    <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Small" aria-hidden="true" />
+                                    @Loc["Common.Edit"]
+                                </a>
+                            }
+                            @if (CanChange(document, EntryAction.Delete))
+                            {
+                                <button type="button" class="swipe-action danger" disabled="@Busy" @onclick="() => VoidAsync(document)">
+                                    <MudIcon Icon="@Icons.Material.Filled.Block" Size="Size.Small" aria-hidden="true" />
+                                    @Loc["Invoices.VoidAction"]
+                                </button>
+                            }
                         </div>
+                        <a class="row-item" data-swipe-content draggable="false" href="@InvoiceLabels.Href(document.Id)">
+                            <div class="row-main">
+                                <div class="row-title">@document.PartyName</div>
+                                <div class="row-sub">
+                                    <bdi>@(document.Number ?? Loc["Invoices.Status.Provisional"])</bdi> · @Session.FormatDate(document.Date)@(document.SupplierBillNo is null ? "" : $" · {document.SupplierBillNo}")
+                                </div>
+                            </div>
+                            <div class="row-amount">
+                                <div class="@(document.Status == "Void" ? "invoice-void" : null)">@Money.Format(document.Totals.Total)</div>
+                                @if (InvoiceLabels.Status(document) is { } label)
+                                {
+                                    <MudText Typo="Typo.caption" Color="@(document.Status == "Void" ? Color.Error : Color.Default)">@Loc[label]</MudText>
+                                }
+                            </div>
+                        </a>
                     </div>
-                    <div class="row-amount">
-                        <div class="@(document.Status == "Void" ? "invoice-void" : null)">@Money.Format(document.Totals.Total)</div>
-                        @if (InvoiceLabels.Status(document) is { } label)
-                        {
-                            <MudText Typo="Typo.caption" Color="@(document.Status == "Void" ? Color.Error : Color.Default)">@Loc[label]</MudText>
-                        }
-                    </div>
-                </a>
-            }
-        </MudPaper>
-    }
+                }
+            </MudPaper>
+        }
+    </SwipeRows>
 }
 
 @code {
@@ -145,6 +181,44 @@ else
         _documents = documents.Value!;
         var periods = await CompanyPeriods.LoadAsync(Companies, page.CompanyId);
         if (Current == page) _periods = periods;
+    }
+
+    /// <summary>What the document's own page would offer: nothing once it is void or converted (D55). The server still decides.</summary>
+    private bool CanChange(InvoiceSummaryDto document, EntryAction action) =>
+        document is { Status: not "Void", ConvertedToId: null } && Session.Can(InvoiceRules.PermissionFor(Kind, action));
+
+    private async Task VoidAsync(InvoiceSummaryDto document)
+    {
+        if (!IsLoaded || Current is not { Busy: false } page) return;
+
+        page.Busy = true;
+        try
+        {
+            // The open row covers its own name, so the question says which document it means.
+            var which = WebUtility.HtmlEncode(
+                $"{document.PartyName} · {document.Number ?? Loc["Invoices.Status.Provisional"]} · {Money.Format(document.Totals.Total)}");
+            var message = new MarkupString($"<strong>{which}</strong><br>{WebUtility.HtmlEncode(Loc["Invoices.VoidMessage"])}");
+            var confirmed = await Dialogs.ShowMessageBoxAsync(Loc["Invoices.VoidTitle"], message,
+                yesText: Loc["Invoices.VoidAction"], cancelText: Loc["Common.Cancel"]);
+            if (confirmed != true || Current != page) return;
+
+            var result = await Invoices.VoidInvoiceAsync(page.CompanyId, document.Id);
+            if (Current != page) return;
+            if (!result.Ok)
+            {
+                Snackbar.Add(result.Error ?? Loc["Transactions.Form.GenericError"], Severity.Error);
+                return;
+            }
+
+            Snackbar.Add(Loc["Invoices.Voided"], Severity.Success);
+            // As a fresh load would show it: the row stays, marked void, and its proforma is open again.
+            _documents = _documents.Select(d => d.Id == document.Id ? d with { Status = nameof(TransactionStatus.Void) }
+                : d.ConvertedToId == document.Id ? d with { ConvertedToId = null, ConvertedToNumber = null } : d).ToList();
+        }
+        finally
+        {
+            page.Busy = false;
+        }
     }
 
     private void ChoosePeriod(PeriodPreset preset)

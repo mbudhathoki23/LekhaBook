@@ -2999,4 +2999,7 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Invoices.ConvertedNotice" xml:space="preserve">
     <value>This proforma has been converted, so it can't be changed.</value>
   </data>
+  <data name="Invoices.Convert" xml:space="preserve">
+    <value>Convert</value>
+  </data>
 </root>

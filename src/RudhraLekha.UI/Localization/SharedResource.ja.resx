@@ -3071,4 +3071,7 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Invoices.ConvertedNotice" xml:space="preserve">
     <value>この見積請求書は変換済みのため、変更できません。</value>
   </data>
+  <data name="Invoices.Convert" xml:space="preserve">
+    <value>変換</value>
+  </data>
 </root>
