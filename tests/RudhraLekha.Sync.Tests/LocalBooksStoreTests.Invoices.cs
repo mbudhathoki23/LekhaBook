@@ -58,6 +58,56 @@ public sealed partial class LocalBooksStoreTests
     }
 
     [Fact]
+    public async Task Without_registration_an_old_sale_keeps_or_loses_vat_but_never_gains_it()
+    {
+        var (company, party) = await ShopAsync();
+        var sale = await SaveDocAsync(company, Doc("SalesInvoice", party, 100, 13));
+        Assert.True((await _store.UpdateTaxAsync(company, new UpdateTaxRequest(false, 13, "600000001"))).Ok);
+        Task<LocalResult<InvoiceDto>> EditAsync(SaveInvoiceRequest request) => _store.UpdateInvoiceAsync(company, sale.Id, request, _userId, false);
+
+        Assert.False((await EditAsync(Doc("SalesInvoice", party, 100.10m, 13))).Ok);
+        Assert.Equal(113m, await BalanceOfAsync(company, party));
+
+        Assert.True((await EditAsync(Doc("SalesInvoice", party, 100, 13) with { Remarks = "Delivered" })).Ok);
+        Assert.True((await EditAsync(Doc("SalesInvoice", party, 50, 13))).Ok);
+        Assert.False((await EditAsync(Doc("SalesInvoice", party, 100, 13))).Ok);
+        Assert.True((await EditAsync(Doc("SalesInvoice", party, 500))).Ok);
+        Assert.False((await EditAsync(Doc("SalesInvoice", party, 1, 13))).Ok);
+        Assert.Equal(500m, await BalanceOfAsync(company, party));
+    }
+
+    [Fact]
+    public async Task Only_documents_post_to_the_built_in_sales_and_purchases_accounts()
+    {
+        var (company, party) = await ShopAsync();
+        await SaveDocAsync(company, Doc("SalesInvoice", party, 100, 13));
+        await SaveDocAsync(company, Doc("PurchaseBill", party, 70, 13));
+        var cash = (await _store.GetMoneyAccountsAsync(company)).Value!.Single(a => a.Name == "Cash").Id;
+        var heads = (await _store.GetCategoriesAsync(company)).Value!;
+        var (sales, purchases) = (heads.Single(c => c is { BuiltIn: true, Type: "Income" }).Id, heads.Single(c => c is { BuiltIn: true, Type: "Expense" }).Id);
+        var fuel = heads.Single(c => c.Name == "Fuel");
+        Assert.False(fuel.BuiltIn);
+
+        var expense = await _store.AddTransactionAsync(company, new("Expense", LocalToday, 500, cash, purchases), _userId, false);
+        var income = await _store.AddTransactionAsync(company, new("OtherIncome", LocalToday, 500, sales, cash), _userId, false);
+        Assert.Equal((400, 400), (expense.StatusCode, income.StatusCode));
+
+        var entry = (await _store.AddTransactionAsync(company, new("Expense", LocalToday, 500, cash, fuel.Id), _userId, false)).Value!;
+        Assert.Equal(400, (await _store.UpdateTransactionAsync(
+            company, entry.Id, new(LocalToday, 500, cash, purchases), _userId, false)).StatusCode);
+
+        // One saved before this rule must not stop a backup from being restored, and can be moved to another head.
+        await using (var db = _dbFactory.CreateDbContext())
+        {
+            await db.Transactions.Where(t => t.Id == entry.Id).ExecuteUpdateAsync(s => s.SetProperty(t => t.ToAccountId, purchases));
+        }
+
+        var restored = await _store.ImportCompanyBackupJsonAsync((await _store.ExportCompanyBackupJsonAsync(company)).Value!, _userId);
+        Assert.True(restored.Ok, restored.Error);
+        Assert.True((await _store.UpdateTransactionAsync(company, entry.Id, new(LocalToday, 500, cash, fuel.Id), _userId, false)).Ok);
+    }
+
+    [Fact]
     public async Task A_backup_brings_documents_back_whole_under_new_ids()
     {
         var (company, party) = await ShopAsync();

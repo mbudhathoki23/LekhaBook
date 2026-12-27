@@ -83,8 +83,11 @@ public sealed record LedgerLineDto(
 // Transactions (AGENT_PLAN § 5.2, D15). One row moves value From (credited) one account To (debited) another;
 // Type is a TransactionType name and decides which kinds of account fit each side.
 
-/// <summary>An income or expense head. <paramref name="Type"/> is "Income" or "Expense".</summary>
-public sealed record CategoryDto(Guid Id, string Name, string Type);
+/// <summary>
+/// An income or expense head. <paramref name="Type"/> is "Income" or "Expense". A <paramref name="BuiltIn"/> one (Sales,
+/// Purchases) is listed so that it has a name in reports; only documents post to it, so it can't be chosen for an entry.
+/// </summary>
+public sealed record CategoryDto(Guid Id, string Name, string Type, bool BuiltIn = false);
 
 /// <summary>A saved entry. <paramref name="Status"/> is "Posted" or "Void". With an <paramref name="InvoiceId"/> it only changes through that document.</summary>
 public sealed record TransactionDto(

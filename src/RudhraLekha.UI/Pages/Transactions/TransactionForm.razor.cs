@@ -164,7 +164,7 @@ public partial class TransactionForm
                 return;
             }
 
-            _categories = categories.Value!;
+            _categories = categories.Value!.Where(c => !c.BuiltIn).ToList();
         }
 
         if (page.Id is { } id)

@@ -66,9 +66,18 @@ public static class InvoiceQueries
         if (party is null) return InvoiceWrite.Refuse("partyId", "That party doesn't exist.");
 
         var chargesVat = draft.Lines.Any(l => l.Taxable && l.TaxRate > 0);
-        if (draft.Kind.IsSale() && chargesVat && !company.VatRegistered && existing is not { TaxAmount: > 0 })
+        if (draft.Kind.IsSale() && chargesVat && !company.VatRegistered)
         {
-            return InvoiceWrite.Refuse("tax", "This business isn't VAT registered, so it can't charge VAT on a sale.");
+            // A sale made while registered can still be corrected, but it can't be used to charge more VAT (D52).
+            if (existing is not { TaxAmount: > 0 and var charged })
+            {
+                return InvoiceWrite.Refuse("tax", "This business isn't VAT registered, so it can't charge VAT on a sale.");
+            }
+
+            if (draft.TaxAmount > charged)
+            {
+                return InvoiceWrite.Refuse("tax", "This business is no longer VAT registered, so the VAT on this sale can't be raised.");
+            }
         }
 
         if (await CheckSourceAsync(db, company.Id, draft, existing, ct) is { } refused) return refused;

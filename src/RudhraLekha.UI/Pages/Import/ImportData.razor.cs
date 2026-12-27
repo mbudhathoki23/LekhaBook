@@ -196,7 +196,7 @@ public partial class ImportData
             {
                 return null;
             }
-            categories = result.Value!;
+            categories = result.Value!.Where(c => !c.BuiltIn).ToList();
         }
 
         var transactions = await Data.GetTransactionsAsync(company);

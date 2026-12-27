@@ -39,7 +39,7 @@ public static class BookDtos
             entry.FromAccountId, entry.ToAccountId, entry.Remarks, entry.ChequeNo, entry.ChequeDate,
             entry.Status.ToString(), entry.CreatedBy ?? Guid.Empty, entry.CreatedAtUtc, entry.InvoiceId);
 
-    public static CategoryDto Category(Account account) => new(account.Id, account.Name, account.Type.ToString());
+    public static CategoryDto Category(Account account) => new(account.Id, account.Name, account.Type.ToString(), account.Role is not null);
 
     public static AttachmentDto Attachment(Attachment file) =>
         new(file.Id, file.TransactionId, file.AccountId, file.FileName, file.ContentType, file.SizeBytes, file.StorageKey, file.CreatedAtUtc, file.InvoiceId);

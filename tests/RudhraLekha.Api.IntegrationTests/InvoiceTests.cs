@@ -428,6 +428,34 @@ public sealed class InvoiceTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal((true, 15.5m, "600000001"), (details.VatRegistered, details.VatRate, details.Pan));
     }
 
+    [PostgresFact]
+    public async Task Without_registration_an_old_sale_cannot_gain_vat()
+    {
+        var books = await SetUpAsync();
+        var sale = (await books.SaveAsync(Document("SalesInvoice", books.Customer))).Summary.Id;
+        await books.SetTaxAsync(false, 13);
+
+        var raised = await books.Http.PutAsJsonAsync($"{books.Url}/invoices/{sale}",
+            Document("SalesInvoice", books.Customer, [new("Rice", 100, 100, Taxable: true, TaxRate: 13)]));
+
+        Assert.Equal(HttpStatusCode.BadRequest, raised.StatusCode);
+        Assert.Equal(1393.65m, await books.BalanceAsync(books.Customer));
+        await books.PutAsync(sale, Document("SalesInvoice", books.Customer) with { Remarks = "Delivered" });
+        await books.TrialBalanceIsZeroAsync(api);
+    }
+
+    [PostgresFact]
+    public async Task Only_documents_post_to_the_built_in_accounts()
+    {
+        var books = await SetUpAsync();
+        await books.SaveAsync(Document("PurchaseBill", books.Supplier));
+        var purchases = (await books.GetAsync<List<CategoryDto>>("categories")).Single(c => c.BuiltIn).Id;
+        var request = new CreateTransactionRequest("Expense", Today, 500, books.Cash, purchases, Id: Guid.CreateVersion7());
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await books.Http.PostAsJsonAsync($"{books.Url}/transactions", request)).StatusCode);
+        Assert.DoesNotContain(await books.EntriesAsync(), e => e.Type == "Expense");
+    }
+
     private async Task<Books> SetUpAsync()
     {
         var (owner, companyId) = await api.NewCompanyAsync();

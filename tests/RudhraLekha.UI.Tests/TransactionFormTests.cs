@@ -193,6 +193,21 @@ public sealed class TransactionFormTests : ComponentTestContext
         }
     }
 
+    [Fact]
+    public async Task An_old_entry_on_a_built_in_account_asks_for_another_category()
+    {
+        _books.Existing = _books.Entry(_session.CurrentCompany.CompanyId, TransactionType.Expense, "Cash", "Purchases");
+        var page = Render<TransactionForm>(p => p.Add(c => c.TransactionId, _books.Existing.Id));
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-enter-save]")));
+
+        await page.Find("[data-enter-save]").ClickAsync(new());
+        Assert.Empty(_books.Updates);
+
+        SelectFirst(page, "Rent");
+        await page.Find("[data-enter-save]").ClickAsync(new());
+        Assert.Equal(_books.Ids["Rent"], Assert.Single(_books.Updates).ToAccountId);
+    }
+
     private IRenderedComponent<TransactionForm> NewEntry()
     {
         var page = Render<TransactionForm>();
@@ -218,7 +233,7 @@ public sealed class TransactionFormTests : ComponentTestContext
 
     private sealed class EntryHandler : HttpMessageHandler
     {
-        public Dictionary<string, Guid> Ids { get; } = new[] { "Buyer", "Cash", "Bank", "Rent", "Interest" }
+        public Dictionary<string, Guid> Ids { get; } = new[] { "Buyer", "Cash", "Bank", "Rent", "Interest", "Purchases" }
             .ToDictionary(name => name, _ => Guid.CreateVersion7());
         public TransactionDto? Existing { get; set; }
         public bool FailNext { get; set; }
@@ -274,7 +289,8 @@ public sealed class TransactionFormTests : ComponentTestContext
                     0, "ToReceive", null, 0, DateTime.UtcNow)]),
                 "accounts" => Json<MoneyAccountDto[]>([new(Ids["Cash"], "Cash", "Cash", null, null, 0, null, true, 0),
                     new(Ids["Bank"], "Bank", "Bank", null, null, 0, null, false, 0)]),
-                "categories" => Json<CategoryDto[]>([new(Ids["Rent"], "Rent", "Expense"), new(Ids["Interest"], "Interest", "Income")]),
+                "categories" => Json<CategoryDto[]>([new(Ids["Rent"], "Rent", "Expense"), new(Ids["Interest"], "Interest", "Income"),
+                    new(Ids["Purchases"], "Purchases", "Expense", BuiltIn: true)]),
                 "transactions" => Json(Existing!),
                 _ => throw new InvalidOperationException(request.RequestUri.AbsolutePath),
             };

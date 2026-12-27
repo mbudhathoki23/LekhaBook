@@ -13,6 +13,10 @@ public static class BookQueries
         return includeDeleted ? accounts : accounts.Where(a => !a.IsDeleted);
     }
 
+    /// <summary>
+    /// Income and expense heads by name. Includes the built-in Sales and Purchases accounts, whose names reports need;
+    /// <see cref="PostingErrorsAsync"/> keeps entries off them.
+    /// </summary>
     public static Task<List<Account>> ActiveCategoriesAsync(
         this RudhraLekhaDbContext db, Guid companyId, CancellationToken ct = default) =>
         db.Accounts.AsNoTracking()
@@ -80,7 +84,12 @@ public static class BookQueries
         db.Transactions.AsNoTracking()
             .Where(t => t.CompanyId == companyId && !t.IsDeleted && t.Status == TransactionStatus.Posted);
 
-    /// <summary>Both accounts must exist in this company. Report the same field first on either provider.</summary>
+    /// <summary>
+    /// Checks an entry made by hand. Both accounts must exist in this company, and neither may be a built-in one that only
+    /// documents post to, or the registers would no longer equal their ledgers (D53, D58). That last rule isn't in
+    /// <see cref="PostingRules.Validate"/> because backups and upgrades may hold entries saved before it.
+    /// Report the same field first on either provider.
+    /// </summary>
     public static async Task<IReadOnlyDictionary<string, string[]>?> PostingErrorsAsync(
         this RudhraLekhaDbContext db, Transaction transaction, CancellationToken ct = default)
     {
@@ -96,6 +105,14 @@ public static class BookQueries
         if (!accounts.TryGetValue(transaction.ToAccountId, out var to))
         {
             return new Dictionary<string, string[]> { ["toAccountId"] = ["That account doesn't exist."] };
+        }
+
+        if (from.Role is not null || to.Role is not null)
+        {
+            return new Dictionary<string, string[]>
+            {
+                [from.Role is not null ? "fromAccountId" : "toAccountId"] = ["Only sales and purchase documents use that account. Choose another category."],
+            };
         }
 
         var errors = PostingRules.Validate(transaction, from, to);
