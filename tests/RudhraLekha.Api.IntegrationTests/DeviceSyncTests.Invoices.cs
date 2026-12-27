@@ -202,6 +202,27 @@ public sealed partial class DeviceSyncTests
     }
 
     [PostgresFact]
+    public async Task A_phone_can_put_back_vat_that_was_lowered_elsewhere_after_registration_ended()
+    {
+        await using var phone = await Phone.ForNewCompanyAsync(api);
+        await SetVatAsync(phone, true);
+        var sale = (await SaveAsync(phone, Sale(phone.Party, 100, 13))).Summary.Id;
+        await phone.SyncAsync();
+        await SetVatAsync(phone, false);
+        (await phone.Server.PutAsJsonAsync($"/api/companies/{phone.CompanyId}/invoices/{sale}", Sale(phone.Party, 100) with { Id = sale })).EnsureSuccessStatusCode();
+        await phone.SyncAsync();
+        Assert.Equal(100m, await PartyBalanceAsync(phone));
+
+        phone.GoOffline();
+        var restored = await phone.Invoices.UpdateInvoiceAsync(phone.CompanyId, sale, Sale(phone.Party, 100, 13) with { Id = sale });
+        Assert.True(restored.Ok, restored.Error);
+        await phone.SyncAsync();
+
+        var onServer = await phone.Server.GetFromJsonAsync<InvoiceDto>($"/api/companies/{phone.CompanyId}/invoices/{sale}");
+        Assert.Equal(13m, onServer!.Summary.Totals.Tax);
+    }
+
+    [PostgresFact]
     public async Task A_proforma_with_a_photo_and_its_invoice_made_offline_arrive_together()
     {
         await using var phone = await Phone.ForNewCompanyAsync(api);

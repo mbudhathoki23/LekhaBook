@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224193814_AddInvoices";
+    public override string LastMigrationId => "20261227171126_AddRegisteredTax";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -472,6 +472,10 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("PartyPan")
                     .HasMaxLength(20)
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal?>("RegisteredTax")
+                    .HasPrecision(18, 2)
                     .HasColumnType("TEXT");
 
                 b.Property<string>("Remarks")

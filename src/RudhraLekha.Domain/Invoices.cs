@@ -92,6 +92,15 @@ public sealed class Invoice : SyncEntity
     /// <summary>Whether VAT goes to the VAT account. False when an unregistered buyer bears it as cost.</summary>
     public bool TaxClaimable { get; set; } = true;
 
+    /// <summary>
+    /// The VAT on a sale when a VAT registered business last saved it. Once registration has ended the sale's VAT may be
+    /// lowered and put back, but never go above this (D52). Null on other documents and on ones saved before it was kept.
+    /// </summary>
+    public decimal? RegisteredTax { get; set; }
+
+    /// <summary>The most VAT the sale may carry in a business that is no longer registered.</summary>
+    public decimal TaxCeiling => Math.Max(RegisteredTax ?? 0, TaxAmount);
+
     public TransactionStatus Status { get; set; } = TransactionStatus.Posted;
 
     /// <summary>The proforma this document was made from.</summary>

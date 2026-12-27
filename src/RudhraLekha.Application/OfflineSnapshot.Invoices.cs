@@ -95,7 +95,14 @@ public static partial class OfflineSnapshot
                 return $"Document {name} has an invalid number.";
             }
 
+            if (item.RegisteredTax is { } registeredTax && (!invoice.Kind.IsSale() || registeredTax is < 0 or > PostingRules.MaxAmount
+                || decimal.Round(registeredTax, 2) != registeredTax))
+            {
+                return $"Document {name} has an invalid VAT amount.";
+            }
+
             if (restore) invoice.Id = Guid.CreateVersion7();
+            invoice.RegisteredTax = item.RegisteredTax;
             invoice.PartyId = party.Id;
             invoice.PartyName = item.PartyName;
             invoice.PartyAddress = item.PartyAddress;

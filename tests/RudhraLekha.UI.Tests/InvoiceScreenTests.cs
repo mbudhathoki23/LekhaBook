@@ -99,6 +99,18 @@ public sealed class InvoiceScreenTests : ComponentTestContext
     }
 
     [Fact]
+    public void An_old_sale_whose_vat_was_taken_off_still_offers_it_after_registration_ended()
+    {
+        _company.VatRegistered = false;
+        var saved = FakeInvoices.Document(Request("SalesInvoice", taxed: false));
+        _invoices.Saved.Add(saved with { Summary = saved.Summary with { TaxCeiling = 13 } });
+
+        var page = Render<InvoiceForm>(p => p.Add(c => c.InvoiceId, saved.Summary.Id));
+
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".line-vat")));
+    }
+
+    [Fact]
     public async Task A_repeated_supplier_bill_warns_but_can_be_saved()
     {
         _invoices.Saved.Add(FakeInvoices.Document(Request("PurchaseBill") with { SupplierBillNo = "A-7" }));

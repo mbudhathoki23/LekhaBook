@@ -86,7 +86,7 @@ public sealed partial class LocalBooksStore
                 p.Id, p.Name, p.Unit, p.SaleRate, p.PurchaseRate, p.Taxable, p.IsActive, p.IsDeleted)).ToList(),
             Invoices: invoices.Select(i => new MigrateInvoiceDto(
                 InvoiceChanges.ToRequest(i), i.Number, i.FiscalYear, i.Sequence, i.PartyName, i.PartyAddress, i.PartyPan,
-                i.TaxClaimable, i.Status.ToString(), i.IsDeleted)).ToList());
+                i.TaxClaimable, i.Status.ToString(), i.IsDeleted, i.RegisteredTax)).ToList());
     }
 
     public async Task<LocalResult<string>> ExportCompanyBackupJsonAsync(Guid companyId, CancellationToken ct = default)

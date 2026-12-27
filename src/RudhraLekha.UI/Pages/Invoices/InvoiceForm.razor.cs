@@ -66,9 +66,10 @@ public partial class InvoiceForm
         && Session.Can(InvoiceRules.PermissionFor(_kind, IsNew ? EntryAction.Create : EntryAction.Edit));
 
     /// <summary>
-    /// A business that isn't VAT registered charges none, but its supplier may. A document that has VAT keeps showing it.
+    /// A business that isn't VAT registered charges none, but its supplier may. A sale made while it was registered keeps
+    /// offering it, also after the VAT was taken off, so that it can be put back.
     /// </summary>
-    private bool ShowVat => _vatRegistered || !_kind.IsSale() || _lines.Any(l => l.Taxable);
+    private bool ShowVat => _vatRegistered || !_kind.IsSale() || _existing is { TaxCeiling: > 0 } || _lines.Any(l => l.Taxable);
 
     /// <summary>A live bill with the same number from the same supplier. It may be right, so it only warns (D54).</summary>
     private InvoiceSummaryDto? RepeatedBill => _kind != InvoiceKind.PurchaseBill || _party is null || string.IsNullOrWhiteSpace(_supplierBillNo)

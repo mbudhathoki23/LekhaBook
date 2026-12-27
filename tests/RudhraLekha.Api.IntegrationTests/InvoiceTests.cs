@@ -429,7 +429,7 @@ public sealed class InvoiceTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [PostgresFact]
-    public async Task Without_registration_an_old_sale_cannot_gain_vat()
+    public async Task Without_registration_an_old_sale_can_get_its_vat_back_but_never_more()
     {
         var books = await SetUpAsync();
         var sale = (await books.SaveAsync(Document("SalesInvoice", books.Customer))).Summary.Id;
@@ -440,7 +440,9 @@ public sealed class InvoiceTests(ApiFixture api) : IClassFixture<ApiFixture>
 
         Assert.Equal(HttpStatusCode.BadRequest, raised.StatusCode);
         Assert.Equal(1393.65m, await books.BalanceAsync(books.Customer));
+        await books.PutAsync(sale, Plain("SalesInvoice", books.Customer, 100));
         await books.PutAsync(sale, Document("SalesInvoice", books.Customer) with { Remarks = "Delivered" });
+        Assert.Equal(1393.65m, await books.BalanceAsync(books.Customer));
         await books.TrialBalanceIsZeroAsync(api);
     }
 

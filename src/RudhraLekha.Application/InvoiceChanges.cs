@@ -146,7 +146,7 @@ public static class InvoiceChanges
     public static InvoiceSummaryDto Summary(Invoice i, (Guid Id, string? Number)? convertedTo) => new(
         i.Id, i.Kind.ToString(), i.Number, i.Date, i.DueDate, i.PartyId, i.PartyName, i.PartyPan, i.SupplierBillNo,
         Totals(i.Totals), i.TaxClaimable, i.Status.ToString(), convertedTo?.Id, convertedTo?.Number,
-        i.CreatedBy ?? Guid.Empty, i.CreatedAtUtc);
+        i.CreatedBy ?? Guid.Empty, i.CreatedAtUtc, i.Kind.IsSale() ? i.TaxCeiling : 0);
 
     public static InvoiceDto Dto(Invoice i, (Guid Id, string? Number)? convertedTo) => new(
         Summary(i, convertedTo), i.PartyAddress, i.Remarks, i.DiscountType.ToString(), i.DiscountValue, i.SourceInvoiceId,

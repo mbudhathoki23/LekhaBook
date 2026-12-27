@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using RudhraLekha.Domain;
 
@@ -69,14 +70,15 @@ public static class InvoiceQueries
         if (draft.Kind.IsSale() && chargesVat && !company.VatRegistered)
         {
             // A sale made while registered can still be corrected, but it can't be used to charge more VAT (D52).
-            if (existing is not { TaxAmount: > 0 and var charged })
+            if (existing is not { TaxCeiling: > 0 and var ceiling })
             {
                 return InvoiceWrite.Refuse("tax", "This business isn't VAT registered, so it can't charge VAT on a sale.");
             }
 
-            if (draft.TaxAmount > charged)
+            if (draft.TaxAmount > ceiling)
             {
-                return InvoiceWrite.Refuse("tax", "This business is no longer VAT registered, so the VAT on this sale can't be raised.");
+                return InvoiceWrite.Refuse("tax", "This business is no longer VAT registered, so the VAT on this sale can't be more than "
+                    + ceiling.ToString("0.00", CultureInfo.InvariantCulture) + ".");
             }
         }
 
@@ -88,6 +90,12 @@ public static class InvoiceQueries
         foreach (var line in draft.Lines.Where(l => l.ProductId is { } id && !known.Contains(id)))
         {
             line.ProductId = null; // only a reference: the line has everything it needs
+        }
+
+        if (draft.Kind.IsSale())
+        {
+            // Read before the edit replaces the amounts.
+            draft.RegisteredTax = company.VatRegistered ? draft.TaxAmount : existing is { TaxCeiling: > 0 and var kept } ? kept : null;
         }
 
         int FiscalYear(DateOnly date) => FiscalYears.Of(date, company.Calendar, company.FiscalYearStartMonth);
@@ -198,6 +206,7 @@ public static class InvoiceQueries
         current.TaxableAmount = draft.TaxableAmount;
         current.ExemptAmount = draft.ExemptAmount;
         current.TaxAmount = draft.TaxAmount;
+        current.RegisteredTax = draft.RegisteredTax;
         current.Total = draft.Total;
         db.ReplaceLines(current, draft.Lines);
     }

@@ -44,7 +44,8 @@ public sealed record InvoiceLineDto(
 
 /// <summary>
 /// A document without its lines, for lists and registers. <paramref name="Number"/> is null while it is provisional.
-/// <paramref name="TaxClaimable"/> is false when the VAT is part of the cost.
+/// <paramref name="TaxClaimable"/> is false when the VAT is part of the cost. <paramref name="TaxCeiling"/> is the most VAT
+/// a sale may carry once the business is no longer registered.
 /// </summary>
 public sealed record InvoiceSummaryDto(
     Guid Id,
@@ -62,7 +63,8 @@ public sealed record InvoiceSummaryDto(
     Guid? ConvertedToId,
     string? ConvertedToNumber,
     Guid CreatedBy,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    decimal TaxCeiling = 0);
 
 public sealed record InvoiceDto(
     InvoiceSummaryDto Summary,
@@ -94,4 +96,5 @@ public sealed record MigrateInvoiceDto(
     string? PartyPan,
     bool TaxClaimable,
     string Status,
-    bool IsDeleted = false);
+    bool IsDeleted = false,
+    decimal? RegisteredTax = null);

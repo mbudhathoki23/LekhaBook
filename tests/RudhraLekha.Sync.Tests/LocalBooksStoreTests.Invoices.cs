@@ -58,22 +58,36 @@ public sealed partial class LocalBooksStoreTests
     }
 
     [Fact]
-    public async Task Without_registration_an_old_sale_keeps_or_loses_vat_but_never_gains_it()
+    public async Task Without_registration_an_old_sale_can_get_its_vat_back_but_never_more()
     {
         var (company, party) = await ShopAsync();
         var sale = await SaveDocAsync(company, Doc("SalesInvoice", party, 100, 13));
         Assert.True((await _store.UpdateTaxAsync(company, new UpdateTaxRequest(false, 13, "600000001"))).Ok);
         Task<LocalResult<InvoiceDto>> EditAsync(SaveInvoiceRequest request) => _store.UpdateInvoiceAsync(company, sale.Id, request, _userId, false);
 
-        Assert.False((await EditAsync(Doc("SalesInvoice", party, 100.10m, 13))).Ok);
+        var raised = await EditAsync(Doc("SalesInvoice", party, 100.10m, 13));
+        Assert.Contains("can't be more than 13.00", raised.Error);
         Assert.Equal(113m, await BalanceOfAsync(company, party));
 
         Assert.True((await EditAsync(Doc("SalesInvoice", party, 100, 13) with { Remarks = "Delivered" })).Ok);
         Assert.True((await EditAsync(Doc("SalesInvoice", party, 50, 13))).Ok);
-        Assert.False((await EditAsync(Doc("SalesInvoice", party, 100, 13))).Ok);
+        Assert.True((await EditAsync(Doc("SalesInvoice", party, 100, 13))).Ok); // lowered by mistake
         Assert.True((await EditAsync(Doc("SalesInvoice", party, 500))).Ok);
-        Assert.False((await EditAsync(Doc("SalesInvoice", party, 1, 13))).Ok);
-        Assert.Equal(500m, await BalanceOfAsync(company, party));
+        Assert.False((await EditAsync(Doc("SalesInvoice", party, 100.10m, 13))).Ok);
+
+        var restored = (await _store.ImportCompanyBackupJsonAsync((await _store.ExportCompanyBackupJsonAsync(company)).Value!, _userId)).Value!.CompanyId;
+        var copy = Assert.Single((await _store.GetInvoicesAsync(restored, AllKinds)).Value!);
+        var again = await _store.UpdateInvoiceAsync(restored, copy.Id, Doc("SalesInvoice", copy.PartyId, 100, 13), _userId, false);
+        Assert.True(again.Ok, again.Error);
+
+        Assert.True((await EditAsync(Doc("SalesInvoice", party, 100, 13))).Ok);
+        Assert.Equal(113m, await BalanceOfAsync(company, party));
+
+        // Lowered while registered: that is what it charges from then on.
+        Assert.True((await _store.UpdateTaxAsync(company, new UpdateTaxRequest(true, 13, "600000001"))).Ok);
+        Assert.True((await EditAsync(Doc("SalesInvoice", party, 50, 13))).Ok);
+        Assert.True((await _store.UpdateTaxAsync(company, new UpdateTaxRequest(false, 13, "600000001"))).Ok);
+        Assert.False((await EditAsync(Doc("SalesInvoice", party, 100, 13))).Ok);
     }
 
     [Fact]
@@ -105,6 +119,23 @@ public sealed partial class LocalBooksStoreTests
         var restored = await _store.ImportCompanyBackupJsonAsync((await _store.ExportCompanyBackupJsonAsync(company)).Value!, _userId);
         Assert.True(restored.Ok, restored.Error);
         Assert.True((await _store.UpdateTransactionAsync(company, entry.Id, new(LocalToday, 500, cash, fuel.Id), _userId, false)).Ok);
+    }
+
+    [Fact]
+    public async Task A_sale_saved_before_its_vat_was_remembered_keeps_what_it_has()
+    {
+        var (company, party) = await ShopAsync();
+        var sale = await SaveDocAsync(company, Doc("SalesInvoice", party, 100, 13));
+        await using (var db = _dbFactory.CreateDbContext())
+        {
+            await db.Invoices.ExecuteUpdateAsync(s => s.SetProperty(i => i.RegisteredTax, (decimal?)null));
+        }
+
+        Assert.True((await _store.UpdateTaxAsync(company, new UpdateTaxRequest(false, 13, "600000001"))).Ok);
+        foreach (var (rate, ok) in new[] { (100.10m, false), (50m, true), (100m, true), (100.10m, false) })
+        {
+            Assert.Equal(ok, (await _store.UpdateInvoiceAsync(company, sale.Id, Doc("SalesInvoice", party, rate, 13), _userId, false)).Ok);
+        }
     }
 
     [Fact]
