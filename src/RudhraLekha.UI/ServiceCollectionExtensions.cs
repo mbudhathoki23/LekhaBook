@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         services.AddMudServices();
         // The app's translations also serve MudBlazor's built-in text. Registered after AddMudServices so it wins.
         services.AddTransient<MudLocalizer, ResxMudLocalizer>();
+        services.AddLocalizationInterceptor<UnpinnedLocalizationInterceptor>();
         // Attachment bytes shown as thumbnails; scoped, so each user session or window has its own.
         services.AddScoped<AttachmentContentCache>();
         // Back button of a phone (the MAUI router injects it; the browser has its own).
