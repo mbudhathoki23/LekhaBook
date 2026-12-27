@@ -13,9 +13,10 @@ public static class AppTheme
     private const string Ink = "#171C33";
     private const string Paper = "#FFFFFF";
 
-    // No font files ship with the app, so name each platform's own: Android, Windows, then Apple and the rest.
+    // Mukta ships with the app (wwwroot/theme.css) for Latin and Devanagari. The rest are each platform's own, for
+    // other scripts: Android, Windows, then Apple and the rest.
     private static readonly string[] Fonts =
-        ["Roboto", "Segoe UI Variable Text", "Segoe UI", "system-ui", "Nirmala UI", "Noto Sans Devanagari", "sans-serif"];
+        ["Mukta", "Roboto", "Segoe UI Variable Text", "Segoe UI", "system-ui", "Nirmala UI", "Noto Sans Devanagari", "sans-serif"];
 
     public static MudTheme Theme { get; } = new()
     {

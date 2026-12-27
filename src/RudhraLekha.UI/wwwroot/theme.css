@@ -5,6 +5,68 @@
    Loaded after MudBlazor and before app.css, which styles the screens.
 */
 
+/*
+   Mukta by Ek Type (SIL Open Font License, fonts/OFL.txt): one design for Latin and Devanagari, with digits of equal
+   width. A page fetches only the scripts and weights it shows; other scripts use the device's own fonts.
+   There is no medium weight, so 500 uses the semi-bold.
+*/
+@font-face {
+    font-family: "Mukta";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/mukta-latin-400.woff2") format("woff2");
+    unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
+        U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: "Mukta";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/mukta-devanagari-400.woff2") format("woff2");
+    unicode-range: U+900-977, U+979-97F, U+1CD0-1CF4, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A8FB;
+}
+
+@font-face {
+    font-family: "Mukta";
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url("fonts/mukta-latin-600.woff2") format("woff2");
+    unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
+        U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: "Mukta";
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url("fonts/mukta-devanagari-600.woff2") format("woff2");
+    unicode-range: U+900-977, U+979-97F, U+1CD0-1CF4, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A8FB;
+}
+
+@font-face {
+    font-family: "Mukta";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/mukta-latin-700.woff2") format("woff2");
+    unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
+        U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: "Mukta";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/mukta-devanagari-700.woff2") format("woff2");
+    unicode-range: U+900-977, U+979-97F, U+1CD0-1CF4, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A8FB;
+}
+
 :root {
     --cover: var(--mud-palette-appbar-background);
     --cover-ink: #FFFFFF;
