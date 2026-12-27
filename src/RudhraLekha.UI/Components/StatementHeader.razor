@@ -4,9 +4,10 @@
 @inject IPrintService Printer
 @inject IDialogService Dialogs
 
-@* The heading of a party or account statement: who issued it, who it is for, the period and when it was printed. *@
+@* The heading of a party or account statement: who issued it, who it is for, the period and when it was printed.
+   On screen the page above already names both, so they show on paper only. *@
 <div class="statement-header">
-    <div class="statement-brand">
+    <div class="statement-brand print-only">
         <CompanyLogo CompanyId="CompanyId" Size="72" />
         <div class="statement-company">
             <div class="statement-company-name">@(_company?.Name ?? Session.CompanyName)</div>
@@ -27,6 +28,7 @@
 
     <div class="statement-meta">
         <div class="statement-title">@(Party is not null ? Loc["Statement.PartyTitle"] : Loc["Statement.AccountTitle"])</div>
+        <div class="print-only">
         @if (Party is { } party)
         {
             <div class="statement-field"><span class="statement-label">@Loc["Statement.Type"]</span>@(party.PartyType == "Supplier" ? Loc["Parties.Type.Supplier"] : Loc["Parties.Type.Customer"])</div>
@@ -59,8 +61,9 @@
                 <div class="statement-field"><span class="statement-label">@Loc["Statement.AccountNumber"]</span>@masked</div>
             }
         }
+        </div>
         <div class="statement-field"><span class="statement-label">@Loc["Statement.Period"]</span>@PeriodText</div>
-        <div class="statement-field">@Loc["Statement.PrintDate", Session.FormatDate(DateOnly.FromDateTime(DateTime.Today))]</div>
+        <div class="statement-field print-only">@Loc["Statement.PrintDate", Session.FormatDate(DateOnly.FromDateTime(DateTime.Today))]</div>
     </div>
 
     <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" Class="no-print">

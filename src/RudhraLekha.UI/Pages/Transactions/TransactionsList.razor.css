@@ -26,43 +26,11 @@
     outline-offset: 2px;
 }
 
-.transaction-summary {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 1px;
-    border: 1px solid var(--mud-palette-lines-default);
-    border-inline-start: 3px solid var(--mud-palette-primary);
-    border-radius: 12px;
-    background: var(--mud-palette-lines-default);
-    overflow: hidden;
-}
-
-.transaction-summary > div {
-    min-width: 0;
-    padding: clamp(12px, 2vw, 22px);
-    background: var(--mud-palette-surface);
-    overflow-wrap: anywhere;
-}
-
-.transaction-summary dt {
-    color: var(--mud-palette-text-secondary);
-    font-size: .875rem;
-}
-
-.transaction-summary dd {
-    margin-block-start: 4px;
-    font-size: clamp(1.125rem, 2.25vw, 1.5rem);
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    line-height: 1.3;
-}
-
 .transaction-panel {
     min-width: 0;
     border: 1px solid var(--mud-palette-lines-default);
     border-radius: 12px;
     background: var(--mud-palette-surface);
-    box-shadow: var(--mud-elevation-1);
     overflow: hidden;
 }
 
@@ -72,11 +40,36 @@
     gap: 10px;
     padding: 16px clamp(10px, 2vw, 20px);
     border-block-end: 1px solid var(--mud-palette-lines-default);
-    background: color-mix(in srgb, var(--mud-palette-primary) 3%, var(--mud-palette-surface));
 }
 
 .transaction-filters ::deep .mud-input-control {
     min-width: 0;
+}
+
+.transaction-list .transaction-summary {
+    margin: 0;
+}
+
+.transaction-day {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 14px clamp(10px, 2vw, 20px) 6px;
+    border-block-end: 1px solid var(--rule);
+    background: var(--mud-palette-surface);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.transaction-rows + .transaction-day {
+    border-block-start: 1px solid var(--mud-palette-lines-default);
+}
+
+.transaction-day span {
+    color: var(--mud-palette-text-secondary);
+    font-weight: 500;
 }
 
 .transaction-rows {
@@ -158,6 +151,10 @@
 
 .transaction-type + time::before {
     content: "· ";
+}
+
+.transaction-note:first-child::before {
+    content: none;
 }
 
 .transaction-note {
@@ -248,11 +245,5 @@
 
     .transaction-chevron {
         display: none;
-    }
-}
-
-@media (max-width: 399.98px) {
-    .transaction-header ::deep .add-transaction {
-        width: 100%;
     }
 }

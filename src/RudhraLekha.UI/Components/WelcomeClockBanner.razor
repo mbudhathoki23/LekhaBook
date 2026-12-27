@@ -4,22 +4,14 @@
 @inject IJSRuntime JS
 
 <section class="welcome-banner @(Compact ? "compact" : "")" aria-label="@Loc["Home.WelcomeNepal"]">
-    <div class="welcome-sheen" aria-hidden="true"></div>
-
     <div class="welcome-left">
         <div class="welcome-heading">@Loc["Home.WelcomeNepal"]</div>
         <div class="welcome-dates">
             @if (BsDateText is { } bs)
             {
-                <span class="date-pill bs-date">
-                    <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Size="Size.Small" aria-hidden="true" />
-                    <span>@bs</span>
-                </span>
+                <span class="bs-date">@bs</span>
             }
-            <span class="date-pill ad-date">
-                <MudIcon Icon="@Icons.Material.Filled.Today" Size="Size.Small" aria-hidden="true" />
-                <span>@AdDateText</span>
-            </span>
+            <span class="ad-date">@AdDateText</span>
         </div>
     </div>
 
@@ -37,7 +29,7 @@
 </section>
 
 @code {
-    /// <summary>Compact version used on the sign-in card; full hero version used on the dashboard.</summary>
+    /// <summary>Compact version used on the sign-in card; one line of text on the dashboard.</summary>
     [Parameter]
     public bool Compact { get; set; }
 

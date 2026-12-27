@@ -4,7 +4,7 @@
              xmlns:ui="clr-namespace:RudhraLekha.UI;assembly=RudhraLekha.UI"
              x:Class="RudhraLekha.App.MainPage"
              SafeAreaEdges="All"
-             BackgroundColor="#3949AB">
+             BackgroundColor="#1C2460">
     <!-- SafeAreaEdges keeps the web view clear of the status bar and gesture bar
          (Android 15+ draws apps edge-to-edge). The background fills those bars with the app-bar colour. -->
 

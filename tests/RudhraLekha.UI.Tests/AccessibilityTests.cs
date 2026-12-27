@@ -40,7 +40,8 @@ public sealed class AccessibilityTests : ComponentTestContext
             (palette.Info, palette.InfoContrastText)
         };
         CheckContrast(palette.AppbarText, palette.AppbarBackground);
-        CheckContrast(palette.DrawerText, palette.Surface);
+        CheckContrast(palette.DrawerText, palette.DrawerBackground);
+        CheckContrast(palette.TextPrimary, palette.Background);
         foreach (var surface in new[] { palette.Background, palette.Surface })
         {
             CheckContrast(palette.TextSecondary, surface);

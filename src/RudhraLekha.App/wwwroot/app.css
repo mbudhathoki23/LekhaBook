@@ -11,7 +11,7 @@
         position: sticky;
         top: 0;
         height: env(safe-area-inset-top);
-        background-color: var(--mud-palette-appbar-background, #3949AB);
+        background-color: var(--mud-palette-appbar-background, #1C2460);
         width: 100%;
         z-index: 1;
     }

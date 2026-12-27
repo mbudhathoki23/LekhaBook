@@ -25,6 +25,15 @@ public static class Money
         return CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "\u2066" + text + "\u2069" : text;
     }
 
+    /// <summary><see cref="Format"/> in three pieces, "Rs. ", "1,23,456" and ".00", for figures that set them apart.</summary>
+    public static (string Unit, string Rupees, string Paisa) Parts(decimal amount)
+    {
+        var text = Format(amount);
+        var rupees = text.AsSpan().IndexOfAnyInRange('0', '9');
+        var paisa = text.LastIndexOf(Lakh.NumberDecimalSeparator, StringComparison.Ordinal);
+        return (text[..rupees], text[rupees..paisa], text[paisa..]);
+    }
+
     /// <summary>"1,23,456.00" without the currency.</summary>
     public static string Number(decimal amount) => amount.ToString("N2", Lakh);
 }

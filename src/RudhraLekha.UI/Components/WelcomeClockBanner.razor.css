@@ -1,212 +1,114 @@
+/* Today in both calendars and the time, in one quiet line. On the sign-in page (compact) it is the ledger's cover. */
 .welcome-banner {
-    position: relative;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px 20px;
-    padding: clamp(14px, 2.2vw, 22px) clamp(16px, 2.5vw, 26px);
-    border-radius: 14px;
-    background: linear-gradient(135deg, var(--mud-palette-appbar-background) 0%, color-mix(in srgb, var(--mud-palette-appbar-background) 72%, var(--mud-palette-secondary)) 100%);
-    color: #FFFFFF;
-    box-shadow: var(--mud-elevation-2);
-    overflow: hidden;
-    animation: welcomeFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    align-items: baseline;
+    gap: 2px 20px;
+    color: var(--mud-palette-text-secondary);
+    font-size: .875rem;
+    line-height: 1.5;
 }
 
-.welcome-banner.compact {
-    padding: 12px 14px;
-    margin-bottom: 16px;
-    border-radius: 10px;
-    gap: 10px;
-}
-
-.welcome-sheen {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.06) 50%, transparent 75%);
-    background-size: 220% 100%;
-    animation: sheenSlide 7s ease-in-out infinite;
-    pointer-events: none;
-}
-
-.welcome-left {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.welcome-heading {
-    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-}
-
-.welcome-banner.compact .welcome-heading {
-    font-size: 1rem;
-}
-
-.welcome-dates {
+.welcome-left,
+.welcome-dates,
+.welcome-clock {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 10px;
-    margin-top: 2px;
-}
-
-.date-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.09);
-    font-size: 0.8rem;
-    font-weight: 500;
-    line-height: 1.3;
-    backdrop-filter: blur(4px);
-    animation: dateFloatIn 0.55s ease-out both;
-}
-
-.welcome-banner.compact .date-pill {
-    font-size: 0.74rem;
-    padding: 2px 8px;
+    align-items: baseline;
+    gap: 2px 16px;
 }
 
 .welcome-clock {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(6px);
-    min-width: 158px;
+    flex-wrap: nowrap;
+    gap: 8px;
 }
 
-.welcome-banner.compact .welcome-clock {
-    padding: 6px 10px;
-    min-width: 132px;
+.bs-date,
+.clock-time {
+    color: var(--mud-palette-text-primary);
+    font-weight: 600;
 }
 
 .clock-time {
     display: inline-flex;
     align-items: baseline;
-    gap: 2px;
     font-variant-numeric: tabular-nums;
-    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
-    font-weight: 700;
-    line-height: 1.1;
-}
-
-.welcome-banner.compact .clock-time {
-    font-size: 1.05rem;
-}
-
-.clock-unit {
-    display: inline-block;
-    min-width: 1.45ch;
-    text-align: center;
-    animation: digitTick 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.clock-seconds {
-    color: #B2FF59;
-}
-
-.clock-colon {
-    display: inline-block;
-    opacity: 0.9;
-    animation: colonBlink 1s steps(2, start) infinite;
 }
 
 .clock-ampm {
-    margin-left: 5px;
-    font-size: 0.72em;
-    font-weight: 600;
-    opacity: 0.9;
-    letter-spacing: 0.04em;
+    margin-inline-start: 4px;
 }
 
-.clock-day {
-    margin-top: 3px;
-    font-size: 0.78rem;
-    font-weight: 500;
-    opacity: 0.88;
-}
-
-@keyframes welcomeFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes dateFloatIn {
-    from {
-        opacity: 0;
-        transform: translateY(4px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes digitTick {
-    from {
-        opacity: 0.35;
-        transform: translateY(5px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes colonBlink {
-    0%, 49% {
-        opacity: 1;
-    }
-    50%, 100% {
-        opacity: 0.3;
-    }
-}
-
-@keyframes sheenSlide {
-    0% {
-        background-position: 200% 0;
-    }
-    100% {
-        background-position: -200% 0;
-    }
-}
-
+/* On a phone the greeting has a line, and both dates and the time share the next. */
 @media (max-width: 599.98px) {
-    .welcome-clock {
-        width: 100%;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
+    .welcome-banner:not(.compact) {
+        gap: 0 12px;
+        font-size: .8125rem;
+    }
+
+    .welcome-banner:not(.compact) .welcome-left {
+        display: contents;
+    }
+
+    .welcome-banner:not(.compact) .welcome-heading {
+        flex-basis: 100%;
+    }
+
+    .welcome-banner:not(.compact) .welcome-dates {
+        gap: 0 12px;
+    }
+
+    .welcome-banner:not(.compact) .welcome-clock {
+        gap: 6px;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .welcome-banner,
-    .welcome-sheen,
-    .date-pill,
-    .clock-unit,
-    .clock-colon {
-        animation: none !important;
+.welcome-banner.compact {
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 12px;
+    color: var(--cover-muted);
+}
+
+.welcome-banner.compact .welcome-heading {
+    flex-basis: 100%;
+    color: var(--cover-ink);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.welcome-banner.compact .bs-date,
+.welcome-banner.compact .clock-time {
+    color: var(--cover-ink);
+}
+
+@media (min-width: 960px) {
+    .welcome-banner.compact {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 32px;
+    }
+
+    .welcome-banner.compact .welcome-heading {
+        margin-bottom: 12px;
+        font-size: 2rem;
+        letter-spacing: -.02em;
+        line-height: 1.15;
+        text-wrap: balance;
+    }
+
+    .welcome-banner.compact .welcome-dates {
+        flex-direction: column;
+        font-size: 1rem;
+    }
+
+    .welcome-banner.compact .welcome-clock {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .welcome-banner.compact .clock-time {
+        font-size: 1.75rem;
     }
 }

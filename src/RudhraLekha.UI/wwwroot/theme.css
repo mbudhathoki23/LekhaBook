@@ -1,0 +1,570 @@
+/*
+   The look of Rudhra Lekha: an open ledger. A navy cover (menu, phone app bar, the edge of the dashboard's book) holds
+   pages of ruled paper; the page you are on is an index tab in the cover. Everything else is quiet: hairlines instead of
+   shadows, and colour only where it says something. Colours come from Layout/AppTheme.cs.
+   Loaded after MudBlazor and before app.css, which styles the screens.
+*/
+
+:root {
+    --cover: var(--mud-palette-appbar-background);
+    --cover-ink: #FFFFFF;
+    --cover-muted: #C3CAEE;
+    --cover-line: rgba(255, 255, 255, .16);
+    --cover-overdrawn: #FFB9B2;
+
+    --hairline: 1px solid var(--mud-palette-lines-default);
+    --fold: color-mix(in srgb, var(--cover) 34%, transparent);
+    --fold-near: color-mix(in srgb, var(--cover) 12%, transparent);
+    --rule: color-mix(in srgb, var(--mud-palette-primary) 16%, transparent);
+
+    /* Corners follow the material: paper is nearly square, panels and the cover are rounded. */
+    --radius-page: 4px;
+    --radius-control: 8px;
+    --radius-panel: 12px;
+    --radius-cover: 16px;
+}
+
+/* ---------- MudBlazor, quietened ---------- */
+.page-content .mud-paper.mud-elevation-1,
+.page-content .mud-paper.mud-elevation-2,
+.page-content .mud-table {
+    border: var(--hairline);
+    border-radius: var(--radius-panel);
+    box-shadow: none;
+}
+
+.page-content .mud-paper-outlined {
+    border-radius: var(--radius-panel);
+}
+
+/* Section headings. MudBlazor sets the text of its inputs in the same style. */
+.page-content .mud-typography-subtitle1:not(.mud-input-control *) {
+    font-weight: 650;
+}
+
+.mud-button-filled,
+.mud-button-filled:hover,
+.mud-button-filled:active {
+    box-shadow: none;
+}
+
+.mud-button-root:focus-visible,
+.mud-chip.sync-chip:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.mud-popover.mud-popover-open {
+    border: var(--hairline);
+    border-radius: var(--radius-panel);
+}
+
+.mud-dialog {
+    border-radius: var(--radius-cover);
+}
+
+/* Initials and icons in lists: a quiet tint, so the name and the amount carry the row. */
+.page-content .mud-avatar {
+    border: 0;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--avatar-tone, var(--mud-palette-primary)) 12%, var(--mud-palette-surface));
+    color: var(--avatar-tone, var(--mud-palette-primary));
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.page-content .mud-avatar.mud-avatar-outlined-secondary,
+.page-content .mud-avatar.mud-avatar-filled-secondary {
+    --avatar-tone: var(--mud-palette-secondary);
+}
+
+.page-content .mud-avatar.mud-avatar-large {
+    border-radius: 14px;
+    font-size: 1.25rem;
+}
+
+/* ---------- Menu: the cover, with the open page as an index tab ---------- */
+.shell-menu .brand-logo {
+    margin: 12px 16px 16px;
+    color: var(--cover-ink);
+}
+
+.shell-menu .brand-logo:focus-visible {
+    outline-color: var(--cover-ink);
+}
+
+.mud-navmenu.side-nav {
+    padding: 0 0 16px;
+    padding-inline-start: 12px;
+}
+
+.side-nav .nav-group-start {
+    margin-top: 14px;
+}
+
+.side-nav .mud-nav-link {
+    align-items: center;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-start-start-radius: 10px;
+    border-end-start-radius: 10px;
+    line-height: 1.4;
+}
+
+.side-nav .mud-nav-link .mud-nav-link-icon {
+    font-size: 1.25rem;
+}
+
+.side-nav .mud-nav-link:hover:not(.active) {
+    background: rgba(255, 255, 255, .08);
+    color: var(--cover-ink);
+}
+
+.side-nav .mud-nav-link:focus-visible {
+    outline: 2px solid var(--cover-ink);
+    outline-offset: -3px;
+}
+
+.mud-navmenu.side-nav .mud-nav-link.active:not(.mud-nav-link-disabled),
+.mud-navmenu.side-nav .mud-nav-link.active:not(.mud-nav-link-disabled):hover:not(.mud-nav-link-disabled) {
+    background: var(--mud-palette-background);
+    color: var(--mud-palette-primary);
+    font-weight: 650 !important;
+}
+
+.mud-navmenu.side-nav .mud-nav-link.active .mud-nav-link-icon {
+    color: var(--mud-palette-primary);
+}
+
+/* ---------- App bar: the cover on phones, part of the page beside the menu ---------- */
+@media (max-width: 959.98px) {
+    .shell-bar .mud-button-root:focus-visible,
+    .shell-bar .mud-chip.sync-chip:focus-visible {
+        outline-color: var(--cover-ink);
+        outline-offset: -2px;
+    }
+}
+
+@media (min-width: 960px) {
+    .mud-appbar.shell-bar {
+        border-bottom: var(--hairline);
+        background: var(--mud-palette-background);
+        color: var(--mud-palette-text-primary);
+    }
+
+    .shell-bar .quick-add {
+        margin-inline-end: 12px;
+    }
+
+    /* The open menu already carries the name. */
+    .shell-bar.menu-open .brand-logo {
+        display: none;
+    }
+}
+
+/* ---------- Company switcher ---------- */
+.company-switcher {
+    min-width: 0;
+}
+
+.company-switcher .mud-menu-button-activator {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    max-width: 42vw;
+    min-height: 44px;
+    padding-inline: 8px 30px;
+    font-size: .9375rem;
+    font-weight: 600;
+}
+
+.company-switcher .mud-menu-button-activator .mud-button-label {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: start;
+}
+
+.company-switcher .mud-button-icon-end {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 4px;
+    margin: 0;
+    transform: translateY(-50%);
+}
+
+.mud-appbar .sync-chip {
+    flex-shrink: 0;
+}
+
+/* Phones: keep the app bar to one line. Icon-only sync chip (its label stays for screen readers
+   via aria-label) and the logo mark without the wordmark, so the company name has room. */
+@media (max-width: 599.98px) {
+    .sync-chip .sync-label {
+        display: none;
+    }
+
+    .sync-chip {
+        padding-inline: 4px;
+    }
+
+    .mud-appbar .brand-logo > span {
+        display: none;
+    }
+
+    .company-switcher .mud-menu-button-activator {
+        max-width: 100%;
+    }
+}
+
+/* ---------- Phone bottom navigation ---------- */
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    display: flex;
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--mud-palette-surface);
+    border-top: var(--hairline);
+}
+
+.bottom-nav-item {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 48px; /* touch target */
+    font-size: 11px;
+    color: var(--mud-palette-text-secondary);
+    text-align: center;
+    text-decoration: none;
+}
+
+/* The same index tab as in the menu, hanging from the edge of the page. */
+.bottom-nav-item.active {
+    color: var(--mud-palette-primary);
+    font-weight: 650;
+}
+
+.bottom-nav-item.active::before {
+    position: absolute;
+    top: -1px;
+    width: 32px;
+    height: 4px;
+    border-radius: 0 0 4px 4px;
+    background: currentColor;
+    content: "";
+}
+
+.bottom-nav-item:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -3px;
+}
+
+.quick-add-float {
+    position: fixed;
+    inset-inline-end: 16px;
+    bottom: calc(var(--bottom-nav-height) + 16px + env(safe-area-inset-bottom));
+    z-index: 1100;
+    color: var(--mud-palette-primary-text);
+}
+
+.quick-add-float .mud-icon-button {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: var(--mud-palette-primary);
+    box-shadow: 0 6px 18px rgba(13, 18, 54, .28);
+}
+
+.quick-add-float .mud-icon-button:hover {
+    background: var(--mud-palette-primary-darken);
+}
+
+/* ---------- Amounts ---------- */
+.money-figure {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 700;
+    letter-spacing: -.015em;
+    overflow-wrap: anywhere;
+}
+
+.money-minor {
+    font-size: .62em;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+/* ---------- The open ledger (dashboard; the parties page uses the spread alone) ---------- */
+.ledger-book {
+    padding: 10px 10px 0;
+    border-radius: var(--radius-cover);
+    background: var(--cover);
+    color: var(--cover-ink);
+}
+
+.ledger-spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: var(--radius-page);
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    overflow: hidden;
+}
+
+/* The fold: both pages darken towards the spine. */
+.ledger-spread::after {
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - 28px);
+    width: 56px;
+    background: linear-gradient(90deg, transparent, var(--fold-near) 49%, var(--fold) 50%, var(--fold-near) 51%, transparent);
+    content: "";
+    pointer-events: none;
+}
+
+.ledger-page {
+    --page-tone: var(--mud-palette-primary);
+    container-type: inline-size;
+    min-width: 0;
+    padding: clamp(12px, 2vw, 24px) clamp(12px, 2.4vw, 32px) clamp(10px, 1.6vw, 20px);
+}
+
+.ledger-page.incoming {
+    --page-tone: var(--incoming);
+}
+
+.ledger-page.outgoing {
+    --page-tone: var(--outgoing);
+}
+
+.ledger-total {
+    display: grid;
+    gap: 4px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.ledger-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: .9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ledger-page .ledger-label {
+    color: var(--page-tone);
+}
+
+/* The longest amount still fits its page: the size follows the page's width and the number of characters. */
+.ledger-amount {
+    font-size: clamp(1.05rem, 3vw, 2.5rem);
+    font-size: clamp(.95rem, calc(172cqi / var(--length, 12)), 2.5rem);
+    line-height: 1.2;
+}
+
+.ledger-lines {
+    margin: 10px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+}
+
+.ledger-lines li + li {
+    border-top: 1px solid var(--rule);
+}
+
+.ledger-lines a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 12px;
+    min-height: 40px;
+    color: inherit;
+    font-size: .875rem;
+    text-decoration: none;
+}
+
+.ledger-line-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ledger-line-amount {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.ledger-total:hover .ledger-label,
+.ledger-lines a:hover .ledger-line-name {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.ledger-total:focus-visible,
+.ledger-lines a:focus-visible {
+    border-radius: var(--radius-page);
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.ledger-holdings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ledger-holding {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 12px;
+    min-width: 0;
+    padding: 14px clamp(12px, 2.4vw, 32px);
+    color: inherit;
+    font-size: 1.125rem;
+    text-decoration: none;
+}
+
+.ledger-holding + .ledger-holding {
+    border-inline-start: 1px solid var(--cover-line);
+}
+
+.ledger-holding .ledger-label {
+    color: var(--cover-muted);
+}
+
+.ledger-holding.overdrawn .money-figure {
+    color: var(--cover-overdrawn);
+}
+
+.ledger-holding:hover .ledger-label {
+    color: var(--cover-ink);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.ledger-holding:focus-visible {
+    border-radius: 0 0 12px 12px;
+    outline: 2px solid var(--cover-ink);
+    outline-offset: -4px;
+}
+
+@media (max-width: 599.98px) {
+    .ledger-book {
+        padding: 6px 6px 0;
+    }
+
+    .ledger-lines a {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        min-height: 52px;
+        font-size: .8125rem;
+    }
+
+    .ledger-holding {
+        display: grid;
+        padding-block: 10px;
+        font-size: 1rem;
+    }
+}
+
+/* The totals above the parties are the same two pages, each a filter. */
+.party-totals {
+    margin-bottom: 16px;
+    border: var(--hairline);
+}
+
+.party-totals .summary-tile {
+    display: grid;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+}
+
+.party-totals .summary-tile[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--page-tone) 9%, var(--mud-palette-surface));
+    box-shadow: inset 0 -3px var(--page-tone);
+    outline: 0;
+}
+
+.party-totals .summary-tile:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -3px;
+}
+
+/* ---------- Sign-in and sign-up: the cover beside the page ---------- */
+.auth-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: var(--mud-palette-background);
+}
+
+.auth-language {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 12px;
+}
+
+.auth-book {
+    display: grid;
+    width: 100%;
+    max-width: 480px;
+    padding: 0 8px 8px;
+    border-radius: var(--radius-cover);
+    background: var(--cover);
+}
+
+.auth-card {
+    min-width: 0;
+    padding: clamp(18px, 4vw, 32px);
+    border-radius: var(--radius-page);
+    background: var(--mud-palette-surface);
+}
+
+.auth-brand {
+    margin-bottom: 24px;
+}
+
+.auth-brand img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+@media (min-width: 960px) {
+    .auth-language,
+    .auth-book {
+        max-width: 920px;
+    }
+
+    .auth-book {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        padding: 10px 10px 10px 0;
+    }
+
+    [dir="rtl"] .auth-book {
+        padding: 10px 0 10px 10px;
+    }
+}

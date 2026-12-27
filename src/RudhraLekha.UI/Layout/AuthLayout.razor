@@ -16,11 +16,13 @@
     <div class="auth-language">
         <LanguageSwitcher />
     </div>
+    @* An open book: the cover with today's date beside the page to fill in. *@
+    <div class="auth-book">
+    <WelcomeClockBanner Compact="true" />
     <div class="auth-card">
         <div class="auth-brand">
             <img src="_content/RudhraLekha.UI/branding/rudhra_lekha_logo.png" alt="Rudhra Lekha" width="264" height="56" />
         </div>
-        <WelcomeClockBanner Compact="true" />
         @if (!RendererInfo.IsInteractive)
         {
             <p class="auth-connection" role="status">@Loc["Web.Loading"]</p>
@@ -43,6 +45,7 @@
                 <a href="/contact" target="_top">@Loc["Web.Contact"]</a>
             </nav>
         }
+    </div>
     </div>
 </div>
 

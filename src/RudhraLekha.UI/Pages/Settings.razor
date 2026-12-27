@@ -43,6 +43,37 @@
     }
 </MudPaper>
 
+<MudList T="string" Class="more-links" aria-label="@Loc["Settings.Title"]">
+    @* The side menu is hidden on phones, so its other screens are listed here too. *@
+    <MudListItem T="string" Icon="@Icons.Material.Filled.PointOfSale" Href="sales">@Loc["Nav.Sales"]</MudListItem>
+    <MudListItem T="string" Icon="@Icons.Material.Filled.ShoppingCart" Href="purchases">@Loc["Nav.Purchases"]</MudListItem>
+    <MudListItem T="string" Icon="@Icons.Material.Filled.Inventory2" Href="products">@Loc["Nav.Products"]</MudListItem>
+    <MudListItem T="string" Icon="@Icons.Material.Filled.ReceiptLong" Href="expenses">@Loc["Nav.Expense"]</MudListItem>
+    <MudListItem T="string" Icon="@Icons.Material.Filled.Savings" Href="income">@Loc["Nav.OtherIncome"]</MudListItem>
+    @if (!Session.IsLocalMode && Platform.Platform != "Web")
+    {
+        <MudListItem T="string" Icon="@Icons.Material.Filled.Sync" Href="sync">@Loc["Sync.PageTitle"]</MudListItem>
+    }
+    @if (!Session.IsLocalMode)
+    {
+        <MudListItem T="string" Icon="@Icons.Material.Filled.CreditCard" Href="billing">@Loc["Billing.Title"]</MudListItem>
+        <MudListItem T="string" Icon="@Icons.Material.Filled.Security" Href="settings/security">@Loc["Security.Title"]</MudListItem>
+        <MudListItem T="string" Icon="@Icons.Material.Filled.UploadFile" Href="import">@Loc["Import.Title"]</MudListItem>
+        <MudListItem T="string" Icon="@Icons.Material.Filled.Group" Href="staff">@Loc["Settings.Staff"]</MudListItem>
+    }
+    <MudListItem T="string" Icon="@Icons.Material.Filled.Dns" Href="settings/server">@Loc["Server.Title"]</MudListItem>
+    @if (Platform.Platform == "Web")
+    {
+        <MudListItem T="string" Icon="@Icons.Material.Filled.Download" Href="download/android"
+                     data-enhance-nav="false">@Loc["Download.AndroidApk"]</MudListItem>
+    }
+    <MudListItem T="string" Icon="@Icons.Material.Filled.AddBusiness" Href="companies/new">@Loc["Settings.CreateCompany"]</MudListItem>
+    @if (!Session.IsLocalMode)
+    {
+        <MudListItem T="string" Icon="@Icons.Material.Filled.GroupAdd" Href="invite">@Loc["Settings.JoinCompany"]</MudListItem>
+    }
+</MudList>
+
 @if (Session.CurrentCompany is { } currentCompany)
 {
     <MudPaper Class="pa-4 mb-4" Elevation="1">
@@ -116,36 +147,6 @@
     </MudPaper>
 }
 
-<MudList T="string" Class="mb-4" aria-label="@Loc["Settings.Title"]">
-    @* The side menu is hidden on phones, so its other screens are listed here too. *@
-    <MudListItem T="string" Icon="@Icons.Material.Filled.PointOfSale" Href="sales">@Loc["Nav.Sales"]</MudListItem>
-    <MudListItem T="string" Icon="@Icons.Material.Filled.ShoppingCart" Href="purchases">@Loc["Nav.Purchases"]</MudListItem>
-    <MudListItem T="string" Icon="@Icons.Material.Filled.Inventory2" Href="products">@Loc["Nav.Products"]</MudListItem>
-    <MudListItem T="string" Icon="@Icons.Material.Filled.ReceiptLong" Href="expenses">@Loc["Nav.Expense"]</MudListItem>
-    <MudListItem T="string" Icon="@Icons.Material.Filled.Savings" Href="income">@Loc["Nav.OtherIncome"]</MudListItem>
-    @if (!Session.IsLocalMode && Platform.Platform != "Web")
-    {
-        <MudListItem T="string" Icon="@Icons.Material.Filled.Sync" Href="sync">@Loc["Sync.PageTitle"]</MudListItem>
-    }
-    @if (!Session.IsLocalMode)
-    {
-        <MudListItem T="string" Icon="@Icons.Material.Filled.CreditCard" Href="billing">@Loc["Billing.Title"]</MudListItem>
-        <MudListItem T="string" Icon="@Icons.Material.Filled.Security" Href="settings/security">@Loc["Security.Title"]</MudListItem>
-        <MudListItem T="string" Icon="@Icons.Material.Filled.UploadFile" Href="import">@Loc["Import.Title"]</MudListItem>
-        <MudListItem T="string" Icon="@Icons.Material.Filled.Group" Href="staff">@Loc["Settings.Staff"]</MudListItem>
-    }
-    <MudListItem T="string" Icon="@Icons.Material.Filled.Dns" Href="settings/server">@Loc["Server.Title"]</MudListItem>
-    @if (Platform.Platform == "Web")
-    {
-        <MudListItem T="string" Icon="@Icons.Material.Filled.Download" Href="download/android"
-                     data-enhance-nav="false">@Loc["Download.AndroidApk"]</MudListItem>
-    }
-    <MudListItem T="string" Icon="@Icons.Material.Filled.AddBusiness" Href="companies/new">@Loc["Settings.CreateCompany"]</MudListItem>
-    @if (!Session.IsLocalMode)
-    {
-        <MudListItem T="string" Icon="@Icons.Material.Filled.GroupAdd" Href="invite">@Loc["Settings.JoinCompany"]</MudListItem>
-    }
-</MudList>
 <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-4" Align="Align.Center" data-app-version="true">@Loc["Settings.Version", AppVersion.Current]</MudText>
 
 <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Logout" OnClick="SignOutAsync"

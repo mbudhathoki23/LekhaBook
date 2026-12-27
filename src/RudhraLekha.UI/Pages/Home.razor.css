@@ -1,6 +1,11 @@
 .dashboard {
     display: grid;
-    gap: clamp(16px, 2.5vw, 28px);
+    gap: clamp(16px, 2.2vw, 28px);
+}
+
+.dashboard-head {
+    display: grid;
+    gap: 4px;
 }
 
 .dashboard-section-title {
@@ -12,104 +17,47 @@
 }
 
 .dashboard-section-title > span {
+    margin-inline-start: 4px;
     color: var(--mud-palette-text-secondary);
     font-size: .875rem;
     font-weight: 500;
 }
 
-.balance-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    border: 1px solid var(--mud-palette-lines-default);
-    border-block-start: 3px solid var(--mud-palette-primary);
-    border-radius: 12px;
-    background: var(--mud-palette-lines-default);
-    box-shadow: var(--mud-elevation-1);
-    overflow: hidden;
-}
-
-.balance-tile {
-    --tile-accent: var(--mud-palette-primary);
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 10px;
-    min-width: 0;
-    padding: clamp(12px, 2vw, 22px);
-    background: var(--mud-palette-surface);
-    color: var(--mud-palette-text-primary);
-    text-decoration: none;
-}
-
-.balance-tile:hover {
-    background: color-mix(in srgb, var(--tile-accent) 6%, var(--mud-palette-surface));
-}
-
-.balance-tile:focus-visible,
-.flow-link:focus-visible {
-    outline: 2px solid var(--mud-palette-primary);
-    outline-offset: -3px;
-}
-
-.balance-label {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-    font-size: .875rem;
-    color: var(--mud-palette-text-secondary);
-    overflow-wrap: anywhere;
-}
-
-.balance-icon,
-.shortcut-icon {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
-    border-radius: 8px;
-    background: var(--mud-palette-primary-hover);
-    background: color-mix(in srgb, var(--tile-accent) 11%, var(--mud-palette-surface));
-    color: var(--tile-accent);
-}
-
-.balance-value {
-    align-self: end;
-    font-size: clamp(1rem, 2.25vw, 1.55rem);
-    font-weight: 700;
-    line-height: 1.25;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-}
-
+/* ---------- Quick entry: payments first and larger, the rest in one even row ---------- */
 .quick-entry {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1.5fr)) repeat(5, minmax(0, 1fr));
     gap: 8px;
 }
 
 .quick-entry ::deep .entry-shortcut {
-    --tile-accent: var(--mud-palette-primary);
+    --shortcut-tone: var(--mud-palette-primary);
     min-width: 0;
-    min-height: 52px;
-    padding: 8px;
+    min-height: 56px;
+    padding: 8px 12px;
     border-color: var(--mud-palette-lines-default);
     background: var(--mud-palette-surface);
     color: var(--mud-palette-text-primary);
     font-weight: 600;
     text-align: start;
-    text-transform: none;
+}
+
+.quick-entry ::deep .entry-shortcut.incoming {
+    --shortcut-tone: var(--incoming);
+}
+
+.quick-entry ::deep .entry-shortcut.outgoing {
+    --shortcut-tone: var(--outgoing);
+}
+
+.quick-entry ::deep .entry-shortcut.leading {
+    border-color: color-mix(in srgb, var(--shortcut-tone) 35%, var(--mud-palette-surface));
+    background: color-mix(in srgb, var(--shortcut-tone) 8%, var(--mud-palette-surface));
+    font-size: 1rem;
 }
 
 .quick-entry ::deep .entry-shortcut:hover {
-    border-color: var(--tile-accent);
-    background: color-mix(in srgb, var(--tile-accent) 5%, var(--mud-palette-surface));
-}
-
-.quick-entry ::deep .entry-shortcut:focus-visible {
-    outline: 2px solid var(--mud-palette-primary);
-    outline-offset: 2px;
+    border-color: var(--shortcut-tone);
 }
 
 .quick-entry ::deep .mud-button-label {
@@ -119,41 +67,66 @@
     overflow-wrap: anywhere;
 }
 
+.shortcut-icon {
+    display: grid;
+    flex: 0 0 auto;
+    color: var(--shortcut-tone);
+}
+
 .quick-entry ::deep .entry-shortcut:disabled .shortcut-icon {
-    background: transparent;
     color: currentColor;
 }
 
-.balance-tile.incoming,
-.quick-entry ::deep .entry-shortcut.incoming {
-    --tile-accent: var(--incoming);
+/* ---------- Panels ---------- */
+.dashboard-reports {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(12px, 1.6vw, 20px);
 }
 
-.balance-tile.outgoing,
-.quick-entry ::deep .entry-shortcut.outgoing {
-    --tile-accent: var(--outgoing);
+.dashboard-column {
+    display: grid;
+    min-width: 0;
+    gap: inherit;
 }
 
 .dashboard-panel {
     min-width: 0;
     padding: clamp(14px, 2vw, 24px);
     border: 1px solid var(--mud-palette-lines-default);
-    border-radius: 12px;
+    border-radius: var(--radius-panel);
     background: var(--mud-palette-surface);
     overflow-wrap: anywhere;
+}
+
+/* This month in one line: whichever side is longer won. */
+.month-split {
+    display: flex;
+    gap: 2px;
+    height: 12px;
+}
+
+.month-split span {
+    flex-basis: 0;
+    min-width: 2px;
+}
+
+.month-split .in {
+    border-start-start-radius: 4px;
+    border-end-start-radius: 4px;
+}
+
+.month-split .out {
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
 }
 
 .month-totals {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-    margin-block-start: 14px;
-}
-
-.month-totals > div {
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: var(--mud-palette-background);
+    margin-block: 12px 0;
 }
 
 .month-totals dt,
@@ -165,24 +138,14 @@
 }
 
 .month-totals dd {
-    margin-block-start: 2px;
-    font-size: 1rem;
-    font-weight: 650;
+    margin: 2px 0 0;
+    font-size: 1.125rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-}
-
-.month-totals .incoming dd {
-    color: var(--incoming);
 }
 
 .month-totals .outgoing dd {
     color: var(--outgoing);
-}
-
-.dashboard-reports {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-    gap: clamp(16px, 2.5vw, 28px);
 }
 
 .dashboard-panel:has(.report-hint) .dashboard-section-title {
@@ -194,19 +157,12 @@
 }
 
 .report-empty {
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: var(--mud-palette-background);
-}
-
-.dashboard-panel ::deep .flow-value {
-    max-width: 80%;
-    white-space: normal;
-    text-align: end;
+    padding-block: 10px;
 }
 
 .flow-link {
     min-height: 44px;
+    margin-inline: -8px;
     padding: 6px 8px;
     border-radius: 6px;
 }
@@ -215,32 +171,61 @@
     background: var(--mud-palette-action-default-hover);
 }
 
+.flow-link:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -3px;
+}
+
+/* "Business Rs. …" is longer than an amount alone. */
+.flow-link .flow-value {
+    flex-basis: 9.5rem;
+}
+
 .dashboard-note {
     margin-block-start: -6px;
 }
 
-@media (max-width: 759.98px) {
-    .balance-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 1100px) {
+    .dashboard-reports {
+        grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    }
+}
+
+/* Up to small laptops: the two payments side by side, then five tiles with the name under the icon. */
+@media (max-width: 1279.98px) {
+    .quick-entry {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
     }
 
-    .quick-entry {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    .quick-entry ::deep .entry-shortcut {
+        grid-column: span 2;
+        min-height: 68px;
+        padding: 8px 2px;
+        font-size: .8125rem;
+        text-align: center;
+    }
+
+    .quick-entry ::deep .entry-shortcut.leading {
+        grid-column: span 5;
+        min-height: 56px;
+        padding-inline: 14px;
+    }
+
+    .quick-entry ::deep .entry-shortcut:not(.leading) .mud-button-label {
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
     }
 }
 
 @media (max-width: 519.98px) {
-    .quick-entry {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .quick-entry ::deep .entry-shortcut:last-child {
-        grid-column: 1 / -1;
+    .quick-entry ::deep .entry-shortcut:not(.leading) {
+        font-size: .75rem;
     }
 
     .month-totals {
         grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
+        gap: 4px;
     }
 
     .month-totals > div {

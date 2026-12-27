@@ -13,7 +13,7 @@ public class MainActivity : MauiAppCompatActivity
     {
         base.OnCreate(savedInstanceState);
 
-        // The system bars sit on the indigo page background, so use white status-bar
+        // The system bars sit on the navy page background, so use white status-bar
         // and navigation-bar icons.
         if (Window is { } window && WindowCompat.GetInsetsController(window, window.DecorView) is { } insets)
         {

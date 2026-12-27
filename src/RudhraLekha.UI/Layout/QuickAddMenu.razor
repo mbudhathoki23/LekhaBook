@@ -1,0 +1,23 @@
+@* The "+" menu: in the app bar on wide screens, floating above the bottom navigation on phones (AGENT_PLAN § 8.1). *@
+<MudMenu Icon="@(Floating ? Icons.Material.Filled.Add : null)" StartIcon="@(Floating ? null : Icons.Material.Filled.Add)"
+         Label="@(Floating ? null : Loc["Shell.AddTransaction"].Value)" Color="@(Floating ? Color.Inherit : Color.Primary)"
+         Variant="@(Floating ? Variant.Text : Variant.Outlined)" Class="@(Floating ? "quick-add quick-add-float" : "quick-add")"
+         AriaLabel="@Loc["Shell.AddTransaction"]"
+         AnchorOrigin="@(Floating ? Origin.TopRight : Origin.BottomRight)" TransformOrigin="@(Floating ? Origin.BottomRight : Origin.TopRight)">
+    <MudMenuItem Icon="@Icons.Material.Filled.CallReceived" IconColor="Color.Success" Href="transactions/new?type=PaymentIn">@Loc["TxnType.PaymentIn"]</MudMenuItem>
+    <MudMenuItem Icon="@Icons.Material.Filled.CallMade" IconColor="Color.Error" Href="transactions/new?type=PaymentOut">@Loc["TxnType.PaymentOut"]</MudMenuItem>
+    <MudMenuItem Icon="@Icons.Material.Filled.ReceiptLong" Href="transactions/new?type=Expense">@Loc["Transactions.Type.Expense"]</MudMenuItem>
+    <MudMenuItem Icon="@Icons.Material.Filled.Savings" Href="transactions/new?type=OtherIncome">@Loc["TxnType.OtherIncome"]</MudMenuItem>
+    <MudMenuItem Icon="@Icons.Material.Filled.SwapHoriz" Href="transactions/new?type=TransferMoney">@Loc["TxnType.TransferMoney"]</MudMenuItem>
+    <MudDivider />
+    <MudMenuItem Icon="@Icons.Material.Filled.PointOfSale" Href="invoices/new?kind=SalesInvoice">@Loc["Invoices.Kind.SalesInvoice"]</MudMenuItem>
+    <MudMenuItem Icon="@Icons.Material.Filled.ShoppingCart" Href="invoices/new?kind=PurchaseBill">@Loc["Invoices.Kind.PurchaseBill"]</MudMenuItem>
+    <MudDivider />
+    <MudMenuItem Icon="@Icons.Material.Filled.PersonAdd" Href="parties/new">@Loc["Parties.AddParty"]</MudMenuItem>
+</MudMenu>
+
+@code {
+    /// <summary>A round button within reach of the thumb instead of a labelled one in the app bar.</summary>
+    [Parameter]
+    public bool Floating { get; set; }
+}

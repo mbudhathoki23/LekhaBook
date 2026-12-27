@@ -33,7 +33,7 @@ else
                 </MudText>
             </div>
             <div class="row-amount">
-                <MudText Typo="Typo.h5" HtmlTag="p" Class="text-nowrap">@Money.Format(summary.Totals.Total)</MudText>
+                <MudText Typo="Typo.h5" HtmlTag="p" Class="detail-balance"><MoneyFigure Amount="summary.Totals.Total" /></MudText>
                 @if (InvoiceLabels.Status(summary) is { } status)
                 {
                     <MudChip T="string" Size="Size.Small" Color="@(IsVoid ? Color.Error : Color.Default)" Variant="Variant.Outlined">@Loc[status]</MudChip>

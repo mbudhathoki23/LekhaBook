@@ -1,8 +1,11 @@
 @using RudhraLekha.Application
 @using RudhraLekha.UI.Formatting
 
-@* Money in above money out for each period, as thin bars with the amounts written beside them. The amounts are the table view. *@
-<div class="flow-list">
+@*
+    Money in and money out for each period, as thin bars with the amounts written beside them: either side of one spine
+    where there is room, stacked on a phone. The amounts are the table view.
+*@
+<div class="flow-list flow-mirror">
     <div class="flow-legend">
         <span><span class="flow-swatch in"></span>@Loc["Home.MoneyIn"]</span>
         <span><span class="flow-swatch out"></span>@Loc["Home.MoneyOut"]</span>
@@ -14,11 +17,11 @@
                 <span class="flow-label">@label</span>
                 <span class="flow-net">@Loc["Home.Net"] @Money.Format(totals.Net)</span>
             </div>
-            <div class="flow-track" title="@($"{Loc["Home.MoneyIn"]}: {Money.Format(totals.MoneyIn)}")">
+            <div class="flow-track in-side" title="@($"{Loc["Home.MoneyIn"]}: {Money.Format(totals.MoneyIn)}")">
                 <div class="flow-area" aria-hidden="true"><div class="flow-bar in" style="width: @Percent(totals.MoneyIn)%"></div></div>
                 <span class="flow-value">@Money.Format(totals.MoneyIn)</span>
             </div>
-            <div class="flow-track" title="@($"{Loc["Home.MoneyOut"]}: {Money.Format(totals.MoneyOut)}")">
+            <div class="flow-track out-side" title="@($"{Loc["Home.MoneyOut"]}: {Money.Format(totals.MoneyOut)}")">
                 <div class="flow-area" aria-hidden="true"><div class="flow-bar out" style="width: @Percent(totals.MoneyOut)%"></div></div>
                 <span class="flow-value">@Money.Format(totals.MoneyOut)</span>
             </div>

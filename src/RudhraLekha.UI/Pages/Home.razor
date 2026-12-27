@@ -10,25 +10,69 @@
 <PageTitle>@Loc["Home.Title"] · Rudhra Lekha</PageTitle>
 
 <div class="dashboard">
-    <WelcomeClockBanner />
-    <h1 class="page-title" tabindex="-1">@Loc["Home.Title"]</h1>
+    <header class="dashboard-head">
+        <h1 class="page-title" tabindex="-1">@Loc["Home.Title"]</h1>
+        <WelcomeClockBanner />
+    </header>
 
     @if (_error is not null)
     {
         <LoadError Message="@_error.Error" Offline="_error.IsNetworkError" What="@Loc["Home.Totals"]" OnRetry="LoadAsync" />
     }
 
-    <section class="balance-grid" aria-label="@Loc["Home.Totals"]">
-        @foreach (var tile in Tiles)
-        {
-            <a class="balance-tile @tile.Tone" href="@tile.Href">
-                <span class="balance-label">
-                    <span class="balance-icon"><MudIcon Icon="@tile.Icon" Size="Size.Small" aria-hidden="true" /></span>
-                    <span>@tile.Label</span>
-                </span>
-                <strong class="balance-value">@(tile.Amount is { } amount ? Money.Format(amount) : "—")</strong>
-            </a>
-        }
+    @* The open ledger: what is owed to the business on one page, what it owes on the other, and the money it holds below. *@
+    <section class="ledger-book" aria-label="@Loc["Home.Totals"]">
+        <div class="ledger-spread">
+            @foreach (var side in Sides)
+            {
+                <div class="ledger-page @side.Tone">
+                    <a class="ledger-total" href="@side.Href">
+                        <span class="ledger-label">
+                            <MudIcon Icon="@side.Icon" Size="Size.Small" aria-hidden="true" />
+                            @side.Label
+                        </span>
+                        @if (side.Amount is { } amount)
+                        {
+                            <MoneyFigure Amount="amount" Class="ledger-amount" />
+                        }
+                        else
+                        {
+                            <span class="money-figure ledger-amount">—</span>
+                        }
+                    </a>
+                    @if (side.Largest.Count > 0)
+                    {
+                        <ul class="ledger-lines" role="list">
+                            @foreach (var party in side.Largest)
+                            {
+                                <li @key="party.Id">
+                                    <a href="@($"parties/{party.Id}")">
+                                        <span class="ledger-line-name">@party.Name</span>
+                                        <span class="ledger-line-amount">@Money.Number(Math.Abs(party.Balance))</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+        </div>
+        <div class="ledger-holdings">
+            @foreach (var (label, amount, icon) in Holdings)
+            {
+                <a class="ledger-holding @(amount < 0 ? "overdrawn" : null)" href="accounts">
+                    <span class="ledger-label"><MudIcon Icon="@icon" Size="Size.Small" aria-hidden="true" />@label</span>
+                    @if (amount is { } held)
+                    {
+                        <MoneyFigure Amount="held" />
+                    }
+                    else
+                    {
+                        <span class="money-figure">—</span>
+                    }
+                </a>
+            }
+        </div>
     </section>
 
     <section aria-labelledby="quick-entry-heading">
@@ -36,7 +80,7 @@
         <div class="quick-entry">
             @foreach (var entry in QuickEntries)
             {
-                <MudButton Class="@($"entry-shortcut {entry.Tone}")" Variant="Variant.Outlined" Href="@($"transactions/new?type={entry.Type}")"
+                <MudButton Class="@($"entry-shortcut {(entry.Tone.Length > 0 ? $"leading {entry.Tone}" : "")}")" Variant="Variant.Outlined" Href="@($"transactions/new?type={entry.Type}")"
                            Disabled="@(!CanAdd(entry.Type))">
                     <span class="shortcut-icon"><MudIcon Icon="@entry.Icon" Size="Size.Small" aria-hidden="true" /></span>
                     <span>@Loc[entry.LabelKey]</span>
@@ -55,78 +99,89 @@
 
     @if (_dashboard is { Months.Count: > 0 } dashboard)
     {
-        <section class="dashboard-panel" aria-labelledby="month-totals-heading">
-            <h2 class="dashboard-section-title" id="month-totals-heading">@Loc["Home.ThisMonth"] <span>· @MonthLabel(dashboard.Months[^1])</span></h2>
-            <dl class="month-totals">
-                <div class="incoming">
-                    <dt>@Loc["Home.MoneyIn"]</dt>
-                    <dd>@Money.Format(dashboard.ThisMonth.MoneyIn)</dd>
-                </div>
-                <div class="outgoing">
-                    <dt>@Loc["Home.MoneyOut"]</dt>
-                    <dd>@Money.Format(dashboard.ThisMonth.MoneyOut)</dd>
-                </div>
-                <div>
-                    <dt>@Loc["Home.Net"]</dt>
-                    <dd>@Money.Format(dashboard.ThisMonth.Net)</dd>
-                </div>
-            </dl>
-        </section>
-
         <div class="dashboard-reports">
-            <section class="dashboard-panel" aria-labelledby="monthly-report-heading">
-                <h2 class="dashboard-section-title" id="monthly-report-heading">@Loc["Home.Monthly"]</h2>
-                <p class="report-hint">@Loc["Home.MonthlyHint"]</p>
-                @if (dashboard.ActiveMonths.Count == 0)
-                {
-                    <p class="report-empty">@Loc["Home.FlowsEmpty"]</p>
-                }
-                else
-                {
-                    <FlowBars Rows="@MonthRows(dashboard)" />
-                }
-            </section>
-
-            <section class="dashboard-panel" aria-labelledby="yearly-report-heading">
-                <h2 class="dashboard-section-title" id="yearly-report-heading">@Loc["Home.Yearly"]</h2>
-                <p class="report-hint">@Loc["Home.YearlyHint"]</p>
-                @if (dashboard.ActiveFiscalYears.Count == 0)
-                {
-                    <p class="report-empty">@Loc["Home.FlowsEmpty"]</p>
-                }
-                else
-                {
-                    <FlowBars Rows="@YearRows(dashboard)" />
-                }
-            </section>
-        </div>
-
-        <section class="dashboard-panel" aria-labelledby="top-parties-heading">
-            <h2 class="dashboard-section-title" id="top-parties-heading">@Loc["Home.TopParties"]</h2>
-            <p class="report-hint">@Loc["Home.TopPartiesHint"]</p>
-            @if (dashboard.TopParties.Count == 0)
-            {
-                <p class="report-empty">@Loc["Home.FlowsEmpty"]</p>
-            }
-            else
-            {
-                <div class="flow-list">
-                    @foreach (var party in dashboard.TopParties)
+            <div class="dashboard-column">
+                <section class="dashboard-panel" aria-labelledby="month-totals-heading">
+                    <h2 class="dashboard-section-title" id="month-totals-heading">@Loc["Home.ThisMonth"] <span>@MonthLabel(dashboard.Months[^1])</span></h2>
+                    @if (dashboard.ThisMonth is { MoneyIn: > 0 } or { MoneyOut: > 0 })
                     {
-                        <a class="flow-row flow-link" href="@($"parties/{party.PartyId}")">
-                            <div class="flow-head">
-                                <span class="flow-label">@party.Name</span>
-                                <span class="flow-net">@BalanceText(party.Balance)</span>
-                            </div>
-                            <div class="flow-track">
-                                <div class="flow-area" aria-hidden="true"><div class="flow-bar party" style="width: @Share(party.Total, dashboard.TopParties[0].Total)%"></div></div>
-                                <span class="flow-value">@Loc["Home.Business"] @Money.Format(party.Total)</span>
-                            </div>
-                        </a>
+                        <div class="month-split" aria-hidden="true">
+                            <span class="in" style="flex-grow: @Weight(dashboard.ThisMonth.MoneyIn)"></span>
+                            <span class="out" style="flex-grow: @Weight(dashboard.ThisMonth.MoneyOut)"></span>
+                        </div>
                     }
-                </div>
-            }
-        </section>
+                    <dl class="month-totals">
+                        <div>
+                            <dt><span class="flow-swatch in" aria-hidden="true"></span>@Loc["Home.MoneyIn"]</dt>
+                            <dd>@Money.Format(dashboard.ThisMonth.MoneyIn)</dd>
+                        </div>
+                        <div>
+                            <dt><span class="flow-swatch out" aria-hidden="true"></span>@Loc["Home.MoneyOut"]</dt>
+                            <dd>@Money.Format(dashboard.ThisMonth.MoneyOut)</dd>
+                        </div>
+                        <div class="@(dashboard.ThisMonth.Net < 0 ? "month-net outgoing" : "month-net")">
+                            <dt>@Loc["Home.Net"]</dt>
+                            <dd>@Money.Format(dashboard.ThisMonth.Net)</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="dashboard-panel" aria-labelledby="monthly-report-heading">
+                    <h2 class="dashboard-section-title" id="monthly-report-heading">@Loc["Home.Monthly"]</h2>
+                    <p class="report-hint">@Loc["Home.MonthlyHint"]</p>
+                    @if (dashboard.ActiveMonths.Count == 0)
+                    {
+                        <p class="report-empty">@Loc["Home.FlowsEmpty"]</p>
+                    }
+                    else
+                    {
+                        <FlowBars Rows="@MonthRows(dashboard)" />
+                    }
+                </section>
+            </div>
+
+            <div class="dashboard-column">
+                <section class="dashboard-panel" aria-labelledby="yearly-report-heading">
+                    <h2 class="dashboard-section-title" id="yearly-report-heading">@Loc["Home.Yearly"]</h2>
+                    <p class="report-hint">@Loc["Home.YearlyHint"]</p>
+                    @if (dashboard.ActiveFiscalYears.Count == 0)
+                    {
+                        <p class="report-empty">@Loc["Home.FlowsEmpty"]</p>
+                    }
+                    else
+                    {
+                        <FlowBars Rows="@YearRows(dashboard)" />
+                    }
+                </section>
+
+                <section class="dashboard-panel" aria-labelledby="top-parties-heading">
+                    <h2 class="dashboard-section-title" id="top-parties-heading">@Loc["Home.TopParties"]</h2>
+                    <p class="report-hint">@Loc["Home.TopPartiesHint"]</p>
+                    @if (dashboard.TopParties.Count == 0)
+                    {
+                        <p class="report-empty">@Loc["Home.FlowsEmpty"]</p>
+                    }
+                    else
+                    {
+                        <div class="flow-list">
+                            @foreach (var party in dashboard.TopParties)
+                            {
+                                <a class="flow-row flow-link" href="@($"parties/{party.PartyId}")">
+                                    <div class="flow-head">
+                                        <span class="flow-label">@party.Name</span>
+                                        <span class="flow-net">@BalanceText(party.Balance)</span>
+                                    </div>
+                                    <div class="flow-track">
+                                        <div class="flow-area" aria-hidden="true"><div class="flow-bar party" style="width: @Share(party.Total, dashboard.TopParties[0].Total)%"></div></div>
+                                        <span class="flow-value">@Loc["Home.Business"] @Money.Format(party.Total)</span>
+                                    </div>
+                                </a>
+                            }
+                        </div>
+                    }
+                </section>
+            </div>
+        </div>
 
         <p class="dashboard-note">@Loc["Home.FlowsNote"]</p>
     }
@@ -160,16 +215,24 @@
         (InvoiceKind.PurchaseBill, "Nav.Purchases", Icons.Material.Filled.ShoppingCart),
     ];
 
-    private IEnumerable<(string Label, decimal? Amount, string Icon, string Tone, string Href)> Tiles =>
+    /// <summary>The parties with the largest balances listed under each total.</summary>
+    private const int LargestShown = 3;
+
+    /// <summary>The two pages of the ledger. Amounts are null until the parties are known.</summary>
+    private IEnumerable<LedgerSide> Sides =>
     [
-        (Loc["PartySide.ToReceive"], _parties?.Where(p => p.Balance > 0).Sum(p => p.Balance),
-            Icons.Material.Filled.CallReceived, "incoming", "parties?balance=receive"),
-        (Loc["PartySide.ToGive"], _parties is null ? null : -_parties.Where(p => p.Balance < 0).Sum(p => p.Balance),
-            Icons.Material.Filled.CallMade, "outgoing", "parties?balance=give"),
-        (Loc["Home.CashInHand"], _accounts?.Where(a => a.Type == "Cash").Sum(a => a.Balance),
-            Icons.Material.Filled.Payments, "", "accounts"),
-        (Loc["Home.BankBalance"], _accounts?.Where(a => a.Type == "Bank").Sum(a => a.Balance),
-            Icons.Material.Filled.AccountBalance, "", "accounts"),
+        new(Loc["PartySide.ToReceive"], _parties?.Where(p => p.Balance > 0).Sum(p => p.Balance), Icons.Material.Filled.CallReceived,
+            "incoming", "parties?balance=receive",
+            (_parties ?? []).Where(p => p.Balance > 0).OrderByDescending(p => p.Balance).Take(LargestShown).ToList()),
+        new(Loc["PartySide.ToGive"], _parties is null ? null : -_parties.Where(p => p.Balance < 0).Sum(p => p.Balance), Icons.Material.Filled.CallMade,
+            "outgoing", "parties?balance=give",
+            (_parties ?? []).Where(p => p.Balance < 0).OrderBy(p => p.Balance).Take(LargestShown).ToList()),
+    ];
+
+    private IEnumerable<(string Label, decimal? Amount, string Icon)> Holdings =>
+    [
+        (Loc["Home.CashInHand"], _accounts?.Where(a => a.Type == "Cash").Sum(a => a.Balance), Icons.Material.Filled.Payments),
+        (Loc["Home.BankBalance"], _accounts?.Where(a => a.Type == "Bank").Sum(a => a.Balance), Icons.Material.Filled.AccountBalance),
     ];
 
     private bool CanAdd(TransactionType type) => Session.Can(EntryRules.PermissionFor(type, EntryAction.Create));
@@ -257,6 +320,10 @@
 
     private static string Share(decimal value, decimal largest) =>
         largest <= 0m ? "0" : (value / largest * 100m).ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string Weight(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private sealed record LedgerSide(string Label, decimal? Amount, string Icon, string Tone, string Href, IReadOnlyList<PartyDto> Largest);
 
     private sealed record ApiError(string? Error, bool IsNetworkError);
 }

@@ -29,10 +29,12 @@ else if (_accounts is null)
 }
 else
 {
-    <MudPaper Class="pa-3 mb-3" Elevation="1">
-        <MudText Typo="Typo.caption" Class="mud-text-secondary">@Loc["Accounts.List.TotalBalance"]</MudText>
-        <MudText Typo="Typo.h5" HtmlTag="p" Color="@(Total < 0 ? Color.Error : Color.Default)">@Money.Format(Total)</MudText>
-    </MudPaper>
+    <dl class="summary-line">
+        <div class="@(Total < 0 ? "outgoing" : null)">
+            <dt>@Loc["Accounts.List.TotalBalance"]</dt>
+            <dd><MoneyFigure Amount="Total" /></dd>
+        </div>
+    </dl>
 
     <MudPaper Elevation="1" Class="row-list">
         @foreach (var account in _accounts)

@@ -16,9 +16,6 @@ export function start(root, offsetMinutes) {
             return;
         }
         node.data = text;
-        el.style.animation = 'none';
-        void el.offsetWidth; // restart the CSS digit animation
-        el.style.animation = '';
     };
 
     const pad = n => (n < 10 ? '0' : '') + n;

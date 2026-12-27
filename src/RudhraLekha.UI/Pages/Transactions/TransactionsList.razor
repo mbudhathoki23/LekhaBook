@@ -32,10 +32,10 @@
     }
     else
     {
-        <dl class="transaction-summary">
+        <dl class="summary-line transaction-summary">
             <div>
                 <dt>@Loc["Common.Total"]</dt>
-                <dd>@Money.Format(TotalBalance)</dd>
+                <dd><MoneyFigure Amount="TotalBalance" /></dd>
             </div>
             <div>
                 <dt>@Loc["Transactions.List.Count"]</dt>
@@ -88,8 +88,18 @@
                     }
                     else
                     {
-                        <ul class="transaction-rows" role="list">
-                            @foreach (var txn in shown)
+                        @* In date order the day is a heading over its entries; sorted by amount, each row has its own date. *@
+                        @foreach (var day in shown.GroupBy(t => ByDay ? t.Date : (DateOnly?)null))
+                        {
+                        @if (day.Key is { } date)
+                        {
+                            <h2 class="transaction-day">
+                                <time datetime="@date.ToString("O")">@Session.FormatDate(date)</time>
+                                <span>@Loc[$"Calendar.Weekday{(int)date.DayOfWeek}"]</span>
+                            </h2>
+                        }
+                        <ul class="transaction-rows" role="list" @key="day.Key">
+                            @foreach (var txn in day)
                             {
                                 var type = Loc[MasterLabels.TransactionType(txn.Type)].Value;
                                 var counterparty = Counterparty(txn);
@@ -130,7 +140,10 @@
                                                 {
                                                     <span class="transaction-type">@type</span>
                                                 }
-                                                <time datetime="@txn.Date.ToString("O")">@Session.FormatDate(txn.Date)</time>
+                                                @if (!ByDay)
+                                                {
+                                                    <time datetime="@txn.Date.ToString("O")">@Session.FormatDate(txn.Date)</time>
+                                                }
                                                 @if (!string.IsNullOrWhiteSpace(txn.Remarks))
                                                 {
                                                     <span class="transaction-note">@txn.Remarks</span>
@@ -151,6 +164,7 @@
                                 </li>
                             }
                         </ul>
+                        }
                     }
                 </SwipeRows>
             }
@@ -168,6 +182,9 @@
     private Guid? _justSaved;
     private bool _voiding;
     private bool _disposed;
+
+    /// <summary>The rows are in date order, so a day's entries are together.</summary>
+    private bool ByDay => _sort is "latest" or "oldest";
 
     private bool CanAdd => Enum.GetValues<TransactionType>().Any(t => Session.Can(EntryRules.PermissionFor(t, EntryAction.Create)));
 

@@ -27,20 +27,15 @@ else if (_parties is null)
 }
 else
 {
-    <MudGrid Spacing="2" Class="mb-3">
-        <MudItem xs="6">
-            <button type="button" class="mud-paper mud-elevation-1 pa-3 summary-tile" aria-pressed="@(_side == "receive" ? "true" : "false")" @onclick="@(() => SetSide("receive"))">
-                <MudText HtmlTag="span" Typo="Typo.caption" Class="d-block mud-text-secondary">@Loc["PartySide.ToReceive"]</MudText>
-                <MudText HtmlTag="span" Typo="Typo.h6" Color="Color.Success" Class="d-block">@Money.Format(_parties.Where(p => p.Balance > 0).Sum(p => p.Balance))</MudText>
+    <div class="ledger-spread party-totals">
+        @foreach (var (side, label, tone, icon, total) in Totals)
+        {
+            <button type="button" class="ledger-page ledger-total summary-tile @tone" aria-pressed="@(_side == side ? "true" : "false")" @onclick="() => SetSide(side)">
+                <span class="ledger-label"><MudIcon Icon="@icon" Size="Size.Small" aria-hidden="true" />@Loc[label]</span>
+                <MoneyFigure Amount="total" Class="ledger-amount" />
             </button>
-        </MudItem>
-        <MudItem xs="6">
-            <button type="button" class="mud-paper mud-elevation-1 pa-3 summary-tile" aria-pressed="@(_side == "give" ? "true" : "false")" @onclick="@(() => SetSide("give"))">
-                <MudText HtmlTag="span" Typo="Typo.caption" Class="d-block mud-text-secondary">@Loc["PartySide.ToGive"]</MudText>
-                <MudText HtmlTag="span" Typo="Typo.h6" Color="Color.Error" Class="d-block">@Money.Format(-_parties.Where(p => p.Balance < 0).Sum(p => p.Balance))</MudText>
-            </button>
-        </MudItem>
-    </MudGrid>
+        }
+    </div>
 
     <div class="list-toolbar">
         <MudTextField @bind-Value="_search" Immediate="true" DebounceInterval="200" Placeholder="@Loc["Parties.List.SearchPlaceholder"]"
@@ -116,6 +111,12 @@ else
 
     [SupplyParameterFromQuery(Name = "balance")]
     public string? BalanceFilter { get; set; }
+
+    private IEnumerable<(string Side, string Label, string Tone, string Icon, decimal Total)> Totals =>
+    [
+        ("receive", "PartySide.ToReceive", "incoming", Icons.Material.Filled.CallReceived, _parties!.Where(p => p.Balance > 0).Sum(p => p.Balance)),
+        ("give", "PartySide.ToGive", "outgoing", Icons.Material.Filled.CallMade, -_parties!.Where(p => p.Balance < 0).Sum(p => p.Balance)),
+    ];
 
     private bool CanAdd =>
         Session.Can(MasterRules.PartyPermission(PartyType.Customer, EntryAction.Create))

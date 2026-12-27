@@ -1,0 +1,11 @@
+@* A headline amount. "Rs." and the paisa are set smaller so the rupees read first; the text is that of Money.Format. *@
+@{ var (unit, rupees, paisa) = Money.Parts(Amount); }
+<span class="@($"money-figure {Class}")" style="--length: @(unit.Length + rupees.Length + paisa.Length)"><span class="money-minor">@unit</span>@rupees<span class="money-minor">@paisa</span></span>
+
+@code {
+    [Parameter, EditorRequired]
+    public decimal Amount { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+}
