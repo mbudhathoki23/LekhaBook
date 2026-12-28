@@ -131,9 +131,10 @@ Mask personal data in screenshots: blur or crop names and phone numbers.
 7. Reports: party statement, cash book, bank book, day book, and a dashboard with totals; PDF export and share
 8. Offline-first on Android, iOS and Windows, with auto-sync
 9. Sales invoices, purchase bills and proformas with discounts, VAT, attachments and print ([D50–D57](DECISIONS.md))
-10. Browser version with the same UI and workflow (online in v1; see [D1](#10-decisions-recommended-defaults))
+10. Product stock: opening + purchases − sales, with FIFO value, in three reports ([D67–D70](DECISIONS.md))
+11. Browser version with the same UI and workflow (online in v1; see [D1](#10-decisions-recommended-defaults))
 
-**Out of scope for v1** (design must not block these): inventory, sales and purchase returns, SMS/WhatsApp reminders, multi-currency.
+**Out of scope for v1** (design must not block these): stock adjustments, warehouses, batches and low-stock alerts, sales and purchase returns, SMS/WhatsApp reminders, multi-currency.
 
 ---
 
@@ -238,12 +239,12 @@ Use a **per-module permission set**, the same model as Karobar ([discovery 06](d
 | **Partner** | Everything except delete business |
 | **Manager** | Create, view and edit everywhere; **no deletes**; no staff or settings; can't add/edit/delete accounts |
 | **Accountant** | Everything except staff management, business edit/delete and delete account |
-| **Entry Person** | **Create + View** parties, payments, sales, purchases, income/expense and adjustments (products: view only); **sees party and account balances** in pickers and ledgers (needed while taking payments); edits/deletes only **own** entries, **same day only**; no reports export, staff or settings; Lock Transaction Date **on** |
+| **Entry Person** | **Create + View** parties, payments, sales, purchases, income/expense and adjustments (products: view only, no stock reports); **sees party and account balances** in pickers and ledgers (needed while taking payments); edits/deletes only **own** entries, **same day only**; no reports export, staff or settings; Lock Transaction Date **on** |
 
 Differences from Karobar, on purpose:
 - Their Entry Person can edit transaction settings, including resetting serial numbers. Ours can't.
 - Their Entry Person can't see any balance. Ours sees balances, because a phone user taking a payment needs the party's due amount.
-- Sales Person and Stock Manager are dropped while inventory is out of scope. Sales, purchases and products have their own grants ([D57](DECISIONS.md)).
+- Sales Person and Stock Manager are dropped. Sales, purchases and products have their own grants ([D57](DECISIONS.md)); a stock report needs the view grant of all three ([D70](DECISIONS.md)).
 
 Server rules:
 - **Every member's device pulls the full company data.** Locally computed balances must be correct, so sync is never filtered by role. Role restrictions on *viewing* are enforced in the UI and on the API's report endpoints. Restrictions on *writing* are always enforced on the server during push.
@@ -299,6 +300,8 @@ A party or category is identified by the From/To account itself, so transactions
 Store each transaction as **one row with From and To accounts**. That gives you double entry without a journal-lines table, which keeps sync and conflicts simple. Exact labels and screens follow the Phase 1 findings.
 
 `Invoice` with `InvoiceLine` rows, and `Product`: sales and purchase documents ([D50–D57](DECISIONS.md)). A document's entries carry its `InvoiceId` and change only with it.
+
+`Product` also holds `TrackStock`, `OpeningQuantity` (3 decimals), `OpeningRate` and `OpeningAsOf`. **Stock is never stored**: like a balance, it is worked out from the opening stock and the document lines each time ([D67](DECISIONS.md)).
 
 `Attachment`: Id, CompanyId, TransactionId or InvoiceId, FileName, ContentType, SizeBytes, LocalPath (client only), ServerKey, UploadStatus, sync fields.
 
