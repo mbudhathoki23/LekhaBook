@@ -25,7 +25,7 @@ public enum BookRole
 
 /// <summary>
 /// Something the company buys or sells. Its stock is worked out from the opening stock here and the document lines
-/// linked to it, never stored (D67, <see cref="StockMath"/>).
+/// linked to it, never stored (D68, <see cref="StockMath"/>).
 /// </summary>
 public sealed class Product : SyncEntity
 {

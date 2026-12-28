@@ -132,6 +132,7 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
             ConfigureSyncEntity(e);
             e.Property(x => x.Name).HasMaxLength(BookFieldLimits.Name);
             e.Property(x => x.Unit).HasMaxLength(BookFieldLimits.ProductUnit);
+            e.Property(x => x.OpeningQuantity).HasPrecision(18, 3);
         });
 
         modelBuilder.Entity<Invoice>(e =>

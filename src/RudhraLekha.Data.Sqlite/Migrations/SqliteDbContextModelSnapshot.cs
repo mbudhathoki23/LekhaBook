@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227171126_AddRegisteredTax";
+    public override string LastMigrationId => "20261228181902_AddProductStock";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -676,6 +676,17 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("TEXT");
 
+                b.Property<DateOnly?>("OpeningAsOf")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("OpeningQuantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("OpeningRate")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("TEXT");
+
                 b.Property<decimal>("PurchaseRate")
                     .HasPrecision(18, 2)
                     .HasColumnType("TEXT");
@@ -685,6 +696,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<bool>("Taxable")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("TrackStock")
                     .HasColumnType("INTEGER");
 
                 b.Property<string>("Unit")

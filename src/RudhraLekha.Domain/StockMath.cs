@@ -60,12 +60,15 @@ public readonly record struct StockPeriod(
 }
 
 /// <summary>
-/// The one place stock and its first in, first out value are worked out (D67, D68), on the device and on the server.
+/// The one place stock and its first in, first out value are worked out (D68, D69), on the device and on the server.
 /// Money is rounded to 2 decimals, away from zero.
 /// </summary>
 public static class StockMath
 {
     public static decimal OpeningValue(decimal quantity, decimal rate) => InvoiceMath.Round(quantity * rate);
+
+    /// <summary>For showing only. Costs are always taken from a layer's total value.</summary>
+    public static decimal UnitCost(decimal value, decimal quantity) => quantity == 0 ? 0 : InvoiceMath.Round(value / quantity);
 
     /// <summary>
     /// What each line of a purchase bill cost: its net after both discounts, and its share of the VAT when that can't be
