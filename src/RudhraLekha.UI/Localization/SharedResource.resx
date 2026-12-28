@@ -2621,6 +2621,15 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
     <value>You can sign in with it instead of your email.</value>
   </data>
+  <data name="Auth.SignUp.Benefit.Balances" xml:space="preserve">
+    <value>See who owes you and whom you owe.</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Bills" xml:space="preserve">
+    <value>Make sales and purchase bills with VAT.</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Offline" xml:space="preserve">
+    <value>Keep working offline in the Android app.</value>
+  </data>
   <data name="Security.PhoneTitle" xml:space="preserve">
     <value>Sign-in phone number</value>
   </data>

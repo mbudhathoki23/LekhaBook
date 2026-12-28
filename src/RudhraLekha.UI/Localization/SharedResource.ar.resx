@@ -2693,6 +2693,15 @@
   <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
     <value>يمكنك تسجيل الدخول به بدلًا من البريد الإلكتروني.</value>
   </data>
+  <data name="Auth.SignUp.Benefit.Balances" xml:space="preserve">
+    <value>اعرف من يدين لك ولمن تدين.</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Bills" xml:space="preserve">
+    <value>أنشئ فواتير البيع والشراء مع ضريبة القيمة المضافة.</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Offline" xml:space="preserve">
+    <value>واصل العمل دون إنترنت في تطبيق أندرويد.</value>
+  </data>
   <data name="Security.PhoneTitle" xml:space="preserve">
     <value>رقم الهاتف لتسجيل الدخول</value>
   </data>

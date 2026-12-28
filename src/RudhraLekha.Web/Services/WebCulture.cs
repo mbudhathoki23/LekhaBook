@@ -16,22 +16,39 @@ namespace RudhraLekha.Web.Services;
 /// </summary>
 public static class WebCulture
 {
+    /// <summary>
+    /// Remembers the language of a link such as /signup?lang=ne. The page's live connection doesn't carry the query, so
+    /// without the cookie the page went back to English as soon as it connected. A shared report only shows its language.
+    /// </summary>
+    public static IApplicationBuilder UseLanguageLinks(this IApplicationBuilder app) => app.Use((http, next) =>
+    {
+        if (http.Features.Get<IRequestCultureFeature>() is { Provider: QueryStringRequestCultureProvider } chosen
+            && !http.Request.Path.StartsWithSegments(PublicReports.Prefix))
+        {
+            Remember(http, Languages.Normalize(chosen.RequestCulture.UICulture.Name));
+        }
+
+        return next(http);
+    });
+
+    private static void Remember(HttpContext http, string code) => http.Response.Cookies.Append(
+        CookieRequestCultureProvider.DefaultCookieName,
+        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(code, code)),
+        new CookieOptions
+        {
+            Expires = DateTimeOffset.UtcNow.AddYears(1),
+            IsEssential = true,
+            Secure = http.Request.IsHttps,
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+        });
+
     public static void MapWebCultureEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/culture/set", (string? culture, string? redirectUri, HttpContext http) =>
         {
             var code = Languages.Normalize(culture);
-            http.Response.Cookies.Append(
-                CookieRequestCultureProvider.DefaultCookieName,
-                CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(code, code)),
-                new CookieOptions
-                {
-                    Expires = DateTimeOffset.UtcNow.AddYears(1),
-                    IsEssential = true,
-                    Secure = http.Request.IsHttps,
-                    SameSite = SameSiteMode.Lax,
-                    Path = "/",
-                });
+            Remember(http, code);
 
             var localPath = IsLocalPath(redirectUri) ? redirectUri! : "/";
             var suffix = localPath.IndexOf('#');

@@ -2693,6 +2693,15 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
     <value>इमेलको सट्टा यही नम्बरले साइन इन गर्न सक्नुहुन्छ।</value>
   </data>
+  <data name="Auth.SignUp.Benefit.Balances" xml:space="preserve">
+    <value>कसबाट लिनुपर्ने र कसलाई दिनुपर्ने हेर्नुहोस्।</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Bills" xml:space="preserve">
+    <value>भ्याटसहित बिक्री र खरिद बिल बनाउनुहोस्।</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Offline" xml:space="preserve">
+    <value>एन्ड्रोइड एपमा इन्टरनेट बिना पनि काम गर्नुहोस्।</value>
+  </data>
   <data name="Security.PhoneTitle" xml:space="preserve">
     <value>साइन इनको फोन नम्बर</value>
   </data>

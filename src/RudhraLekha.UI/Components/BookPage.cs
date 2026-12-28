@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using MudBlazor;
@@ -41,6 +42,20 @@ public abstract class BookPage : ComponentBase, IDisposable
     protected bool IsLoaded { get; private set; }
 
     protected override Task OnParametersSetAsync() => LoadAsync();
+
+    /// <summary>The cascading value in which the router passes on the address being shown (see Routes.razor).</summary>
+    public const string AddressParameter = "PageAddress";
+
+    /// <summary>The path inside the app, without its query: "purchases" or "reports/cash".</summary>
+    public static string AddressOf(NavigationManager navigation) =>
+        navigation.ToBaseRelativePath(navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+
+    /// <summary>
+    /// Whether <paramref name="address"/>, from the router, is not one of this page's own fixed addresses. The router
+    /// announces the next page's address just before it removes this one, which must not load once more for it.
+    /// </summary>
+    protected bool IsLeaving(string? address) => address is not null
+        && !GetType().GetCustomAttributes<RouteAttribute>().Any(r => string.Equals(r.Template.Trim('/'), address, StringComparison.OrdinalIgnoreCase));
 
     protected async Task LoadAsync()
     {

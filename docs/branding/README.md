@@ -6,7 +6,8 @@ The logo pairs an indigo ledger with a teal check. The horizontal artwork was ge
 
 | File | Used for |
 |---|---|
-| `rudhra_lekha_logo.png` | Transparent 1056 × 224 logo for the sign-in screen and documentation |
+| `rudhra_lekha_logo.png` | Transparent 1056 × 224 logo for documentation |
+| `rudhra_lekha_logo_small.webp` | Transparent 528 × 112 copy for the sign-in and sign-up screens |
 | `rudhra_lekha_mark.png` | Transparent 512 × 512 mark for native launcher icons, splashes, and WebView startup |
 | `rudhra_lekha_mark_small.png` | Transparent 160 × 160 mark for the shared home link |
 | `rudhra_lekha_icon.png` | 48 × 48 icon preview |

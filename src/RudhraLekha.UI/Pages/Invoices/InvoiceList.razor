@@ -145,12 +145,20 @@ else
     private string _status = "All";
     private string? _search;
 
+    private string? _loadedPath;
+
     [SupplyParameterFromQuery(Name = "tab")]
     public string? Tab { get; set; }
 
+    /// <summary>From the router. Without it Blazor sees no change from Sales to Purchases and keeps the old list.</summary>
+    [CascadingParameter(Name = AddressParameter)]
+    public string? PageAddress { get; set; }
+
+    protected override Task OnParametersSetAsync() => IsLeaving(PageAddress) ? Task.CompletedTask : base.OnParametersSetAsync();
+
     protected override Guid? RecordId => null;
 
-    private string Path => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+    private string Path => AddressOf(Navigation);
 
     private bool IsSales => Path != "purchases";
 
@@ -174,6 +182,12 @@ else
 
     protected override async Task ReadAsync(Selection page)
     {
+        if (_loadedPath != Path)
+        {
+            // What was searched for in Sales would hide most of Purchases.
+            (_loadedPath, _search, _status, _preset, _range) = (Path, null, "All", PeriodPreset.AllTime, ReportRange.All);
+        }
+
         if (!Statuses.Contains(_status)) _status = "All";
         if (!Session.Can(InvoiceRules.ViewPermission(Kind))) return;
         var documents = await Invoices.GetInvoicesAsync(page.CompanyId);

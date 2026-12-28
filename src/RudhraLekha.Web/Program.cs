@@ -193,6 +193,7 @@ localization.RequestCultureProviders =
 app.UseWhen(context => !IsApi(context), web =>
 {
     web.UseRequestLocalization(localization);
+    web.UseLanguageLinks();
     web.UseBrowserBinding();
 });
 app.UseAuthentication();

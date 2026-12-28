@@ -1,0 +1,60 @@
+/* What an account is for, on the cover beside the form. Shown only where the cover is a page of its own. */
+.signup-benefits {
+    display: none;
+}
+
+.password-pair {
+    display: grid;
+    gap: 12px;
+}
+
+.password-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 4px 12px 0;
+    padding: 0;
+    color: var(--mud-palette-text-secondary);
+    font-size: .8rem;
+    list-style: none;
+}
+
+.password-rules .met {
+    color: var(--mud-palette-success-darken);
+}
+
+.password-rules.error li:not(.met) {
+    color: var(--mud-palette-error-darken);
+}
+
+/* Both passwords in one row wherever their labels fit. */
+@media (min-width: 960px) {
+    .password-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        align-items: start;
+    }
+}
+
+/* The same width at which theme.css stands the cover beside the page. */
+@media (min-width: 720px) {
+    .signup-benefits {
+        display: grid;
+        gap: 18px;
+        margin: 0 clamp(20px, 3vw, 32px);
+        padding: 24px 0 32px;
+        border-top: 1px solid var(--cover-line);
+        color: var(--cover-ink);
+        font-size: 1rem;
+        line-height: 1.45;
+        list-style: none;
+    }
+
+    .signup-benefits li {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+}

@@ -1,8 +1,12 @@
 @inject RudhraLekha.UI.Services.BackNavigator Back
+@inject NavigationManager Navigation
 @* Router used by the MAUI app. The Web host has its own Routes.razor, which adds its Error page. *@
 <Router AppAssembly="typeof(Routes).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)" />
+        @* Lets a page that serves several addresses (/sales and /purchases) see a change between them. *@
+        <CascadingValue Name="@BookPage.AddressParameter" Value="@BookPage.AddressOf(Navigation)">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)" />
+        </CascadingValue>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>

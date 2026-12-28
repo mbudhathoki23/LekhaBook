@@ -143,6 +143,18 @@ public sealed class WebHostTests(WebHostTests.Host host) : IClassFixture<WebHost
     }
 
     [Theory]
+    [InlineData("/signup?lang=ne", true)]
+    [InlineData("/signup", false)]
+    [InlineData("/r/example_link?lang=ne", false)]
+    public async Task A_language_link_is_remembered_for_the_pages_live_connection(string path, bool remembered)
+    {
+        using var browser = host.Browser();
+        using var response = await browser.GetAsync(path);
+        var cookies = response.Headers.TryGetValues("Set-Cookie", out var values) ? values : [];
+        Assert.Equal(remembered, cookies.Any(c => c.StartsWith(".AspNetCore.Culture=c%3Dne", StringComparison.Ordinal)));
+    }
+
+    [Theory]
     [InlineData("/r/example_link")]
     [InlineData("/r/example_link/csv")]
     [InlineData("/r/example_link/logo")]

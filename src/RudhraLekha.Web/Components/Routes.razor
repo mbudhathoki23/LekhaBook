@@ -1,12 +1,17 @@
-﻿@using RudhraLekha.Web.Services
+﻿@using RudhraLekha.UI.Components
+@using RudhraLekha.Web.Services
 @inject WebTokenStore TokenStore
+@inject NavigationManager Navigation
 @* Web router: the shared UI pages plus this host's own Error page. *@
 <div id="routed-content">
 <Router AppAssembly="typeof(RudhraLekha.UI.Routes).Assembly"
         AdditionalAssemblies="new[] { typeof(App).Assembly }"
         NotFoundPage="typeof(Pages.PublicNotFound)">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(RudhraLekha.UI.Layout.MainLayout)" />
+        @* Lets a page that serves several addresses (/sales and /purchases) see a change between them. *@
+        <CascadingValue Name="@BookPage.AddressParameter" Value="@BookPage.AddressOf(Navigation)">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(RudhraLekha.UI.Layout.MainLayout)" />
+        </CascadingValue>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>

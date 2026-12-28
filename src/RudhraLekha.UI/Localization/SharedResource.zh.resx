@@ -2693,6 +2693,15 @@
   <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
     <value>可用它代替邮箱登录。</value>
   </data>
+  <data name="Auth.SignUp.Benefit.Balances" xml:space="preserve">
+    <value>清楚掌握应收和应付。</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Bills" xml:space="preserve">
+    <value>开具含增值税的销售和采购单据。</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Offline" xml:space="preserve">
+    <value>在安卓应用中离线也能继续记账。</value>
+  </data>
   <data name="Security.PhoneTitle" xml:space="preserve">
     <value>登录手机号</value>
   </data>

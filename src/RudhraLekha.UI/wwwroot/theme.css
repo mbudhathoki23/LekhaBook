@@ -615,10 +615,41 @@
     height: auto;
 }
 
-@media (min-width: 960px) {
+/* A phone shows its own clock; without ours and with a smaller logo more of the form fits on the first screen. */
+@media (max-width: 599.98px) {
+    .auth-page {
+        justify-content: flex-start;
+        padding: 12px;
+    }
+
+    .auth-cover .welcome-banner .welcome-clock {
+        display: none;
+    }
+
+    .auth-brand {
+        margin-bottom: 16px;
+    }
+
+    .auth-brand img {
+        width: 198px;
+    }
+}
+
+/* From a tablet held upright, the cover stands beside the page. */
+@media (min-width: 720px) {
     .auth-language,
     .auth-book {
         max-width: 920px;
+    }
+
+    .auth-cover {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* With nothing under it, as on sign-in, the banner fills the cover and its clock sits at the bottom. */
+    .auth-cover > .welcome-banner:only-child {
+        flex: 1;
     }
 
     .auth-book {

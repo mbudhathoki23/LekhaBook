@@ -12,7 +12,7 @@ public abstract class ReportPage : BookPage
     [Inject] private ICompanyApi Companies { get; set; } = null!;
 
     private string? _loadedPath;
-    protected string Path => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+    protected string Path => AddressOf(Navigation);
     protected sealed override Guid? RecordId => null;
     protected abstract bool CanRead { get; }
     protected virtual PeriodPreset InitialPreset => PeriodPreset.ThisMonth;
@@ -21,8 +21,12 @@ public abstract class ReportPage : BookPage
     protected ReportRange Period { get; private set; }
     protected bool Ready => IsLoaded && Periods is not null && Current is not null && CanRead && LoadFailure is null;
 
+    /// <summary>From the router. Without it Blazor sees no change between two addresses of one page and keeps the old one.</summary>
+    [CascadingParameter(Name = AddressParameter)]
+    public string? PageAddress { get; set; }
+
     protected override Task OnParametersSetAsync() =>
-        Current is not null && Path == _loadedPath && CanRead ? Task.CompletedTask : LoadAsync();
+        IsLeaving(PageAddress) || (Current is not null && Path == _loadedPath && CanRead) ? Task.CompletedTask : LoadAsync();
 
     protected sealed override async Task ReadAsync(Selection page)
     {

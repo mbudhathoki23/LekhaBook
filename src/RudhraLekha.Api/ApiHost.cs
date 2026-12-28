@@ -82,6 +82,7 @@ public static class ApiHost
                 o.Password.RequireUppercase = false;
                 o.Lockout.MaxFailedAccessAttempts = 5;
             })
+            .AddErrorDescriber<AccountErrors>()
             .AddEntityFrameworkStores<AuthDbContext>();
 
         builder.Services.AddAuthorization();

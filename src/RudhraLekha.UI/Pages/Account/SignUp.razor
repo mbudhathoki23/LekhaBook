@@ -1,5 +1,6 @@
 @page "/signup"
 @using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Sections
 @using RudhraLekha.Domain
 @layout AuthLayout
 @implements IDisposable
@@ -13,53 +14,75 @@
 <MudText Typo="Typo.h5" HtmlTag="h1" Class="page-title mb-1" tabindex="-1">@Loc["Auth.SignUp.Title"]</MudText>
 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">@Loc["Auth.SignUp.Subtitle"]</MudText>
 
-@if (_error is not null)
-{
-    <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@_error</MudAlert>
-}
+@* On the cover beside the form. A phone has no room for it, so the form comes first there. *@
+<SectionContent SectionName="@AuthLayout.CoverSection">
+    <ul class="signup-benefits">
+        <li><MudIcon Icon="@Icons.Material.Filled.MenuBook" aria-hidden="true" /><span>@Loc["Auth.SignUp.Benefit.Balances"]</span></li>
+        <li><MudIcon Icon="@Icons.Material.Filled.ReceiptLong" aria-hidden="true" /><span>@Loc["Auth.SignUp.Benefit.Bills"]</span></li>
+        <li><MudIcon Icon="@Icons.Material.Filled.CloudOff" aria-hidden="true" /><span>@Loc["Auth.SignUp.Benefit.Offline"]</span></li>
+    </ul>
+</SectionContent>
 
 <form novalidate method="post" @onsubmit="RegisterAsync" @onsubmit:preventDefault="true">
   <fieldset class="auth-fields" disabled="@(!RendererInfo.IsInteractive)">
     <MudStack Spacing="3">
         <div>
-            <MudTextField @bind-Value="_name" Label="@Loc["Auth.SignUp.Name"]" Variant="Variant.Outlined" Immediate="true"
+            <MudTextField @ref="_nameBox" @bind-Value="_name" Label="@Loc["Auth.SignUp.Name"]" Variant="Variant.Outlined" Immediate="true"
                           AutoFocus="true" MaxLength="200" Error="@(NameError is not null)"
                           UserAttributes="@(new() { ["autocomplete"] = "name", ["enterkeyhint"] = "next",
                               ["aria-required"] = "true", ["aria-describedby"] = "signup-name-feedback" })" />
             <p id="signup-name-feedback" class="auth-field-feedback error" role="status" hidden="@(NameError is null)">@NameError</p>
         </div>
         <div>
-            <MudTextField @bind-Value="_email" Label="@Loc["Common.Email"]" InputType="InputType.Email" Variant="Variant.Outlined"
+            <MudTextField @ref="_emailBox" @bind-Value="_email" Label="@Loc["Common.Email"]" InputType="InputType.Email" MaxLength="254" Variant="Variant.Outlined"
                           Immediate="true" Error="@(EmailError is not null)"
                           UserAttributes="@(new() { ["autocomplete"] = "email", ["enterkeyhint"] = "next", ["inputmode"] = "email",
                               ["aria-required"] = "true", ["aria-describedby"] = "signup-email-feedback" })" />
             <p id="signup-email-feedback" class="auth-field-feedback error" role="status" hidden="@(EmailError is null)">@EmailError</p>
         </div>
         <div>
-            <MudTextField @bind-Value="_phone" Label="@Loc["Auth.SignUp.Phone"]" InputType="InputType.Telephone" Variant="Variant.Outlined"
+            <MudTextField @ref="_phoneBox" @bind-Value="_phone" Label="@Loc["Auth.SignUp.Phone"]" InputType="InputType.Telephone" Variant="Variant.Outlined"
                           Immediate="true" Error="@(PhoneError is not null)" MaxLength="25"
                           UserAttributes="@(new() { ["autocomplete"] = "tel", ["enterkeyhint"] = "next", ["inputmode"] = "tel",
                               ["aria-describedby"] = "signup-phone-feedback" })" />
             <p id="signup-phone-feedback" class="auth-field-feedback @(PhoneError is not null ? "error" : null)" role="status">@(PhoneError ?? Loc["Auth.SignUp.PhoneHint"].Value)</p>
         </div>
+        <div class="password-pair">
         <div>
-            <MudTextField @bind-Value="_password" Label="@Loc["Common.Password"]" InputType="InputType.Password" Variant="Variant.Outlined"
+            <MudTextField @ref="_passwordBox" @bind-Value="_password" Label="@Loc["Common.Password"]" InputType="@PasswordInput" Variant="Variant.Outlined"
                           Immediate="true" Error="@(_submitted && !PasswordValid)"
+                          Adornment="Adornment.End" AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                          AdornmentAriaLabel="@Loc[_showPassword ? "Auth.HidePassword" : "Auth.ShowPassword"]" OnAdornmentClick="TogglePassword"
                           UserAttributes="@(new() { ["autocomplete"] = "new-password", ["enterkeyhint"] = "next",
                               ["aria-required"] = "true", ["aria-describedby"] = "signup-password-rules" })" />
-            <p id="signup-password-rules" class="auth-field-feedback @(_submitted && !PasswordValid ? "error" : null)" role="status">@PasswordRules</p>
+            <div id="signup-password-rules" role="status">
+                <ul class="password-rules @(_submitted && !PasswordValid ? "error" : null)">
+                    @foreach (var (met, rule) in PasswordRules)
+                    {
+                        <li class="@(met ? "met" : null)">@(met ? "✓" : "○") @rule</li>
+                    }
+                </ul>
+            </div>
         </div>
         <div>
-            <MudTextField @bind-Value="_confirm" Label="@Loc["Auth.SignUp.ConfirmPassword"]" InputType="InputType.Password" Variant="Variant.Outlined"
+            <MudTextField @ref="_confirmBox" @bind-Value="_confirm" Label="@Loc["Auth.SignUp.ConfirmPassword"]" InputType="@PasswordInput" Variant="Variant.Outlined"
                           Immediate="true" Error="@(ConfirmError is not null)"
                           UserAttributes="@(new() { ["autocomplete"] = "new-password", ["enterkeyhint"] = "go",
                               ["aria-required"] = "true", ["aria-describedby"] = "signup-confirm-feedback" })" />
             <p id="signup-confirm-feedback" class="auth-field-feedback error" role="status" hidden="@(ConfirmError is null)">@ConfirmError</p>
         </div>
+        </div>
         @if (_deviceState is { Supported: true, Available: true })
         {
             <MudCheckBox T="bool" @bind-Value="_enableDevice" Color="Color.Primary" Label="@Loc["Security.EnableDevice"]" Disabled="_busy" />
         }
+        @* Beside the button that caused it: above the form it was off a phone's screen. *@
+        <div role="alert" hidden="@(_error is null)">
+            @if (_error is not null)
+            {
+                <MudAlert Severity="Severity.Error" Dense="true">@_error</MudAlert>
+            }
+        </div>
         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
                    FullWidth="true" Disabled="_busy">
             @if (_busy)
@@ -87,9 +110,15 @@
     private string _confirm = string.Empty;
     private string? _error;
     private bool _submitted;
+    private bool _showPassword;
     private bool _busy;
     private bool _enableDevice;
     private DeviceUnlockState? _deviceState;
+    private MudTextField<string>? _nameBox;
+    private MudTextField<string>? _emailBox;
+    private MudTextField<string>? _phoneBox;
+    private MudTextField<string>? _passwordBox;
+    private MudTextField<string>? _confirmBox;
 
     protected override async Task OnInitializedAsync() => _deviceState = await DeviceUnlock.GetStateAsync();
 
@@ -109,10 +138,24 @@
     private bool HasLowercase => _password?.Any(char.IsAsciiLetterLower) == true;
     private bool PasswordValid => HasLength && HasDigit && HasLowercase;
 
-    private string PasswordRules => string.Join(" · ",
-        $"{(HasLength ? "✓" : "○")} {Loc["Auth.SignUp.RuleLength"]}",
-        $"{(HasDigit ? "✓" : "○")} {Loc["Auth.SignUp.RuleDigit"]}",
-        $"{(HasLowercase ? "✓" : "○")} {Loc["Auth.SignUp.RuleLowercase"]}");
+    private (bool Met, string Rule)[] PasswordRules =>
+    [
+        (HasLength, Loc["Auth.SignUp.RuleLength"]),
+        (HasDigit, Loc["Auth.SignUp.RuleDigit"]),
+        (HasLowercase, Loc["Auth.SignUp.RuleLowercase"]),
+    ];
+
+    private InputType PasswordInput => _showPassword ? InputType.Text : InputType.Password;
+
+    private void TogglePassword() => _showPassword = !_showPassword;
+
+    /// <summary>The first box, from the top, whose value can't be sent.</summary>
+    private MudTextField<string>? FirstInvalid =>
+        NameError is not null ? _nameBox
+        : EmailError is not null ? _emailBox
+        : PhoneError is not null ? _phoneBox
+        : !PasswordValid ? _passwordBox
+        : ConfirmError is not null ? _confirmBox : null;
 
     private string? ConfirmError => string.IsNullOrEmpty(_confirm)
         ? _submitted ? Loc["Auth.SignUp.ConfirmRequired"].Value : null
@@ -123,8 +166,9 @@
         if (_busy) return;
         _submitted = true;
         _error = null;
-        if (NameError is not null || EmailError is not null || PhoneError is not null || !PasswordValid || ConfirmError is not null)
+        if (FirstInvalid is { } box)
         {
+            await box.FocusAsync();
             return;
         }
 

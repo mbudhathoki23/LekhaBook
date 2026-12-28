@@ -371,6 +371,7 @@ public sealed class RudhraLekhaApi(HttpClient http, ITokenStore tokenStore, Time
                     .Where(v => v.ValueKind == JsonValueKind.String)
                     .Select(v => v.GetString())
                     .Where(m => !string.IsNullOrWhiteSpace(m))
+                    .Distinct()
                     .ToList();
                 if (messages.Count > 0)
                 {

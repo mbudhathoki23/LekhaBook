@@ -2693,6 +2693,15 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Auth.SignUp.PhoneHint" xml:space="preserve">
     <value>メールアドレスの代わりに、この番号でサインインできます。</value>
   </data>
+  <data name="Auth.SignUp.Benefit.Balances" xml:space="preserve">
+    <value>売掛と買掛をひと目で確認できます。</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Bills" xml:space="preserve">
+    <value>VAT 付きの売上・仕入の請求書を作成できます。</value>
+  </data>
+  <data name="Auth.SignUp.Benefit.Offline" xml:space="preserve">
+    <value>Android アプリならオフラインでも使えます。</value>
+  </data>
   <data name="Security.PhoneTitle" xml:space="preserve">
     <value>サインイン用の電話番号</value>
   </data>

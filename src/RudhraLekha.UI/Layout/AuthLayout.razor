@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Components.Sections
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject ISessionService Session
@@ -12,16 +13,21 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-<div class="auth-page" @key="_languageVersion">
-    <div class="auth-language">
+@* A new language redraws the keyed parts. The key stays off the page itself: Blazor creates the new outlet before it
+   removes the old one, and allows only one per section, so redrawing the outlet would throw. *@
+<div class="auth-page">
+    <div class="auth-language" @key="@(("language", _languageVersion))">
         <LanguageSwitcher />
     </div>
     @* An open book: the cover with today's date beside the page to fill in. *@
     <div class="auth-book">
-    <WelcomeClockBanner Compact="true" />
-    <div class="auth-card">
+    <div class="auth-cover">
+        <WelcomeClockBanner Compact="true" @key="_languageVersion" />
+        <SectionOutlet SectionName="@CoverSection" />
+    </div>
+    <div class="auth-card" @key="@(("card", _languageVersion))">
         <div class="auth-brand">
-            <img src="_content/RudhraLekha.UI/branding/rudhra_lekha_logo.png" alt="Rudhra Lekha" width="264" height="56" />
+            <img src="_content/RudhraLekha.UI/branding/rudhra_lekha_logo_small.webp" alt="Rudhra Lekha" width="264" height="56" />
         </div>
         @if (!RendererInfo.IsInteractive)
         {
@@ -52,6 +58,9 @@
 </MudRTLProvider>
 
 @code {
+    /// <summary>What a page adds to the cover, under the welcome.</summary>
+    public const string CoverSection = "auth-cover";
+
     private int _languageVersion;
 
     protected override async Task OnInitializedAsync()
