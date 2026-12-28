@@ -1484,6 +1484,9 @@
   <data name="Import.Intro" xml:space="preserve">
     <value>从其他应用导入往来单位和记录。在您核对各行并点击导入之前，不会保存任何内容。</value>
   </data>
+  <data name="Import.NeedsAccount" xml:space="preserve">
+    <value>导入需要在线账户，因为文件由服务器读取。请将这些账簿升级到在线模式后再导入。</value>
+  </data>
   <data name="Import.NoPermission" xml:space="preserve">
     <value>您没有添加往来单位或记录的权限。</value>
   </data>

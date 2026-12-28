@@ -19,6 +19,14 @@
 {
     <MudAlert Severity="Severity.Info">@Loc["Import.NoPermission"]</MudAlert>
 }
+else if (Session.IsLocalMode)
+{
+    @* The server reads the file (D26), and books kept only on this device have no account there. *@
+    <MudAlert Severity="Severity.Info" Class="import-needs-account">
+        <div>@Loc["Import.NeedsAccount"]</div>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="upgrade" Class="mt-2">@Loc["Upgrade.Button"]</MudButton>
+    </MudAlert>
+}
 else
 {
     <MudPaper Class="pa-4 mb-4" Elevation="1">
@@ -38,7 +46,7 @@ else
 
         <label for="import-file" class="attachment-label">@Loc["Import.ChooseFile"]</label>
         <InputFile @key="_inputVersion" id="import-file" OnChange="OnFileSelected" disabled="@(_reading || _saving || _confirming)"
-                   accept=".csv,.tsv,.txt,.xlsx,.xls,.html,.htm,.pdf" />
+                   accept="@ImportLimits.Accept" />
         <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-1">@Loc["Import.FileHint"]</MudText>
         @if (_reading)
         {

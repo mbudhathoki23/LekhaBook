@@ -54,6 +54,28 @@ public sealed class ImportDataTests : ComponentTestContext
         else Assert.Empty(_writes);
     }
 
+    /// <summary>
+    /// Android compares a file's type, never its name, and greys out the rest. These are the types it gives each format.
+    /// The names stay for browsers on computers, where some files have no known type.
+    /// </summary>
+    [Theory]
+    [InlineData(".csv", "text/comma-separated-values")]
+    [InlineData(".csv", "text/csv")]
+    [InlineData(".tsv", "text/tab-separated-values")]
+    [InlineData(".txt", "text/plain")]
+    [InlineData(".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")]
+    [InlineData(".xls", "application/vnd.ms-excel")]
+    [InlineData(".html", "text/html")]
+    [InlineData(".htm", "text/html")]
+    [InlineData(".pdf", "application/pdf")]
+    public void The_picker_lists_each_format_by_name_and_by_type(string extension, string type)
+    {
+        var accepted = Render<ImportData>().Find("#import-file").GetAttribute("accept")!.Split(',');
+
+        Assert.Contains(extension, accepted);
+        Assert.Contains(type, accepted);
+    }
+
     [Fact]
     public void A_preview_with_no_sheets_shows_an_error_and_accepts_the_next_file()
     {

@@ -1484,6 +1484,9 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Import.Intro" xml:space="preserve">
     <value>他のアプリから取引先と記録を取り込みます。行を確認して取り込みを押すまで、何も保存されません。</value>
   </data>
+  <data name="Import.NeedsAccount" xml:space="preserve">
+    <value>ファイルはサーバーで読み取るため、インポートにはオンラインアカウントが必要です。この帳簿にインポートするには、オンラインにアップグレードしてください。</value>
+  </data>
   <data name="Import.NoPermission" xml:space="preserve">
     <value>取引先や記録を追加する権限がありません。</value>
   </data>

@@ -22,4 +22,17 @@ public static class ImportLimits
     public const int MaxColumns = 50;
 
     public const int MaxTables = 20;
+
+    /// <summary>
+    /// What the file picker offers, by name and by type. Android goes by type alone and greys out everything else, and
+    /// it calls a .csv file "text/comma-separated-values". The names help browsers on computers.
+    /// </summary>
+    public static string Accept { get; } = string.Join(',',
+        ".csv", "text/csv", "text/comma-separated-values",
+        ".tsv", "text/tab-separated-values",
+        ".txt", "text/plain",
+        ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ".xls", "application/vnd.ms-excel",
+        ".html", ".htm", "text/html",
+        ".pdf", "application/pdf");
 }

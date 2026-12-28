@@ -1484,6 +1484,9 @@
   <data name="Import.Intro" xml:space="preserve">
     <value>أحضر الأطراف والقيود من تطبيق آخر. لا يُحفظ شيء حتى تراجع الصفوف وتضغط على استيراد.</value>
   </data>
+  <data name="Import.NeedsAccount" xml:space="preserve">
+    <value>يتطلب الاستيراد حسابًا متصلًا لأن الخادم هو الذي يقرأ الملف. قم بترقية هذه الدفاتر لتتمكن من الاستيراد إليها.</value>
+  </data>
   <data name="Import.NoPermission" xml:space="preserve">
     <value>ليس لديك إذن لإضافة أطراف أو قيود.</value>
   </data>

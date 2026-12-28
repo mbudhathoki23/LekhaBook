@@ -1412,6 +1412,9 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Import.Intro" xml:space="preserve">
     <value>Bring in parties and entries from another app. Nothing is saved until you check the rows and press Import.</value>
   </data>
+  <data name="Import.NeedsAccount" xml:space="preserve">
+    <value>Importing needs an online account, because the server reads the file. Upgrade these books to import into them.</value>
+  </data>
   <data name="Import.NoPermission" xml:space="preserve">
     <value>You don't have permission to add parties or entries.</value>
   </data>

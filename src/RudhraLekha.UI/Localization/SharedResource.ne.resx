@@ -1484,6 +1484,9 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Import.Intro" xml:space="preserve">
     <value>अर्को एपबाट पार्टी र प्रविष्टि ल्याउनुहोस्। पङ्क्ति जाँचेर आयात थिच्नुअघि केही पनि सेभ हुँदैन।</value>
   </data>
+  <data name="Import.NeedsAccount" xml:space="preserve">
+    <value>आयात गर्न अनलाइन खाता चाहिन्छ, किनभने फाइल सर्भरले पढ्छ। यी खातामा आयात गर्न अनलाइनमा अपग्रेड गर्नुहोस्।</value>
+  </data>
   <data name="Import.NoPermission" xml:space="preserve">
     <value>तपाईंसँग पार्टी वा प्रविष्टि थप्ने अनुमति छैन।</value>
   </data>
