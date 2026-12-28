@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_iis:
-        description: Run server tests and publish the legacy Web and API IIS package
+        description: Also publish the legacy Web and API IIS package once the server tests pass
         type: boolean
         default: false
 
@@ -17,7 +17,6 @@ permissions:
 jobs:
   server-and-tests:
     name: API, Web, libraries + tests (Linux)
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_iis
     runs-on: ubuntu-latest
     services:
       # Throwaway PostgreSQL for the migration tests (each test creates and drops its own database).
@@ -45,6 +44,8 @@ jobs:
         run: dotnet test RudhraLekha.Server.slnf -c Release --no-build --logger trx --results-directory test-results
         env:
           LEKHABOOK_TEST_PG: Host=localhost;Port=5432;Database=postgres;Username=lekhabook;Password=ci_only_password
+      - name: Test browser scripts
+        run: node --test tests/RudhraLekha.UI.Tests/*.test.mjs
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
