@@ -598,6 +598,15 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>保存并新增</value>
   </data>
+  <data name="Parties.NoneNamed" xml:space="preserve">
+    <value>没有名为“{0}”的往来方。</value>
+  </data>
+  <data name="Parties.AddAsCustomer" xml:space="preserve">
+    <value>添加为客户</value>
+  </data>
+  <data name="Parties.AddAsSupplier" xml:space="preserve">
+    <value>添加为供应商</value>
+  </data>
   <data name="Parties.Form.Saved" xml:space="preserve">
     <value>已保存{0}。</value>
   </data>

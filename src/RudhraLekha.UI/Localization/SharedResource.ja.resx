@@ -598,6 +598,15 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>保存して新規</value>
   </data>
+  <data name="Parties.NoneNamed" xml:space="preserve">
+    <value>「{0}」という取引先はありません。</value>
+  </data>
+  <data name="Parties.AddAsCustomer" xml:space="preserve">
+    <value>顧客として追加</value>
+  </data>
+  <data name="Parties.AddAsSupplier" xml:space="preserve">
+    <value>仕入先として追加</value>
+  </data>
   <data name="Parties.Form.Saved" xml:space="preserve">
     <value>{0}を保存しました。</value>
   </data>

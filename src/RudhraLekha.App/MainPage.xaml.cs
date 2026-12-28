@@ -8,6 +8,9 @@ public partial class MainPage : ContentPage
 #if !DEBUG
 		blazorWebView.BlazorWebViewInitialized += OnBlazorWebViewInitialized;
 #endif
+#if ANDROID
+		blazorWebView.BlazorWebViewInitialized += (_, _) => TakeBackButton();
+#endif
 	}
 
 #if !DEBUG
@@ -32,6 +35,29 @@ public partial class MainPage : ContentPage
 #if ANDROID
 	/// <summary>The native view that shows the screens, for printing them.</summary>
 	internal Android.Webkit.WebView? WebView => blazorWebView.Handler?.PlatformView as Android.Webkit.WebView;
+
+	private BackPress? _backPress;
+
+	/// <summary>
+	/// The web view takes Back for its own page history as soon as it has any, which closes a screen instead of
+	/// the dialog on top of it. Android asks the newest callback first, so this one is added after the web view's.
+	/// </summary>
+	private void TakeBackButton()
+	{
+		if (Platform.CurrentActivity is not AndroidX.Activity.ComponentActivity activity)
+		{
+			return;
+		}
+
+		_backPress?.Remove();
+		_backPress = new BackPress(() => OnBackButtonPressed());
+		activity.OnBackPressedDispatcher.AddCallback(activity, _backPress);
+	}
+
+	private sealed class BackPress(Action pressed) : AndroidX.Activity.OnBackPressedCallback(true)
+	{
+		public override void HandleOnBackPressed() => pressed();
+	}
 
 	/// <summary>
 	/// Android Back. The answer from the screens comes later, so every press is taken here and the app is

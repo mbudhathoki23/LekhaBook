@@ -670,6 +670,15 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>सेभ गरी नयाँ</value>
   </data>
+  <data name="Parties.NoneNamed" xml:space="preserve">
+    <value>“{0}” नामको कुनै पार्टी छैन।</value>
+  </data>
+  <data name="Parties.AddAsCustomer" xml:space="preserve">
+    <value>ग्राहकको रूपमा थप्नुहोस्</value>
+  </data>
+  <data name="Parties.AddAsSupplier" xml:space="preserve">
+    <value>आपूर्तिकर्ताको रूपमा थप्नुहोस्</value>
+  </data>
   <data name="Parties.Form.Saved" xml:space="preserve">
     <value>{0} सेभ गरियो।</value>
   </data>

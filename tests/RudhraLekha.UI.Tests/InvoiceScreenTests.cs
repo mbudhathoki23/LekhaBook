@@ -62,6 +62,59 @@ public sealed class InvoiceScreenTests : ComponentTestContext
         Assert.EndsWith($"invoices/{sent.Id}", Navigation.Uri, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("SalesInvoice", "Customer")]
+    [InlineData("PurchaseBill", "Supplier")]
+    public async Task An_unknown_party_can_be_added_from_its_box_and_is_then_used(string kind, string type)
+    {
+        var page = NewDocument(kind);
+        page.FindAll(".mud-autocomplete input").First().Input(" Ram Store ");
+        page.WaitForAssertion(() => Assert.Contains("Ram Store", page.Find("[data-unknown-party]").TextContent, StringComparison.Ordinal));
+        await page.Find("[data-unknown-party] button").ClickAsync(new());
+
+        var added = Assert.Single(_company.AddedParties);
+        Assert.Equal(("Ram Store", type), (added.Name, added.PartyType));
+        page.WaitForAssertion(() => Assert.Equal("Ram Store", page.FindAll(".mud-autocomplete input").First().GetAttribute("value")));
+
+        Line(page, 0, "Rice", quantity: 1, rate: 100);
+        await SaveAsync(page);
+        Assert.Equal(added.Id, Assert.Single(_invoices.Added).PartyId);
+    }
+
+    [Fact]
+    public async Task Adding_an_unknown_party_again_after_a_failure_uses_the_same_id()
+    {
+        _company.FailNextParty = true;
+        var page = NewDocument("SalesInvoice");
+        page.FindAll(".mud-autocomplete input").First().Input("Ram Store");
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-unknown-party] button")));
+        await page.Find("[data-unknown-party] button").ClickAsync(new());
+        await page.Find("[data-unknown-party] button").ClickAsync(new());
+
+        Assert.Equal(2, _company.AddedParties.Count);
+        Assert.NotNull(_company.AddedParties[0].Id);
+        Assert.Equal(_company.AddedParties[0].Id, _company.AddedParties[1].Id);
+    }
+
+    [Fact]
+    public async Task A_party_added_too_late_does_not_end_up_in_the_next_document()
+    {
+        _company.HoldParty = new();
+        var page = NewDocument("SalesInvoice");
+        page.FindAll(".mud-autocomplete input").First().Input("Ram Store");
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-unknown-party] button")));
+        var adding = page.Find("[data-unknown-party] button").ClickAsync(new());
+        page.WaitForAssertion(() => Assert.Single(_company.AddedParties));
+
+        Navigation.NavigateTo("invoices/new?kind=PurchaseBill");
+        page.Render();
+        _company.HoldParty.SetResult();
+        await adding;
+
+        Assert.NotEqual("Ram Store", page.FindAll(".mud-autocomplete input").First().GetAttribute("value"));
+        Assert.Empty(page.FindAll("[data-unknown-party]"));
+    }
+
     [Fact]
     public async Task An_error_names_the_line_it_belongs_to_and_nothing_is_sent()
     {
@@ -436,6 +489,7 @@ public sealed class InvoiceScreenTests : ComponentTestContext
         page.FindAll(".mud-autocomplete input").First().Input("Buyer");
         _options.WaitForAssertion(() => Assert.Contains("Buyer", _options.Markup, StringComparison.Ordinal));
         _options.FindAll(".mud-list-item").First(i => i.TextContent.Contains("Buyer", StringComparison.Ordinal)).Click();
+        _options.WaitForAssertion(() => Assert.Empty(_options.FindAll(".mud-list-item"))); // the list closing renders the form again
     }
 
     private static void Line(IRenderedComponent<InvoiceForm> page, int index, string item, decimal quantity, decimal rate)
@@ -478,17 +532,35 @@ public sealed class InvoiceScreenTests : ComponentTestContext
     {
         public Guid Party { get; } = Guid.CreateVersion7();
         public bool VatRegistered { get; set; } = true;
+        public bool FailNextParty { get; set; }
+        public TaskCompletionSource? HoldParty { get; set; }
+        public List<SavePartyRequest> AddedParties { get; } = [];
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var parts = request.RequestUri!.AbsolutePath.Split('/');
+            if (request.Method == HttpMethod.Post)
+            {
+                Assert.Equal("parties", parts[4]);
+                var party = (await request.Content!.ReadFromJsonAsync<SavePartyRequest>(cancellationToken))!;
+                AddedParties.Add(party);
+                if (HoldParty is { } hold) await hold.Task;
+                if (FailNextParty)
+                {
+                    FailNextParty = false;
+                    throw new HttpRequestException("Reply lost");
+                }
+
+                return Json(new PartyDto(party.Id!.Value, party.Name, party.PartyType, null, null, null, null, null, null, 0, "ToReceive", null, 0, DateTime.UtcNow));
+            }
+
             HttpResponseMessage response = parts.Length == 4
                 ? Json(new CompanyDetails(Guid.Parse(parts[3]), "Himalaya Traders", "9800000000", null, "Pokhara", "600000001",
                     "AD", "NPR", "Asia/Kathmandu", 4, VatRegistered: VatRegistered))
                 : parts[4] == "parties"
                     ? Json<PartyDto[]>([new(Party, "Buyer", "Customer", null, null, null, null, null, null, 0, "ToReceive", null, 0, DateTime.UtcNow)])
                     : new(HttpStatusCode.NotFound);
-            return Task.FromResult(response);
+            return response;
         }
 
         private static HttpResponseMessage Json<T>(T value) => new(HttpStatusCode.OK) { Content = JsonContent.Create(value) };

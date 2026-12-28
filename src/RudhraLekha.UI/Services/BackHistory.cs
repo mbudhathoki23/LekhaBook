@@ -6,6 +6,8 @@ namespace RudhraLekha.UI.Services;
 /// </summary>
 public sealed class BackHistory
 {
+    /// <summary>The first screen of a signed-in user. The app root is the public page on the web and nothing in the app.</summary>
+    private const string FirstScreen = "dashboard";
     private const int Limit = 50;
     private readonly List<string> _paths = [];
 
@@ -35,7 +37,7 @@ public sealed class BackHistory
     {
         var current = _paths.Count > 0 ? _paths[^1] : "";
         var here = Route(current);
-        if (here is "" or "signin")
+        if (here is "" or FirstScreen or "signin")
         {
             return null; // the first screen, signed in or not
         }
@@ -45,7 +47,7 @@ public sealed class BackHistory
             var route = Route(_paths[i]);
             var isForm = route.EndsWith("/new", StringComparison.Ordinal) || route.EndsWith("/edit", StringComparison.Ordinal);
             var isSignIn = route is "signin" or "signup";
-            if (isForm || (isSignIn && here != "signup") || _paths[i] == current)
+            if (route.Length == 0 || isForm || (isSignIn && here != "signup") || _paths[i] == current)
             {
                 continue;
             }
@@ -57,8 +59,8 @@ public sealed class BackHistory
 
         // Nothing to return to, for example a screen opened from a link: go to the first screen.
         _paths.Clear();
-        _paths.Add("");
-        return "";
+        _paths.Add(FirstScreen);
+        return FirstScreen;
     }
 
     private static string Route(string path) => path.Split('?', '#')[0].Trim('/');

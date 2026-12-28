@@ -3,7 +3,7 @@
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
 @using RudhraLekha.UI.Pages.Transactions
-@inherits BookForm
+@inherits PartyEntryForm
 
 <PageTitle>@Title · Rudhra Lekha</PageTitle>
 
@@ -32,6 +32,10 @@ else
                                  Clearable="true" ResetValueOnEmptyText="true" Variant="Variant.Outlined"
                                  HelperText="@(_party?.Pan is { } pan ? Loc["Parties.Detail.PanValue", pan].Value : null)"
                                  Error="@Has("partyId")" ErrorText="@ErrorOf("partyId")" />
+                @if (_party is null && UnknownName is { } unknown)
+                {
+                    <UnknownParty Name="@unknown" Type="NewPartyType" Add="AddPartyAsync" />
+                }
                 </div>
                 <DateField @ref="_dateField" @bind-Value="_date" Label="@Loc["Common.Date"]" Class="mt-2" Disabled="DateLocked"
                            HelperText="@(DateLocked ? Loc["Transactions.Form.DateLockedHelp"].Value : null)"

@@ -598,6 +598,15 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>সেভ ও নতুন</value>
   </data>
+  <data name="Parties.NoneNamed" xml:space="preserve">
+    <value>“{0}” নামে কোনো পার্টি নেই।</value>
+  </data>
+  <data name="Parties.AddAsCustomer" xml:space="preserve">
+    <value>কাস্টমার হিসেবে যোগ করুন</value>
+  </data>
+  <data name="Parties.AddAsSupplier" xml:space="preserve">
+    <value>সাপ্লায়ার হিসেবে যোগ করুন</value>
+  </data>
   <data name="Parties.Form.Saved" xml:space="preserve">
     <value>{0} সেভ হয়েছে।</value>
   </data>

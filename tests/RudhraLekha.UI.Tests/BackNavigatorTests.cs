@@ -41,7 +41,7 @@ public sealed class BackNavigatorTests : ComponentTestContext
         await Press(back);
         Assert.Equal("parties", Screen(navigation));
         await Press(back);
-        Assert.Equal("", Screen(navigation));
+        Assert.Equal("dashboard", Screen(navigation));
         Assert.Equal(0, _left);
 
         await Press(back);

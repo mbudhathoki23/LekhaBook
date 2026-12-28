@@ -2,7 +2,7 @@
 @page "/transactions/{TransactionId:guid}/edit"
 @using RudhraLekha.Application
 @using RudhraLekha.Domain
-@inherits BookForm
+@inherits PartyEntryForm
 
 <PageTitle>@Title · Rudhra Lekha</PageTitle>
 
@@ -63,6 +63,10 @@ else
                                      HelperText="@BalanceText(_first)" Error="@Has(FirstKey)" ErrorText="@ErrorOf(FirstKey)">
                         <ItemTemplate Context="choice">@ItemText(choice)</ItemTemplate>
                     </MudAutocomplete>
+                    @if (FirstIsParty && _first is null && UnknownName is { } unknown)
+                    {
+                        <UnknownParty Name="@unknown" Type="NewPartyType" Add="AddPartyAsync" />
+                    }
 
                     <MudNumericField T="decimal?" @bind-Value="_amount" Label="@Loc["Transactions.Form.AmountLabel"]" Placeholder="0" HideSpinButtons="true"
                                      InputMode="InputModes.Decimal" Variant="Variant.Outlined" Class="mt-3"

@@ -117,7 +117,24 @@ public partial class TransactionForm
     private string ItemText(Choice choice) =>
         BalanceDetail(choice) is { } detail ? $"{choice.Name} · {detail}" : choice.Name;
 
-    private Task<IEnumerable<Choice>> SearchFirst(string? text, CancellationToken cancellationToken) => Search(FirstChoices, text);
+    private bool FirstIsParty => _type is TransactionType.PaymentIn or TransactionType.PaymentOut;
+
+    private PartyType NewPartyType => _type == TransactionType.PaymentOut ? PartyType.Supplier : PartyType.Customer;
+
+    private async Task<IEnumerable<Choice>> SearchFirst(string? text, CancellationToken cancellationToken)
+    {
+        List<Choice> found = [.. await Search(FirstChoices, text)];
+        NoteSearch(text, found.Count > 0);
+        return found;
+    }
+
+    private async Task AddPartyAsync()
+    {
+        if (await AddUnknownPartyAsync(NewPartyType) is not { } party) return;
+        _parties = [.. _parties, party];
+        _first = FirstChoices.FirstOrDefault(c => c.Id == party.Id);
+        Errors.Remove(FirstKey);
+    }
 
     private Task<IEnumerable<Choice>> SearchSecond(string? text, CancellationToken cancellationToken) => Search(SecondChoices, text);
 

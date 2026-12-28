@@ -124,6 +124,7 @@ public partial class InvoiceForm
     private void Reset()
     {
         _party = null;
+        ForgetUnknownName();
         _date = _today.ToDateTime(TimeOnly.MinValue);
         _dueDate = null;
         (_supplierBillNo, _remarks, _discount, _percentDiscount) = (null, null, null, true);
@@ -139,6 +140,8 @@ public partial class InvoiceForm
         {
             _kind = kind.Converted();
             _source = summary.Id;
+            // The new document has today's date, so a due date that has passed would be wrong on it.
+            _dueDate = summary.DueDate >= _today ? summary.DueDate?.ToDateTime(TimeOnly.MinValue) : null;
         }
         else
         {
@@ -169,10 +172,22 @@ public partial class InvoiceForm
 
     private Task<IEnumerable<PartyDto>> SearchParties(string? text, CancellationToken cancellationToken)
     {
-        var wanted = _kind.IsSale() ? "Customer" : "Supplier";
-        return Task.FromResult<IEnumerable<PartyDto>>(_parties
+        var wanted = NewPartyType.ToString();
+        List<PartyDto> found = [.. _parties
             .Where(p => string.IsNullOrWhiteSpace(text) || p.Name.Contains(text.Trim(), StringComparison.CurrentCultureIgnoreCase))
-            .OrderByDescending(p => p.PartyType == wanted).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase));
+            .OrderByDescending(p => p.PartyType == wanted).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
+        NoteSearch(text, found.Count > 0);
+        return Task.FromResult<IEnumerable<PartyDto>>(found);
+    }
+
+    private PartyType NewPartyType => _kind.IsSale() ? PartyType.Customer : PartyType.Supplier;
+
+    private async Task AddPartyAsync()
+    {
+        if (await AddUnknownPartyAsync(NewPartyType) is not { } party) return;
+        _parties = [.. _parties, party];
+        _party = party;
+        Errors.Remove("partyId");
     }
 
     private SaveInvoiceRequest Request(IEnumerable<InvoiceLineDraft> lines) => InvoiceChanges.WithTotals(new SaveInvoiceRequest(

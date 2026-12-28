@@ -598,6 +598,15 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>Save &amp; New</value>
   </data>
+  <data name="Parties.NoneNamed" xml:space="preserve">
+    <value>No party is named “{0}”.</value>
+  </data>
+  <data name="Parties.AddAsCustomer" xml:space="preserve">
+    <value>Add as a customer</value>
+  </data>
+  <data name="Parties.AddAsSupplier" xml:space="preserve">
+    <value>Add as a supplier</value>
+  </data>
   <data name="Parties.Form.Saved" xml:space="preserve">
     <value>Saved {0}.</value>
   </data>

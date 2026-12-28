@@ -44,6 +44,18 @@ public sealed class TransactionFormTests : ComponentTestContext
     }
 
     [Fact]
+    public async Task An_unknown_party_can_be_added_from_the_entry()
+    {
+        var page = NewEntry();
+        page.FindAll(".mud-autocomplete input").First().Input("Ram Store");
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-unknown-party] button")));
+        await page.Find("[data-unknown-party] button").ClickAsync(new());
+
+        Assert.Equal(("Ram Store", "Customer"), (Assert.Single(_books.Parties).Name, _books.Parties[0].PartyType));
+        page.WaitForAssertion(() => Assert.Equal("Ram Store", page.FindAll(".mud-autocomplete input").First().GetAttribute("value")));
+    }
+
+    [Fact]
     public async Task Invalid_draft_stays_open_without_posting_or_uploading_files()
     {
         var page = NewEntry();
@@ -239,6 +251,7 @@ public sealed class TransactionFormTests : ComponentTestContext
         public bool FailNext { get; set; }
         public bool Warn { get; set; }
         public List<CreateTransactionRequest> Posts { get; } = [];
+        public List<SavePartyRequest> Parties { get; } = [];
         public List<UpdateTransactionRequest> Updates { get; } = [];
 
         public TransactionDto Entry(Guid company, TransactionType type, string from, string to) =>
@@ -254,6 +267,13 @@ public sealed class TransactionFormTests : ComponentTestContext
                 Assert.Equal(Existing!.Id, Guid.Parse(parts[5]));
                 Updates.Add((await request.Content!.ReadFromJsonAsync<UpdateTransactionRequest>(ct))!);
                 return Json(Existing with { Amount = Updates.Last().Amount });
+            }
+
+            if (request.Method == HttpMethod.Post && parts[4] == "parties")
+            {
+                var party = (await request.Content!.ReadFromJsonAsync<SavePartyRequest>(ct))!;
+                Parties.Add(party);
+                return Json(new PartyDto(party.Id!.Value, party.Name, party.PartyType, null, null, null, null, null, null, 0, "ToReceive", null, 0, DateTime.UtcNow));
             }
 
             if (request.Method == HttpMethod.Post)

@@ -598,6 +598,15 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>حفظ وجديد</value>
   </data>
+  <data name="Parties.NoneNamed" xml:space="preserve">
+    <value>لا يوجد طرف باسم «{0}».</value>
+  </data>
+  <data name="Parties.AddAsCustomer" xml:space="preserve">
+    <value>إضافة كعميل</value>
+  </data>
+  <data name="Parties.AddAsSupplier" xml:space="preserve">
+    <value>إضافة كمورّد</value>
+  </data>
   <data name="Parties.Form.Saved" xml:space="preserve">
     <value>تم حفظ {0}.</value>
   </data>

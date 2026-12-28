@@ -1,0 +1,25 @@
+@using RudhraLekha.Domain
+@inject ISessionService Session
+
+@* Under a party box when no party has the typed name, so that the name doesn't just vanish. *@
+<div class="unknown-party" data-unknown-party="true">
+    <MudText Typo="Typo.body2" Class="mud-text-secondary" role="status">@Loc["Parties.NoneNamed", Name]</MudText>
+    @if (Session.Can(MasterRules.PartyPermission(Type, EntryAction.Create)))
+    {
+        <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd"
+                   OnClick="Add">@Loc[Type == PartyType.Supplier ? "Parties.AddAsSupplier" : "Parties.AddAsCustomer"]</MudButton>
+    }
+</div>
+
+@code {
+    /// <summary>What was typed in the box.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    /// <summary>What a new party becomes: a customer on a sale, a supplier on a purchase.</summary>
+    [Parameter, EditorRequired]
+    public PartyType Type { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback Add { get; set; }
+}
