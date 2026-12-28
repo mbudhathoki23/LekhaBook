@@ -1,0 +1,208 @@
+[
+  {
+    "id": "start",
+    "title": "First-time setup",
+    "intro": "You need internet once, to create your account and your company. After that the Android app also works without internet.",
+    "steps": [
+      "Open the app while you are connected and choose {{Auth.SignIn.CreateAccount}}.",
+      "Enter {{Auth.SignUp.Name}}, {{Common.Email}} and a password. A phone number is optional; you can sign in with it later.",
+      "Press {{Auth.SignUp.Submit}}.",
+      "Create your company, or choose {{Settings.JoinCompany}} if its owner sent you a code.",
+      "Wait until the mark at the top shows {{Sync.OnlineSynced}}. Your books are now on this device."
+    ],
+    "tips": [
+      "Use an email address you can open. Never share your password.",
+      "If you already have an account, choose {{Auth.SignIn.Submit}} and use your email or phone number."
+    ]
+  },
+  {
+    "id": "company",
+    "title": "{{Settings.CreateCompany}}",
+    "intro": "A company holds one set of books. You can have more than one and switch at the top of the screen.",
+    "steps": [
+      "Enter {{Companies.Create.BusinessName}}. This is printed on your invoices and statements.",
+      "Add phone, address and PAN / VAT number if you want them printed.",
+      "Choose the {{Calendar.Label}}: {{Calendar.Bs}} or {{Calendar.Ad}}. You can change it later; saved entries stay the same.",
+      "Add a logo if you have one, then press {{Companies.Create.Submit}}."
+    ],
+    "tips": [
+      "Creating a company needs internet.",
+      "If you charge VAT, turn on {{Tax.Registered}} under {{Nav.More}} before your first invoice."
+    ]
+  },
+  {
+    "id": "entry",
+    "title": "{{Transactions.Add}}",
+    "intro": "Use this form when money moves: received, paid, spent, earned or moved between your own accounts.",
+    "steps": [
+      "Choose the {{Transactions.Form.TypeLabel}}: {{TxnType.PaymentIn}}, {{TxnType.PaymentOut}}, {{Nav.Expense}}, {{Nav.OtherIncome}} or {{TxnType.TransferMoney}}.",
+      "Check the {{Common.Date}}.",
+      "Choose the party, or the category for income and expense. Type part of the name to search.",
+      "Enter the amount.",
+      "Choose the {{Transactions.Form.PaymentMethod}}: the cash, bank, wallet or cheque account the money went into or came from.",
+      "Add a photo or PDF of the receipt if you have one, then press {{Common.Save}}."
+    ],
+    "tips": [
+      "{{Transactions.Form.SaveAndNew}} saves and opens an empty form for the next entry.",
+      "If a party is not in the list, type the name and choose {{Parties.AddAsCustomer}} or {{Parties.AddAsSupplier}}.",
+      "A wrong entry can be edited, or removed from the balances with {{Transactions.Form.VoidEntry}}."
+    ]
+  },
+  {
+    "id": "document",
+    "title": "{{Nav.Sales}} / {{Nav.Purchases}}",
+    "intro": "Use this form for sales invoices, purchase bills and proformas with items, discounts and VAT.",
+    "steps": [
+      "Choose the {{Common.Party}}. If it is new, type the name and add it from the same place.",
+      "Check the {{Common.Date}}. Add a {{Invoices.DueDate}} if payment comes later. On a purchase, enter the {{Invoices.SupplierBillNo}}.",
+      "For each item enter {{Invoices.Item}}, {{Invoices.Quantity}} and {{Invoices.Rate}}. Press {{Invoices.AddLine}} for the next one.",
+      "Give a discount on an item, or a {{Invoices.BillDiscount}} on the whole bill. The button beside it switches between percent and rupees.",
+      "Tick {{Invoices.Vat}} on the items that carry it.",
+      "Check the {{Invoices.GrandTotal}}, attach the bill if you have it, and press {{Common.Save}}."
+    ],
+    "tips": [
+      "A proforma is a price offer. It changes no balance until you convert it to an invoice or bill.",
+      "To print or make a PDF, open the document and press {{Reports.Print}}.",
+      "{{Invoices.VoidAction}} keeps the number on record but takes the document out of every balance.",
+      "To record the payment of an invoice, add a {{TxnType.PaymentIn}} or {{TxnType.PaymentOut}} for the party."
+    ]
+  },
+  {
+    "id": "party",
+    "title": "{{Parties.AddParty}}",
+    "intro": "A party is a customer or a supplier. The app keeps what each one owes you and what you owe them.",
+    "steps": [
+      "Enter the name. A phone number helps you find and message them.",
+      "Choose {{Parties.Type.Customer}} or {{Parties.Type.Supplier}}.",
+      "If they already owe you or you owe them, enter the {{Parties.Form.OpeningBalanceLabel}} and choose {{PartySide.ToReceive}} or {{PartySide.ToGive}}.",
+      "Add address, email and PAN if you want them on documents, then press {{Common.Save}}."
+    ],
+    "tips": [
+      "Do not enter old bills again if they are already inside the opening balance.",
+      "To correct a balance later, open the party and use {{Adjust.PartyButton}}."
+    ]
+  },
+  {
+    "id": "account",
+    "title": "{{Accounts.Add}}",
+    "intro": "Accounts are the places where your money is: cash, bank and wallet.",
+    "steps": [
+      "Choose the {{Accounts.Form.TypeLabel}}.",
+      "Enter the bank, wallet or cash name, and the account number if you want it on statements.",
+      "Enter how much is in the account now and the date of that balance.",
+      "Press {{Common.Save}}. The account can now be chosen as a payment method."
+    ],
+    "tips": [
+      "To move money between accounts, use {{TxnType.TransferMoney}}, not an expense.",
+      "If counted cash differs from the app, open the account and use {{Adjust.AccountButton}}."
+    ]
+  },
+  {
+    "id": "product",
+    "title": "{{Products.Add}}",
+    "intro": "Save the goods and services you often sell or buy, so that invoices fill in the unit and rate.",
+    "steps": [
+      "Enter the name and the {{Invoices.Unit}}, for example pcs, kg or box.",
+      "Enter the {{Products.SaleRate}} and the {{Products.PurchaseRate}}.",
+      "Turn on {{Products.Taxable}} if the product carries VAT.",
+      "Press {{Common.Save}}."
+    ],
+    "tips": [
+      "The rate on an invoice can still be changed for that invoice only.",
+      "Turn off {{Products.Active}} for a product you no longer sell. Old documents keep it."
+    ]
+  },
+  {
+    "id": "import",
+    "title": "{{Import.Title}}",
+    "intro": "Bring parties or entries from another app or from Excel. This needs internet.",
+    "steps": [
+      "Export the list from the other app as Excel, CSV, HTML or PDF.",
+      "Choose what the file holds, then choose the file.",
+      "Check that every column has the right meaning.",
+      "Look at the preview. Rows with a problem are explained and left out.",
+      "Press the import button and confirm."
+    ],
+    "tips": [
+      "Nothing is saved until you confirm.",
+      "Rows that are already in the books are left out, so the same file does not count twice.",
+      "If you import opening balances, do not also import the older entries inside them."
+    ]
+  },
+  {
+    "id": "staff",
+    "title": "{{Nav.Staff}}",
+    "intro": "Let others work in your company with their own sign-in. This needs internet.",
+    "steps": [
+      "Enter the name and email of the person and choose a role.",
+      "Press {{Staff.Invite.Create}} and send them the code. It works once.",
+      "They create an account with that email and choose {{Settings.JoinCompany}}."
+    ],
+    "tips": [
+      "{{Role.Manager}}: {{Role.Manager.Description}}",
+      "{{Role.Accountant}}: {{Role.Accountant.Description}}",
+      "{{Role.EntryPerson}}: {{Role.EntryPerson.Description}}",
+      "Use {{Staff.Member.RemoveAccess}} as soon as someone leaves."
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "{{Nav.Settings}}",
+    "intro": "Change your company, language and VAT, and save a backup.",
+    "steps": [
+      "Change the logo and the {{Calendar.Label}} under {{Common.Company}}.",
+      "For VAT, turn on {{Tax.Registered}}, enter the PAN number and the rate, and press {{Common.Save}}.",
+      "Choose the language and {{Settings.DarkMode}} for this device.",
+      "Press {{Backup.Export}} to keep a copy of the books in a safe place."
+    ],
+    "tips": [
+      "A change of VAT applies to new documents. Saved ones keep the VAT they were issued with.",
+      "A backup file holds all your business data. Keep it private."
+    ]
+  },
+  {
+    "id": "security",
+    "title": "{{Security.Title}}",
+    "intro": "Protect your account with a second step and unlock the app with your phone.",
+    "steps": [
+      "Choose {{Security.SetUp}} and scan the picture with an authenticator app.",
+      "Enter the six-digit code and press {{Security.Verify}}.",
+      "Save the recovery codes in a safe place. Each one works once if you lose your phone.",
+      "On a phone you can turn on {{Security.EnableDevice}}."
+    ],
+    "tips": [
+      "Rudhra Lekha never asks for your password or codes by phone or message."
+    ]
+  },
+  {
+    "id": "reports",
+    "title": "{{Nav.Reports}}",
+    "intro": "See, print and share your books for any period.",
+    "steps": [
+      "Open {{Nav.Reports}} and choose a report.",
+      "Choose the {{Reports.Period}}, and the party or account if the report needs one.",
+      "Press {{Reports.Print}} to print or save a PDF, or {{Reports.Csv}} to open it in Excel.",
+      "On a statement, {{Share.Button}} makes a link you can send on WhatsApp or by email."
+    ],
+    "tips": [
+      "A shared link stops working after the days you choose, or when you press {{Share.Stop}}.",
+      "{{Reports.Vat}} shows the VAT on sales and purchases and the difference."
+    ]
+  },
+  {
+    "id": "offline",
+    "title": "Working without internet",
+    "intro": "After the first setup, the Android app keeps a full copy of your books on the device.",
+    "steps": [
+      "Work as usual: entries, parties, invoices, photos and reports all work offline.",
+      "The mark at the top shows how many changes are waiting.",
+      "When the internet is back, the changes upload by themselves. You can also open {{Sync.PageTitle}} and press {{Sync.SyncNow}}.",
+      "If a change could not be uploaded, {{Sync.PageTitle}} explains why."
+    ],
+    "tips": [
+      "Creating an account or company, inviting staff, importing files and sharing links need internet.",
+      "Do not sign out or remove the app while changes are waiting.",
+      "The website always needs internet."
+    ]
+  }
+]

@@ -1,0 +1,41 @@
+@implements IDisposable
+@inject IConnectivityService Connectivity
+
+@* Shown while the server can't be reached, and gone again by itself when it can. *@
+@if (_waited && !Connectivity.IsOnline)
+{
+    <MudAlert Severity="Severity.Info" Dense="true" Icon="@Icons.Material.Filled.WifiOff" Class="mb-3 no-print" role="status" data-offline-notice="true">@Loc[Text]</MudAlert>
+}
+
+@code {
+    private bool _waited;
+    private bool _disposed;
+
+    /// <summary>The key of the text: that the setup needs internet, or how the books work without it.</summary>
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = "";
+
+    /// <summary>The app needs a moment after its start to hear from the server.</summary>
+    [Parameter]
+    public TimeSpan Wait { get; set; } = TimeSpan.FromSeconds(4);
+
+    protected override void OnInitialized() => Connectivity.OnlineChanged += OnOnlineChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Task.Delay(Wait);
+        if (_disposed) return;
+        _waited = true;
+        StateHasChanged();
+    }
+
+    private void OnOnlineChanged(object? sender, bool online) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Connectivity.OnlineChanged -= OnOnlineChanged;
+        GC.SuppressFinalize(this);
+    }
+}

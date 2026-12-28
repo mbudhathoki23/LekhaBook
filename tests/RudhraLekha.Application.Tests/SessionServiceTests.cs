@@ -269,8 +269,8 @@ public sealed partial class SessionServiceTests
         public Task<IReadOnlyList<CompanySummary>>? Pending { get; set; }
         public Task<IReadOnlyList<CompanySummary>> ListCompaniesAsync() =>
             Pending ?? Task.FromResult<IReadOnlyList<CompanySummary>>([company]);
+        public Task<bool> HasCompaniesAsync() => Task.FromResult(true);
         public Task<bool> HasSavedCompanyAsync(Guid companyId) => Task.FromResult(companyId == company.CompanyId);
-        public Task<CompanySummary> CreateCompanyAsync(CreateCompanyRequest request) => throw new NotSupportedException();
     }
 
     private static HttpResponseMessage Json(object body) => new(HttpStatusCode.OK)

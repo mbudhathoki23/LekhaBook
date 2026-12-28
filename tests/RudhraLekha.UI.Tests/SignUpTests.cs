@@ -20,6 +20,7 @@ public sealed class SignUpTests : ComponentTestContext
         Services.AddSingleton<ISessionService>(new FakeSession());
         Services.AddSingleton<IDeviceUnlock, UnsupportedDeviceUnlock>();
         Services.AddSingleton<ILanguageService>(_preferences);
+        Services.AddSingleton<IConnectivityService>(new ManualSync(SyncState.Synced));
         Renderer.SetRendererInfo(new RendererInfo("Test", isInteractive: true));
     }
 

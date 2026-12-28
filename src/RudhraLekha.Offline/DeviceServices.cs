@@ -46,6 +46,17 @@ public sealed class DeviceLocalSessionProvider(LocalBooksStore store, UserDataba
 {
     public Guid LocalUserId => UserDatabaseFactory.LocalOfflineUserId;
 
+    public async Task<bool> HasCompaniesAsync()
+    {
+        if (!databases.DatabaseExists(LocalUserId))
+        {
+            return false; // don't create one just to look
+        }
+
+        await using var db = databases.CreateDbContextForUser(LocalUserId);
+        return await db.Companies.AnyAsync(company => !company.IsDeleted);
+    }
+
     public async Task<bool> HasSavedCompanyAsync(Guid companyId)
     {
         if (!databases.DatabaseExists(LocalUserId))
@@ -58,12 +69,6 @@ public sealed class DeviceLocalSessionProvider(LocalBooksStore store, UserDataba
     }
 
     public async Task<IReadOnlyList<CompanySummary>> ListCompaniesAsync() => await store.ListCompaniesAsync();
-
-    public async Task<CompanySummary> CreateCompanyAsync(CreateCompanyRequest request)
-    {
-        var result = await store.CreateLocalCompanyAsync(request, LocalUserId);
-        return result.Value ?? throw new InvalidOperationException(result.Error ?? "Could not create local company.");
-    }
 }
 
 /// <summary>

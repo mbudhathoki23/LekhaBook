@@ -16,7 +16,7 @@ Rudhra Lekha is architected to maximize **user acquisition at zero server cost**
 | **CA / Accounting Firm Partner** | **Rs. 15,000 / yr**<br>*(10 client licenses)* | **\$199 / yr** | Bulk reseller bundle for Chartered Accountants & Tax Consultants who onboard their SMB clients onto Rudhra Lekha and access their ledgers remotely via the Web Portal | ~\$0.20 / firm / mo |
 
 ### Why This Funnel Converts So Well
-1. **Zero Friction Install**: Shopkeepers download Rudhra Lekha and tap **"Continue Offline (Free Local Mode)"** on `/signin`. No OTP wait, no credit card, works even with weak mobile data.
+1. **Zero Friction Install**: Shopkeepers download Rudhra Lekha and create an account and a company while online, then keep working offline (D65). No OTP wait, no credit card; the 14-day trial starts at once.
 2. **Natural Upgrade Triggers (Already Wired in UI)**:
    - Persistent local-mode banner + clickable **`Local only · Upgrade`** chip → `/upgrade`
    - Tapping **Staff** in Offline Mode → shows why Online Cloud Mode unlocks Accountant/Entry Person roles with a direct button to `/upgrade`

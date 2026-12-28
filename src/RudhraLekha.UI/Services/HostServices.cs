@@ -110,8 +110,11 @@ public interface ISessionService
     /// <summary>Restores a saved session. Safe to call more than once.</summary>
     Task InitializeAsync();
 
-    /// <summary>Enters standalone Offline Local Mode on this device, creating an initial business if none exist yet.</summary>
-    Task<SignInOutcome> StartLocalModeAsync(string businessName, string calendar = "BS") =>
+    /// <summary>Whether this device holds books that were started without an account.</summary>
+    Task<bool> HasLocalBooksAsync() => Task.FromResult(false);
+
+    /// <summary>Opens the books that were started without an account. New books start with an online account (D65).</summary>
+    Task<SignInOutcome> OpenLocalBooksAsync() =>
         Task.FromResult(new SignInOutcome("Offline local mode is available in the installed app."));
 
     /// <summary>

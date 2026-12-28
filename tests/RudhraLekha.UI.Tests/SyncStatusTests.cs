@@ -29,7 +29,7 @@ public sealed class SyncStatusTests : ComponentTestContext
         var chip = Render<SyncStatusChip>();
         var page = Render<SyncStatus>();
 
-        await page.Find("button").ClickAsync(new());
+        await page.Find("button:not([data-help])").ClickAsync(new());
 
         var expected = loc[message, sync.PendingCount].Value;
         messages.WaitForAssertion(() => Assert.Contains(expected, messages.Find(".mud-snackbar").TextContent));

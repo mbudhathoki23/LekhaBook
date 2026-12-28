@@ -18,6 +18,7 @@ public sealed class AccessibilityTests : ComponentTestContext
         Services.AddRudhraLekhaUI();
         Services.AddSingleton<ISessionService>(new FakeSession());
         Services.AddSingleton<IDeviceUnlock, UnsupportedDeviceUnlock>();
+        Services.AddSingleton<IConnectivityService>(new ManualSync(SyncState.Synced));
         Renderer.SetRendererInfo(new RendererInfo("Test", isInteractive: true));
 
         Assert.Equal(Underline.Always, Render<SignUp>().FindComponent<MudLink>().Instance.Underline);

@@ -1,0 +1,27 @@
+<p class="help-intro">@Text(Topic.Intro)</p>
+<div class="help-body">
+    <img class="help-picture" src="@HelpTexts.Picture(Topic.Id)" alt="@Loc["Help.PictureOf", Topic.Title]" width="390" height="780" loading="lazy" />
+    <div>
+        <h3 class="help-heading">@Loc["Help.Steps"]</h3>
+        <ol class="help-list">
+            @foreach (var step in Topic.Steps)
+            {
+                <li>@Text(step)</li>
+            }
+        </ol>
+        <h3 class="help-heading">@Loc["Help.Tips"]</h3>
+        <ul class="help-list">
+            @foreach (var tip in Topic.Tips)
+            {
+                <li>@Text(tip)</li>
+            }
+        </ul>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public HelpTopic Topic { get; set; } = null!;
+
+    private RenderFragment Text(string text) => @<text>@foreach (var (piece, isName) in HelpTexts.Pieces(text, Loc)) { if (isName) { <strong>@piece</strong> } else { @piece } }</text>;
+}

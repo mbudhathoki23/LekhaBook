@@ -598,6 +598,30 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>حفظ وجديد</value>
   </data>
+  <data name="Help.Button" xml:space="preserve">
+    <value>مساعدة</value>
+  </data>
+  <data name="Help.Steps" xml:space="preserve">
+    <value>خطوة بخطوة</value>
+  </data>
+  <data name="Help.Tips" xml:space="preserve">
+    <value>من المفيد معرفته</value>
+  </data>
+  <data name="Help.PictureOf" xml:space="preserve">
+    <value>صورة الشاشة: {0}</value>
+  </data>
+  <data name="Help.OpenManual" xml:space="preserve">
+    <value>فتح دليل المستخدم</value>
+  </data>
+  <data name="Help.Manual" xml:space="preserve">
+    <value>دليل المستخدم</value>
+  </data>
+  <data name="Help.ManualIntro" xml:space="preserve">
+    <value>كيفية استخدام كل شاشة. يفتح دون إنترنت أيضًا.</value>
+  </data>
+  <data name="Help.Contents" xml:space="preserve">
+    <value>المحتويات</value>
+  </data>
   <data name="Parties.NoneNamed" xml:space="preserve">
     <value>لا يوجد طرف باسم «{0}».</value>
   </data>
@@ -764,7 +788,7 @@
     <value>لا توجد شركة</value>
   </data>
   <data name="Shell.Offline" xml:space="preserve">
-    <value>أنت غير متصل. يمكنك عرض دفاترك وإضافة القيود، وسيتم رفعها عند توفر الخادم. الأطراف والحسابات والموظفون والصور تحتاج إلى اتصال.</value>
+    <value>أنت غير متصل. تابع عملك كالمعتاد، وستُرفع تغييراتك عند توفر الخادم. الموظفون وروابط المشاركة والاستيراد تحتاج إلى اتصال.</value>
   </data>
   <data name="Shell.Reload" xml:space="preserve">
     <value>إعادة التحميل</value>
@@ -2090,23 +2114,17 @@
   <data name="Sync.Discard" xml:space="preserve">
     <value>تجاهل</value>
   </data>
-  <data name="Offline.ContinueLocal" xml:space="preserve">
-    <value>المتابعة دون اتصال (الوضع المحلي المجاني)</value>
+  <data name="Offline.SetupNeedsInternet" xml:space="preserve">
+    <value>لا يوجد اتصال. إنشاء الحساب وتسجيل الدخول وإنشاء شركتك الأولى تحتاج إلى الإنترنت. بعد ذلك يعمل التطبيق دون اتصال أيضًا.</value>
   </data>
-  <data name="Offline.ContinueLocalHint" xml:space="preserve">
-    <value>استخدم Rudhra Lekha على هذا الجهاز دون إنترنت. يمكنك الترقية إلى المزامنة السحابية في أي وقت.</value>
+  <data name="Offline.OpenLocal" xml:space="preserve">
+    <value>فتح الدفاتر غير المتصلة على هذا الجهاز</value>
+  </data>
+  <data name="Offline.OpenLocalHint" xml:space="preserve">
+    <value>بدأت هذه الدفاتر دون حساب. يمكنك نقلها إلى الإنترنت في أي وقت.</value>
   </data>
   <data name="Download.AndroidApk" xml:space="preserve">
     <value>تنزيل تطبيق Android</value>
-  </data>
-  <data name="Offline.SetupTitle" xml:space="preserve">
-    <value>بدء الدفاتر دون اتصال</value>
-  </data>
-  <data name="Offline.DefaultBusinessPlaceholder" xml:space="preserve">
-    <value>نشاطي التجاري</value>
-  </data>
-  <data name="Offline.StartNow" xml:space="preserve">
-    <value>ابدأ دون اتصال</value>
   </data>
   <data name="Offline.LocalAccountTitle" xml:space="preserve">
     <value>الوضع المحلي دون اتصال (هذا الجهاز فقط)</value>

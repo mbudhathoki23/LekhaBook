@@ -153,18 +153,20 @@ public sealed class SessionService : ISessionService
         }
     }
 
-    public async Task<SignInOutcome> StartLocalModeAsync(string businessName, string calendar = "BS")
+    public async Task<bool> HasLocalBooksAsync() =>
+        _localProvider is not null && await _localProvider.HasCompaniesAsync();
+
+    public async Task<SignInOutcome> OpenLocalBooksAsync()
     {
-        if (_localProvider is null)
+        if (!await HasLocalBooksAsync())
         {
-            return new("Offline local mode is available in the installed app.");
+            return new("There are no offline books on this device. Create an account to start.");
         }
 
         await _initLock.WaitAsync();
         try
         {
-            var name = string.IsNullOrWhiteSpace(businessName) ? "My Business" : businessName.Trim();
-            await RestoreLocalModeUnlockedAsync(new CreateCompanyRequest(name, Calendar: calendar));
+            await RestoreLocalModeUnlockedAsync();
             await _settings.SetAsync(LocalModeKey, "1");
             if (CurrentCompany is not null)
             {
@@ -262,17 +264,11 @@ public sealed class SessionService : ISessionService
             && await _localProvider.HasSavedCompanyAsync(companyId);
     }
 
-    private async Task RestoreLocalModeUnlockedAsync(CreateCompanyRequest? firstCompany = null)
+    private async Task RestoreLocalModeUnlockedAsync()
     {
         var provider = _localProvider ?? throw new InvalidOperationException("Offline local mode is unavailable.");
         await NotifyUserChangedAsync(provider.LocalUserId);
         var companies = await provider.ListCompaniesAsync();
-        if (companies.Count == 0 && firstCompany is not null)
-        {
-            await provider.CreateCompanyAsync(firstCompany);
-            companies = await provider.ListCompaniesAsync();
-        }
-
         IsLocalMode = true;
         IsOffline = false;
         IsLocked = false;

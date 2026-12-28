@@ -1346,3 +1346,91 @@ td.import-amount {
 .unknown-party {
     padding: 4px 14px 0;
 }
+
+/* Help: the button beside a page title, its dialog, and the user manual. */
+.help-button {
+    float: inline-end;
+    margin-inline-start: 8px;
+}
+
+/* Only the title shares the button's line; a form would shrink beside it. */
+.help-button + .page-title ~ * {
+    clear: inline-end;
+}
+
+.help-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px 24px;
+}
+
+.help-body > div {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.help-picture {
+    width: min(260px, 100%);
+    height: auto;
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: 12px;
+}
+
+.help-title,
+.help-heading {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.help-title {
+    font-size: 1.25rem;
+}
+
+.help-intro {
+    margin: 0 0 16px;
+}
+
+.help-list {
+    margin: 0 0 16px;
+    padding-inline-start: 24px;
+}
+
+.help-list li {
+    margin-bottom: 8px;
+}
+
+.help-contents ol {
+    columns: 240px;
+    margin: 0;
+    padding-inline-start: 24px;
+}
+
+.help-topic {
+    scroll-margin-top: 80px;
+}
+
+/* On a phone the steps come before the picture. */
+@media (max-width: 599.98px) {
+    .help-picture {
+        order: 2;
+        margin-inline: auto;
+    }
+}
+
+@media print {
+    .help-topic {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .help-picture {
+        width: 200px;
+        order: 0;
+    }
+
+    .help-body {
+        flex-wrap: nowrap;
+    }
+}

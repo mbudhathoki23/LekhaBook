@@ -4,6 +4,12 @@
     <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
 
+  <!-- "help.ne.json" is a name, not a satellite assembly for Nepali. -->
+  <ItemGroup>
+    <Content Remove="Help/help.*.json" />
+    <EmbeddedResource Include="Help/help.*.json" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <SupportedPlatform Include="browser" />
   </ItemGroup>

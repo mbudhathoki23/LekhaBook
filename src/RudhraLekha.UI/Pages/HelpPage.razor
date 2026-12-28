@@ -1,0 +1,29 @@
+@page "/help"
+
+<PageTitle>@Loc["Help.Manual"] · Rudhra Lekha</PageTitle>
+
+<MudText Typo="Typo.h5" Class="page-title mb-1" HtmlTag="h1" tabindex="-1">@Loc["Help.Manual"]</MudText>
+<MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">@Loc["Help.ManualIntro"]</MudText>
+
+<nav class="help-contents mb-4" aria-label="@Loc["Help.Contents"]">
+    <ol>
+        @foreach (var topic in _topics)
+        {
+            <li><a href="@($"help#{topic.Id}")">@topic.Title</a></li>
+        }
+    </ol>
+</nav>
+
+@foreach (var topic in _topics)
+{
+    <MudPaper Class="pa-4 mb-4 help-topic" Elevation="1" id="@topic.Id">
+        <h2 class="help-title">@topic.Title</h2>
+        <HelpTopicView Topic="topic" />
+    </MudPaper>
+}
+
+@code {
+    private IReadOnlyList<HelpTopic> _topics = [];
+
+    protected override void OnInitialized() => _topics = HelpTexts.All(Loc);
+}

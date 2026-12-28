@@ -19,6 +19,7 @@ public sealed class AccountSecurityTests : ComponentTestContext
         Services.AddRudhraLekhaUI();
         Services.AddSingleton<ISessionService>(_session);
         Services.AddSingleton<IDeviceUnlock, UnsupportedDeviceUnlock>();
+        Services.AddSingleton<IConnectivityService>(new ManualSync(SyncState.Synced));
         Services.AddSingleton<IAccountSecurity>(_security);
         Renderer.SetRendererInfo(new RendererInfo("Test", isInteractive: true));
     }

@@ -15,7 +15,7 @@ public sealed partial class SessionServiceTests
         var local = new SavedLocalCompany(company);
         var (session, _, _) = Build(request => request.RequestUri!.AbsolutePath == "/api/auth/login"
             ? LoginReply() : Json(Me), local: local);
-        await session.StartLocalModeAsync(company.Name);
+        await session.OpenLocalBooksAsync();
         var pending = new TaskCompletionSource<IReadOnlyList<CompanySummary>>(TaskCreationOptions.RunContinuationsAsynchronously);
         local.Pending = pending.Task;
 

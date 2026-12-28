@@ -1,0 +1,208 @@
+[
+  {
+    "id": "start",
+    "title": "はじめての設定",
+    "intro": "アカウントと会社の作成には、一度だけインターネットが必要です。その後、Android アプリは接続なしでも使えます。",
+    "steps": [
+      "インターネットに接続した状態でアプリを開き、「{{Auth.SignIn.CreateAccount}}」を選びます。",
+      "「{{Auth.SignUp.Name}}」「{{Common.Email}}」とパスワードを入力します。電話番号は任意で、後でサインインにも使えます。",
+      "「{{Auth.SignUp.Submit}}」を押します。",
+      "会社を作成します。オーナーから招待コードを受け取った場合は「{{Settings.JoinCompany}}」を選びます。",
+      "上部の表示が「{{Sync.OnlineSynced}}」になるまで待ちます。これで帳簿がこの端末に保存されました。"
+    ],
+    "tips": [
+      "受信できるメールアドレスを使ってください。パスワードは誰にも教えないでください。",
+      "すでにアカウントがある場合は「{{Auth.SignIn.Submit}}」を選び、メールまたは電話番号を使います。"
+    ]
+  },
+  {
+    "id": "company",
+    "title": "{{Settings.CreateCompany}}",
+    "intro": "会社ごとに一組の帳簿があります。複数の会社を持ち、画面上部で切り替えられます。",
+    "steps": [
+      "「{{Companies.Create.BusinessName}}」を入力します。請求書と明細書に印刷されます。",
+      "印刷したい場合は、電話、住所、PAN / VAT 番号を入力します。",
+      "「{{Calendar.Label}}」で「{{Calendar.Bs}}」か「{{Calendar.Ad}}」を選びます。後で変更でき、保存済みの記録は変わりません。",
+      "ロゴがあれば追加し、「{{Companies.Create.Submit}}」を押します。"
+    ],
+    "tips": [
+      "会社の作成にはインターネットが必要です。",
+      "VAT を請求する場合は、最初の請求書の前に「{{Nav.More}}」で「{{Tax.Registered}}」をオンにします。"
+    ]
+  },
+  {
+    "id": "entry",
+    "title": "{{Transactions.Add}}",
+    "intro": "お金が動いたときに使います。受け取り、支払い、支出、収入、自分の口座間の移動です。",
+    "steps": [
+      "「{{Transactions.Form.TypeLabel}}」を選びます：{{TxnType.PaymentIn}}、{{TxnType.PaymentOut}}、{{Nav.Expense}}、{{Nav.OtherIncome}}、{{TxnType.TransferMoney}}。",
+      "「{{Common.Date}}」を確認します。",
+      "取引先を選びます。収入と支出ではカテゴリを選びます。名前の一部を入力すると検索できます。",
+      "金額を入力します。",
+      "「{{Transactions.Form.PaymentMethod}}」で、お金が入った、または出た現金、銀行、ウォレット、小切手の口座を選びます。",
+      "領収書の写真や PDF があれば追加し、「{{Common.Save}}」を押します。"
+    ],
+    "tips": [
+      "「{{Transactions.Form.SaveAndNew}}」は保存して、次の入力用に空のフォームを開きます。",
+      "一覧にない取引先は、名前を入力して「{{Parties.AddAsCustomer}}」か「{{Parties.AddAsSupplier}}」を選びます。",
+      "間違えた記録は編集できます。「{{Transactions.Form.VoidEntry}}」で残高から外すこともできます。"
+    ]
+  },
+  {
+    "id": "document",
+    "title": "{{Nav.Sales}} / {{Nav.Purchases}}",
+    "intro": "品目、値引き、VAT を含む売上請求書、仕入請求書、見積書（プロフォーマ）に使います。",
+    "steps": [
+      "「{{Common.Party}}」を選びます。新しい場合は、名前を入力してその場で追加します。",
+      "「{{Common.Date}}」を確認します。後払いなら「{{Invoices.DueDate}}」を入れます。仕入では「{{Invoices.SupplierBillNo}}」を入力します。",
+      "品目ごとに「{{Invoices.Item}}」「{{Invoices.Quantity}}」「{{Invoices.Rate}}」を入力します。次の品目は「{{Invoices.AddLine}}」を押します。",
+      "品目ごとの値引き、または全体の「{{Invoices.BillDiscount}}」を入れます。横のボタンで％とルピーを切り替えます。",
+      "VAT がかかる品目の「{{Invoices.Vat}}」にチェックを入れます。",
+      "「{{Invoices.GrandTotal}}」を確認し、請求書があれば添付して「{{Common.Save}}」を押します。"
+    ],
+    "tips": [
+      "プロフォーマは価格の提示です。請求書に変換するまで残高は変わりません。",
+      "印刷や PDF 作成は、書類を開いて「{{Reports.Print}}」を押します。",
+      "「{{Invoices.VoidAction}}」は番号を記録に残し、書類をすべての残高から外します。",
+      "請求書の支払いを記録するには、その取引先の「{{TxnType.PaymentIn}}」か「{{TxnType.PaymentOut}}」を追加します。"
+    ]
+  },
+  {
+    "id": "party",
+    "title": "{{Parties.AddParty}}",
+    "intro": "取引先は顧客または仕入先です。受け取る額と支払う額をアプリが管理します。",
+    "steps": [
+      "名前を入力します。電話番号があると検索や連絡に便利です。",
+      "「{{Parties.Type.Customer}}」か「{{Parties.Type.Supplier}}」を選びます。",
+      "すでに貸し借りがある場合は「{{Parties.Form.OpeningBalanceLabel}}」を入力し、「{{PartySide.ToReceive}}」か「{{PartySide.ToGive}}」を選びます。",
+      "書類に載せる場合は住所、メール、PAN を入力し、「{{Common.Save}}」を押します。"
+    ],
+    "tips": [
+      "開始残高に含まれる古い請求書は、もう一度入力しないでください。",
+      "後で残高を直すには、取引先を開いて「{{Adjust.PartyButton}}」を使います。"
+    ]
+  },
+  {
+    "id": "account",
+    "title": "{{Accounts.Add}}",
+    "intro": "口座は、お金を置いている場所です。現金、銀行、ウォレットがあります。",
+    "steps": [
+      "「{{Accounts.Form.TypeLabel}}」を選びます。",
+      "銀行、ウォレット、現金の名前を入力します。明細書に載せる場合は口座番号も入力します。",
+      "現在の残高と、その残高の日付を入力します。",
+      "「{{Common.Save}}」を押します。支払方法として選べるようになります。"
+    ],
+    "tips": [
+      "口座間の移動には、支出ではなく「{{TxnType.TransferMoney}}」を使います。",
+      "数えた現金とアプリが合わない場合は、口座を開いて「{{Adjust.AccountButton}}」を使います。"
+    ]
+  },
+  {
+    "id": "product",
+    "title": "{{Products.Add}}",
+    "intro": "よく売買する商品やサービスを登録すると、請求書に単位と単価が自動で入ります。",
+    "steps": [
+      "名前と「{{Invoices.Unit}}」を入力します。例：個、kg、箱。",
+      "「{{Products.SaleRate}}」と「{{Products.PurchaseRate}}」を入力します。",
+      "VAT がかかる商品は「{{Products.Taxable}}」をオンにします。",
+      "「{{Common.Save}}」を押します。"
+    ],
+    "tips": [
+      "請求書の単価は、その請求書だけ変更できます。",
+      "販売をやめた商品は「{{Products.Active}}」をオフにします。古い書類には残ります。"
+    ]
+  },
+  {
+    "id": "import",
+    "title": "{{Import.Title}}",
+    "intro": "ほかのアプリや Excel から取引先や記録を取り込みます。インターネットが必要です。",
+    "steps": [
+      "ほかのアプリから一覧を Excel、CSV、HTML、PDF で書き出します。",
+      "ファイルの内容を選び、ファイルを選択します。",
+      "各列の意味が正しいか確認します。",
+      "プレビューを見ます。問題のある行は理由が表示され、除外されます。",
+      "取り込みボタンを押して確認します。"
+    ],
+    "tips": [
+      "確認するまで何も保存されません。",
+      "すでに帳簿にある行は除外されるので、同じファイルが二重に数えられることはありません。",
+      "開始残高を取り込んだ場合、それに含まれる古い記録は取り込まないでください。"
+    ]
+  },
+  {
+    "id": "staff",
+    "title": "{{Nav.Staff}}",
+    "intro": "ほかの人が自分のサインインであなたの会社の作業をできるようにします。インターネットが必要です。",
+    "steps": [
+      "相手の名前とメールを入力し、役割を選びます。",
+      "「{{Staff.Invite.Create}}」を押してコードを送ります。コードは一度だけ使えます。",
+      "相手はそのメールでアカウントを作成し、「{{Settings.JoinCompany}}」を選びます。"
+    ],
+    "tips": [
+      "{{Role.Manager}}：{{Role.Manager.Description}}",
+      "{{Role.Accountant}}：{{Role.Accountant.Description}}",
+      "{{Role.EntryPerson}}：{{Role.EntryPerson.Description}}",
+      "辞めた人は、すぐに「{{Staff.Member.RemoveAccess}}」で外してください。"
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "{{Nav.Settings}}",
+    "intro": "会社、言語、VAT を変更し、バックアップを保存します。",
+    "steps": [
+      "「{{Common.Company}}」でロゴと「{{Calendar.Label}}」を変更します。",
+      "VAT は「{{Tax.Registered}}」をオンにし、PAN 番号と税率を入力して「{{Common.Save}}」を押します。",
+      "この端末の言語と「{{Settings.DarkMode}}」を選びます。",
+      "「{{Backup.Export}}」を押して、帳簿の控えを安全な場所に保管します。"
+    ],
+    "tips": [
+      "VAT の変更は新しい書類に適用されます。保存済みの書類は元の VAT のままです。",
+      "バックアップファイルには事業のすべてのデータが入っています。他人に渡さないでください。"
+    ]
+  },
+  {
+    "id": "security",
+    "title": "{{Security.Title}}",
+    "intro": "二段階の確認でアカウントを守り、スマートフォンのロックでアプリを開きます。",
+    "steps": [
+      "「{{Security.SetUp}}」を選び、認証アプリで画像を読み取ります。",
+      "6 桁のコードを入力して「{{Security.Verify}}」を押します。",
+      "回復コードを安全な場所に保管します。端末をなくしたとき、各コードは一度使えます。",
+      "スマートフォンでは「{{Security.EnableDevice}}」をオンにできます。"
+    ],
+    "tips": [
+      "Rudhra Lekha が電話やメッセージでパスワードやコードを尋ねることはありません。"
+    ]
+  },
+  {
+    "id": "reports",
+    "title": "{{Nav.Reports}}",
+    "intro": "好きな期間の帳簿を表示、印刷、共有します。",
+    "steps": [
+      "「{{Nav.Reports}}」を開いてレポートを選びます。",
+      "「{{Reports.Period}}」を選びます。必要なレポートでは取引先や口座も選びます。",
+      "印刷や PDF 保存は「{{Reports.Print}}」、Excel で開くには「{{Reports.Csv}}」を押します。",
+      "明細書の「{{Share.Button}}」で、WhatsApp やメールで送れるリンクを作れます。"
+    ],
+    "tips": [
+      "リンクは選んだ日数が過ぎるか、「{{Share.Stop}}」を押すと使えなくなります。",
+      "「{{Reports.Vat}}」には売上と仕入の VAT と差額が表示されます。"
+    ]
+  },
+  {
+    "id": "offline",
+    "title": "インターネットなしで使う",
+    "intro": "最初の設定の後、Android アプリは帳簿全体の控えを端末に保存します。",
+    "steps": [
+      "いつもどおり使えます。記録、取引先、請求書、写真、レポートはすべてオフラインで動きます。",
+      "上部の表示で、送信待ちの変更の数がわかります。",
+      "接続が戻ると変更は自動で送信されます。「{{Sync.PageTitle}}」を開いて「{{Sync.SyncNow}}」を押すこともできます。",
+      "送信できなかった変更は、「{{Sync.PageTitle}}」に理由が表示されます。"
+    ],
+    "tips": [
+      "アカウントや会社の作成、スタッフの招待、ファイルの取り込み、リンクの共有にはインターネットが必要です。",
+      "送信待ちの変更がある間は、サインアウトやアプリの削除をしないでください。",
+      "ウェブサイトは常にインターネットが必要です。"
+    ]
+  }
+]

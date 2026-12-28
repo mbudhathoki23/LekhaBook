@@ -598,6 +598,30 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>Save &amp; New</value>
   </data>
+  <data name="Help.Button" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Help.Steps" xml:space="preserve">
+    <value>Step by step</value>
+  </data>
+  <data name="Help.Tips" xml:space="preserve">
+    <value>Good to know</value>
+  </data>
+  <data name="Help.PictureOf" xml:space="preserve">
+    <value>Picture of the screen: {0}</value>
+  </data>
+  <data name="Help.OpenManual" xml:space="preserve">
+    <value>Open the user manual</value>
+  </data>
+  <data name="Help.Manual" xml:space="preserve">
+    <value>User manual</value>
+  </data>
+  <data name="Help.ManualIntro" xml:space="preserve">
+    <value>How to use every screen. It also opens without internet.</value>
+  </data>
+  <data name="Help.Contents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
   <data name="Parties.NoneNamed" xml:space="preserve">
     <value>No party is named “{0}”.</value>
   </data>
@@ -764,7 +788,7 @@
     <value>No company</value>
   </data>
   <data name="Shell.Offline" xml:space="preserve">
-    <value>You're offline. You can view your books and add entries; they upload when the server is reachable. Parties, accounts, staff and photos need a connection.</value>
+    <value>You're offline. Keep working as usual: your changes upload when the server is reachable. Staff, shared links and imports need a connection.</value>
   </data>
   <data name="Shell.Reload" xml:space="preserve">
     <value>Reload</value>
@@ -2018,23 +2042,17 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Sync.Discard" xml:space="preserve">
     <value>Discard</value>
   </data>
-  <data name="Offline.ContinueLocal" xml:space="preserve">
-    <value>Continue Offline (Free Local Mode)</value>
+  <data name="Offline.SetupNeedsInternet" xml:space="preserve">
+    <value>You're not connected. Creating an account, signing in and creating your first company need internet. After that the app also works offline.</value>
   </data>
-  <data name="Offline.ContinueLocalHint" xml:space="preserve">
-    <value>Use Rudhra Lekha on this device without internet. Upgrade to online cloud sync anytime.</value>
+  <data name="Offline.OpenLocal" xml:space="preserve">
+    <value>Open the offline books on this device</value>
+  </data>
+  <data name="Offline.OpenLocalHint" xml:space="preserve">
+    <value>These books were started without an account. You can move them online any time.</value>
   </data>
   <data name="Download.AndroidApk" xml:space="preserve">
     <value>Download Android app</value>
-  </data>
-  <data name="Offline.SetupTitle" xml:space="preserve">
-    <value>Start Offline Books</value>
-  </data>
-  <data name="Offline.DefaultBusinessPlaceholder" xml:space="preserve">
-    <value>My Business</value>
-  </data>
-  <data name="Offline.StartNow" xml:space="preserve">
-    <value>Start Offline</value>
   </data>
   <data name="Offline.LocalAccountTitle" xml:space="preserve">
     <value>Offline Local Mode (This Device Only)</value>

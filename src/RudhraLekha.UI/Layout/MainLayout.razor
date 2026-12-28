@@ -72,11 +72,9 @@ else
                         </MudStack>
                     </MudAlert>
                 }
-                else if (Session.IsOffline)
+                else
                 {
-                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3 no-print">
-                        @Loc["Shell.Offline"]
-                    </MudAlert>
+                    <OfflineNotice Text="Shell.Offline" />
                 }
                 @if (!Session.IsLocalMode && Session.CurrentCompany is { ReadOnlyFromUtc: { } viewOnlyFrom } current
                     && !(CurrentPath == "billing" && current.Role == "Owner")) @* Billing says it for the owner. *@

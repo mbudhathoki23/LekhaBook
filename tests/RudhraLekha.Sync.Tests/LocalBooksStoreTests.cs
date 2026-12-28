@@ -35,6 +35,19 @@ public sealed partial class LocalBooksStoreTests : IDisposable
         catch (IOException) { }
     }
 
+    [Fact]
+    public async Task Offline_books_are_found_whoever_is_signed_in()
+    {
+        var provider = new RudhraLekha.Offline.DeviceLocalSessionProvider(_store, _dbFactory);
+        Assert.False(await provider.HasCompaniesAsync());
+        await _store.CreateLocalCompanyAsync(new("Retail"), _userId);
+
+        _dbFactory.OpenForUser(null);
+        Assert.True(await provider.HasCompaniesAsync());
+        _dbFactory.OpenForUser(Guid.CreateVersion7());
+        Assert.True(await provider.HasCompaniesAsync());
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

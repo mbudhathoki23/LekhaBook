@@ -598,6 +598,30 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>সেভ ও নতুন</value>
   </data>
+  <data name="Help.Button" xml:space="preserve">
+    <value>সাহায্য</value>
+  </data>
+  <data name="Help.Steps" xml:space="preserve">
+    <value>ধাপে ধাপে</value>
+  </data>
+  <data name="Help.Tips" xml:space="preserve">
+    <value>জেনে রাখুন</value>
+  </data>
+  <data name="Help.PictureOf" xml:space="preserve">
+    <value>স্ক্রিনের ছবি: {0}</value>
+  </data>
+  <data name="Help.OpenManual" xml:space="preserve">
+    <value>ব্যবহারকারী নির্দেশিকা খুলুন</value>
+  </data>
+  <data name="Help.Manual" xml:space="preserve">
+    <value>ব্যবহারকারী নির্দেশিকা</value>
+  </data>
+  <data name="Help.ManualIntro" xml:space="preserve">
+    <value>প্রতিটি স্ক্রিন কীভাবে ব্যবহার করবেন। ইন্টারনেট ছাড়াও খোলে।</value>
+  </data>
+  <data name="Help.Contents" xml:space="preserve">
+    <value>সূচিপত্র</value>
+  </data>
   <data name="Parties.NoneNamed" xml:space="preserve">
     <value>“{0}” নামে কোনো পার্টি নেই।</value>
   </data>
@@ -764,7 +788,7 @@
     <value>কোনো কোম্পানি নেই</value>
   </data>
   <data name="Shell.Offline" xml:space="preserve">
-    <value>আপনি অফলাইনে আছেন। হিসাব দেখতে ও এন্ট্রি যোগ করতে পারবেন; সার্ভার পাওয়া গেলে আপলোড হবে। পার্টি, অ্যাকাউন্ট, স্টাফ ও ছবির জন্য সংযোগ দরকার।</value>
+    <value>আপনি অফলাইনে আছেন। স্বাভাবিকভাবে কাজ করুন: সার্ভার পাওয়া গেলে পরিবর্তন আপলোড হবে। স্টাফ, শেয়ার লিংক ও আমদানির জন্য সংযোগ দরকার।</value>
   </data>
   <data name="Shell.Reload" xml:space="preserve">
     <value>রিলোড</value>
@@ -2090,23 +2114,17 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   <data name="Sync.Discard" xml:space="preserve">
     <value>বাদ দিন</value>
   </data>
-  <data name="Offline.ContinueLocal" xml:space="preserve">
-    <value>অফলাইনে চালিয়ে যান (বিনামূল্যে লোকাল মোড)</value>
+  <data name="Offline.SetupNeedsInternet" xml:space="preserve">
+    <value>ইন্টারনেট সংযোগ নেই। অ্যাকাউন্ট তৈরি, সাইন ইন ও প্রথম কোম্পানি তৈরি করতে ইন্টারনেট লাগে। এরপর অ্যাপ অফলাইনেও চলে।</value>
   </data>
-  <data name="Offline.ContinueLocalHint" xml:space="preserve">
-    <value>ইন্টারনেট ছাড়াই এই ডিভাইসে Rudhra Lekha ব্যবহার করুন। যেকোনো সময় অনলাইন ক্লাউড সিঙ্কে আপগ্রেড করুন।</value>
+  <data name="Offline.OpenLocal" xml:space="preserve">
+    <value>এই ডিভাইসের অফলাইন হিসাব খুলুন</value>
+  </data>
+  <data name="Offline.OpenLocalHint" xml:space="preserve">
+    <value>এই হিসাব অ্যাকাউন্ট ছাড়াই শুরু করা হয়েছিল। যেকোনো সময় অনলাইনে নেওয়া যায়।</value>
   </data>
   <data name="Download.AndroidApk" xml:space="preserve">
     <value>Android অ্যাপ ডাউনলোড করুন</value>
-  </data>
-  <data name="Offline.SetupTitle" xml:space="preserve">
-    <value>অফলাইন হিসাব শুরু করুন</value>
-  </data>
-  <data name="Offline.DefaultBusinessPlaceholder" xml:space="preserve">
-    <value>আমার ব্যবসা</value>
-  </data>
-  <data name="Offline.StartNow" xml:space="preserve">
-    <value>অফলাইন শুরু করুন</value>
   </data>
   <data name="Offline.LocalAccountTitle" xml:space="preserve">
     <value>অফলাইন লোকাল মোড (শুধু এই ডিভাইস)</value>

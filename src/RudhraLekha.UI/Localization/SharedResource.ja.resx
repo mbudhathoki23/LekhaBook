@@ -598,6 +598,30 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>保存して新規</value>
   </data>
+  <data name="Help.Button" xml:space="preserve">
+    <value>ヘルプ</value>
+  </data>
+  <data name="Help.Steps" xml:space="preserve">
+    <value>手順</value>
+  </data>
+  <data name="Help.Tips" xml:space="preserve">
+    <value>知っておくと便利</value>
+  </data>
+  <data name="Help.PictureOf" xml:space="preserve">
+    <value>画面の画像：{0}</value>
+  </data>
+  <data name="Help.OpenManual" xml:space="preserve">
+    <value>ユーザーマニュアルを開く</value>
+  </data>
+  <data name="Help.Manual" xml:space="preserve">
+    <value>ユーザーマニュアル</value>
+  </data>
+  <data name="Help.ManualIntro" xml:space="preserve">
+    <value>すべての画面の使い方です。インターネットなしでも開けます。</value>
+  </data>
+  <data name="Help.Contents" xml:space="preserve">
+    <value>目次</value>
+  </data>
   <data name="Parties.NoneNamed" xml:space="preserve">
     <value>「{0}」という取引先はありません。</value>
   </data>
@@ -764,7 +788,7 @@
     <value>会社なし</value>
   </data>
   <data name="Shell.Offline" xml:space="preserve">
-    <value>オフラインです。帳簿の閲覧と取引の入力はできます。サーバーに接続するとアップロードされます。取引先・口座・スタッフ・写真には接続が必要です。</value>
+    <value>オフラインです。いつもどおり作業できます。サーバーに接続すると変更がアップロードされます。スタッフ、共有リンク、取り込みには接続が必要です。</value>
   </data>
   <data name="Shell.Reload" xml:space="preserve">
     <value>再読み込み</value>
@@ -2090,23 +2114,17 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Sync.Discard" xml:space="preserve">
     <value>破棄</value>
   </data>
-  <data name="Offline.ContinueLocal" xml:space="preserve">
-    <value>オフラインで続行（無料ローカルモード）</value>
+  <data name="Offline.SetupNeedsInternet" xml:space="preserve">
+    <value>インターネットに接続していません。アカウントの作成、サインイン、最初の会社の作成には接続が必要です。その後はオフラインでも使えます。</value>
   </data>
-  <data name="Offline.ContinueLocalHint" xml:space="preserve">
-    <value>インターネットなしでこの端末で使用できます。いつでもオンラインクラウド同期へアップグレード可能です。</value>
+  <data name="Offline.OpenLocal" xml:space="preserve">
+    <value>この端末のオフライン帳簿を開く</value>
+  </data>
+  <data name="Offline.OpenLocalHint" xml:space="preserve">
+    <value>アカウントなしで始めた帳簿です。いつでもオンラインに移せます。</value>
   </data>
   <data name="Download.AndroidApk" xml:space="preserve">
     <value>Android アプリをダウンロード</value>
-  </data>
-  <data name="Offline.SetupTitle" xml:space="preserve">
-    <value>オフライン帳簿を開始</value>
-  </data>
-  <data name="Offline.DefaultBusinessPlaceholder" xml:space="preserve">
-    <value>マイビジネス</value>
-  </data>
-  <data name="Offline.StartNow" xml:space="preserve">
-    <value>オフラインで開始</value>
   </data>
   <data name="Offline.LocalAccountTitle" xml:space="preserve">
     <value>オフラインローカルモード（この端末のみ）</value>

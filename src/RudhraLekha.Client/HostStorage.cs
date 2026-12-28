@@ -45,9 +45,11 @@ public interface ILocalSessionProvider
 {
     Guid LocalUserId { get; }
 
+    /// <summary>Whether books without an account are on this device. Works for any user, also when nobody is signed in.</summary>
+    Task<bool> HasCompaniesAsync();
+
     Task<bool> HasSavedCompanyAsync(Guid companyId) => Task.FromResult(false);
 
+    /// <summary>The companies of <see cref="LocalUserId"/>, whose database must be open.</summary>
     Task<IReadOnlyList<CompanySummary>> ListCompaniesAsync();
-
-    Task<CompanySummary> CreateCompanyAsync(CreateCompanyRequest request);
 }

@@ -20,7 +20,7 @@
         <div class="site-hero">
             <div>
                 <h1>Your business books, in one place</h1>
-                <p class="site-lead">Track customer balances, receipts, and expenses with Rudhra Lekha. Keep working offline on Android, or sign in to manage your books on the web.</p>
+                <p class="site-lead">Track customer balances, receipts, and expenses with Rudhra Lekha. Create your account once, then keep working offline on Android or manage your books on the web.</p>
                 <div class="site-actions">
                     <a class="site-button primary" href="/signup">Create an account</a>
                     <a class="site-button" href="/download">Get the Android app</a>
@@ -44,7 +44,7 @@
             <div class="site-grid">
                 <div><h3>Party ledgers</h3><p>See what customers owe and what you owe suppliers. Record receipts and payments as they happen.</p></div>
                 <div><h3>BS and AD dates</h3><p>Keep books in Bikram Sambat or Gregorian dates, with reports for the period you choose.</p></div>
-                <div><h3>Work offline</h3><p>The Android app saves changes on your device. With a cloud account, sync when you reconnect.</p></div>
+                <div><h3>Work offline</h3><p>After you set up your account and company online, the Android app keeps working without internet and syncs when you reconnect.</p></div>
             </div>
         </section>
         break;
@@ -52,7 +52,7 @@
         <article class="site-article wide">
             <h1>Pricing</h1>
             <div class="site-grid two-columns">
-                <section><h2>Offline Android</h2><p class="site-lead">NPR 0</p><p>Keep party ledgers, record transactions, and back up your local books. Select <strong>Continue Offline</strong> in the app.</p><a href="/download">Download for Android</a></section>
+                <section><h2>Android app</h2><p class="site-lead">Free download</p><p>Create your account and company online once. After that, keep ledgers and record transactions without internet; the app syncs when you reconnect.</p><a href="/download">Download for Android</a></section>
                 <section><h2>Cloud and web</h2><p class="site-lead">@BillingCatalog.TrialDays-day free trial</p><p>Use a cloud account for browser access, device sync, and shared statements. Choose Business Team for staff access.</p><a href="/signup">Create an account</a></section>
             </div>
             <table class="site-prices">
@@ -70,7 +70,7 @@
     case "/download":
         <article class="site-article">
             <h1>Download for Android</h1>
-            <p class="site-lead">Keep books on your Android device. Sign in to a cloud account when you want to sync.</p>
+            <p class="site-lead">Keep books on your Android device. You need internet to create your account and company; after that the app also works offline.</p>
             @if (ApkAvailable || Android.StoreUrl is not null)
             {
                 <div class="site-actions">
@@ -104,7 +104,7 @@
                 <ol>
                     <li>Download the APK on your Android device and open the downloaded file.</li>
                     <li>If Android asks, allow installs from the browser or file manager you used, then select <strong>Install</strong>.</li>
-                    <li>Open Rudhra Lekha and select <strong>Continue Offline</strong> or sign in for cloud sync.</li>
+                    <li>Open Rudhra Lekha and create an account or sign in while you have internet. Create your company, then work online or offline.</li>
                 </ol>
             }
             else if (Android.StoreUrl is null)
@@ -164,7 +164,7 @@
     case "/faq":
         <article class="site-article">
             <h1>Frequently asked questions</h1>
-            <details><summary>Can I work without the internet?</summary><p>Yes. On Android, choose Continue Offline. The web app requires a connection.</p></details>
+            <details><summary>Can I work without the internet?</summary><p>Yes, on Android. Create your account and company while you have internet; after that the app works offline and syncs later. The web app requires a connection.</p></details>
             <details><summary>When do my entries sync?</summary><p>The Android app saves changes locally first. While connected, changes can sync through the API for your cloud account.</p></details>
             <details><summary>Can I use Nepali dates?</summary><p>Yes. You can select Bikram Sambat or Gregorian dates.</p></details>
             <details><summary>Who can see a shared statement?</summary><p>Anyone with the active report link can view it. Stop the link from the app to remove public access.</p></details>

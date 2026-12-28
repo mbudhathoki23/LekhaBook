@@ -10,6 +10,7 @@
 
 <PageTitle>@Loc["Auth.SignIn.PageTitle"]</PageTitle>
 
+<HelpButton Topic="start" />
 <MudText Typo="Typo.h5" HtmlTag="h1" Class="page-title mb-1" tabindex="-1">@Loc[_requiresTwoFactor ? "Security.VerifyTitle" : "Auth.SignIn.Title"]</MudText>
 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">@Loc[_requiresTwoFactor ? "Security.VerifyHelp" : "Auth.SignIn.Subtitle"]</MudText>
 
@@ -21,6 +22,8 @@
 {
     <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@_error</MudAlert>
 }
+
+<OfflineNotice Text="Offline.SetupNeedsInternet" />
 
 @if (Session.IsLocked && !_usePassword)
 {
@@ -87,43 +90,14 @@ else
     @Loc["Auth.SignIn.NewPrompt"] <MudLink Underline="Underline.Always" Href="@SignUpHref">@Loc["Auth.SignIn.CreateAccount"]</MudLink>
 </MudText>
 
-@if (Session.SupportsLocalMode && !Session.IsLocked)
+@if (_hasLocalBooks && !Session.IsLocked)
 {
     <MudDivider Class="my-5" />
-    @if (!_showOfflineSetup)
-    {
-        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" FullWidth="true" Size="Size.Large"
-                   StartIcon="@Icons.Material.Filled.WifiOff" Disabled="_busy"
-                   OnClick="() => _showOfflineSetup = true">
-            @Loc["Offline.ContinueLocal"]
-        </MudButton>
-        <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2" Align="Align.Center">
-            @Loc["Offline.ContinueLocalHint"]
-        </MudText>
-    }
-    else
-    {
-        <form @onsubmit="StartOfflineAsync" @onsubmit:preventDefault="true">
-            <MudStack Spacing="3">
-                <MudText Typo="Typo.subtitle1">@Loc["Offline.SetupTitle"]</MudText>
-                <MudTextField @bind-Value="_offlineBusinessName" Label="@Loc["Companies.Create.BusinessName"]"
-                              Variant="Variant.Outlined" Immediate="true" AutoFocus="true" MaxLength="200"
-                              Placeholder="@Loc["Offline.DefaultBusinessPlaceholder"]" />
-                <MudRadioGroup T="string" @bind-Value="_offlineCalendar" Name="offline-calendar">
-                    <MudRadio Value="@("BS")" Color="Color.Primary">@Loc["Calendar.Bs"]</MudRadio>
-                    <MudRadio Value="@("AD")" Color="Color.Primary">@Loc["Calendar.Ad"]</MudRadio>
-                </MudRadioGroup>
-                <MudStack Row="true" Spacing="2">
-                    <MudButton Variant="Variant.Text" OnClick="() => _showOfflineSetup = false" Disabled="_busy">@Loc["Common.Cancel"]</MudButton>
-                    <MudSpacer />
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Secondary"
-                               StartIcon="@Icons.Material.Filled.WifiOff" Disabled="_busy">
-                        @Loc["Offline.StartNow"]
-                    </MudButton>
-                </MudStack>
-            </MudStack>
-        </form>
-    }
+    <MudButton Variant="Variant.Outlined" Color="Color.Secondary" FullWidth="true" Size="Size.Large"
+               StartIcon="@Icons.Material.Filled.PhoneAndroid" Disabled="_busy" OnClick="OpenLocalBooksAsync">
+        @Loc["Offline.OpenLocal"]
+    </MudButton>
+    <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-2" Align="Align.Center">@Loc["Offline.OpenLocalHint"]</MudText>
 }
 
 @code {
@@ -145,11 +119,13 @@ else
     private bool _enableDevice;
     private string _code = string.Empty;
     private DeviceUnlockState? _deviceState;
-    private bool _showOfflineSetup;
-    private string _offlineBusinessName = string.Empty;
-    private string _offlineCalendar = "BS";
+    private bool _hasLocalBooks;
 
-    protected override async Task OnInitializedAsync() => _deviceState = await DeviceUnlock.GetStateAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        _deviceState = await DeviceUnlock.GetStateAsync();
+        _hasLocalBooks = await Session.HasLocalBooksAsync();
+    }
 
     private string SignUpHref => ReturnUrl is { Length: > 0 } r ? $"signup?returnUrl={Uri.EscapeDataString(r)}" : "signup";
 
@@ -223,14 +199,14 @@ else
     private void ToggleRecovery() { _useRecovery = !_useRecovery; _code = string.Empty; _error = null; }
     private void RestartSignIn() { _requiresTwoFactor = _useRecovery = _showPassword = _submitted = false; _password = _code = string.Empty; _error = null; }
 
-    private async Task StartOfflineAsync()
+    private async Task OpenLocalBooksAsync()
     {
         if (_busy) return;
         _busy = true;
         _error = null;
         try
         {
-            var outcome = await Session.StartLocalModeAsync(_offlineBusinessName, _offlineCalendar);
+            var outcome = await Session.OpenLocalBooksAsync();
             if (!outcome.Ok)
             {
                 _error = outcome.Error;

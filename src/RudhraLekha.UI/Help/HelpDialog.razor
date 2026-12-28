@@ -1,0 +1,27 @@
+<MudDialog>
+    <DialogContent>
+        <HelpTopicView Topic="Topic" />
+    </DialogContent>
+    <DialogActions>
+        @if (Manual)
+        {
+            <MudButton Variant="Variant.Text" Href="@($"help#{Topic.Id}")" OnClick="Close">@Loc["Help.OpenManual"]</MudButton>
+            <MudSpacer />
+        }
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Close">@Loc["Common.Close"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public HelpTopic Topic { get; set; } = null!;
+
+    /// <summary>Whether to offer the manual. Leaving a form for it would lose what was typed, so forms don't.</summary>
+    [Parameter]
+    public bool Manual { get; set; }
+
+    private void Close() => MudDialog.Close();
+}

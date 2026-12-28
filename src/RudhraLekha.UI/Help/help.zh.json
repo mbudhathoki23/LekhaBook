@@ -1,0 +1,208 @@
+[
+  {
+    "id": "start",
+    "title": "首次设置",
+    "intro": "创建账户和公司时需要联网一次。之后 Android 应用无需网络也能使用。",
+    "steps": [
+      "在联网状态下打开应用，选择{{Auth.SignIn.CreateAccount}}。",
+      "输入{{Auth.SignUp.Name}}、{{Common.Email}}和密码。电话号码可不填；以后也可用它登录。",
+      "点击{{Auth.SignUp.Submit}}。",
+      "创建您的公司；如果公司所有者给了您邀请码，请选择{{Settings.JoinCompany}}。",
+      "等待顶部标记显示{{Sync.OnlineSynced}}。您的账簿现已保存在此设备上。"
+    ],
+    "tips": [
+      "请使用您能打开的邮箱。切勿将密码告诉他人。",
+      "如果已有账户，请选择{{Auth.SignIn.Submit}}，用邮箱或电话号码登录。"
+    ]
+  },
+  {
+    "id": "company",
+    "title": "{{Settings.CreateCompany}}",
+    "intro": "一家公司对应一套账簿。您可以有多家公司，并在屏幕顶部切换。",
+    "steps": [
+      "输入{{Companies.Create.BusinessName}}。它会打印在发票和对账单上。",
+      "如需打印，请填写电话、地址和 PAN / VAT 号码。",
+      "选择{{Calendar.Label}}：{{Calendar.Bs}}或{{Calendar.Ad}}。以后可更改；已保存的记录不变。",
+      "如有徽标请添加，然后点击{{Companies.Create.Submit}}。"
+    ],
+    "tips": [
+      "创建公司需要联网。",
+      "如果您收取增值税，请在开第一张发票前到{{Nav.More}}中打开{{Tax.Registered}}。"
+    ]
+  },
+  {
+    "id": "entry",
+    "title": "{{Transactions.Add}}",
+    "intro": "有资金往来时使用此表单：收款、付款、支出、收入或在自己的账户间转账。",
+    "steps": [
+      "选择{{Transactions.Form.TypeLabel}}：{{TxnType.PaymentIn}}、{{TxnType.PaymentOut}}、{{Nav.Expense}}、{{Nav.OtherIncome}}或{{TxnType.TransferMoney}}。",
+      "核对{{Common.Date}}。",
+      "选择往来方；收入和支出则选择类别。输入部分名称即可搜索。",
+      "输入金额。",
+      "选择{{Transactions.Form.PaymentMethod}}：资金进入或转出的现金、银行、钱包或支票账户。",
+      "如有收据照片或 PDF 请添加，然后点击{{Common.Save}}。"
+    ],
+    "tips": [
+      "{{Transactions.Form.SaveAndNew}}会保存并打开空白表单，便于继续录入。",
+      "如果列表中没有该往来方，请输入名称并选择{{Parties.AddAsCustomer}}或{{Parties.AddAsSupplier}}。",
+      "录错的记录可以编辑，也可用{{Transactions.Form.VoidEntry}}将其从余额中去除。"
+    ]
+  },
+  {
+    "id": "document",
+    "title": "{{Nav.Sales}} / {{Nav.Purchases}}",
+    "intro": "用此表单填写带有商品、折扣和增值税的销售发票、采购账单和形式发票。",
+    "steps": [
+      "选择{{Common.Party}}。如果是新的，输入名称并就地添加。",
+      "核对{{Common.Date}}。如稍后付款，请填写{{Invoices.DueDate}}。采购时填写{{Invoices.SupplierBillNo}}。",
+      "为每项商品输入{{Invoices.Item}}、{{Invoices.Quantity}}和{{Invoices.Rate}}。点击{{Invoices.AddLine}}添加下一项。",
+      "可对单项打折，或对整张单据使用{{Invoices.BillDiscount}}。旁边的按钮可在百分比和卢比之间切换。",
+      "在需要缴税的商品上勾选{{Invoices.Vat}}。",
+      "核对{{Invoices.GrandTotal}}，如有账单请附上，然后点击{{Common.Save}}。"
+    ],
+    "tips": [
+      "形式发票只是报价，在转换为发票或账单之前不影响任何余额。",
+      "要打印或生成 PDF，请打开单据并点击{{Reports.Print}}。",
+      "{{Invoices.VoidAction}}会保留编号记录，但将该单据从所有余额中去除。",
+      "要记录发票的付款，请为该往来方添加{{TxnType.PaymentIn}}或{{TxnType.PaymentOut}}。"
+    ]
+  },
+  {
+    "id": "party",
+    "title": "{{Parties.AddParty}}",
+    "intro": "往来方是客户或供应商。应用会记录对方欠您多少、您欠对方多少。",
+    "steps": [
+      "输入名称。填写电话号码便于查找和联系。",
+      "选择{{Parties.Type.Customer}}或{{Parties.Type.Supplier}}。",
+      "如果之前已有欠款，请输入{{Parties.Form.OpeningBalanceLabel}}，并选择{{PartySide.ToReceive}}或{{PartySide.ToGive}}。",
+      "如需显示在单据上，请填写地址、邮箱和 PAN，然后点击{{Common.Save}}。"
+    ],
+    "tips": [
+      "已包含在期初余额中的旧账单不要重复录入。",
+      "以后要更正余额，请打开该往来方并使用{{Adjust.PartyButton}}。"
+    ]
+  },
+  {
+    "id": "account",
+    "title": "{{Accounts.Add}}",
+    "intro": "账户就是您存放资金的地方：现金、银行和钱包。",
+    "steps": [
+      "选择{{Accounts.Form.TypeLabel}}。",
+      "输入银行、钱包或现金的名称；如需显示在对账单上，也填写账号。",
+      "输入账户当前金额及该余额的日期。",
+      "点击{{Common.Save}}。之后即可将此账户选为付款方式。"
+    ],
+    "tips": [
+      "在账户间转移资金请使用{{TxnType.TransferMoney}}，不要记为支出。",
+      "如果清点的现金与应用不符，请打开该账户并使用{{Adjust.AccountButton}}。"
+    ]
+  },
+  {
+    "id": "product",
+    "title": "{{Products.Add}}",
+    "intro": "保存您经常买卖的商品和服务，开单时会自动填入单位和单价。",
+    "steps": [
+      "输入名称和{{Invoices.Unit}}，例如件、公斤或箱。",
+      "输入{{Products.SaleRate}}和{{Products.PurchaseRate}}。",
+      "如果商品需缴增值税，请打开{{Products.Taxable}}。",
+      "点击{{Common.Save}}。"
+    ],
+    "tips": [
+      "单据上的单价仍可单独修改，只影响该单据。",
+      "不再销售的商品请关闭{{Products.Active}}。旧单据仍会保留它。"
+    ]
+  },
+  {
+    "id": "import",
+    "title": "{{Import.Title}}",
+    "intro": "从其他应用或 Excel 导入往来方或记录。需要联网。",
+    "steps": [
+      "从其他应用将列表导出为 Excel、CSV、HTML 或 PDF。",
+      "选择文件内容类型，然后选择文件。",
+      "检查每一列的含义是否正确。",
+      "查看预览。有问题的行会说明原因并被跳过。",
+      "点击导入按钮并确认。"
+    ],
+    "tips": [
+      "确认之前不会保存任何内容。",
+      "账簿中已有的行会被跳过，因此同一文件不会重复计算。",
+      "如果导入了期初余额，请不要再导入其中包含的旧记录。"
+    ]
+  },
+  {
+    "id": "staff",
+    "title": "{{Nav.Staff}}",
+    "intro": "让他人用自己的账户在您的公司中工作。需要联网。",
+    "steps": [
+      "输入对方的姓名和邮箱，并选择角色。",
+      "点击{{Staff.Invite.Create}}并把邀请码发给对方。邀请码只能使用一次。",
+      "对方用该邮箱创建账户后，选择{{Settings.JoinCompany}}。"
+    ],
+    "tips": [
+      "{{Role.Manager}}：{{Role.Manager.Description}}",
+      "{{Role.Accountant}}：{{Role.Accountant.Description}}",
+      "{{Role.EntryPerson}}：{{Role.EntryPerson.Description}}",
+      "有人离开时，请立即使用{{Staff.Member.RemoveAccess}}。"
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "{{Nav.Settings}}",
+    "intro": "更改公司、语言和增值税设置，并保存备份。",
+    "steps": [
+      "在{{Common.Company}}中更改徽标和{{Calendar.Label}}。",
+      "如需增值税，请打开{{Tax.Registered}}，填写 PAN 号码和税率，然后点击{{Common.Save}}。",
+      "为此设备选择语言和{{Settings.DarkMode}}。",
+      "点击{{Backup.Export}}，将账簿副本保存在安全的地方。"
+    ],
+    "tips": [
+      "增值税更改只适用于新单据。已保存的单据保留原来的税。",
+      "备份文件包含您的全部业务数据，请妥善保密。"
+    ]
+  },
+  {
+    "id": "security",
+    "title": "{{Security.Title}}",
+    "intro": "用第二步验证保护账户，并用手机解锁应用。",
+    "steps": [
+      "选择{{Security.SetUp}}，用身份验证器应用扫描图片。",
+      "输入六位数代码并点击{{Security.Verify}}。",
+      "将恢复代码保存在安全的地方。手机丢失时，每个代码可使用一次。",
+      "在手机上可以打开{{Security.EnableDevice}}。"
+    ],
+    "tips": [
+      "Rudhra Lekha 绝不会通过电话或消息索要您的密码或代码。"
+    ]
+  },
+  {
+    "id": "reports",
+    "title": "{{Nav.Reports}}",
+    "intro": "查看、打印和分享任意期间的账簿。",
+    "steps": [
+      "打开{{Nav.Reports}}并选择报表。",
+      "选择{{Reports.Period}}；需要时再选择往来方或账户。",
+      "点击{{Reports.Print}}打印或保存 PDF，或点击{{Reports.Csv}}在 Excel 中打开。",
+      "在对账单上，{{Share.Button}}会生成可通过 WhatsApp 或邮件发送的链接。"
+    ],
+    "tips": [
+      "链接在您选择的天数后失效，或在点击{{Share.Stop}}后立即失效。",
+      "{{Reports.Vat}}显示销售和采购的增值税及其差额。"
+    ]
+  },
+  {
+    "id": "offline",
+    "title": "无网络时工作",
+    "intro": "首次设置之后，Android 应用会在设备上保存账簿的完整副本。",
+    "steps": [
+      "照常工作：记录、往来方、单据、照片和报表均可离线使用。",
+      "顶部标记显示有多少更改等待上传。",
+      "恢复联网后，更改会自动上传。您也可以打开{{Sync.PageTitle}}并点击{{Sync.SyncNow}}。",
+      "如果某项更改无法上传，{{Sync.PageTitle}}会说明原因。"
+    ],
+    "tips": [
+      "创建账户或公司、邀请员工、导入文件和分享链接需要联网。",
+      "仍有更改等待上传时，请勿退出登录或卸载应用。",
+      "网站始终需要联网。"
+    ]
+  }
+]

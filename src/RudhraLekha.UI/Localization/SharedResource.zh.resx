@@ -598,6 +598,30 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>保存并新增</value>
   </data>
+  <data name="Help.Button" xml:space="preserve">
+    <value>帮助</value>
+  </data>
+  <data name="Help.Steps" xml:space="preserve">
+    <value>操作步骤</value>
+  </data>
+  <data name="Help.Tips" xml:space="preserve">
+    <value>小提示</value>
+  </data>
+  <data name="Help.PictureOf" xml:space="preserve">
+    <value>屏幕图片：{0}</value>
+  </data>
+  <data name="Help.OpenManual" xml:space="preserve">
+    <value>打开用户手册</value>
+  </data>
+  <data name="Help.Manual" xml:space="preserve">
+    <value>用户手册</value>
+  </data>
+  <data name="Help.ManualIntro" xml:space="preserve">
+    <value>介绍每个屏幕的使用方法。无需联网也能打开。</value>
+  </data>
+  <data name="Help.Contents" xml:space="preserve">
+    <value>目录</value>
+  </data>
   <data name="Parties.NoneNamed" xml:space="preserve">
     <value>没有名为“{0}”的往来方。</value>
   </data>
@@ -764,7 +788,7 @@
     <value>无公司</value>
   </data>
   <data name="Shell.Offline" xml:space="preserve">
-    <value>当前离线。可以查看账本和记账，连接到服务器后自动上传。往来单位、账户、员工和照片需要联网。</value>
+    <value>当前离线。您可以照常工作，连接到服务器后更改会自动上传。员工、分享链接和导入需要联网。</value>
   </data>
   <data name="Shell.Reload" xml:space="preserve">
     <value>重新加载</value>
@@ -2090,23 +2114,17 @@
   <data name="Sync.Discard" xml:space="preserve">
     <value>放弃</value>
   </data>
-  <data name="Offline.ContinueLocal" xml:space="preserve">
-    <value>离线继续使用（免费本地模式）</value>
+  <data name="Offline.SetupNeedsInternet" xml:space="preserve">
+    <value>当前没有网络。创建账户、登录和创建第一家公司需要联网。之后应用也可离线使用。</value>
   </data>
-  <data name="Offline.ContinueLocalHint" xml:space="preserve">
-    <value>无需联网即可在此设备上使用，随时可升级到在线云同步。</value>
+  <data name="Offline.OpenLocal" xml:space="preserve">
+    <value>打开此设备上的离线账簿</value>
+  </data>
+  <data name="Offline.OpenLocalHint" xml:space="preserve">
+    <value>这些账簿是在没有账户的情况下创建的。您可以随时将其转为在线。</value>
   </data>
   <data name="Download.AndroidApk" xml:space="preserve">
     <value>下载 Android 应用</value>
-  </data>
-  <data name="Offline.SetupTitle" xml:space="preserve">
-    <value>开始离线记账</value>
-  </data>
-  <data name="Offline.DefaultBusinessPlaceholder" xml:space="preserve">
-    <value>我的店铺</value>
-  </data>
-  <data name="Offline.StartNow" xml:space="preserve">
-    <value>开始离线使用</value>
   </data>
   <data name="Offline.LocalAccountTitle" xml:space="preserve">
     <value>离线本地模式（仅限本设备）</value>

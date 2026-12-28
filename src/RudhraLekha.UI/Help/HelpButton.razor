@@ -1,0 +1,23 @@
+@inject IDialogService Dialogs
+
+@* Put it before the page title: it floats to the end of the title's line. *@
+<MudButton Class="help-button" Variant="Variant.Text" Color="Color.Primary" Size="Size.Medium" StartIcon="@Icons.Material.Outlined.HelpOutline"
+           OnClick="OpenAsync" UserAttributes="@(new() { ["data-help"] = Topic, ["aria-haspopup"] = "dialog" })">@Loc["Help.Button"]</MudButton>
+
+@code {
+    /// <summary>The id of a topic in help.en.json.</summary>
+    [Parameter, EditorRequired]
+    public string Topic { get; set; } = "";
+
+    /// <summary>Whether the dialog links to the manual. Leave it off on forms: opening the manual leaves the form.</summary>
+    [Parameter]
+    public bool Manual { get; set; }
+
+    private async Task OpenAsync()
+    {
+        if (HelpTexts.Find(Topic, Loc) is not { } topic) return;
+        var parameters = new DialogParameters<HelpDialog> { { d => d.Topic, topic }, { d => d.Manual, Manual } };
+        await Dialogs.ShowAsync<HelpDialog>(topic.Title, parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true, CloseOnEscapeKey = true });
+    }
+}

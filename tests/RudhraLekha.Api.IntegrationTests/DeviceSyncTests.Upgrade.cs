@@ -106,7 +106,18 @@ public sealed partial class DeviceSyncTests
 
         // Books kept with no account: one entry with its photo.
         await session.InitializeAsync();
-        Assert.Null((await session.StartLocalModeAsync("Offline Pasal")).Error);
+        Assert.False(await session.HasLocalBooksAsync());
+        Assert.NotNull((await session.OpenLocalBooksAsync()).Error); // new books start with an account (D65)
+        databases.OpenForUser(UserDatabaseFactory.LocalOfflineUserId);
+        await store.CreateLocalCompanyAsync(new CreateCompanyRequest("Offline Pasal"), UserDatabaseFactory.LocalOfflineUserId);
+        databases.OpenForUser(null);
+        Assert.Null((await session.OpenLocalBooksAsync()).Error);
+
+        // "Exit Offline Mode" and back: the sign-in screen looks for the books while nobody is signed in.
+        await session.SignOutAsync();
+        Assert.False(session.IsSignedIn);
+        Assert.True(await session.HasLocalBooksAsync());
+        Assert.Null((await session.OpenLocalBooksAsync()).Error);
         var companyId = session.CurrentCompany!.CompanyId;
         var data = new SqliteDataService(store, session, engine);
         var party = await data.AddPartyAsync(companyId, new SavePartyRequest("Ram Store", "Customer", Id: Guid.CreateVersion7()));

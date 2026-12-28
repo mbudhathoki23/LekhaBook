@@ -670,6 +670,30 @@
   <data name="Parties.Form.SaveAndNew" xml:space="preserve">
     <value>सेभ गरी नयाँ</value>
   </data>
+  <data name="Help.Button" xml:space="preserve">
+    <value>मद्दत</value>
+  </data>
+  <data name="Help.Steps" xml:space="preserve">
+    <value>चरणबद्ध तरिका</value>
+  </data>
+  <data name="Help.Tips" xml:space="preserve">
+    <value>जानिराख्नुहोस्</value>
+  </data>
+  <data name="Help.PictureOf" xml:space="preserve">
+    <value>स्क्रिनको चित्र: {0}</value>
+  </data>
+  <data name="Help.OpenManual" xml:space="preserve">
+    <value>प्रयोगकर्ता पुस्तिका खोल्नुहोस्</value>
+  </data>
+  <data name="Help.Manual" xml:space="preserve">
+    <value>प्रयोगकर्ता पुस्तिका</value>
+  </data>
+  <data name="Help.ManualIntro" xml:space="preserve">
+    <value>हरेक स्क्रिन कसरी प्रयोग गर्ने। इन्टरनेट बिना पनि खुल्छ।</value>
+  </data>
+  <data name="Help.Contents" xml:space="preserve">
+    <value>विषयसूची</value>
+  </data>
   <data name="Parties.NoneNamed" xml:space="preserve">
     <value>“{0}” नामको कुनै पार्टी छैन।</value>
   </data>
@@ -836,7 +860,7 @@
     <value>कुनै कम्पनी छैन</value>
   </data>
   <data name="Shell.Offline" xml:space="preserve">
-    <value>तपाईं अफलाइन हुनुहुन्छ। हिसाब हेर्न र प्रविष्टि थप्न सकिन्छ; सर्भर भेटिएपछि अपलोड हुन्छ। पार्टी, खाता, कर्मचारी र फोटोका लागि जडान चाहिन्छ।</value>
+    <value>तपाईं अफलाइन हुनुहुन्छ। सधैंझैं काम गर्नुहोस्: सर्भर भेटिएपछि परिवर्तन अपलोड हुन्छ। कर्मचारी, सेयर लिङ्क र आयातका लागि जडान चाहिन्छ।</value>
   </data>
   <data name="Shell.Reload" xml:space="preserve">
     <value>पुन: लोड गर्नुहोस्</value>
@@ -2090,23 +2114,17 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Sync.Discard" xml:space="preserve">
     <value>हटाउनुहोस्</value>
   </data>
-  <data name="Offline.ContinueLocal" xml:space="preserve">
-    <value>अफलाइन जारी राख्नुहोस् (निःशुल्क स्थानीय मोड)</value>
+  <data name="Offline.SetupNeedsInternet" xml:space="preserve">
+    <value>इन्टरनेट जडान छैन। खाता खोल्न, साइन इन गर्न र पहिलो कम्पनी बनाउन इन्टरनेट चाहिन्छ। त्यसपछि एप अफलाइनमा पनि चल्छ।</value>
   </data>
-  <data name="Offline.ContinueLocalHint" xml:space="preserve">
-    <value>इन्टरनेट बिना नै यो उपकरणमा Rudhra Lekha प्रयोग गर्नुहोस्। कुनै पनि समयमा अनलाइन क्लाउड सिंकमा अपग्रेड गर्नुहोस्।</value>
+  <data name="Offline.OpenLocal" xml:space="preserve">
+    <value>यो डिभाइसका अफलाइन खाताबही खोल्नुहोस्</value>
+  </data>
+  <data name="Offline.OpenLocalHint" xml:space="preserve">
+    <value>यी खाताबही अनलाइन खाता बिना सुरु गरिएका हुन्। जुनसुकै बेला अनलाइन सार्न सकिन्छ।</value>
   </data>
   <data name="Download.AndroidApk" xml:space="preserve">
     <value>एन्ड्रोइड एप डाउनलोड गर्नुहोस्</value>
-  </data>
-  <data name="Offline.SetupTitle" xml:space="preserve">
-    <value>अफलाइन खाता सुरु गर्नुहोस्</value>
-  </data>
-  <data name="Offline.DefaultBusinessPlaceholder" xml:space="preserve">
-    <value>मेरो व्यवसाय</value>
-  </data>
-  <data name="Offline.StartNow" xml:space="preserve">
-    <value>अफलाइन सुरु गर्नुहोस्</value>
   </data>
   <data name="Offline.LocalAccountTitle" xml:space="preserve">
     <value>अफलाइन स्थानीय मोड (यो उपकरण मात्र)</value>

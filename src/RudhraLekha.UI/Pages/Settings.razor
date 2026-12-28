@@ -12,6 +12,7 @@
 
 <PageTitle>@Loc["Settings.Title"] · Rudhra Lekha</PageTitle>
 
+<HelpButton Topic="settings" Manual="true" />
 <MudText Typo="Typo.h5" Class="page-title mb-4" HtmlTag="h1" tabindex="-1">@Loc["Settings.Title"]</MudText>
 
 @if (Session.IsLocalMode)
@@ -61,6 +62,7 @@
         <MudListItem T="string" Icon="@Icons.Material.Filled.UploadFile" Href="import">@Loc["Import.Title"]</MudListItem>
         <MudListItem T="string" Icon="@Icons.Material.Filled.Group" Href="staff">@Loc["Settings.Staff"]</MudListItem>
     }
+    <MudListItem T="string" Icon="@Icons.Material.Filled.MenuBook" Href="help">@Loc["Help.Manual"]</MudListItem>
     <MudListItem T="string" Icon="@Icons.Material.Filled.Dns" Href="settings/server">@Loc["Server.Title"]</MudListItem>
     @if (Platform.Platform == "Web")
     {

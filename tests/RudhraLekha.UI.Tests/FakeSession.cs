@@ -52,6 +52,15 @@ internal sealed class FakeSession(bool isLocalMode = false, string role = "Owner
         return Task.CompletedTask;
     }
 
+    public bool HasLocalBooks { get; init; }
+    public bool OpenedLocalBooks { get; private set; }
+    public Task<bool> HasLocalBooksAsync() => Task.FromResult(HasLocalBooks);
+    public Task<SignInOutcome> OpenLocalBooksAsync()
+    {
+        OpenedLocalBooks = true;
+        return Task.FromResult(new SignInOutcome(null));
+    }
+
     /// <summary>Permissions this user lacks; everything else is allowed.</summary>
     public HashSet<string> Denied { get; } = [];
 

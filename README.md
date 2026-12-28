@@ -6,7 +6,7 @@ The shared [brand assets and usage notes](docs/branding/README.md) cover the web
 
 Mobile-first bookkeeping for **party ledgers, bank accounts and petty cash**, with photo/PDF proof attached to entries.
 
-The Android app saves books and pending changes to SQLite first. With a connected account, it uploads changes through the API when the server is reachable and downloads updates made on other devices. People without an account can continue in local mode and use the in-app upgrade to connect their books later. The same app can also be built for iOS and Windows.
+The Android app saves books and pending changes to SQLite first. With a connected account, it uploads changes through the API when the server is reachable and downloads updates made on other devices. The first setup (account and company) needs internet; after that the app works offline. Books that were started earlier without an account stay on the device and can be connected with the in-app upgrade. The same app can also be built for iOS and Windows.
 
 The web app reads and writes through the API. Its sign-in and Settings screens offer the Android APK download.
 
