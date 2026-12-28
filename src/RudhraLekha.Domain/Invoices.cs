@@ -23,7 +23,10 @@ public enum BookRole
     Vat,
 }
 
-/// <summary>Something the company buys or sells. A catalogue entry only: no stock is kept.</summary>
+/// <summary>
+/// Something the company buys or sells. Its stock is worked out from the opening stock here and the document lines
+/// linked to it, never stored (D67, <see cref="StockMath"/>).
+/// </summary>
 public sealed class Product : SyncEntity
 {
     public required string Name { get; set; }
@@ -37,6 +40,17 @@ public sealed class Product : SyncEntity
     public bool Taxable { get; set; } = true;
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Whether documents move its stock. Off for a service.</summary>
+    public bool TrackStock { get; set; }
+
+    public decimal OpeningQuantity { get; set; }
+
+    /// <summary>What one unit of the opening stock cost.</summary>
+    public decimal OpeningRate { get; set; }
+
+    /// <summary>The opening is the stock at the start of this day; earlier documents don't count. Null means before the first one.</summary>
+    public DateOnly? OpeningAsOf { get; set; }
 }
 
 /// <summary>
@@ -120,7 +134,7 @@ public sealed class InvoiceLine
 
     public int LineNo { get; set; }
 
-    /// <summary>The catalogue entry it was picked from, for reference only.</summary>
+    /// <summary>The catalogue entry it was picked from. The amounts are the line's own; the link moves that product's stock.</summary>
     public Guid? ProductId { get; set; }
 
     public required string Description { get; set; }

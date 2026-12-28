@@ -72,7 +72,7 @@ public static class InvoiceMath
         if (subtotal > MaxTotal) return Failed([new(InvoiceProblemKind.TooLarge)]);
         if (AmountOf(billDiscount, subtotal) is not { } discount) return Failed([new(InvoiceProblemKind.BillDiscount)]);
 
-        var shares = Share(discount, amounts, subtotal);
+        var shares = Share(discount, amounts.Select(l => l.Net).ToArray());
         amounts = amounts.Select((l, i) => l with { BillDiscount = shares[i] }).ToList();
 
         var taxable = amounts.Where((_, i) => lines[i].Taxable).Sum(l => l.AfterDiscounts);
@@ -119,26 +119,28 @@ public static class InvoiceMath
     }
 
     /// <summary>
-    /// Splits the bill discount over the lines by their net. The last line takes the rounding remainder. With many
-    /// tiny lines the remainder can be more than that line can bear (or less than nothing), so every share stays
-    /// between zero and its line's net, and any excess moves back to earlier lines.
+    /// Splits an amount over the lines by their net: the bill discount, or VAT that is part of the cost. The amount is
+    /// at most the sum of the nets. The last line takes the rounding remainder. With many tiny lines the remainder can be
+    /// more than that line can bear (or less than nothing), so every share stays between zero and its line's net, and any
+    /// excess moves back to earlier lines.
     /// </summary>
-    private static decimal[] Share(decimal discount, IReadOnlyList<InvoiceLineAmounts> lines, decimal subtotal)
+    internal static decimal[] Share(decimal amount, IReadOnlyList<decimal> nets)
     {
-        var shares = new decimal[lines.Count];
-        if (discount == 0) return shares;
+        var shares = new decimal[nets.Count];
+        if (amount == 0) return shares;
 
-        var last = Enumerable.Range(0, lines.Count).Last(i => lines[i].Net > 0);
-        var left = discount;
+        var total = nets.Sum();
+        var last = Enumerable.Range(0, nets.Count).Last(i => nets[i] > 0);
+        var left = amount;
         for (var i = 0; i < last; i++)
         {
-            shares[i] = Math.Min(left, Math.Min(lines[i].Net, Round(discount * lines[i].Net / subtotal)));
+            shares[i] = Math.Min(left, Math.Min(nets[i], Round(amount * nets[i] / total)));
             left -= shares[i];
         }
 
         for (var i = last; i >= 0 && left > 0; i--)
         {
-            var extra = Math.Min(left, lines[i].Net - shares[i]);
+            var extra = Math.Min(left, nets[i] - shares[i]);
             shares[i] += extra;
             left -= extra;
         }
@@ -148,5 +150,5 @@ public static class InvoiceMath
 
     private static bool HasTwoDecimals(decimal value) => decimal.Round(value, 2) == value;
 
-    private static decimal Round(decimal value) => decimal.Round(value, 2, MidpointRounding.AwayFromZero);
+    internal static decimal Round(decimal value) => decimal.Round(value, 2, MidpointRounding.AwayFromZero);
 }
