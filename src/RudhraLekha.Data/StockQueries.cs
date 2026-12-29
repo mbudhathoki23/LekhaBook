@@ -44,6 +44,9 @@ public static class StockQueries
         var otherUnits = new HashSet<Guid>();
         foreach (var document in lines.GroupBy(l => l.Id))
         {
+            // Voided or moved out of the period between the two reads: leave the whole document out.
+            if (withDocuments && !names.ContainsKey(document.Key)) continue;
+
             var rows = document.OrderBy(l => l.LineNo).ToList();
             var purchase = rows[0].IsPurchase;
             var costs = purchase

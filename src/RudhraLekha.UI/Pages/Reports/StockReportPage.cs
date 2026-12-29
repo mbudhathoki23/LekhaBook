@@ -22,14 +22,19 @@ public abstract class StockReportPage : ReportPage
     protected Task ReadFiguresAsync(Selection page)
     {
         var number = ++_request;
+        ForgetFailure();
         return ReadFiguresAsync(page, () => number == _request && Current == page);
     }
 
-    protected async Task ChangePeriodAsync((PeriodPreset Preset, ReportRange Range) period)
+    protected Task ChangePeriodAsync((PeriodPreset Preset, ReportRange Range) period)
     {
         SetPeriod(period);
-        if (Current is { } page && CanRead) await ReadFiguresAsync(page);
+        return ReadAgainAsync();
     }
+
+    /// <summary>After another choice. A page that never loaded starts over, since more than the figures is missing.</summary>
+    protected Task ReadAgainAsync() =>
+        Current is not { } page || !CanRead ? Task.CompletedTask : IsLoaded ? ReadFiguresAsync(page) : LoadAsync();
 
     /// <summary>"12.5 kg", kept in that order inside right-to-left text, as <see cref="Money.Format"/> does.</summary>
     protected static string Amount(decimal quantity, string? unit)

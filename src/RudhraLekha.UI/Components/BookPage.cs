@@ -69,6 +69,9 @@ public abstract class BookPage : ComponentBase, IDisposable
         if (Current == page && LoadFailure is null) IsLoaded = true;
     }
 
+    /// <summary>Before asking again for a part of a loaded page, so that an earlier failure doesn't hide the answer.</summary>
+    protected void ForgetFailure() => (LoadFailure, Offline) = (null, false);
+
     protected bool Loaded<T>(Selection page, ApiResult<T> result)
     {
         if (page != Current) return false;

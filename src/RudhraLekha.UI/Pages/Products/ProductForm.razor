@@ -70,7 +70,7 @@ else
             {
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="DeleteAsync" Disabled="Busy">@Loc["Common.Delete"]</MudButton>
             }
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="Busy" data-enter-save>@Loc["Common.Save"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="@(Busy || _lookingUp)" data-enter-save>@Loc["Common.Save"]</MudButton>
         </div>
     </EnterNavForm>
 }
@@ -83,6 +83,7 @@ else
     private bool _taxable = true;
     private bool _active = true;
     private bool _trackStock;
+    private bool _lookingUp;
     private decimal? _openingQuantity;
     private decimal? _openingRate;
     private DateTime? _openingAsOf;
@@ -131,11 +132,24 @@ else
         _trackStock = track;
         if (!track || _openingAsOf is not null || Current is not { Id: { } id } page) return;
 
-        var used = await Stock.IsOnDocumentsAsync(page.CompanyId, id);
-        if (Current != page || used is not { Ok: true, Value: true }) return;
-        var periods = await CompanyPeriods.LoadAsync(Companies, page.CompanyId);
-        if (Current == page && _trackStock) _openingAsOf ??= periods.Today.ToDateTime(TimeOnly.MinValue);
+        _lookingUp = true; // saved without the date, old documents would change what the user counted
+        try
+        {
+            var used = await Stock.IsOnDocumentsAsync(page.CompanyId, id);
+            if (Current != page) return;
+            SaveError = used.Error;
+            if (!used.Ok) _trackStock = false;
+            if (!used.Ok || !used.Value) return;
+            var periods = await CompanyPeriods.LoadAsync(Companies, page.CompanyId);
+            if (Current == page && _trackStock) _openingAsOf ??= periods.Today.ToDateTime(TimeOnly.MinValue);
+        }
+        finally
+        {
+            _lookingUp = false;
+        }
     }
+
+    private static readonly string[] OpeningFields = ["openingQuantity", "openingRate", "openingAsOf"];
 
     private SaveProductRequest Request(Guid id) => new(
         _name ?? string.Empty, _unit, _saleRate ?? 0, _purchaseRate ?? 0, _taxable, _active, id,
@@ -143,11 +157,18 @@ else
 
     private async Task SaveAsync()
     {
-        if (!IsLoaded || Current is not { Busy: false } page || !CanSave) return;
+        if (!IsLoaded || Current is not { Busy: false } page || !CanSave || _lookingUp) return;
 
         SaveError = null;
         var request = Request(page.Id ?? DraftId);
         Errors = ProductChanges.Validate(request, Loc.ForValidation());
+        if (!_trackStock && OpeningFields.Any(Has))
+        {
+            // The boxes are hidden, so nobody could see or correct what is wrong in them.
+            request = request with { OpeningQuantity = 0, OpeningRate = 0, OpeningAsOf = null };
+            Errors = ProductChanges.Validate(request, Loc.ForValidation());
+        }
+
         if (_trackStock && _openingAsOfField?.IsInvalid == true) Errors["openingAsOf"] = [Loc["Calendar.InvalidBs"]];
         if (Errors.Count > 0)
         {

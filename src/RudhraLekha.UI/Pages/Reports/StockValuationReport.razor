@@ -16,7 +16,7 @@
 
 @if (LoadFailure is not null)
 {
-    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="ReadAgainAsync" />
     return;
 }
 
@@ -123,10 +123,10 @@ else
     }
 
     /// <summary>An emptied date goes back to today: the report always has one.</summary>
-    private async Task ChangeDateAsync(DateTime? date)
+    private Task ChangeDateAsync(DateTime? date)
     {
         _asOf = date is { } day ? DateOnly.FromDateTime(day) : Periods?.Today;
-        if (Current is { } page && CanRead) await ReadFiguresAsync(page);
+        return ReadAgainAsync();
     }
 
     private string SourceOf(StockLayerDto layer) => string.Join(" · ",

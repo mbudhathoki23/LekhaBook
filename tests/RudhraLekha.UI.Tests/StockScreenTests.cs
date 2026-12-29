@@ -69,6 +69,36 @@ public sealed class StockScreenTests : ComponentTestContext
     }
 
     [Fact]
+    public async Task What_is_wrong_in_the_hidden_opening_boxes_does_not_stop_a_save()
+    {
+        var page = Render<ProductForm>();
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".opening-value")));
+        await Set(page, "Name", "Delivery");
+        await SetNumber(page, "Opening quantity", -1);
+        await page.InvokeAsync(() => page.FindComponent<MudSwitch<bool>>().Instance.ValueChanged.InvokeAsync(false));
+        await page.Find("[data-enter-save]").ClickAsync(new());
+
+        var sent = Assert.Single(_invoices.SavedProducts);
+        Assert.Equal((false, 0m), (sent.TrackStock, sent.OpeningQuantity));
+    }
+
+    [Fact]
+    public async Task A_period_that_failed_does_not_hide_the_next_one()
+    {
+        _stock.Summary.Add(Row("Rice", 1, 1, 0, 0, 0, 0));
+        var page = Render<StockSummaryReport>();
+        page.WaitForAssertion(() => Assert.Single(page.FindAll("tbody tr")));
+        var header = page.FindComponent<ReportHeader>().Instance;
+
+        _stock.FailNext = true;
+        await page.InvokeAsync(() => header.PeriodChanged.InvokeAsync((PeriodPreset.Today, new ReportRange(Today, Today))));
+        page.WaitForAssertion(() => Assert.Contains("Server is busy", page.Markup, StringComparison.Ordinal));
+        await page.InvokeAsync(() => header.PeriodChanged.InvokeAsync((PeriodPreset.AllTime, ReportRange.All)));
+
+        page.WaitForAssertion(() => Assert.Single(page.FindAll("tbody tr")));
+    }
+
+    [Fact]
     public void The_summary_hides_empty_products_and_marks_what_was_sold_too_early()
     {
         _stock.Summary.AddRange([Row("Rice", 10, 1000, 20, 2200, 15, 1550), Row("Oil", 0, 0, 0, 0, 5, 0) with { Uncosted = 5 },
@@ -194,6 +224,7 @@ public sealed class StockScreenTests : ComponentTestContext
         public StockLedgerDto? Ledger { get; set; }
         public StockValuationDto Valuation { get; set; } = new(false, []);
         public bool OnDocuments { get; set; }
+        public bool FailNext { get; set; }
         public (DateOnly? From, DateOnly? To) Asked { get; private set; }
         public Guid? AskedProduct { get; private set; }
 
@@ -202,6 +233,12 @@ public sealed class StockScreenTests : ComponentTestContext
         public async Task<ApiResult<List<StockSummaryRowDto>>> GetSummaryAsync(Guid companyId, DateOnly? from, DateOnly? to)
         {
             Asked = (from, to);
+            if (FailNext)
+            {
+                FailNext = false;
+                return new(null, "Server is busy", 500);
+            }
+
             (var held, _hold) = (_hold, null);
             return new(held is null ? [.. Summary] : await held.Task, null, 200);
         }

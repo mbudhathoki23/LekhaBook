@@ -17,7 +17,7 @@
 
 @if (LoadFailure is not null)
 {
-    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="ReadAgainAsync" />
 }
 else if (!Ready || _rows is null)
 {

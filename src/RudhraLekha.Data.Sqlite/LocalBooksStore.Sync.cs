@@ -9,8 +9,8 @@ public sealed partial class LocalBooksStore
     /// <summary>
     /// Claim at most one change per record. A refusal or an earlier attempt blocks everything behind it.
     /// Stream queue headers in order so unsent payloads beyond this batch never need to be loaded.
-    /// A document waits until the new products on it are accepted: the server would save it without the link that moves
-    /// their stock, and nothing would say so (D70).
+    /// A document waits while a new product on it was refused: the server would save it without the link that moves its
+    /// stock, and nothing would say so (D70). In one batch the server sees to that itself.
     /// </summary>
     public async Task<List<OutboxItem>> ClaimChangesAsync(Guid companyId, IReadOnlySet<long> tried, CancellationToken ct)
     {
@@ -21,7 +21,7 @@ public sealed partial class LocalBooksStore
         var headers = db.Outbox.Where(o => o.CompanyId == companyId).OrderBy(o => o.Id)
             .Select(o => new { o.Id, o.EntityType, o.EntityId, o.LastError });
 
-        var waiting = await WaitingForProductsAsync(db, companyId, ct);
+        var waiting = await WaitingForProductsAsync(db, companyId, tried, ct);
         var seen = new HashSet<(string Type, Guid Id)>();
         var ids = new List<long>(SyncProtocol.MaxPushItems);
         await foreach (var change in headers.AsAsyncEnumerable().WithCancellation(ct))
@@ -52,12 +52,15 @@ public sealed partial class LocalBooksStore
         return batch;
     }
 
-    /// <summary>The queued documents that name a product whose own creation is still queued.</summary>
-    private static async Task<HashSet<long>> WaitingForProductsAsync(SqliteDbContext db, Guid companyId, CancellationToken ct)
+    /// <summary>The queued documents that name a new product which won't be sent with them, because it was refused.</summary>
+    private static async Task<HashSet<long>> WaitingForProductsAsync(
+        SqliteDbContext db, Guid companyId, IReadOnlySet<long> tried, CancellationToken ct)
     {
         var queue = db.Outbox.AsNoTracking().Where(o => o.CompanyId == companyId);
         var products = (await queue.Where(o => o.EntityType == SyncEntityType.Product && o.Operation == SyncOperation.Create)
-            .Select(o => o.EntityId).ToListAsync(ct)).Select(id => id.ToString()).ToList();
+            .Select(o => new { o.Id, o.EntityId, o.LastError }).ToListAsync(ct))
+            .Where(o => tried.Contains(o.Id) || o.LastError?.StartsWith("Conflict", StringComparison.OrdinalIgnoreCase) == true)
+            .Select(o => o.EntityId.ToString()).ToList();
         var waiting = new HashSet<long>();
         if (products.Count == 0) return waiting;
 

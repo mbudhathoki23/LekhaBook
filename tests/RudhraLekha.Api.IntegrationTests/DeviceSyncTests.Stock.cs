@@ -81,7 +81,8 @@ public sealed partial class DeviceSyncTests
         await phone.SyncAsync();
         Assert.Empty(await phone.ServerGetAsync<List<ProductDto>>("products"));
         Assert.Equal("SalesInvoice", Assert.Single(await phone.ServerGetAsync<List<InvoiceSummaryDto>>("invoices")).Kind);
-        Assert.Equal(2, await db.Outbox.CountAsync());
+        var waiting = await db.Outbox.AsNoTracking().SingleAsync(o => o.EntityId != rice);
+        Assert.Contains("new product on this document was not accepted", waiting.LastError);
 
         await db.Outbox.Where(o => o.EntityId == rice).ExecuteUpdateAsync(s => s.SetProperty(o => o.PayloadJson, good));
         await phone.SyncAsync();

@@ -19,7 +19,7 @@
 
 @if (LoadFailure is not null)
 {
-    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="ReadAgainAsync" />
 }
 else if (!Ready || _choices is null)
 {
@@ -144,7 +144,7 @@ else
     private Task SelectAsync(Choice? choice)
     {
         _selected = choice;
-        return Current is { } page && CanRead ? ReadFiguresAsync(page) : Task.CompletedTask;
+        return ReadAgainAsync();
     }
 
     private Task<IEnumerable<Choice>> Search(string? text, CancellationToken cancellationToken) =>

@@ -49,11 +49,20 @@ public static class SyncEndpoints
 
         var writer = new BooksWriter(db, clock, companyId, member);
         var results = new List<PushItemResult>(request.Items.Count);
+        var refusedProducts = new List<string>();
 
         // In order, each saved on its own: one refused item must not undo or smuggle in another.
         foreach (var item in request.Items)
         {
             db.ChangeTracker.Clear();
+            if (item?.EntityType == SyncEntityType.Invoice
+                && refusedProducts.Exists(id => item.Payload?.Contains(id, StringComparison.OrdinalIgnoreCase) == true))
+            {
+                // Saved now, it would lose the link that moves the product's stock (D70). The device sends it again.
+                results.Add(Refused(item, "A new product on this document was not accepted. Correct or discard the product first."));
+                continue;
+            }
+
             try
             {
                 results.Add(Result(item, await ApplyAsync(writer, item)));
@@ -67,6 +76,8 @@ public static class SyncEndpoints
                 logs.CreateLogger("RudhraLekha.Sync").LogError(ex, "Push item failed for company {CompanyId}", companyId);
                 results.Add(Refused(item, "The server couldn't save this change."));
             }
+
+            if (!results[^1].Ok && NewProductId(item) is { } refused) refusedProducts.Add(refused);
         }
 
         return TypedResults.Ok(new PushResponse(results));
@@ -170,6 +181,19 @@ public static class SyncEndpoints
             default:
                 // Attachments in particular: their rows come only from the upload endpoint, which names the file.
                 return WriteResult.Invalid("entityType", "This kind of change can't be synced.");
+        }
+    }
+
+    private static string? NewProductId(PushItem? item)
+    {
+        if (item is not { EntityType: SyncEntityType.Product, Operation: SyncOperation.Create }) return null;
+        try
+        {
+            return Read<SaveProductRequest>(item).Id?.ToString();
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 
