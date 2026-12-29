@@ -230,6 +230,21 @@ public class ImportTests
         Assert.Equal((nameof(TransactionType.PaymentIn), Ram, Cash), (plan.Rows[2].Entry!.Type, plan.Rows[2].Entry!.FromAccountId, plan.Rows[2].Entry!.ToAccountId));
     }
 
+    [Theory]
+    [InlineData("सुरु बाँकी")] // what the Nepali screens and statements say
+    [InlineData("सुरु मौज्दात")]
+    public void A_nepali_opening_row_is_left_out(string words)
+    {
+        var plan = Plan(ImportKind.Statement,
+        [
+            ["Date", "Particulars", "Details", "Debit", "Credit", "Balance"],
+            ["2083/08/01", words, "", "", "", "100"],
+            ["2083/08/02", "Payment Out #3", "Cash", "50", "", "150"],
+        ], change: o => o with { StatementAccountId = Ram });
+
+        Assert.Equal((ImportRowStatus.Skipped, "Import.Row.Opening"), (plan.Rows[0].Status, plan.Rows[0].Note!.Key));
+    }
+
     /// <summary>The layout of the statement CSV this app's report links download (D24).</summary>
     [Fact]
     public void This_apps_own_party_statement_csv_reads_back()

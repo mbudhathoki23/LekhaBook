@@ -37,7 +37,7 @@ public static class ImportPlanner
 
     private static readonly HashSet<string> OpeningWords = new(new[]
     {
-        "opening balance", "balance b/d", "balance b/f", "brought forward", "opening", "सुरु मौज्दात", "शुरु मौज्दात",
+        "opening balance", "balance b/d", "balance b/f", "brought forward", "opening", "सुरु बाँकी", "सुरु मौज्दात", "शुरु मौज्दात",
     }.Select(ImportValues.Normalize));
 
     public static ImportPlan Build(IReadOnlyList<IReadOnlyList<string>> rows, ImportOptions options, ImportBooks books)

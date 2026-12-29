@@ -1482,7 +1482,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
     <value>Rudhra Lekha मा साइन इन गर्नुहोस्</value>
   </data>
   <data name="PublicReport.Closing" xml:space="preserve">
-    <value>अन्तिम मौज्दात</value>
+    <value>अन्तिम बाँकी</value>
   </data>
   <data name="PublicReport.Owes" xml:space="preserve">
     <value>{0} ले {1} लाई तिर्न बाँकी छ।</value>
@@ -1527,7 +1527,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
     <value>के आयात गर्दै हुनुहुन्छ?</value>
   </data>
   <data name="Import.Kind.Parties" xml:space="preserve">
-    <value>पार्टी र तिनको मौज्दात</value>
+    <value>पार्टी र तिनको बाँकी</value>
   </data>
   <data name="Import.Kind.Entries" xml:space="preserve">
     <value>धेरै पार्टी वा शीर्षकका प्रविष्टि</value>
@@ -1536,7 +1536,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
     <value>एउटा पार्टी वा खाताको विवरण</value>
   </data>
   <data name="Import.KindHelp.Parties" xml:space="preserve">
-    <value>ग्राहक वा आपूर्तिकर्ताको सूची। मौज्दात पार्टीको सुरु मौज्दात बन्छ।</value>
+    <value>ग्राहक वा आपूर्तिकर्ताको सूची। सूचीको बाँकी रकम पार्टीको सुरु बाँकी बन्छ।</value>
   </data>
   <data name="Import.KindHelp.Entries" xml:space="preserve">
     <value>डे बुक वा सबै कारोबारको प्रतिवेदन। वास्तवमा सरेको रकम मात्र थप्नुहोस्: उधारो बिक्री र खरिद अहिले आयात हुँदैन।</value>
@@ -1566,7 +1566,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
     <value>PDF का स्तम्भ पृष्ठको बनावटबाट अनुमान गरिन्छ। आयात गर्नुअघि पङ्क्ति राम्ररी जाँच्नुहोस्।</value>
   </data>
   <data name="Import.BalanceWarning" xml:space="preserve">
-    <value>सुरु मौज्दातमा पुराना प्रविष्टि पहिले नै समावेश हुन्छन्। ती प्रविष्टि पनि आयात गरे मौज्दातमा दोहोरो गनिन्छ।</value>
+    <value>सुरु बाँकीमा पुराना प्रविष्टि पहिले नै समावेश हुन्छन्। ती प्रविष्टि पनि आयात गरे बाँकी रकम दोहोरो गनिन्छ।</value>
   </data>
   <data name="Import.Sheet" xml:space="preserve">
     <value>पाना वा तालिका</value>
@@ -1722,7 +1722,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
     <value>डाटा पङ्क्ति होइन</value>
   </data>
   <data name="Import.Row.Opening" xml:space="preserve">
-    <value>सुरु मौज्दात: पार्टी वा खातामा राख्नुहोस्</value>
+    <value>सुरु बाँकी: पार्टी वा खातामा राख्नुहोस्</value>
   </data>
   <data name="Import.Row.PartyExists" xml:space="preserve">
     <value>यो नामको पार्टी पहिले नै छ</value>
@@ -1974,7 +1974,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
     <value>यस अवधिमा कुनै प्रविष्टि छैन।</value>
   </data>
   <data name="Reports.Closing" xml:space="preserve">
-    <value>अन्तिम मौज्दात</value>
+    <value>अन्तिम बाँकी</value>
   </data>
   <data name="Reports.Amount" xml:space="preserve">
     <value>रकम</value>
@@ -2484,7 +2484,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
     <value>लाइभ</value>
   </data>
   <data name="Sync.Entity.Adjustment" xml:space="preserve">
-    <value>मौज्दात समायोजन</value>
+    <value>बाँकी समायोजन</value>
   </data>
   <data name="Lock.Title" xml:space="preserve">
     <value>सेटिङ पासवर्ड</value>
@@ -2949,7 +2949,7 @@ Rudhra Lekha मा साइन इन: {4}</value>
     <value>यो कागजात रद्द गर्ने?</value>
   </data>
   <data name="Invoices.VoidMessage" xml:space="preserve">
-    <value>यसको नम्बर र अभिलेख रहन्छ, तर कुनै मौज्दातमा गनिँदैन।</value>
+    <value>यसको नम्बर र अभिलेख रहन्छ, तर कुनै बाँकी रकममा गनिँदैन।</value>
   </data>
   <data name="Invoices.Voided" xml:space="preserve">
     <value>कागजात रद्द गरियो।</value>
