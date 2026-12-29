@@ -203,7 +203,7 @@ public static class ProductChanges
         }
 
         if (!IsRate(r.OpeningRate)) errors["openingRate"] = [text("Validation.Invoice.Rate")];
-        else if (StockMath.OpeningValue(r.OpeningQuantity, r.OpeningRate) > InvoiceMath.MaxTotal) errors["openingRate"] = [text("Validation.Invoice.TooLarge")];
+        else if (!errors.ContainsKey("openingQuantity") && StockMath.OpeningValue(r.OpeningQuantity, r.OpeningRate) > InvoiceMath.MaxTotal) errors["openingRate"] = [text("Validation.Invoice.TooLarge")];
         if (r.OpeningAsOf > today) errors["openingAsOf"] = [text("Validation.Stock.Date")];
         return errors;
     }

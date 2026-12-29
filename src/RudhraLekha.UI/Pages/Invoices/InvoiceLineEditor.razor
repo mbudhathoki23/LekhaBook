@@ -4,6 +4,7 @@
         <MudAutocomplete T="string" Value="Line.Description" ValueChanged="DescribeAsync" Label="@Loc["Invoices.Item"]" SearchFunc="SearchAsync"
                          AdornmentAriaLabel="@Loc["Invoices.Item"]" CoerceValue="true" ResetValueOnEmptyText="true" OpenOnFocus="false" SelectOnActivation="false"
                          Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="RudhraLekha.Domain.BookFieldLimits.LineDescription"
+                         HelperText="@(StockProduct is null ? null : Loc["Stock.Moves"].Value)"
                          Error="@Has("description")" ErrorText="@ErrorOf("description")" />
     </div>
     <div class="line-quantity">
@@ -13,7 +14,7 @@
     </div>
     <div class="line-unit">
         <MudTextField T="string" Value="Line.Unit" ValueChanged="v => ChangeAsync(() => Line.Unit = v)" Label="@Loc["Invoices.Unit"]"
-                      Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="RudhraLekha.Domain.BookFieldLimits.ProductUnit"
+                      ReadOnly="HasStockUnit" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="RudhraLekha.Domain.BookFieldLimits.ProductUnit"
                       Error="@Has("unit")" ErrorText="@ErrorOf("unit")" />
     </div>
     <div class="line-rate">
@@ -73,6 +74,12 @@
 
     [Parameter]
     public EventCallback Remove { get; set; }
+
+    /// <summary>The product whose stock this line moves. Typing another name ends the link.</summary>
+    private ProductDto? StockProduct => Line.ProductId is { } id ? Products.FirstOrDefault(p => p.Id == id && p.TrackStock) : null;
+
+    /// <summary>Stock is counted in the product's unit. A line saved in another one can still be corrected.</summary>
+    private bool HasStockUnit => StockProduct?.Unit is { Length: > 0 } unit && string.Equals(unit, Line.Unit, StringComparison.OrdinalIgnoreCase);
 
     private bool Has(string field) => ErrorOf(field) is not null;
 

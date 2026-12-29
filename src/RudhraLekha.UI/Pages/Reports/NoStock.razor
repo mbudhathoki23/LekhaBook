@@ -1,0 +1,6 @@
+@* Shown when no product keeps stock, which is how every business starts. *@
+<MudAlert Severity="Severity.Info" Class="no-stock">
+    <strong>@Loc["Stock.None"]</strong>
+    <div>@Loc["Stock.NoneHelp"]</div>
+    <MudButton Variant="Variant.Text" Color="Color.Primary" Href="products" Class="mt-1">@Loc["Stock.OpenProducts"]</MudButton>
+</MudAlert>

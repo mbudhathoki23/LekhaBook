@@ -3050,4 +3050,127 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Validation.Stock.Date" xml:space="preserve">
     <value>The opening stock can't be dated in the future.</value>
   </data>
+  <data name="Reports.Group.Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="Reports.StockSummary" xml:space="preserve">
+    <value>Stock Summary</value>
+  </data>
+  <data name="Reports.StockSummary.Help" xml:space="preserve">
+    <value>Opening, purchases, sales and balance of every product</value>
+  </data>
+  <data name="Reports.StockLedger" xml:space="preserve">
+    <value>Stock Ledger</value>
+  </data>
+  <data name="Reports.StockLedger.Help" xml:space="preserve">
+    <value>Every movement of one product</value>
+  </data>
+  <data name="Reports.StockValuation" xml:space="preserve">
+    <value>Stock Value (FIFO)</value>
+  </data>
+  <data name="Reports.StockValuation.Help" xml:space="preserve">
+    <value>What the stock is worth, purchase by purchase</value>
+  </data>
+  <data name="Stock.Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Stock.Opening" xml:space="preserve">
+    <value>Opening</value>
+  </data>
+  <data name="Stock.OpeningStock" xml:space="preserve">
+    <value>Opening stock</value>
+  </data>
+  <data name="Stock.ClosingStock" xml:space="preserve">
+    <value>Closing stock</value>
+  </data>
+  <data name="Stock.Purchases" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="Stock.Sales" xml:space="preserve">
+    <value>Sales (at cost)</value>
+  </data>
+  <data name="Stock.In" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="Stock.Out" xml:space="preserve">
+    <value>Out</value>
+  </data>
+  <data name="Stock.Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Stock.BalanceValue" xml:space="preserve">
+    <value>Balance value</value>
+  </data>
+  <data name="Stock.UnitCost" xml:space="preserve">
+    <value>Unit cost</value>
+  </data>
+  <data name="Stock.Source" xml:space="preserve">
+    <value>Bought</value>
+  </data>
+  <data name="Stock.TotalValue" xml:space="preserve">
+    <value>Total value</value>
+  </data>
+  <data name="Stock.Kind.Purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="Stock.Kind.Sale" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="Stock.Kind.EarlierSale" xml:space="preserve">
+    <value>Cost of an earlier sale</value>
+  </data>
+  <data name="Stock.CostUnknown" xml:space="preserve">
+    <value>{0} sold but not bought yet: cost not known</value>
+  </data>
+  <data name="Stock.OtherUnits" xml:space="preserve">
+    <value>Lines saved in another unit were counted as entered. Check: {0}</value>
+  </data>
+  <data name="Stock.Ignored" xml:space="preserve">
+    <value>Documents dated before the opening stock of {0} are not counted: {1}</value>
+  </data>
+  <data name="Stock.None" xml:space="preserve">
+    <value>No product keeps stock yet</value>
+  </data>
+  <data name="Stock.NoneHelp" xml:space="preserve">
+    <value>Open a product, turn on Track stock and enter what you have now. Purchase bills then add to it and sales invoices take from it.</value>
+  </data>
+  <data name="Stock.OpenProducts" xml:space="preserve">
+    <value>Open Products</value>
+  </data>
+  <data name="Stock.HideEmpty" xml:space="preserve">
+    <value>Hide products without stock or movement</value>
+  </data>
+  <data name="Stock.AsOf" xml:space="preserve">
+    <value>As of</value>
+  </data>
+  <data name="Stock.ChooseProduct" xml:space="preserve">
+    <value>Choose a product to see its stock.</value>
+  </data>
+  <data name="Stock.FindProduct" xml:space="preserve">
+    <value>Find a product</value>
+  </data>
+  <data name="Stock.Moves" xml:space="preserve">
+    <value>Stock item</value>
+  </data>
+  <data name="Products.TrackStock" xml:space="preserve">
+    <value>Track stock</value>
+  </data>
+  <data name="Products.TrackStockHelp" xml:space="preserve">
+    <value>Purchase bills add to the stock and sales invoices take from it. Turn off for a service.</value>
+  </data>
+  <data name="Products.OpeningQuantity" xml:space="preserve">
+    <value>Opening quantity</value>
+  </data>
+  <data name="Products.OpeningRate" xml:space="preserve">
+    <value>Cost per unit</value>
+  </data>
+  <data name="Products.OpeningAsOf" xml:space="preserve">
+    <value>Opening as of</value>
+  </data>
+  <data name="Products.OpeningAsOfHelp" xml:space="preserve">
+    <value>The stock at the start of this day. Earlier documents are not counted. Empty: before the first document.</value>
+  </data>
+  <data name="Products.OpeningValue" xml:space="preserve">
+    <value>Opening value: {0}</value>
+  </data>
 </root>

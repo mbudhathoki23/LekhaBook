@@ -1,0 +1,195 @@
+@page "/reports/stock-ledger"
+@using RudhraLekha.Application
+@using RudhraLekha.Domain
+@inherits StockReportPage
+@inject IInvoiceService Invoices
+
+@* Everything that moved one product, with the balance after each step. *@
+<PageTitle>@Loc["Reports.StockLedger"] · Rudhra Lekha</PageTitle>
+
+@if (!CanRead)
+{
+    <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
+    return;
+}
+
+<ReportHeader Title="@Loc["Reports.StockLedger"]" Preset="Preset" Range="Period" Today="Periods?.Today ?? default"
+              FiscalYearStartMonth="Periods?.FiscalYearStartMonth ?? 4" PeriodChanged="ChangePeriodAsync"
+              Csv="@(Ready && _ledger is not null ? BuildCsv : null)" FileName="stock-ledger" />
+
+@if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+}
+else if (!Ready || _choices is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
+}
+else if (_choices.Count == 0)
+{
+    <NoStock />
+}
+else
+{
+    <MudAutocomplete T="Choice" Value="_selected" ValueChanged="SelectAsync" Label="@Loc["Stock.Product"]" SearchFunc="Search"
+                     AdornmentAriaLabel="@Loc["Stock.Product"]" ToStringFunc="c => c?.Name" Variant="Variant.Outlined" Margin="Margin.Dense"
+                     Class="mb-3 no-print" MaxItems="50" Style="max-width: 420px" />
+    @if (_selected is null)
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary pa-3">@Loc["Stock.ChooseProduct"]</MudText>
+    }
+    else if (_ledger is not { Totals: var totals } ledger)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
+    }
+    else
+    {
+        <MudText Typo="Typo.subtitle1" Class="mb-2">@totals.Name</MudText>
+        <MudTable T="Row" Items="RowsOf(ledger)" Dense="true" Hover="true" Breakpoint="Breakpoint.Xs" Elevation="1" Class="stock-table">
+            <HeaderContent>
+                <MudTh>@Loc["Common.Date"]</MudTh>
+                <MudTh>@Loc["Ledger.Particulars"]</MudTh>
+                <MudTh Class="text-right">@Loc["Stock.In"]</MudTh>
+                <MudTh Class="text-right">@Loc["Stock.Out"]</MudTh>
+                <MudTh Class="text-right">@Loc["Stock.Value"]</MudTh>
+                <MudTh Class="text-right">@Loc["Common.Balance"]</MudTh>
+                <MudTh Class="text-right">@Loc["Stock.BalanceValue"]</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@Loc["Common.Date"]" Class="text-nowrap">@(context.Date is { } date ? Session.FormatDate(date) : "")</MudTd>
+                <MudTd DataLabel="@Loc["Ledger.Particulars"]">
+                    <div class="ledger-particulars">
+                        @if (context.Line is { } line)
+                        {
+                            <MudLink Href="@InvoiceLabels.Href(line.DocumentId)">@context.Title · <bdi>@NumberOf(line)</bdi></MudLink>
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">@line.PartyName</MudText>
+                            @if (line.Uncosted > 0)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Error" Class="d-block">@Loc["Stock.CostUnknown", Amount(line.Uncosted, totals.Unit)]</MudText>
+                            }
+                        }
+                        else
+                        {
+                            <strong>@context.Title</strong>
+                        }
+                    </div>
+                </MudTd>
+                <MudTd DataLabel="@Loc["Stock.In"]" Class="@LedgerTable.AmountClass(context.In)">@Quantity(context.In)</MudTd>
+                <MudTd DataLabel="@Loc["Stock.Out"]" Class="@LedgerTable.AmountClass(context.Out)">@Quantity(context.Out)</MudTd>
+                <MudTd DataLabel="@Loc["Stock.Value"]" Class="text-right text-nowrap">@(context.Value is { } value ? Money.Number(value) : "")</MudTd>
+                <MudTd DataLabel="@Loc["Common.Balance"]" Class="text-right text-nowrap"><bdi>@Amount(context.Balance, totals.Unit)</bdi></MudTd>
+                <MudTd DataLabel="@Loc["Stock.BalanceValue"]" Class="text-right text-nowrap">@Money.Number(context.BalanceValue)</MudTd>
+            </RowTemplate>
+        </MudTable>
+        @if (ledger is { IgnoredDocuments: > 0, OpeningAsOf: { } start })
+        {
+            <MudAlert Severity="Severity.Info" Class="mt-3">@Loc["Stock.Ignored", Session.FormatDate(start), ledger.IgnoredDocuments]</MudAlert>
+        }
+        @if (totals.OtherUnits)
+        {
+            <MudAlert Severity="Severity.Warning" Class="mt-3">@Loc["Stock.OtherUnits", totals.Name]</MudAlert>
+        }
+    }
+}
+
+@code {
+    private List<Choice>? _choices;
+    private Choice? _selected;
+    private StockLedgerDto? _ledger;
+
+    /// <summary>The product and period a link asks for, as the stock summary's rows do.</summary>
+    [SupplyParameterFromQuery(Name = "product")]
+    public Guid? AskedProduct { get; set; }
+
+    [SupplyParameterFromQuery(Name = "from")]
+    public DateOnly? AskedFrom { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")]
+    public DateOnly? AskedTo { get; set; }
+
+    public static string Href(Guid product, ReportRange period) =>
+        FormattableString.Invariant($"reports/stock-ledger?product={product}&from={period.From:yyyy-MM-dd}&to={period.To:yyyy-MM-dd}");
+
+    protected override bool CanRead => ReportCatalog.StockLedger.IsAllowed(Session);
+
+    protected override async Task ReadReportAsync(Selection page)
+    {
+        (_choices, _selected, _ledger) = (null, null, null);
+        var products = await Invoices.GetProductsAsync(page.CompanyId);
+        if (!Loaded(page, products)) return;
+
+        var choices = products.Value!.Where(p => p.TrackStock).Select(p => new Choice(p.Id, p.Name)).ToList();
+        if (AskedProduct is { } asked)
+        {
+            SetPeriod(((AskedFrom, AskedTo) is (null, null) ? PeriodPreset.AllTime : PeriodPreset.Custom, new ReportRange(AskedFrom, AskedTo)));
+            // A deleted product isn't in the list, but its documents still count.
+            _selected = choices.FirstOrDefault(c => c.Id == asked) ?? new Choice(asked, "");
+            if (choices.Count == 0) choices.Add(_selected);
+        }
+
+        _choices = choices;
+        await ReadFiguresAsync(page);
+    }
+
+    protected override async Task ReadFiguresAsync(Selection page, Func<bool> isLatest)
+    {
+        _ledger = null;
+        if (_selected is not { } product) return;
+        var ledger = await Stock.GetLedgerAsync(page.CompanyId, product.Id, Period.From, Period.To);
+        if (!isLatest()) return;
+        if (ledger.StatusCode == 404) _selected = null;
+        else if (Loaded(page, ledger)) (_ledger, _selected) = (ledger.Value, product with { Name = ledger.Value!.Totals.Name });
+    }
+
+    private Task SelectAsync(Choice? choice)
+    {
+        _selected = choice;
+        return Current is { } page && CanRead ? ReadFiguresAsync(page) : Task.CompletedTask;
+    }
+
+    private Task<IEnumerable<Choice>> Search(string? text, CancellationToken cancellationToken) =>
+        Task.FromResult(_choices!.Where(c => string.IsNullOrWhiteSpace(text) || c.Name.Contains(text.Trim(), StringComparison.CurrentCultureIgnoreCase)));
+
+    private List<Row> RowsOf(StockLedgerDto ledger)
+    {
+        var t = ledger.Totals;
+        return
+        [
+            new(null, Loc["Stock.OpeningStock"], null, 0, 0, null, t.OpeningQuantity, t.OpeningValue),
+            .. ledger.Lines.Select(l => new Row(l.Date, Loc[$"Stock.Kind.{l.Kind}"], l, l.QuantityIn, l.QuantityOut,
+                l.Kind == nameof(StockEntryKind.Purchase) ? l.ValueIn : -l.Cost, l.BalanceQuantity, l.BalanceValue)),
+            new(null, Loc["Stock.ClosingStock"], null, t.PurchaseQuantity, t.SaleQuantity, t.PurchaseValue - t.SaleCost, t.BalanceQuantity, t.BalanceValue),
+        ];
+    }
+
+    private string NumberOf(StockLedgerLineDto line) => line.Number ?? Loc["Invoices.Status.Provisional"];
+
+    private static string Quantity(decimal quantity) => quantity == 0 ? "" : InvoiceLabels.Quantity(quantity);
+
+    private string BuildCsv()
+    {
+        var ledger = _ledger!;
+        var rows = new List<string?[]>
+        {
+            new string?[] { ledger.Totals.Name, ledger.Totals.Unit },
+            new string?[]
+            {
+                Loc["Common.Date"], Loc["Ledger.Particulars"], Loc["Invoices.Number"], Loc["Common.Party"], Loc["Stock.In"], Loc["Stock.Out"],
+                Loc["Stock.Value"], Loc["Common.Balance"], Loc["Stock.BalanceValue"],
+            },
+        };
+        rows.AddRange(RowsOf(ledger).Select(r => new string?[]
+        {
+            r.Date is { } date ? Session.FormatDate(date) : null, r.Title, r.Line is { } line ? NumberOf(line) : null, r.Line?.PartyName,
+            r.In == 0 ? null : CsvQuantity(r.In), r.Out == 0 ? null : CsvQuantity(r.Out), r.Value is { } value ? CsvText.Amount(value) : null,
+            CsvQuantity(r.Balance), CsvText.Amount(r.BalanceValue),
+        }));
+        return CsvText.Build(rows);
+    }
+
+    private sealed record Choice(Guid Id, string Name);
+
+    /// <summary>The opening and closing lines have no document.</summary>
+    private sealed record Row(
+        DateOnly? Date, string Title, StockLedgerLineDto? Line, decimal In, decimal Out, decimal? Value, decimal Balance, decimal BalanceValue);
+}

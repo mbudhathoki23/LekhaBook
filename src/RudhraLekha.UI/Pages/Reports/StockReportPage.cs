@@ -1,0 +1,38 @@
+using Microsoft.AspNetCore.Components;
+using RudhraLekha.Application;
+using RudhraLekha.UI.Components;
+using RudhraLekha.UI.Formatting;
+using RudhraLekha.UI.Services;
+
+namespace RudhraLekha.UI.Pages.Reports;
+
+/// <summary>The stock reports are worked out where the books are, so another period is asked for again.</summary>
+public abstract class StockReportPage : ReportPage
+{
+    [Inject] protected IStockService Stock { get; set; } = null!;
+
+    private int _request;
+
+    protected override PeriodPreset InitialPreset => PeriodPreset.ThisFiscalYear;
+
+    /// <summary>Reads the figures for what is chosen now. <paramref name="isLatest"/> is false once something else was chosen.</summary>
+    protected abstract Task ReadFiguresAsync(Selection page, Func<bool> isLatest);
+
+    protected Task ReadFiguresAsync(Selection page)
+    {
+        var number = ++_request;
+        return ReadFiguresAsync(page, () => number == _request && Current == page);
+    }
+
+    protected async Task ChangePeriodAsync((PeriodPreset Preset, ReportRange Range) period)
+    {
+        SetPeriod(period);
+        if (Current is { } page && CanRead) await ReadFiguresAsync(page);
+    }
+
+    /// <summary>"12.5 kg".</summary>
+    protected static string Amount(decimal quantity, string? unit) =>
+        string.IsNullOrWhiteSpace(unit) ? InvoiceLabels.Quantity(quantity) : $"{InvoiceLabels.Quantity(quantity)} {unit}";
+
+    protected static string CsvQuantity(decimal quantity) => quantity.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+}

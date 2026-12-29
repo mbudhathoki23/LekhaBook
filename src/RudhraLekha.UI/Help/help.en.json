@@ -105,11 +105,13 @@
       "Enter the name and the {{Invoices.Unit}}, for example pcs, kg or box.",
       "Enter the {{Products.SaleRate}} and the {{Products.PurchaseRate}}.",
       "Turn on {{Products.Taxable}} if the product carries VAT.",
+      "For goods you keep, turn on {{Products.TrackStock}} and enter the {{Products.OpeningQuantity}}, the {{Products.OpeningRate}} and the date you counted them. Turn it off for a service.",
       "Press {{Common.Save}}."
     ],
     "tips": [
       "The rate on an invoice can still be changed for that invoice only.",
-      "Turn off {{Products.Active}} for a product you no longer sell. Old documents keep it."
+      "Turn off {{Products.Active}} for a product you no longer sell. Old documents keep it.",
+      "Purchase bills add to the stock and sales invoices take from it, if you pick the product from the list on the line."
     ]
   },
   {
@@ -186,7 +188,8 @@
     ],
     "tips": [
       "A shared link stops working after the days you choose, or when you press {{Share.Stop}}.",
-      "{{Reports.Vat}} shows the VAT on sales and purchases and the difference."
+      "{{Reports.Vat}} shows the VAT on sales and purchases and the difference.",
+      "{{Reports.StockSummary}} shows what is left of each product and what it cost, oldest purchase first."
     ]
   },
   {

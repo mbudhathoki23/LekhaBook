@@ -4,6 +4,8 @@
 @using RudhraLekha.Domain
 @inherits BookForm
 @inject IInvoiceService Invoices
+@inject IStockService Stock
+@inject ICompanyApi Companies
 
 <PageTitle>@Title · Rudhra Lekha</PageTitle>
 
@@ -38,6 +40,25 @@ else
             <MudCheckBox T="bool" @bind-Value="_active" Label="@Loc["Products.Active"]" Color="Color.Primary" />
         </MudPaper>
 
+        <MudPaper Class="pa-4 mb-3" Elevation="1">
+            <MudSwitch T="bool" Value="_trackStock" ValueChanged="TrackStockAsync" Label="@Loc["Products.TrackStock"]" Color="Color.Primary" Class="track-stock" />
+            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">@Loc["Products.TrackStockHelp"]</MudText>
+            @if (_trackStock)
+            {
+                <MudNumericField T="decimal?" @bind-Value="_openingQuantity" Label="@Loc["Products.OpeningQuantity"]" Placeholder="0" HideSpinButtons="true"
+                                 InputMode="InputModes.Decimal" Format="0.###" Variant="Variant.Outlined" Class="mt-3" Adornment="Adornment.End" AdornmentText="@_unit"
+                                 Error="@Has("openingQuantity")" ErrorText="@ErrorOf("openingQuantity")" />
+                <MudNumericField T="decimal?" @bind-Value="_openingRate" Label="@Loc["Products.OpeningRate"]" Placeholder="0" HideSpinButtons="true"
+                                 InputMode="InputModes.Decimal" Variant="Variant.Outlined" Class="mt-3" Error="@Has("openingRate")" ErrorText="@ErrorOf("openingRate")" />
+                <DateField @ref="_openingAsOfField" Label="@Loc["Products.OpeningAsOf"]" @bind-Value="_openingAsOf" HelperText="@Loc["Products.OpeningAsOfHelp"]"
+                           Class="mt-3" Error="@Has("openingAsOf")" ErrorText="@ErrorOf("openingAsOf")" />
+                @if (OpeningValue is { } value)
+                {
+                    <MudText Typo="Typo.body2" Class="mt-3 opening-value">@Loc["Products.OpeningValue", Money.Format(value)]</MudText>
+                }
+            }
+        </MudPaper>
+
         @if (SaveError is not null)
         {
             <MudAlert Severity="Severity.Error" Class="mb-3" role="alert">@SaveError</MudAlert>
@@ -61,6 +82,11 @@ else
     private decimal? _purchaseRate;
     private bool _taxable = true;
     private bool _active = true;
+    private bool _trackStock;
+    private decimal? _openingQuantity;
+    private decimal? _openingRate;
+    private DateTime? _openingAsOf;
+    private DateField? _openingAsOfField;
 
     [Parameter]
     public Guid? ProductId { get; set; }
@@ -74,6 +100,7 @@ else
     protected override async Task ReadFormAsync(Selection page)
     {
         (_name, _unit, _saleRate, _purchaseRate, _taxable, _active) = (null, null, null, null, true, true);
+        (_trackStock, _openingQuantity, _openingRate, _openingAsOf) = (page.Id is null, null, null, null);
         if (page.Id is not { } id) return;
 
         var products = await Invoices.GetProductsAsync(page.CompanyId);
@@ -86,15 +113,42 @@ else
 
         (_name, _unit, _saleRate, _purchaseRate, _taxable, _active) =
             (product.Name, product.Unit, product.SaleRate, product.PurchaseRate, product.Taxable, product.IsActive);
+        (_trackStock, _openingQuantity, _openingRate, _openingAsOf) =
+            (product.TrackStock, product.OpeningQuantity, product.OpeningRate, product.OpeningAsOf?.ToDateTime(TimeOnly.MinValue));
     }
+
+    /// <summary>What the opening stock is worth, or null while an amount can't be right.</summary>
+    private decimal? OpeningValue => ProductChanges.Validate(Request(Guid.Empty)) is var errors
+        && !errors.ContainsKey("openingQuantity") && !errors.ContainsKey("openingRate")
+            ? StockMath.OpeningValue(_openingQuantity ?? 0, _openingRate ?? 0) : null;
+
+    /// <summary>
+    /// A product that is already on documents starts its stock today: the user counts what is there now, and the older
+    /// documents must not change it. The date can still be changed.
+    /// </summary>
+    private async Task TrackStockAsync(bool track)
+    {
+        _trackStock = track;
+        if (!track || _openingAsOf is not null || Current is not { Id: { } id } page) return;
+
+        var used = await Stock.IsOnDocumentsAsync(page.CompanyId, id);
+        if (Current != page || used is not { Ok: true, Value: true }) return;
+        var periods = await CompanyPeriods.LoadAsync(Companies, page.CompanyId);
+        if (Current == page && _trackStock) _openingAsOf ??= periods.Today.ToDateTime(TimeOnly.MinValue);
+    }
+
+    private SaveProductRequest Request(Guid id) => new(
+        _name ?? string.Empty, _unit, _saleRate ?? 0, _purchaseRate ?? 0, _taxable, _active, id,
+        _trackStock, _openingQuantity ?? 0, _openingRate ?? 0, _openingAsOf is { } day ? DateOnly.FromDateTime(day) : null);
 
     private async Task SaveAsync()
     {
         if (!IsLoaded || Current is not { Busy: false } page || !CanSave) return;
 
         SaveError = null;
-        var request = new SaveProductRequest(_name ?? string.Empty, _unit, _saleRate ?? 0, _purchaseRate ?? 0, _taxable, _active, page.Id ?? DraftId);
+        var request = Request(page.Id ?? DraftId);
         Errors = ProductChanges.Validate(request, Loc.ForValidation());
+        if (_trackStock && _openingAsOfField?.IsInvalid == true) Errors["openingAsOf"] = [Loc["Calendar.InvalidBs"]];
         if (Errors.Count > 0)
         {
             Form?.FocusFirstErrorAfterRender();

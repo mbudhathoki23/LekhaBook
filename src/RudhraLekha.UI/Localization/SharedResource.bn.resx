@@ -3122,4 +3122,127 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   <data name="Validation.Stock.Date" xml:space="preserve">
     <value>প্রারম্ভিক মজুদের তারিখ ভবিষ্যতের হতে পারে না।</value>
   </data>
+  <data name="Reports.Group.Stock" xml:space="preserve">
+    <value>মজুদ</value>
+  </data>
+  <data name="Reports.StockSummary" xml:space="preserve">
+    <value>মজুদ সারাংশ</value>
+  </data>
+  <data name="Reports.StockSummary.Help" xml:space="preserve">
+    <value>প্রতিটি পণ্যের প্রারম্ভিক, ক্রয়, বিক্রয় ও অবশিষ্ট</value>
+  </data>
+  <data name="Reports.StockLedger" xml:space="preserve">
+    <value>মজুদ খতিয়ান</value>
+  </data>
+  <data name="Reports.StockLedger.Help" xml:space="preserve">
+    <value>একটি পণ্যের সব চলাচল</value>
+  </data>
+  <data name="Reports.StockValuation" xml:space="preserve">
+    <value>মজুদ মূল্য (FIFO)</value>
+  </data>
+  <data name="Reports.StockValuation.Help" xml:space="preserve">
+    <value>প্রতিটি ক্রয় অনুযায়ী মজুদের মূল্য</value>
+  </data>
+  <data name="Stock.Product" xml:space="preserve">
+    <value>পণ্য</value>
+  </data>
+  <data name="Stock.Opening" xml:space="preserve">
+    <value>প্রারম্ভিক</value>
+  </data>
+  <data name="Stock.OpeningStock" xml:space="preserve">
+    <value>প্রারম্ভিক মজুদ</value>
+  </data>
+  <data name="Stock.ClosingStock" xml:space="preserve">
+    <value>সমাপনী মজুদ</value>
+  </data>
+  <data name="Stock.Purchases" xml:space="preserve">
+    <value>ক্রয়</value>
+  </data>
+  <data name="Stock.Sales" xml:space="preserve">
+    <value>বিক্রয় (ক্রয়মূল্যে)</value>
+  </data>
+  <data name="Stock.In" xml:space="preserve">
+    <value>আগত</value>
+  </data>
+  <data name="Stock.Out" xml:space="preserve">
+    <value>বহির্গত</value>
+  </data>
+  <data name="Stock.Value" xml:space="preserve">
+    <value>মূল্য</value>
+  </data>
+  <data name="Stock.BalanceValue" xml:space="preserve">
+    <value>অবশিষ্ট মূল্য</value>
+  </data>
+  <data name="Stock.UnitCost" xml:space="preserve">
+    <value>একক খরচ</value>
+  </data>
+  <data name="Stock.Source" xml:space="preserve">
+    <value>ক্রয়ের বিবরণ</value>
+  </data>
+  <data name="Stock.TotalValue" xml:space="preserve">
+    <value>মোট মূল্য</value>
+  </data>
+  <data name="Stock.Kind.Purchase" xml:space="preserve">
+    <value>ক্রয়</value>
+  </data>
+  <data name="Stock.Kind.Sale" xml:space="preserve">
+    <value>বিক্রয়</value>
+  </data>
+  <data name="Stock.Kind.EarlierSale" xml:space="preserve">
+    <value>আগের বিক্রয়ের খরচ</value>
+  </data>
+  <data name="Stock.CostUnknown" xml:space="preserve">
+    <value>{0} বিক্রি হয়েছে কিন্তু এখনও কেনা হয়নি: খরচ জানা নেই</value>
+  </data>
+  <data name="Stock.OtherUnits" xml:space="preserve">
+    <value>অন্য এককে সংরক্ষিত লাইন যেমন লেখা তেমনই গণনা করা হয়েছে। দেখুন: {0}</value>
+  </data>
+  <data name="Stock.Ignored" xml:space="preserve">
+    <value>{0} তারিখের প্রারম্ভিক মজুদের আগের নথি গণনা করা হয়নি: {1}</value>
+  </data>
+  <data name="Stock.None" xml:space="preserve">
+    <value>এখনও কোনো পণ্যের মজুদ রাখা হয় না</value>
+  </data>
+  <data name="Stock.NoneHelp" xml:space="preserve">
+    <value>একটি পণ্য খুলুন, মজুদ রাখা চালু করুন এবং এখন যা আছে লিখুন। এরপর ক্রয় বিল তাতে যোগ করে এবং বিক্রয় চালান তা থেকে কমায়।</value>
+  </data>
+  <data name="Stock.OpenProducts" xml:space="preserve">
+    <value>পণ্য খুলুন</value>
+  </data>
+  <data name="Stock.HideEmpty" xml:space="preserve">
+    <value>মজুদ বা চলাচল নেই এমন পণ্য লুকান</value>
+  </data>
+  <data name="Stock.AsOf" xml:space="preserve">
+    <value>তারিখ পর্যন্ত</value>
+  </data>
+  <data name="Stock.ChooseProduct" xml:space="preserve">
+    <value>মজুদ দেখতে একটি পণ্য বেছে নিন।</value>
+  </data>
+  <data name="Stock.FindProduct" xml:space="preserve">
+    <value>পণ্য খুঁজুন</value>
+  </data>
+  <data name="Stock.Moves" xml:space="preserve">
+    <value>মজুদ পণ্য</value>
+  </data>
+  <data name="Products.TrackStock" xml:space="preserve">
+    <value>মজুদ রাখুন</value>
+  </data>
+  <data name="Products.TrackStockHelp" xml:space="preserve">
+    <value>ক্রয় বিল মজুদ বাড়ায় এবং বিক্রয় চালান কমায়। সেবার জন্য বন্ধ রাখুন।</value>
+  </data>
+  <data name="Products.OpeningQuantity" xml:space="preserve">
+    <value>প্রারম্ভিক পরিমাণ</value>
+  </data>
+  <data name="Products.OpeningRate" xml:space="preserve">
+    <value>প্রতি এককের খরচ</value>
+  </data>
+  <data name="Products.OpeningAsOf" xml:space="preserve">
+    <value>প্রারম্ভিক মজুদের তারিখ</value>
+  </data>
+  <data name="Products.OpeningAsOfHelp" xml:space="preserve">
+    <value>এই দিনের শুরুর মজুদ। আগের নথি গণনা হয় না। খালি: প্রথম নথির আগে।</value>
+  </data>
+  <data name="Products.OpeningValue" xml:space="preserve">
+    <value>প্রারম্ভিক মূল্য: {0}</value>
+  </data>
 </root>

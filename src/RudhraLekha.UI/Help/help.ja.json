@@ -105,11 +105,13 @@
       "名前と「{{Invoices.Unit}}」を入力します。例：個、kg、箱。",
       "「{{Products.SaleRate}}」と「{{Products.PurchaseRate}}」を入力します。",
       "VAT がかかる商品は「{{Products.Taxable}}」をオンにします。",
+      "在庫を持つ商品は「{{Products.TrackStock}}」をオンにし、「{{Products.OpeningQuantity}}」、「{{Products.OpeningRate}}」、数えた日付を入力します。サービスはオフにします。",
       "「{{Common.Save}}」を押します。"
     ],
     "tips": [
       "請求書の単価は、その請求書だけ変更できます。",
-      "販売をやめた商品は「{{Products.Active}}」をオフにします。古い書類には残ります。"
+      "販売をやめた商品は「{{Products.Active}}」をオフにします。古い書類には残ります。",
+      "明細で一覧から商品を選ぶと、仕入請求書で在庫が増え、売上請求書で減ります。"
     ]
   },
   {
@@ -186,7 +188,8 @@
     ],
     "tips": [
       "リンクは選んだ日数が過ぎるか、「{{Share.Stop}}」を押すと使えなくなります。",
-      "「{{Reports.Vat}}」には売上と仕入の VAT と差額が表示されます。"
+      "「{{Reports.Vat}}」には売上と仕入の VAT と差額が表示されます。",
+      "「{{Reports.StockSummary}}」には商品ごとの残りと原価が、古い仕入から順に計算されて表示されます。"
     ]
   },
   {

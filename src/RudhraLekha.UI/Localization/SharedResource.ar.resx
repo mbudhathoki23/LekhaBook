@@ -3122,4 +3122,127 @@
   <data name="Validation.Stock.Date" xml:space="preserve">
     <value>لا يمكن أن يكون تاريخ المخزون الافتتاحي في المستقبل.</value>
   </data>
+  <data name="Reports.Group.Stock" xml:space="preserve">
+    <value>المخزون</value>
+  </data>
+  <data name="Reports.StockSummary" xml:space="preserve">
+    <value>ملخص المخزون</value>
+  </data>
+  <data name="Reports.StockSummary.Help" xml:space="preserve">
+    <value>الرصيد الافتتاحي والمشتريات والمبيعات والرصيد لكل منتج</value>
+  </data>
+  <data name="Reports.StockLedger" xml:space="preserve">
+    <value>دفتر المخزون</value>
+  </data>
+  <data name="Reports.StockLedger.Help" xml:space="preserve">
+    <value>كل حركات منتج واحد</value>
+  </data>
+  <data name="Reports.StockValuation" xml:space="preserve">
+    <value>قيمة المخزون (FIFO)</value>
+  </data>
+  <data name="Reports.StockValuation.Help" xml:space="preserve">
+    <value>قيمة المخزون حسب كل عملية شراء</value>
+  </data>
+  <data name="Stock.Product" xml:space="preserve">
+    <value>المنتج</value>
+  </data>
+  <data name="Stock.Opening" xml:space="preserve">
+    <value>الافتتاحي</value>
+  </data>
+  <data name="Stock.OpeningStock" xml:space="preserve">
+    <value>المخزون الافتتاحي</value>
+  </data>
+  <data name="Stock.ClosingStock" xml:space="preserve">
+    <value>المخزون الختامي</value>
+  </data>
+  <data name="Stock.Purchases" xml:space="preserve">
+    <value>المشتريات</value>
+  </data>
+  <data name="Stock.Sales" xml:space="preserve">
+    <value>المبيعات (بالتكلفة)</value>
+  </data>
+  <data name="Stock.In" xml:space="preserve">
+    <value>وارد</value>
+  </data>
+  <data name="Stock.Out" xml:space="preserve">
+    <value>صادر</value>
+  </data>
+  <data name="Stock.Value" xml:space="preserve">
+    <value>القيمة</value>
+  </data>
+  <data name="Stock.BalanceValue" xml:space="preserve">
+    <value>قيمة الرصيد</value>
+  </data>
+  <data name="Stock.UnitCost" xml:space="preserve">
+    <value>تكلفة الوحدة</value>
+  </data>
+  <data name="Stock.Source" xml:space="preserve">
+    <value>مصدر الشراء</value>
+  </data>
+  <data name="Stock.TotalValue" xml:space="preserve">
+    <value>القيمة الإجمالية</value>
+  </data>
+  <data name="Stock.Kind.Purchase" xml:space="preserve">
+    <value>شراء</value>
+  </data>
+  <data name="Stock.Kind.Sale" xml:space="preserve">
+    <value>بيع</value>
+  </data>
+  <data name="Stock.Kind.EarlierSale" xml:space="preserve">
+    <value>تكلفة بيع سابق</value>
+  </data>
+  <data name="Stock.CostUnknown" xml:space="preserve">
+    <value>{0} بيعت ولم تُشترَ بعد: التكلفة غير معروفة</value>
+  </data>
+  <data name="Stock.OtherUnits" xml:space="preserve">
+    <value>احتُسبت البنود المحفوظة بوحدة أخرى كما أُدخلت. تحقق من: {0}</value>
+  </data>
+  <data name="Stock.Ignored" xml:space="preserve">
+    <value>لم تُحتسب المستندات المؤرخة قبل المخزون الافتتاحي في {0}: {1}</value>
+  </data>
+  <data name="Stock.None" xml:space="preserve">
+    <value>لا يوجد منتج يُتابَع مخزونه بعد</value>
+  </data>
+  <data name="Stock.NoneHelp" xml:space="preserve">
+    <value>افتح منتجًا وفعّل متابعة المخزون وأدخل ما لديك الآن. بعد ذلك تضيف فواتير الشراء إليه وتخصم منه فواتير البيع.</value>
+  </data>
+  <data name="Stock.OpenProducts" xml:space="preserve">
+    <value>فتح المنتجات</value>
+  </data>
+  <data name="Stock.HideEmpty" xml:space="preserve">
+    <value>إخفاء المنتجات بلا مخزون أو حركة</value>
+  </data>
+  <data name="Stock.AsOf" xml:space="preserve">
+    <value>حتى تاريخ</value>
+  </data>
+  <data name="Stock.ChooseProduct" xml:space="preserve">
+    <value>اختر منتجًا لعرض مخزونه.</value>
+  </data>
+  <data name="Stock.FindProduct" xml:space="preserve">
+    <value>ابحث عن منتج</value>
+  </data>
+  <data name="Stock.Moves" xml:space="preserve">
+    <value>صنف مخزني</value>
+  </data>
+  <data name="Products.TrackStock" xml:space="preserve">
+    <value>متابعة المخزون</value>
+  </data>
+  <data name="Products.TrackStockHelp" xml:space="preserve">
+    <value>تضيف فواتير الشراء إلى المخزون وتخصم منه فواتير البيع. أوقفه للخدمات.</value>
+  </data>
+  <data name="Products.OpeningQuantity" xml:space="preserve">
+    <value>الكمية الافتتاحية</value>
+  </data>
+  <data name="Products.OpeningRate" xml:space="preserve">
+    <value>التكلفة لكل وحدة</value>
+  </data>
+  <data name="Products.OpeningAsOf" xml:space="preserve">
+    <value>تاريخ المخزون الافتتاحي</value>
+  </data>
+  <data name="Products.OpeningAsOfHelp" xml:space="preserve">
+    <value>المخزون في بداية هذا اليوم. لا تُحتسب المستندات الأقدم. فارغ: قبل أول مستند.</value>
+  </data>
+  <data name="Products.OpeningValue" xml:space="preserve">
+    <value>القيمة الافتتاحية: {0}</value>
+  </data>
 </root>

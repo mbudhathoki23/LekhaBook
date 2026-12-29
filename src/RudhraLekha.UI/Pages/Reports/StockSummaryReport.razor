@@ -1,0 +1,131 @@
+@page "/reports/stock-summary"
+@using RudhraLekha.Application
+@inherits StockReportPage
+
+@* Opening + purchases − sales = balance, in quantity and in first in, first out value. *@
+<PageTitle>@Loc["Reports.StockSummary"] · Rudhra Lekha</PageTitle>
+
+@if (!CanRead)
+{
+    <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
+    return;
+}
+
+<ReportHeader Title="@Loc["Reports.StockSummary"]" Preset="Preset" Range="Period" Today="Periods?.Today ?? default"
+              FiscalYearStartMonth="Periods?.FiscalYearStartMonth ?? 4" PeriodChanged="ChangePeriodAsync"
+              Csv="@(Ready && _rows is { Count: > 0 } ? BuildCsv : null)" FileName="stock-summary" />
+
+@if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+}
+else if (!Ready || _rows is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
+}
+else if (_rows.Count == 0)
+{
+    <NoStock />
+}
+else
+{
+    <div class="d-flex flex-wrap align-center gap-3 mb-3 no-print">
+        <MudTextField T="string" @bind-Value="_search" Immediate="true" Label="@Loc["Stock.FindProduct"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable="true" Style="max-width: 320px" />
+        <MudSwitch T="bool" @bind-Value="_hideEmpty" Label="@Loc["Stock.HideEmpty"]" Color="Color.Primary" />
+    </div>
+    var rows = Shown;
+    <MudGrid Spacing="2" Class="mb-3">
+        <MudItem xs="6" sm="3"><SummaryFigure Label="@Loc["Stock.Opening"]" Value="@Money.Format(rows.Sum(r => r.OpeningValue))" /></MudItem>
+        <MudItem xs="6" sm="3"><SummaryFigure Label="@Loc["Stock.Purchases"]" Value="@Money.Format(rows.Sum(r => r.PurchaseValue))" /></MudItem>
+        <MudItem xs="6" sm="3"><SummaryFigure Label="@Loc["Stock.Sales"]" Value="@Money.Format(rows.Sum(r => r.SaleCost))" /></MudItem>
+        <MudItem xs="6" sm="3"><SummaryFigure Label="@Loc["Common.Balance"]" Value="@Money.Format(rows.Sum(r => r.BalanceValue))" /></MudItem>
+    </MudGrid>
+    @if (rows.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary pa-3">@Loc["Reports.Empty"]</MudText>
+    }
+    else
+    {
+        <MudTable T="StockSummaryRowDto" Items="rows" Dense="true" Hover="true" Breakpoint="Breakpoint.Xs" Elevation="1" Class="stock-table">
+            <HeaderContent>
+                <MudTh>@Loc["Stock.Product"]</MudTh>
+                <MudTh Class="text-right">@Loc["Stock.Opening"]</MudTh>
+                <MudTh Class="text-right">@Loc["Stock.Purchases"]</MudTh>
+                <MudTh Class="text-right">@Loc["Stock.Sales"]</MudTh>
+                <MudTh Class="text-right">@Loc["Common.Balance"]</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@Loc["Stock.Product"]">
+                    <div class="stock-name">
+                        <MudLink Href="@LedgerHref(context)">@context.Name</MudLink>
+                        @if (context.Uncosted > 0)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Error" Class="d-block">@Loc["Stock.CostUnknown", Amount(context.Uncosted, context.Unit)]</MudText>
+                        }
+                    </div>
+                </MudTd>
+                <MudTd DataLabel="@Loc["Stock.Opening"]" Class="text-right">@Figure(context.OpeningQuantity, context.OpeningValue, context.Unit)</MudTd>
+                <MudTd DataLabel="@Loc["Stock.Purchases"]" Class="text-right">@Figure(context.PurchaseQuantity, context.PurchaseValue, context.Unit)</MudTd>
+                <MudTd DataLabel="@Loc["Stock.Sales"]" Class="text-right">@Figure(context.SaleQuantity, context.SaleCost, context.Unit)</MudTd>
+                <MudTd DataLabel="@Loc["Common.Balance"]" Class="text-right stock-balance">@Figure(context.BalanceQuantity, context.BalanceValue, context.Unit)</MudTd>
+            </RowTemplate>
+        </MudTable>
+        @if (rows.Where(r => r.OtherUnits).Select(r => r.Name).ToList() is { Count: > 0 } names)
+        {
+            <MudAlert Severity="Severity.Warning" Class="mt-3">@Loc["Stock.OtherUnits", string.Join(", ", names)]</MudAlert>
+        }
+    }
+}
+
+@code {
+    private List<StockSummaryRowDto>? _rows;
+    private string? _search;
+    private bool _hideEmpty = true;
+
+    protected override bool CanRead => ReportCatalog.StockSummary.IsAllowed(Session);
+
+    private List<StockSummaryRowDto> Shown => (_rows ?? [])
+        .Where(r => !(_hideEmpty && r.IsEmpty)
+            && (string.IsNullOrWhiteSpace(_search) || r.Name.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+        .ToList();
+
+    protected override Task ReadReportAsync(Selection page) => ReadFiguresAsync(page);
+
+    protected override async Task ReadFiguresAsync(Selection page, Func<bool> isLatest)
+    {
+        _rows = null;
+        var rows = await Stock.GetSummaryAsync(page.CompanyId, Period.From, Period.To);
+        if (isLatest() && Loaded(page, rows)) _rows = rows.Value;
+    }
+
+    private string LedgerHref(StockSummaryRowDto row) => StockLedgerReport.Href(row.ProductId, Period);
+
+    private static RenderFragment Figure(decimal quantity, decimal value, string? unit) =>
+        @<div class="stock-figure"><bdi class="text-nowrap">@Amount(quantity, unit)</bdi><span class="stock-value text-nowrap">@Money.Number(value)</span></div>;
+
+    private string BuildCsv()
+    {
+        var rows = Shown;
+        string Heading(string column, string measure) => $"{Loc[column]} - {Loc[measure]}";
+        var lines = new List<string?[]>
+        {
+            new string?[]
+            {
+                Loc["Stock.Product"], Loc["Invoices.Unit"],
+                Heading("Stock.Opening", "Invoices.Quantity"), Heading("Stock.Opening", "Stock.Value"),
+                Heading("Stock.Purchases", "Invoices.Quantity"), Heading("Stock.Purchases", "Stock.Value"),
+                Heading("Stock.Sales", "Invoices.Quantity"), Heading("Stock.Sales", "Stock.Value"),
+                Heading("Common.Balance", "Invoices.Quantity"), Heading("Common.Balance", "Stock.Value"),
+            },
+        };
+        lines.AddRange(rows.Select(r => new string?[]
+        {
+            r.Name, r.Unit, CsvQuantity(r.OpeningQuantity), CsvText.Amount(r.OpeningValue), CsvQuantity(r.PurchaseQuantity), CsvText.Amount(r.PurchaseValue),
+            CsvQuantity(r.SaleQuantity), CsvText.Amount(r.SaleCost), CsvQuantity(r.BalanceQuantity), CsvText.Amount(r.BalanceValue),
+        }));
+        lines.Add([Loc["Common.Total"], null, null, CsvText.Amount(rows.Sum(r => r.OpeningValue)), null, CsvText.Amount(rows.Sum(r => r.PurchaseValue)),
+            null, CsvText.Amount(rows.Sum(r => r.SaleCost)), null, CsvText.Amount(rows.Sum(r => r.BalanceValue))]);
+        return CsvText.Build(lines);
+    }
+}

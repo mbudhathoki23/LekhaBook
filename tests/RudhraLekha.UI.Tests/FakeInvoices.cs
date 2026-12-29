@@ -62,8 +62,13 @@ internal sealed class FakeInvoices : IInvoiceService
 
     public Task<ApiResult<List<ProductDto>>> GetProductsAsync(Guid companyId) => Ok(Products);
 
-    public Task<ApiResult<ProductDto>> AddProductAsync(Guid companyId, SaveProductRequest r) =>
-        Ok(new ProductDto(r.Id!.Value, r.Name, r.Unit, r.SaleRate, r.PurchaseRate, r.Taxable, r.IsActive));
+    public List<SaveProductRequest> SavedProducts { get; } = [];
+
+    public Task<ApiResult<ProductDto>> AddProductAsync(Guid companyId, SaveProductRequest r)
+    {
+        SavedProducts.Add(r);
+        return Ok(new ProductDto(r.Id!.Value, r.Name, r.Unit, r.SaleRate, r.PurchaseRate, r.Taxable, r.IsActive));
+    }
 
     public Task<ApiResult<ProductDto>> UpdateProductAsync(Guid companyId, Guid productId, SaveProductRequest r) => AddProductAsync(companyId, r);
 

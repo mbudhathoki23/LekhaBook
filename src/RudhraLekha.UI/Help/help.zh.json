@@ -105,11 +105,13 @@
       "输入名称和{{Invoices.Unit}}，例如件、公斤或箱。",
       "输入{{Products.SaleRate}}和{{Products.PurchaseRate}}。",
       "如果商品需缴增值税，请打开{{Products.Taxable}}。",
+      "需要管理库存的商品，请打开{{Products.TrackStock}}，并输入{{Products.OpeningQuantity}}、{{Products.OpeningRate}}和盘点日期。服务类请关闭。",
       "点击{{Common.Save}}。"
     ],
     "tips": [
       "单据上的单价仍可单独修改，只影响该单据。",
-      "不再销售的商品请关闭{{Products.Active}}。旧单据仍会保留它。"
+      "不再销售的商品请关闭{{Products.Active}}。旧单据仍会保留它。",
+      "在单据行中从列表选择商品后，采购账单会增加库存，销售发票会减少库存。"
     ]
   },
   {
@@ -186,7 +188,8 @@
     ],
     "tips": [
       "链接在您选择的天数后失效，或在点击{{Share.Stop}}后立即失效。",
-      "{{Reports.Vat}}显示销售和采购的增值税及其差额。"
+      "{{Reports.Vat}}显示销售和采购的增值税及其差额。",
+      "{{Reports.StockSummary}}显示每种商品的结存及其成本，先购入的先计算。"
     ]
   },
   {

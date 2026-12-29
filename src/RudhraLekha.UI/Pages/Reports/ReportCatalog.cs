@@ -55,6 +55,16 @@ public static class ReportCatalog
         new("Documents", "Vat", "reports/vat", Icons.Material.Filled.Percent, Domain.Permission.ReportsTransactions,
             [Domain.Permission.SalesView, Domain.Permission.PurchasesView], NeedsAll: true);
 
+    // The server asks for the same rights (StockRules). Part of the documents would give a wrong balance.
+    private static ReportLink Stock(string key, string href, string icon) =>
+        new("Stock", key, href, icon, Domain.Permission.ReportsTransactions, StockRules.ReportPermissions, NeedsAll: true);
+
+    public static readonly ReportLink StockSummary = Stock("StockSummary", "reports/stock-summary", Icons.Material.Filled.Inventory2);
+
+    public static readonly ReportLink StockLedger = Stock("StockLedger", "reports/stock-ledger", Icons.Material.Filled.SwapVert);
+
+    public static readonly ReportLink StockValuation = Stock("StockValuation", "reports/stock-valuation", Icons.Material.Filled.Layers);
+
     public static readonly IReadOnlyList<ReportLink> All =
-        [DayBook, AllEntries, SalesRegister, PurchaseRegister, Vat, PartyStatement, AllParties, IncomeExpenseSummary, CashStatement, BankStatement];
+        [DayBook, AllEntries, SalesRegister, PurchaseRegister, Vat, StockSummary, StockLedger, StockValuation, PartyStatement, AllParties, IncomeExpenseSummary, CashStatement, BankStatement];
 }

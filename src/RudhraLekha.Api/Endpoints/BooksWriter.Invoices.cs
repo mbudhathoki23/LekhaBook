@@ -138,7 +138,8 @@ internal sealed partial class BooksWriter
 
     /// <summary>
     /// Last writer wins (AGENT_PLAN § 6.3), with the replaced values in the audit log. That includes the opening stock,
-    /// which changes the stock's value but no account balance (D70).
+    /// which changes the stock's value but no account balance (D70). An edit based on an older version can change the
+    /// stock details but not turn them off.
     /// </summary>
     public Task<WriteResult> UpdateProductAsync(Guid id, SaveProductRequest request, long? expectedVersion) => WriteAsync(async () =>
     {
@@ -151,7 +152,9 @@ internal sealed partial class BooksWriter
         if (ProductChanges.Validate(request, today: (await TodayAsync()).Today) is { Count: > 0 } errors) return WriteResult.Invalid(errors);
         var before = JsonSerializer.Serialize(ProductChanges.Dto(product));
         var lost = expectedVersion is { } expected && expected != product.Version;
-        ProductChanges.Apply(product, request);
+        // A phone that was updated but has not downloaded yet shows no stock, so an edit there would erase it unseen.
+        var unaware = lost && request.TrackStock == false && product.TrackStock;
+        ProductChanges.Apply(product, unaware ? request with { TrackStock = null } : request);
         AuditRow(product, lost ? "ConflictLost" : "Update", before, JsonSerializer.Serialize(ProductChanges.Dto(product)));
         return new WriteResult(WriteStatus.Saved, product);
     });

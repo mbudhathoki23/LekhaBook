@@ -760,6 +760,88 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
     }
 }
 
+/* Stock reports: a quantity with its value below it. */
+.stock-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-variant-numeric: tabular-nums;
+}
+
+.stock-value {
+    font-size: .8125rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.stock-balance .stock-figure bdi,
+.stock-balance .stock-value {
+    font-weight: 600;
+}
+
+.stock-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.stock-as-of {
+    max-width: 260px;
+}
+
+.stock-layers td,
+.stock-layers th {
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.stock-layers .stock-layers-product th {
+    font-weight: 600;
+    background: var(--mud-palette-background);
+}
+
+@media screen and (max-width: 599.98px) {
+    .mud-table-cell .stock-name {
+        margin-inline-start: 16px;
+        text-align: end;
+    }
+
+    .stock-layers td,
+    .stock-layers th {
+        padding: 6px 8px !important;
+        font-size: .8125rem;
+    }
+}
+
+@media print {
+    .stock-table,
+    .stock-table .mud-table-container,
+    .stock-layers,
+    .stock-layers .mud-table-container {
+        overflow: visible !important;
+    }
+
+    .stock-table .mud-table-cell,
+    .stock-layers td,
+    .stock-layers th {
+        padding: 3px 5px !important;
+        font-size: 9pt;
+    }
+
+    .stock-table thead,
+    .stock-layers thead {
+        display: table-header-group;
+    }
+
+    .stock-table tr,
+    .stock-layers tr {
+        break-inside: avoid;
+    }
+
+    /* A product's name stays with its first purchase. */
+    .stock-layers .stock-layers-product {
+        break-after: avoid;
+    }
+}
+
 /* ---------- Company logo and settings ---------- */
 .company-logo {
     display: block;

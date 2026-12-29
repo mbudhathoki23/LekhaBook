@@ -1,0 +1,163 @@
+@page "/reports/stock-valuation"
+@using RudhraLekha.Application
+@inherits StockReportPage
+
+@* What is left of each purchase on a date, oldest first, and what it cost. *@
+<PageTitle>@Loc["Reports.StockValuation"] · Rudhra Lekha</PageTitle>
+
+@if (!CanRead)
+{
+    <MudAlert Severity="Severity.Info">@Loc["Reports.NoPermission"]</MudAlert>
+    return;
+}
+
+<ReportHeader Title="@Loc["Reports.StockValuation"]" ShowPeriod="false" Today="Periods?.Today ?? default"
+              Csv="@(Ready && _valuation is { Products.Count: > 0 } ? BuildCsv : null)" FileName="stock-value" />
+
+@if (LoadFailure is not null)
+{
+    <LoadError Message="@LoadFailure" Offline="Offline" What="@Loc["Nav.Reports"]" OnRetry="LoadAsync" />
+    return;
+}
+
+@if (Ready)
+{
+    <DateField Label="@Loc["Stock.AsOf"]" Value="_asOf?.ToDateTime(TimeOnly.MinValue)" ValueChanged="ChangeDateAsync" Class="mb-3 no-print stock-as-of" />
+    <MudText Typo="Typo.body2" Class="mb-3 print-only">@Loc["Stock.AsOf"]: @(_asOf is { } day ? Session.FormatDate(day) : "")</MudText>
+}
+
+@if (!Ready || _valuation is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-4" />
+}
+else if (!_valuation.HasTrackedProducts)
+{
+    <NoStock />
+}
+else if (_valuation.Products.Count == 0)
+{
+    <MudText Typo="Typo.body2" Class="mud-text-secondary pa-3">@Loc["Reports.Empty"]</MudText>
+}
+else
+{
+    <MudGrid Spacing="2" Class="mb-3">
+        <MudItem xs="12" sm="4"><SummaryFigure Label="@Loc["Stock.TotalValue"]" Value="@Money.Format(Total)" /></MudItem>
+    </MudGrid>
+    <MudSimpleTable Dense="true" Elevation="1" Class="stock-layers">
+        <thead>
+            <tr>
+                <th>@Loc["Stock.Source"]</th>
+                <th class="text-right">@Loc["Invoices.Quantity"]</th>
+                <th class="text-right">@Loc["Stock.UnitCost"]</th>
+                <th class="text-right">@Loc["Stock.Value"]</th>
+            </tr>
+        </thead>
+        @foreach (var product in _valuation.Products)
+        {
+            <tbody @key="product.ProductId">
+                <tr class="stock-layers-product">
+                    <th scope="rowgroup">
+                        <MudLink Href="@StockLedgerReport.Href(product.ProductId, new ReportRange(null, _asOf))">@product.Name</MudLink>
+                        @if (product.Uncosted > 0)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Error" Class="d-block">@Loc["Stock.CostUnknown", Amount(product.Uncosted, product.Unit)]</MudText>
+                        }
+                    </th>
+                    <th class="text-right"><bdi>@Amount(product.Quantity, product.Unit)</bdi></th>
+                    <th></th>
+                    <th class="text-right text-nowrap">@Money.Number(product.Value)</th>
+                </tr>
+                @foreach (var layer in product.Layers)
+                {
+                    <tr>
+                        <td>
+                            @if (layer.DocumentId is { } document)
+                            {
+                                <MudLink Href="@InvoiceLabels.Href(document)"><bdi>@(layer.Number ?? Loc["Invoices.Status.Provisional"])</bdi></MudLink>
+                            }
+                            else
+                            {
+                                @Loc["Stock.OpeningStock"]
+                            }
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">@SourceOf(layer)</MudText>
+                        </td>
+                        <td class="text-right">@InvoiceLabels.Quantity(layer.Quantity)</td>
+                        <td class="text-right text-nowrap">@Money.Number(layer.UnitCost)</td>
+                        <td class="text-right text-nowrap">@Money.Number(layer.Value)</td>
+                    </tr>
+                }
+            </tbody>
+        }
+        <tbody>
+            <tr class="stock-layers-product">
+                <th colspan="3">@Loc["Stock.TotalValue"]</th>
+                <th class="text-right text-nowrap">@Money.Number(Total)</th>
+            </tr>
+        </tbody>
+    </MudSimpleTable>
+    @if (_valuation.Products.Where(p => p.OtherUnits).Select(p => p.Name).ToList() is { Count: > 0 } names)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mt-3">@Loc["Stock.OtherUnits", string.Join(", ", names)]</MudAlert>
+    }
+}
+
+@code {
+    private StockValuationDto? _valuation;
+    private DateOnly? _asOf;
+
+    protected override bool CanRead => ReportCatalog.StockValuation.IsAllowed(Session);
+
+    private decimal Total => _valuation?.Products.Sum(p => p.Value) ?? 0;
+
+    protected override Task ReadReportAsync(Selection page)
+    {
+        _asOf = Periods?.Today;
+        return ReadFiguresAsync(page);
+    }
+
+    protected override async Task ReadFiguresAsync(Selection page, Func<bool> isLatest)
+    {
+        _valuation = null;
+        var valuation = await Stock.GetValuationAsync(page.CompanyId, _asOf);
+        if (isLatest() && Loaded(page, valuation)) _valuation = valuation.Value;
+    }
+
+    /// <summary>An emptied date goes back to today: the report always has one.</summary>
+    private async Task ChangeDateAsync(DateTime? date)
+    {
+        _asOf = date is { } day ? DateOnly.FromDateTime(day) : Periods?.Today;
+        if (Current is { } page && CanRead) await ReadFiguresAsync(page);
+    }
+
+    private string SourceOf(StockLayerDto layer) => string.Join(" · ",
+        new[] { layer.Date is { } date ? Session.FormatDate(date) : null, layer.PartyName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    private string BuildCsv()
+    {
+        var rows = new List<string?[]>
+        {
+            new string?[] { Loc["Stock.AsOf"], _asOf is { } day ? Session.FormatDate(day) : null },
+            new string?[]
+            {
+                Loc["Stock.Product"], Loc["Invoices.Unit"], Loc["Common.Date"], Loc["Invoices.Number"], Loc["Common.Party"],
+                Loc["Invoices.Quantity"], Loc["Stock.UnitCost"], Loc["Stock.Value"],
+            },
+        };
+        foreach (var product in _valuation!.Products)
+        {
+            rows.AddRange(product.Layers.Select(l => new string?[]
+            {
+                product.Name, product.Unit, l.Date is { } date ? Session.FormatDate(date) : null,
+                l.DocumentId is null ? Loc["Stock.OpeningStock"] : l.Number ?? Loc["Invoices.Status.Provisional"], l.PartyName,
+                CsvQuantity(l.Quantity), CsvText.Amount(l.UnitCost), CsvText.Amount(l.Value),
+            }));
+            if (product.Uncosted > 0)
+            {
+                rows.Add([product.Name, product.Unit, null, Loc["Stock.CostUnknown", Amount(product.Uncosted, product.Unit)], null, CsvQuantity(-product.Uncosted), null, CsvText.Amount(0)]);
+            }
+        }
+
+        rows.Add([Loc["Stock.TotalValue"], null, null, null, null, null, null, CsvText.Amount(Total)]);
+        return CsvText.Build(rows);
+    }
+}

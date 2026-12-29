@@ -65,6 +65,31 @@ public sealed partial class DeviceSyncTests
     }
 
     [PostgresFact]
+    public async Task A_sale_waits_for_its_new_product_instead_of_losing_the_link()
+    {
+        await using var phone = await Phone.ForNewCompanyAsync(api);
+        phone.GoOffline();
+        var rice = (await phone.Invoices.AddProductAsync(phone.CompanyId, new SaveProductRequest("Rice", "kg", TrackStock: true))).Value!.Id;
+        await SaveAsync(phone, Goods(phone, "PurchaseBill", 0, rice, 2, 50));
+        await SaveAsync(phone, Sale(phone.Party, 10));
+        await using var db = phone.Databases.CreateDbContext();
+        var product = await db.Outbox.SingleAsync(o => o.EntityId == rice);
+        var good = product.PayloadJson;
+        product.PayloadJson = good.Replace("Rice", ""); // the server refuses it
+        await db.SaveChangesAsync();
+
+        await phone.SyncAsync();
+        Assert.Empty(await phone.ServerGetAsync<List<ProductDto>>("products"));
+        Assert.Equal("SalesInvoice", Assert.Single(await phone.ServerGetAsync<List<InvoiceSummaryDto>>("invoices")).Kind);
+        Assert.Equal(2, await db.Outbox.CountAsync());
+
+        await db.Outbox.Where(o => o.EntityId == rice).ExecuteUpdateAsync(s => s.SetProperty(o => o.PayloadJson, good));
+        await phone.SyncAsync();
+        Assert.Equal(100m, Assert.Single(await phone.ServerGetAsync<List<StockSummaryRowDto>>("stock/summary")).BalanceValue);
+        Assert.Equal(0, await db.Outbox.CountAsync());
+    }
+
+    [PostgresFact]
     public async Task A_product_deleted_offline_stays_when_it_was_sold_meanwhile()
     {
         await using var phone = await Phone.ForNewCompanyAsync(api);

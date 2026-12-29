@@ -128,6 +128,7 @@ public sealed class StockTests(ApiFixture api) : IClassFixture<ApiFixture>
 
         SaveProductRequest[] wrong =
         [
+            Rice with { OpeningQuantity = 10_000_000_000_000_000_000_000_000_000m },
             Rice with { OpeningQuantity = -1 }, Rice with { OpeningQuantity = 1.2345m }, Rice with { OpeningRate = -1 },
             Rice with { OpeningQuantity = 999_999_999, OpeningRate = 999_999 }, Rice with { OpeningAsOf = Today.AddDays(1) },
         ];
@@ -161,6 +162,24 @@ public sealed class StockTests(ApiFixture api) : IClassFixture<ApiFixture>
         (await shop.Http.PutAsJsonAsync($"{shop.Url}/products/{rice}", Rice)).EnsureSuccessStatusCode();
         Assert.Null((await shop.GetAsync<List<ProductDto>>("products")).Single(p => p.Id == rice).OpeningAsOf);
         Assert.NotEqual(plain, rice);
+    }
+
+    [PostgresFact]
+    public async Task An_edit_made_before_the_stock_was_downloaded_does_not_erase_it()
+    {
+        var shop = await OpenAsync();
+        var plain = new SaveProductRequest("Rice", "bag", Id: Guid.CreateVersion7());
+        var created = await shop.PushAsync(new(SyncEntityType.Product, SyncOperation.Create, JsonSerializer.Serialize(plain), "new"));
+        (await shop.Http.PutAsJsonAsync($"{shop.Url}/products/{plain.Id}", Rice)).EnsureSuccessStatusCode();
+        PushItem Edit(string name, long version) => new(SyncEntityType.Product, SyncOperation.Update,
+            JsonSerializer.Serialize(new SyncProductUpdatePayload(plain.Id!.Value, plain with { Name = name, TrackStock = false })), name, version);
+
+        var late = await shop.PushAsync(Edit("Rice 25 kg", created.Version!.Value));
+        var kept = await shop.RowAsync(plain.Id!.Value);
+        Assert.Equal(("Rice 25 kg", 10m), (kept.Name, kept.BalanceQuantity));
+
+        await shop.PushAsync(Edit("Service", late.Version!.Value)); // on purpose: this one had seen it
+        Assert.Empty(await shop.GetAsync<List<StockSummaryRowDto>>("stock/summary"));
     }
 
     [PostgresFact]

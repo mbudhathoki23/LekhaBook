@@ -3122,4 +3122,127 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Validation.Stock.Date" xml:space="preserve">
     <value>सुरु मौज्दातको मिति भविष्यको हुन सक्दैन।</value>
   </data>
+  <data name="Reports.Group.Stock" xml:space="preserve">
+    <value>मौज्दात</value>
+  </data>
+  <data name="Reports.StockSummary" xml:space="preserve">
+    <value>मौज्दात सारांश</value>
+  </data>
+  <data name="Reports.StockSummary.Help" xml:space="preserve">
+    <value>हरेक सामानको सुरु, खरिद, बिक्री र बाँकी</value>
+  </data>
+  <data name="Reports.StockLedger" xml:space="preserve">
+    <value>मौज्दात खाता</value>
+  </data>
+  <data name="Reports.StockLedger.Help" xml:space="preserve">
+    <value>एउटा सामानको सबै आवतजावत</value>
+  </data>
+  <data name="Reports.StockValuation" xml:space="preserve">
+    <value>मौज्दात मूल्य (FIFO)</value>
+  </data>
+  <data name="Reports.StockValuation.Help" xml:space="preserve">
+    <value>खरिदअनुसार मौज्दातको मूल्य</value>
+  </data>
+  <data name="Stock.Product" xml:space="preserve">
+    <value>सामान</value>
+  </data>
+  <data name="Stock.Opening" xml:space="preserve">
+    <value>सुरु</value>
+  </data>
+  <data name="Stock.OpeningStock" xml:space="preserve">
+    <value>सुरु मौज्दात</value>
+  </data>
+  <data name="Stock.ClosingStock" xml:space="preserve">
+    <value>बाँकी मौज्दात</value>
+  </data>
+  <data name="Stock.Purchases" xml:space="preserve">
+    <value>खरिद</value>
+  </data>
+  <data name="Stock.Sales" xml:space="preserve">
+    <value>बिक्री (लागतमा)</value>
+  </data>
+  <data name="Stock.In" xml:space="preserve">
+    <value>आयो</value>
+  </data>
+  <data name="Stock.Out" xml:space="preserve">
+    <value>गयो</value>
+  </data>
+  <data name="Stock.Value" xml:space="preserve">
+    <value>मूल्य</value>
+  </data>
+  <data name="Stock.BalanceValue" xml:space="preserve">
+    <value>बाँकी मूल्य</value>
+  </data>
+  <data name="Stock.UnitCost" xml:space="preserve">
+    <value>प्रति एकाइ लागत</value>
+  </data>
+  <data name="Stock.Source" xml:space="preserve">
+    <value>खरिद विवरण</value>
+  </data>
+  <data name="Stock.TotalValue" xml:space="preserve">
+    <value>कुल मूल्य</value>
+  </data>
+  <data name="Stock.Kind.Purchase" xml:space="preserve">
+    <value>खरिद</value>
+  </data>
+  <data name="Stock.Kind.Sale" xml:space="preserve">
+    <value>बिक्री</value>
+  </data>
+  <data name="Stock.Kind.EarlierSale" xml:space="preserve">
+    <value>पहिलेको बिक्रीको लागत</value>
+  </data>
+  <data name="Stock.CostUnknown" xml:space="preserve">
+    <value>{0} बिक्री भयो तर खरिद भएको छैन: लागत थाहा छैन</value>
+  </data>
+  <data name="Stock.OtherUnits" xml:space="preserve">
+    <value>अर्को एकाइमा राखिएका लाइन जस्ताको तस्तै गनिएका छन्। जाँच्नुहोस्: {0}</value>
+  </data>
+  <data name="Stock.Ignored" xml:space="preserve">
+    <value>{0} को सुरु मौज्दातभन्दा अघिका कागजात गनिएका छैनन्: {1}</value>
+  </data>
+  <data name="Stock.None" xml:space="preserve">
+    <value>अहिलेसम्म कुनै सामानको मौज्दात राखिएको छैन</value>
+  </data>
+  <data name="Stock.NoneHelp" xml:space="preserve">
+    <value>सामान खोल्नुहोस्, मौज्दात राख्ने विकल्प खोल्नुहोस् र अहिले भएको परिमाण राख्नुहोस्। त्यसपछि खरिद बिलले थप्छ र बिक्री बिलले घटाउँछ।</value>
+  </data>
+  <data name="Stock.OpenProducts" xml:space="preserve">
+    <value>सामानहरू खोल्नुहोस्</value>
+  </data>
+  <data name="Stock.HideEmpty" xml:space="preserve">
+    <value>मौज्दात वा कारोबार नभएका सामान लुकाउनुहोस्</value>
+  </data>
+  <data name="Stock.AsOf" xml:space="preserve">
+    <value>मितिसम्म</value>
+  </data>
+  <data name="Stock.ChooseProduct" xml:space="preserve">
+    <value>मौज्दात हेर्न सामान छान्नुहोस्।</value>
+  </data>
+  <data name="Stock.FindProduct" xml:space="preserve">
+    <value>सामान खोज्नुहोस्</value>
+  </data>
+  <data name="Stock.Moves" xml:space="preserve">
+    <value>मौज्दात हुने सामान</value>
+  </data>
+  <data name="Products.TrackStock" xml:space="preserve">
+    <value>मौज्दात राख्नुहोस्</value>
+  </data>
+  <data name="Products.TrackStockHelp" xml:space="preserve">
+    <value>खरिद बिलले मौज्दात थप्छ र बिक्री बिलले घटाउँछ। सेवाका लागि बन्द गर्नुहोस्।</value>
+  </data>
+  <data name="Products.OpeningQuantity" xml:space="preserve">
+    <value>सुरु परिमाण</value>
+  </data>
+  <data name="Products.OpeningRate" xml:space="preserve">
+    <value>प्रति एकाइ लागत</value>
+  </data>
+  <data name="Products.OpeningAsOf" xml:space="preserve">
+    <value>सुरु मौज्दातको मिति</value>
+  </data>
+  <data name="Products.OpeningAsOfHelp" xml:space="preserve">
+    <value>यस दिनको सुरुको मौज्दात। अघिका कागजात गनिँदैनन्। खाली: पहिलो कागजातभन्दा अघि।</value>
+  </data>
+  <data name="Products.OpeningValue" xml:space="preserve">
+    <value>सुरु मूल्य: {0}</value>
+  </data>
 </root>

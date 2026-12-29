@@ -3122,4 +3122,127 @@ Rudhra Lekha にサインイン: {4}</value>
   <data name="Validation.Stock.Date" xml:space="preserve">
     <value>期首在庫の日付に未来の日付は指定できません。</value>
   </data>
+  <data name="Reports.Group.Stock" xml:space="preserve">
+    <value>在庫</value>
+  </data>
+  <data name="Reports.StockSummary" xml:space="preserve">
+    <value>在庫集計</value>
+  </data>
+  <data name="Reports.StockSummary.Help" xml:space="preserve">
+    <value>商品ごとの期首、仕入、売上、残高</value>
+  </data>
+  <data name="Reports.StockLedger" xml:space="preserve">
+    <value>在庫元帳</value>
+  </data>
+  <data name="Reports.StockLedger.Help" xml:space="preserve">
+    <value>1つの商品のすべての入出庫</value>
+  </data>
+  <data name="Reports.StockValuation" xml:space="preserve">
+    <value>在庫評価（先入先出）</value>
+  </data>
+  <data name="Reports.StockValuation.Help" xml:space="preserve">
+    <value>仕入ごとの在庫の価値</value>
+  </data>
+  <data name="Stock.Product" xml:space="preserve">
+    <value>商品</value>
+  </data>
+  <data name="Stock.Opening" xml:space="preserve">
+    <value>期首</value>
+  </data>
+  <data name="Stock.OpeningStock" xml:space="preserve">
+    <value>期首在庫</value>
+  </data>
+  <data name="Stock.ClosingStock" xml:space="preserve">
+    <value>期末在庫</value>
+  </data>
+  <data name="Stock.Purchases" xml:space="preserve">
+    <value>仕入</value>
+  </data>
+  <data name="Stock.Sales" xml:space="preserve">
+    <value>売上（原価）</value>
+  </data>
+  <data name="Stock.In" xml:space="preserve">
+    <value>入庫</value>
+  </data>
+  <data name="Stock.Out" xml:space="preserve">
+    <value>出庫</value>
+  </data>
+  <data name="Stock.Value" xml:space="preserve">
+    <value>金額</value>
+  </data>
+  <data name="Stock.BalanceValue" xml:space="preserve">
+    <value>残高金額</value>
+  </data>
+  <data name="Stock.UnitCost" xml:space="preserve">
+    <value>単価</value>
+  </data>
+  <data name="Stock.Source" xml:space="preserve">
+    <value>仕入元</value>
+  </data>
+  <data name="Stock.TotalValue" xml:space="preserve">
+    <value>合計金額</value>
+  </data>
+  <data name="Stock.Kind.Purchase" xml:space="preserve">
+    <value>仕入</value>
+  </data>
+  <data name="Stock.Kind.Sale" xml:space="preserve">
+    <value>売上</value>
+  </data>
+  <data name="Stock.Kind.EarlierSale" xml:space="preserve">
+    <value>以前の売上の原価</value>
+  </data>
+  <data name="Stock.CostUnknown" xml:space="preserve">
+    <value>{0} は販売済みですが未仕入のため、原価は不明です</value>
+  </data>
+  <data name="Stock.OtherUnits" xml:space="preserve">
+    <value>別の単位で保存された行は入力どおりに数えています。確認してください：{0}</value>
+  </data>
+  <data name="Stock.Ignored" xml:space="preserve">
+    <value>{0} の期首在庫より前の書類は数えていません：{1}</value>
+  </data>
+  <data name="Stock.None" xml:space="preserve">
+    <value>在庫を管理している商品はまだありません</value>
+  </data>
+  <data name="Stock.NoneHelp" xml:space="preserve">
+    <value>商品を開き、在庫管理をオンにして現在の数量を入力してください。以後は仕入請求書で増え、売上請求書で減ります。</value>
+  </data>
+  <data name="Stock.OpenProducts" xml:space="preserve">
+    <value>商品を開く</value>
+  </data>
+  <data name="Stock.HideEmpty" xml:space="preserve">
+    <value>在庫も動きもない商品を隠す</value>
+  </data>
+  <data name="Stock.AsOf" xml:space="preserve">
+    <value>基準日</value>
+  </data>
+  <data name="Stock.ChooseProduct" xml:space="preserve">
+    <value>在庫を表示する商品を選択してください。</value>
+  </data>
+  <data name="Stock.FindProduct" xml:space="preserve">
+    <value>商品を検索</value>
+  </data>
+  <data name="Stock.Moves" xml:space="preserve">
+    <value>在庫品</value>
+  </data>
+  <data name="Products.TrackStock" xml:space="preserve">
+    <value>在庫を管理</value>
+  </data>
+  <data name="Products.TrackStockHelp" xml:space="preserve">
+    <value>仕入請求書で在庫が増え、売上請求書で減ります。サービスの場合はオフにしてください。</value>
+  </data>
+  <data name="Products.OpeningQuantity" xml:space="preserve">
+    <value>期首数量</value>
+  </data>
+  <data name="Products.OpeningRate" xml:space="preserve">
+    <value>1単位あたりの原価</value>
+  </data>
+  <data name="Products.OpeningAsOf" xml:space="preserve">
+    <value>期首の日付</value>
+  </data>
+  <data name="Products.OpeningAsOfHelp" xml:space="preserve">
+    <value>この日の開始時点の在庫です。それより前の書類は数えません。空欄の場合は最初の書類より前です。</value>
+  </data>
+  <data name="Products.OpeningValue" xml:space="preserve">
+    <value>期首金額：{0}</value>
+  </data>
 </root>

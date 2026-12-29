@@ -3122,4 +3122,127 @@
   <data name="Validation.Stock.Date" xml:space="preserve">
     <value>期初库存的日期不能晚于今天。</value>
   </data>
+  <data name="Reports.Group.Stock" xml:space="preserve">
+    <value>库存</value>
+  </data>
+  <data name="Reports.StockSummary" xml:space="preserve">
+    <value>库存汇总</value>
+  </data>
+  <data name="Reports.StockSummary.Help" xml:space="preserve">
+    <value>每种商品的期初、采购、销售和结存</value>
+  </data>
+  <data name="Reports.StockLedger" xml:space="preserve">
+    <value>库存明细账</value>
+  </data>
+  <data name="Reports.StockLedger.Help" xml:space="preserve">
+    <value>单个商品的每笔变动</value>
+  </data>
+  <data name="Reports.StockValuation" xml:space="preserve">
+    <value>库存价值（先进先出）</value>
+  </data>
+  <data name="Reports.StockValuation.Help" xml:space="preserve">
+    <value>按每次采购计算的库存价值</value>
+  </data>
+  <data name="Stock.Product" xml:space="preserve">
+    <value>商品</value>
+  </data>
+  <data name="Stock.Opening" xml:space="preserve">
+    <value>期初</value>
+  </data>
+  <data name="Stock.OpeningStock" xml:space="preserve">
+    <value>期初库存</value>
+  </data>
+  <data name="Stock.ClosingStock" xml:space="preserve">
+    <value>期末库存</value>
+  </data>
+  <data name="Stock.Purchases" xml:space="preserve">
+    <value>采购</value>
+  </data>
+  <data name="Stock.Sales" xml:space="preserve">
+    <value>销售（按成本）</value>
+  </data>
+  <data name="Stock.In" xml:space="preserve">
+    <value>入库</value>
+  </data>
+  <data name="Stock.Out" xml:space="preserve">
+    <value>出库</value>
+  </data>
+  <data name="Stock.Value" xml:space="preserve">
+    <value>金额</value>
+  </data>
+  <data name="Stock.BalanceValue" xml:space="preserve">
+    <value>结存金额</value>
+  </data>
+  <data name="Stock.UnitCost" xml:space="preserve">
+    <value>单位成本</value>
+  </data>
+  <data name="Stock.Source" xml:space="preserve">
+    <value>采购来源</value>
+  </data>
+  <data name="Stock.TotalValue" xml:space="preserve">
+    <value>总金额</value>
+  </data>
+  <data name="Stock.Kind.Purchase" xml:space="preserve">
+    <value>采购</value>
+  </data>
+  <data name="Stock.Kind.Sale" xml:space="preserve">
+    <value>销售</value>
+  </data>
+  <data name="Stock.Kind.EarlierSale" xml:space="preserve">
+    <value>先前销售的成本</value>
+  </data>
+  <data name="Stock.CostUnknown" xml:space="preserve">
+    <value>{0} 已售出但尚未采购：成本未知</value>
+  </data>
+  <data name="Stock.OtherUnits" xml:space="preserve">
+    <value>以其他单位保存的行按录入数量计算。请检查：{0}</value>
+  </data>
+  <data name="Stock.Ignored" xml:space="preserve">
+    <value>早于期初库存日期 {0} 的单据未计入：{1}</value>
+  </data>
+  <data name="Stock.None" xml:space="preserve">
+    <value>尚无商品启用库存</value>
+  </data>
+  <data name="Stock.NoneHelp" xml:space="preserve">
+    <value>打开商品，启用库存跟踪并输入现有数量。之后采购账单会增加库存，销售发票会减少库存。</value>
+  </data>
+  <data name="Stock.OpenProducts" xml:space="preserve">
+    <value>打开商品</value>
+  </data>
+  <data name="Stock.HideEmpty" xml:space="preserve">
+    <value>隐藏无库存且无变动的商品</value>
+  </data>
+  <data name="Stock.AsOf" xml:space="preserve">
+    <value>截至日期</value>
+  </data>
+  <data name="Stock.ChooseProduct" xml:space="preserve">
+    <value>选择商品以查看其库存。</value>
+  </data>
+  <data name="Stock.FindProduct" xml:space="preserve">
+    <value>查找商品</value>
+  </data>
+  <data name="Stock.Moves" xml:space="preserve">
+    <value>库存商品</value>
+  </data>
+  <data name="Products.TrackStock" xml:space="preserve">
+    <value>跟踪库存</value>
+  </data>
+  <data name="Products.TrackStockHelp" xml:space="preserve">
+    <value>采购账单增加库存，销售发票减少库存。服务类请关闭。</value>
+  </data>
+  <data name="Products.OpeningQuantity" xml:space="preserve">
+    <value>期初数量</value>
+  </data>
+  <data name="Products.OpeningRate" xml:space="preserve">
+    <value>每单位成本</value>
+  </data>
+  <data name="Products.OpeningAsOf" xml:space="preserve">
+    <value>期初日期</value>
+  </data>
+  <data name="Products.OpeningAsOfHelp" xml:space="preserve">
+    <value>当天开始时的库存，更早的单据不计入。留空：首张单据之前。</value>
+  </data>
+  <data name="Products.OpeningValue" xml:space="preserve">
+    <value>期初金额：{0}</value>
+  </data>
 </root>
