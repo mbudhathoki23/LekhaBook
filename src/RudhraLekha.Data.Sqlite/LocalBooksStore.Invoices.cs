@@ -209,10 +209,11 @@ public sealed partial class LocalBooksStore
     // ---------------- Stock ----------------
 
     /// <summary>What the stock reports are worked out from (D71).</summary>
-    public async Task<StockBooks> GetStockAsync(Guid companyId, DateOnly? to, Guid? productId = null, CancellationToken ct = default)
+    public async Task<StockBooks> GetStockAsync(
+        Guid companyId, DateOnly? to, Guid? productId = null, bool withDocuments = true, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        return await db.StockAsync(companyId, to, productId, ct);
+        return await db.StockAsync(companyId, to, productId, withDocuments, ct);
     }
 
     public async Task<bool> IsProductOnDocumentsAsync(Guid companyId, Guid productId, CancellationToken ct = default)

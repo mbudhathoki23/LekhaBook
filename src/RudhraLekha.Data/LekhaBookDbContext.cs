@@ -163,6 +163,9 @@ public abstract class RudhraLekhaDbContext(DbContextOptions options) : DbContext
             e.Property(x => x.Description).HasMaxLength(BookFieldLimits.LineDescription);
             e.Property(x => x.Unit).HasMaxLength(BookFieldLimits.ProductUnit);
             e.Property(x => x.Quantity).HasPrecision(18, 3);
+
+            // The stock of one product, and whether a product is on any document.
+            e.HasIndex(x => x.ProductId);
         });
 
         modelBuilder.Entity<AuditLog>(e =>

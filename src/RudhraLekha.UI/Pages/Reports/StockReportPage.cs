@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using RudhraLekha.Application;
 using RudhraLekha.UI.Components;
@@ -30,9 +31,12 @@ public abstract class StockReportPage : ReportPage
         if (Current is { } page && CanRead) await ReadFiguresAsync(page);
     }
 
-    /// <summary>"12.5 kg".</summary>
-    protected static string Amount(decimal quantity, string? unit) =>
-        string.IsNullOrWhiteSpace(unit) ? InvoiceLabels.Quantity(quantity) : $"{InvoiceLabels.Quantity(quantity)} {unit}";
+    /// <summary>"12.5 kg", kept in that order inside right-to-left text, as <see cref="Money.Format"/> does.</summary>
+    protected static string Amount(decimal quantity, string? unit)
+    {
+        var text = string.IsNullOrWhiteSpace(unit) ? InvoiceLabels.Quantity(quantity) : $"{InvoiceLabels.Quantity(quantity)} {unit}";
+        return CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "\u2066" + text + "\u2069" : text;
+    }
 
-    protected static string CsvQuantity(decimal quantity) => quantity.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+    protected static string CsvQuantity(decimal quantity) => quantity.ToString("0.###", CultureInfo.InvariantCulture);
 }

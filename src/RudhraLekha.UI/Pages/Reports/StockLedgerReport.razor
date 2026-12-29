@@ -56,7 +56,7 @@ else
                 <MudTh Class="text-right">@Loc["Stock.BalanceValue"]</MudTh>
             </HeaderContent>
             <RowTemplate>
-                <MudTd DataLabel="@Loc["Common.Date"]" Class="text-nowrap">@(context.Date is { } date ? Session.FormatDate(date) : "")</MudTd>
+                <MudTd DataLabel="@Loc["Common.Date"]" Class="@(context.Date is null ? "ledger-empty" : "text-nowrap")">@(context.Date is { } date ? Session.FormatDate(date) : "")</MudTd>
                 <MudTd DataLabel="@Loc["Ledger.Particulars"]">
                     <div class="ledger-particulars">
                         @if (context.Line is { } line)
@@ -76,7 +76,7 @@ else
                 </MudTd>
                 <MudTd DataLabel="@Loc["Stock.In"]" Class="@LedgerTable.AmountClass(context.In)">@Quantity(context.In)</MudTd>
                 <MudTd DataLabel="@Loc["Stock.Out"]" Class="@LedgerTable.AmountClass(context.Out)">@Quantity(context.Out)</MudTd>
-                <MudTd DataLabel="@Loc["Stock.Value"]" Class="text-right text-nowrap">@(context.Value is { } value ? Money.Number(value) : "")</MudTd>
+                <MudTd DataLabel="@Loc["Stock.Value"]" Class="@(context.Value is null ? "ledger-empty" : "text-right text-nowrap")"><bdi dir="ltr">@(context.Value is { } value ? Money.Number(value) : "")</bdi></MudTd>
                 <MudTd DataLabel="@Loc["Common.Balance"]" Class="text-right text-nowrap"><bdi>@Amount(context.Balance, totals.Unit)</bdi></MudTd>
                 <MudTd DataLabel="@Loc["Stock.BalanceValue"]" Class="text-right text-nowrap">@Money.Number(context.BalanceValue)</MudTd>
             </RowTemplate>

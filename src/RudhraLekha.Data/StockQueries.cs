@@ -8,10 +8,11 @@ public static class StockQueries
 {
     /// <summary>
     /// The movements up to <paramref name="to"/> of every tracked product, or of <paramref name="productId"/> only.
-    /// A deleted product is included while documents still move it.
+    /// A deleted product is included while documents still move it. Without <paramref name="withDocuments"/> the documents
+    /// have no names, which the summary doesn't show.
     /// </summary>
     public static async Task<StockBooks> StockAsync(
-        this RudhraLekhaDbContext db, Guid companyId, DateOnly? to, Guid? productId = null, CancellationToken ct = default)
+        this RudhraLekhaDbContext db, Guid companyId, DateOnly? to, Guid? productId = null, bool withDocuments = true, CancellationToken ct = default)
     {
         var products = await db.Products.AsNoTracking()
             .Where(p => p.CompanyId == companyId && p.TrackStock && (productId == null || p.Id == productId))
@@ -19,42 +20,46 @@ public static class StockQueries
         var tracked = products.ToDictionary(p => p.Id);
         if (tracked.Count == 0) return new([], Array.Empty<StockMovement>().ToLookup(m => m.ProductId), new Dictionary<Guid, StockDocument>(), new HashSet<Guid>());
 
-        // A purchase comes with all its lines, because VAT that can't be claimed is shared over them.
+        var documents = db.Invoices.AsNoTracking().IgnoreAutoIncludes().Where(i =>
+            i.CompanyId == companyId && !i.IsDeleted && i.Status == TransactionStatus.Posted && (to == null || i.Date <= to)
+            && (i.Kind == InvoiceKind.PurchaseBill || i.Kind == InvoiceKind.SalesInvoice)
+            && (productId == null || db.Set<InvoiceLine>().Where(l => l.ProductId == productId).Select(l => l.InvoiceId).Contains(i.Id)));
+
+        // A purchase whose VAT can't be claimed comes with all its lines, because the VAT is shared over them. A line
+        // carries only numbers: with tens of thousands of documents, repeating their texts would take most of the time.
         var lines = await (
-            from i in db.Invoices.AsNoTracking().IgnoreAutoIncludes()
-            where i.CompanyId == companyId && !i.IsDeleted && i.Status == TransactionStatus.Posted && (to == null || i.Date <= to)
-                && (i.Kind == InvoiceKind.PurchaseBill || i.Kind == InvoiceKind.SalesInvoice)
-                && (productId == null || i.Lines.Any(l => l.ProductId == productId))
+            from i in documents
             from l in i.Lines
             where l.ProductId != null || (i.Kind == InvoiceKind.PurchaseBill && !i.TaxClaimable)
             select new
             {
-                i.Id, i.Kind, i.Number, i.Sequence, i.Date, i.PartyName, i.CreatedAtUtc, i.TaxClaimable,
-                l.LineNo, l.ProductId, l.Quantity, l.Unit, l.Taxable, l.TaxRate, AfterDiscounts = l.Net - l.BillDiscount,
+                i.Id, IsPurchase = i.Kind == InvoiceKind.PurchaseBill, i.Sequence, i.Date, i.CreatedAtUtc, i.TaxClaimable,
+                l.LineNo, l.ProductId, l.Quantity, l.Unit, l.Taxable, l.TaxRate, l.Net, l.BillDiscount,
             }).ToListAsync(ct);
+        var names = withDocuments
+            ? await documents.Select(i => new { i.Id, i.Number, i.PartyName }).ToDictionaryAsync(i => i.Id, i => new StockDocument(i.Number, i.PartyName), ct)
+            : [];
 
         var movements = new List<StockMovement>(lines.Count);
-        var documents = new Dictionary<Guid, StockDocument>();
         var otherUnits = new HashSet<Guid>();
         foreach (var document in lines.GroupBy(l => l.Id))
         {
             var rows = document.OrderBy(l => l.LineNo).ToList();
-            var purchase = rows[0].Kind == InvoiceKind.PurchaseBill;
+            var purchase = rows[0].IsPurchase;
             var costs = purchase
-                ? StockMath.PurchaseCosts([.. rows.Select(l => (l.Taxable, l.TaxRate, l.AfterDiscounts))], rows[0].TaxClaimable)
+                ? StockMath.PurchaseCosts([.. rows.Select(l => (l.Taxable, l.TaxRate, l.Net - l.BillDiscount))], rows[0].TaxClaimable)
                 : new decimal[rows.Count];
             for (var i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
                 if (row.ProductId is not { } id || !tracked.TryGetValue(id, out var product)) continue;
                 movements.Add(new(id, purchase, row.Date, row.Quantity, costs[i], row.Id, row.Sequence, row.CreatedAtUtc, row.LineNo));
-                documents[row.Id] = new(row.Number, row.PartyName);
                 if (IsOtherUnit(row.Unit, product.Unit)) otherUnits.Add(id);
             }
         }
 
         var moved = movements.ToLookup(m => m.ProductId);
-        return new([.. products.Where(p => !p.IsDeleted || moved.Contains(p.Id))], moved, documents, otherUnits);
+        return new([.. products.Where(p => !p.IsDeleted || moved.Contains(p.Id))], moved, names, otherUnits);
     }
 
     /// <summary>Whether a live purchase bill or sales invoice has a line for this product.</summary>

@@ -789,11 +789,12 @@ h1:focus, .mud-typography[tabindex="-1"]:focus {
 
 .stock-layers td,
 .stock-layers th {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     font-variant-numeric: tabular-nums;
 }
 
 .stock-layers .stock-layers-product th {
+    border-top: var(--hairline);
     font-weight: 600;
     background: var(--mud-palette-background);
 }

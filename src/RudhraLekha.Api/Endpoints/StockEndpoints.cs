@@ -25,14 +25,14 @@ public static class StockEndpoints
 
     private static async Task<Ok<List<StockSummaryRowDto>>> Summary(
         Guid companyId, PostgresDbContext db, DateOnly? from, DateOnly? to, CancellationToken ct) =>
-        TypedResults.Ok(StockReports.Summary(await db.StockAsync(companyId, to, ct: ct), new ReportRange(from, to)));
+        TypedResults.Ok(StockReports.Summary(await db.StockAsync(companyId, to, withDocuments: false, ct: ct), new ReportRange(from, to)));
 
     private static async Task<Ok<StockValuationDto>> Valuation(Guid companyId, PostgresDbContext db, DateOnly? asOf, CancellationToken ct) =>
         TypedResults.Ok(StockReports.Valuation(await db.StockAsync(companyId, asOf, ct: ct), asOf));
 
     private static async Task<Results<Ok<StockLedgerDto>, NotFound>> Ledger(
         Guid companyId, Guid id, PostgresDbContext db, DateOnly? from, DateOnly? to, CancellationToken ct) =>
-        StockReports.Ledger(await db.StockAsync(companyId, to, id, ct), id, new ReportRange(from, to)) is { } ledger
+        StockReports.Ledger(await db.StockAsync(companyId, to, id, ct: ct), id, new ReportRange(from, to)) is { } ledger
             ? TypedResults.Ok(ledger)
             : TypedResults.NotFound();
 
