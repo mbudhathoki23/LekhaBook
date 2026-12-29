@@ -3057,7 +3057,7 @@ Sign in to Rudhra Lekha: {4}</value>
     <value>Stock Summary</value>
   </data>
   <data name="Reports.StockSummary.Help" xml:space="preserve">
-    <value>Opening, purchases, sales and balance of every product</value>
+    <value>Opening, purchases, sales and balance</value>
   </data>
   <data name="Reports.StockLedger" xml:space="preserve">
     <value>Stock Ledger</value>
