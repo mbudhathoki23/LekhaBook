@@ -349,6 +349,8 @@ public sealed class InvoiceTests(ApiFixture api) : IClassFixture<ApiFixture>
             new SaveProductRequest("Bad", SaleRate: -1, Id: Guid.CreateVersion7()))).StatusCode);
 
         var used = await books.SaveAsync(Document("SalesInvoice", books.Customer, [new("Rice", 1, 125, ProductId: request.Id)]));
+        Assert.Equal(HttpStatusCode.Conflict, (await books.Http.DeleteAsync($"{books.Url}/products/{request.Id}")).StatusCode); // it moves stock (D68)
+        Assert.Equal(HttpStatusCode.NoContent, await books.VoidAsync(used.Summary.Id));
         Assert.Equal(HttpStatusCode.NoContent, (await books.Http.DeleteAsync($"{books.Url}/products/{request.Id}")).StatusCode);
         Assert.Empty(await books.GetAsync<List<ProductDto>>("products"));
         Assert.Equal("Rice", (await books.GetAsync<InvoiceDto>($"invoices/{used.Summary.Id}")).Lines[0].Description);

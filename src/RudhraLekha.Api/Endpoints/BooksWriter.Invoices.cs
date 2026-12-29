@@ -26,7 +26,9 @@ internal sealed partial class BooksWriter
 
             // A device whose reply was lost gets this version for the edit it has waiting. When somebody else changed the
             // document meanwhile, an older version makes that edit a conflict instead of replacing theirs.
-            if (InvoiceChanges.Read(companyId, request).Draft is not { } sent || !InvoiceChanges.SameContent(saved, sent)) saved.Version--;
+            var sent = InvoiceChanges.Read(companyId, request).Draft;
+            if (sent is not null) await db.DropUnknownProductsAsync(companyId, sent);
+            if (sent is null || !InvoiceChanges.SameContent(saved, sent)) saved.Version--;
 
             // The reply holds the whole document as it is now, so rights taken away since then count.
             return member.Has(InvoiceRules.ViewPermission(saved.Kind)) || member.Has(InvoiceRules.PermissionFor(saved.Kind, EntryAction.Create))
@@ -66,6 +68,7 @@ internal sealed partial class BooksWriter
         if (draft.Kind != invoice.Kind) return WriteResult.Invalid("kind", "A document's kind can't be changed.");
 
         // A device that never got the reply sends the same change again.
+        await db.DropUnknownProductsAsync(companyId, draft);
         if (expectedVersion is not null && InvoiceChanges.SameContent(invoice, draft)) return new WriteResult(WriteStatus.Replayed, invoice);
 
         var (company, today) = await CompanyTodayAsync();
@@ -118,7 +121,7 @@ internal sealed partial class BooksWriter
     {
         if (!member.Has(Permission.ProductsCreate)) return WriteResult.Forbidden("You don't have permission to add products.");
         if (request.Id is not { } id || id == Guid.Empty) return WriteResult.Invalid("id", "A new product needs an id.");
-        if (ProductChanges.Validate(request) is { Count: > 0 } errors) return WriteResult.Invalid(errors);
+        if (ProductChanges.Validate(request, today: (await TodayAsync()).Today) is { Count: > 0 } errors) return WriteResult.Invalid(errors);
         if (await db.Products.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id) is { } saved)
         {
             return saved.CompanyId == companyId && !saved.IsDeleted
@@ -133,7 +136,10 @@ internal sealed partial class BooksWriter
         return new WriteResult(WriteStatus.Created, product);
     });
 
-    /// <summary>Last writer wins, with the replaced values in the audit log: a product holds no money (AGENT_PLAN § 6.3).</summary>
+    /// <summary>
+    /// Last writer wins (AGENT_PLAN § 6.3), with the replaced values in the audit log. That includes the opening stock,
+    /// which changes the stock's value but no account balance (D70).
+    /// </summary>
     public Task<WriteResult> UpdateProductAsync(Guid id, SaveProductRequest request, long? expectedVersion) => WriteAsync(async () =>
     {
         if (!member.Has(Permission.ProductsEdit)) return WriteResult.Forbidden("You don't have permission to edit products.");
@@ -142,7 +148,7 @@ internal sealed partial class BooksWriter
             return new WriteResult(WriteStatus.NotFound, Error: "That product doesn't exist.");
         }
 
-        if (ProductChanges.Validate(request) is { Count: > 0 } errors) return WriteResult.Invalid(errors);
+        if (ProductChanges.Validate(request, today: (await TodayAsync()).Today) is { Count: > 0 } errors) return WriteResult.Invalid(errors);
         var before = JsonSerializer.Serialize(ProductChanges.Dto(product));
         var lost = expectedVersion is { } expected && expected != product.Version;
         ProductChanges.Apply(product, request);
@@ -165,7 +171,8 @@ internal sealed partial class BooksWriter
             return WriteResult.Conflict("This product was changed elsewhere before deletion.");
         }
 
-        // Documents that used it keep their own copy of its name and rate.
+        if (await db.CheckDeleteProductAsync(product) is { } inUse) return WriteResult.Conflict(inUse);
+
         product.IsDeleted = true;
         AuditRow(product, "Delete", JsonSerializer.Serialize(ProductChanges.Dto(product)), after: null);
         return new WriteResult(WriteStatus.Saved, product);

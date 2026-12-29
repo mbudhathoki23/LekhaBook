@@ -3116,4 +3116,10 @@ Rudhra Lekha-এ সাইন ইন: {4}</value>
   <data name="Invoices.Convert" xml:space="preserve">
     <value>রূপান্তর</value>
   </data>
+  <data name="Validation.Stock.Quantity" xml:space="preserve">
+    <value>প্রারম্ভিক পরিমাণ ঋণাত্মক হতে পারে না এবং সর্বোচ্চ ৩ দশমিক ঘর থাকতে পারে।</value>
+  </data>
+  <data name="Validation.Stock.Date" xml:space="preserve">
+    <value>প্রারম্ভিক মজুদের তারিখ ভবিষ্যতের হতে পারে না।</value>
+  </data>
 </root>

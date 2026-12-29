@@ -203,6 +203,14 @@ public static class SyncEndpoints
                 statusCode: StatusCodes.Status426UpgradeRequired);
         }
 
+        // This one would read the product but drop its stock details, and never ask for them again once updated (D70).
+        if (schema < 3 && await HasStockAsync(db, companyId, since))
+        {
+            return TypedResults.Problem(
+                "Update the app to keep syncing. This business now keeps stock, which this version can't read.",
+                statusCode: StatusCodes.Status426UpgradeRequired);
+        }
+
         take = Math.Clamp(take, 1, MaxPullRows);
 
         // Read the latest version first. Versions follow commit order, so everything up to it is visible below;
@@ -233,6 +241,11 @@ public static class SyncEndpoints
         || await db.Transactions.AnyAsync(x => x.CompanyId == companyId && x.Version > since && x.InvoiceId != null)
         || await db.Attachments.AnyAsync(x => x.CompanyId == companyId && x.Version > since && x.InvoiceId != null)
         || await db.Accounts.AnyAsync(x => x.CompanyId == companyId && x.Version > since && x.Type == AccountType.Tax);
+
+    /// <summary>Whether a product with stock details changed after <paramref name="since"/>, which a schema 2 client can't read.</summary>
+    private static Task<bool> HasStockAsync(PostgresDbContext db, Guid companyId, long since) =>
+        db.Products.AnyAsync(p => p.CompanyId == companyId && p.Version > since
+            && (p.TrackStock || p.OpeningQuantity != 0 || p.OpeningRate != 0 || p.OpeningAsOf != null));
 
     private static async Task AddAsync<T>(
         List<PulledRow> rows, IQueryable<T> table, string name, Guid companyId, long since, long latest, int take)

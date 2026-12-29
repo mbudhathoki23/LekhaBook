@@ -3116,4 +3116,10 @@ Rudhra Lekha मा साइन इन: {4}</value>
   <data name="Invoices.Convert" xml:space="preserve">
     <value>रूपान्तरण</value>
   </data>
+  <data name="Validation.Stock.Quantity" xml:space="preserve">
+    <value>सुरु परिमाण ऋणात्मक हुन सक्दैन र बढीमा ३ दशमलव हुन सक्छ।</value>
+  </data>
+  <data name="Validation.Stock.Date" xml:space="preserve">
+    <value>सुरु मौज्दातको मिति भविष्यको हुन सक्दैन।</value>
+  </data>
 </root>

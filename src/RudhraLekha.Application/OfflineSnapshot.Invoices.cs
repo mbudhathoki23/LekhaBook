@@ -49,7 +49,8 @@ public static partial class OfflineSnapshot
         private string? AddProduct(MigrateProductDto? item)
         {
             if (item is null || item.Id == Guid.Empty || _products.ContainsKey(item.Id)) return "Duplicate or missing product id.";
-            var request = new SaveProductRequest(item.Name, item.Unit, item.SaleRate, item.PurchaseRate, item.Taxable, item.IsActive);
+            var request = new SaveProductRequest(item.Name, item.Unit, item.SaleRate, item.PurchaseRate, item.Taxable, item.IsActive,
+                TrackStock: item.TrackStock, OpeningQuantity: item.OpeningQuantity, OpeningRate: item.OpeningRate, OpeningAsOf: item.OpeningAsOf);
             if (ProductChanges.Validate(request) is { Count: > 0 } errors) return $"Product '{item.Name}': {errors.First().Value[0]}";
             var product = new Product { Name = item.Name };
             ProductChanges.Apply(product, request);

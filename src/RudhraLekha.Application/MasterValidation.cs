@@ -63,6 +63,8 @@ public static class MasterValidation
         ["Validation.Invoice.TooLarge"] = "The amount is too large.",
         ["Validation.Invoice.Total"] = "The total must be more than 0.",
         ["Validation.Invoice.Totals"] = "The totals don't match the lines. Update the app and try again.",
+        ["Validation.Stock.Quantity"] = "Opening quantity can't be negative and can have at most 3 decimals.",
+        ["Validation.Stock.Date"] = "The opening stock can't be dated in the future.",
         ["Validation.Tax.Rate"] = "The VAT rate must be more than 0 and at most 100% with at most 2 decimals.",
         ["Validation.Tax.PanNeeded"] = "Enter the PAN before turning on VAT.",
     };

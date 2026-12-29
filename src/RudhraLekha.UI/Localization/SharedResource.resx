@@ -3044,4 +3044,10 @@ Sign in to Rudhra Lekha: {4}</value>
   <data name="Invoices.Convert" xml:space="preserve">
     <value>Convert</value>
   </data>
+  <data name="Validation.Stock.Quantity" xml:space="preserve">
+    <value>Opening quantity can't be negative and can have at most 3 decimals.</value>
+  </data>
+  <data name="Validation.Stock.Date" xml:space="preserve">
+    <value>The opening stock can't be dated in the future.</value>
+  </data>
 </root>

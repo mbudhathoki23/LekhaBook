@@ -242,6 +242,21 @@ public interface IInvoiceService
     Task<ApiResult<bool>> DeleteProductAsync(Guid companyId, Guid productId);
 }
 
+/// <summary>The stock reports (D68–D71): from the server on the web, worked out on the device in the app.</summary>
+public interface IStockService
+{
+    /// <summary>One row per product whose stock is tracked, by name. A null date is open.</summary>
+    Task<ApiResult<List<StockSummaryRowDto>>> GetSummaryAsync(Guid companyId, DateOnly? from, DateOnly? to);
+
+    /// <summary>Every movement of one product; 404 when its stock isn't tracked.</summary>
+    Task<ApiResult<StockLedgerDto>> GetLedgerAsync(Guid companyId, Guid productId, DateOnly? from, DateOnly? to);
+
+    Task<ApiResult<StockValuationDto>> GetValuationAsync(Guid companyId, DateOnly? asOf);
+
+    /// <summary>Whether a sales invoice or purchase bill already has this product.</summary>
+    Task<ApiResult<bool>> IsOnDocumentsAsync(Guid companyId, Guid productId);
+}
+
 /// <summary>Company, staff and invitation calls (AGENT_PLAN § 9).</summary>
 public interface ICompanyApi
 {

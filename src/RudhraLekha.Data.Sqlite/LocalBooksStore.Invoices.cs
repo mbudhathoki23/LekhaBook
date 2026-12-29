@@ -130,11 +130,15 @@ public sealed partial class LocalBooksStore
     public async Task<LocalResult<ProductDto>> AddProductAsync(
         Guid companyId, SaveProductRequest request, Guid userId, bool enqueueOutbox, CancellationToken ct = default)
     {
-        if (ProductChanges.Validate(request) is { Count: > 0 } errors) return LocalResult<ProductDto>.BadRequest(JoinErrors(errors));
         var id = request.Id ?? Guid.CreateVersion7();
         using var held = await LockQueueAsync(ct);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         if (!db.IsOwnedBy(userId)) return LocalResult<ProductDto>.UserChanged();
+        if (ProductChanges.Validate(request, today: await CompanyTodayAsync(db, companyId, ct)) is { Count: > 0 } errors)
+        {
+            return LocalResult<ProductDto>.BadRequest(JoinErrors(errors));
+        }
+
         if (await db.Products.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, ct) is { } saved)
         {
             return saved.CompanyId == companyId && !saved.IsDeleted
@@ -154,10 +158,14 @@ public sealed partial class LocalBooksStore
     public async Task<LocalResult<ProductDto>> UpdateProductAsync(
         Guid companyId, Guid id, SaveProductRequest request, Guid userId, bool enqueueOutbox, CancellationToken ct = default)
     {
-        if (ProductChanges.Validate(request) is { Count: > 0 } errors) return LocalResult<ProductDto>.BadRequest(JoinErrors(errors));
         using var held = await LockQueueAsync(ct);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         if (!db.IsOwnedBy(userId)) return LocalResult<ProductDto>.UserChanged();
+        if (ProductChanges.Validate(request, today: await CompanyTodayAsync(db, companyId, ct)) is { Count: > 0 } errors)
+        {
+            return LocalResult<ProductDto>.BadRequest(JoinErrors(errors));
+        }
+
         if (await db.Products.SingleOrDefaultAsync(p => p.Id == id && p.CompanyId == companyId && !p.IsDeleted, ct) is not { } product)
         {
             return LocalResult<ProductDto>.NotFound();
@@ -187,6 +195,8 @@ public sealed partial class LocalBooksStore
             return LocalResult<bool>.NotFound();
         }
 
+        if (await db.CheckDeleteProductAsync(product, ct) is { } inUse) return LocalResult<bool>.Conflict(inUse);
+
         product.IsDeleted = true;
         Stamp(db, [product], userId);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -194,6 +204,21 @@ public sealed partial class LocalBooksStore
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return LocalResult<bool>.Success(true, 204);
+    }
+
+    // ---------------- Stock ----------------
+
+    /// <summary>What the stock reports are worked out from (D71).</summary>
+    public async Task<StockBooks> GetStockAsync(Guid companyId, DateOnly? to, Guid? productId = null, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.StockAsync(companyId, to, productId, ct);
+    }
+
+    public async Task<bool> IsProductOnDocumentsAsync(Guid companyId, Guid productId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.IsProductOnDocumentsAsync(companyId, productId, ct);
     }
 
     // ---------------- Helpers ----------------

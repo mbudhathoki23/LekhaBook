@@ -43,6 +43,8 @@ public sealed partial class DeviceSyncTests
 
         public SqliteInvoiceService Invoices { get; private set; } = null!;
 
+        public SqliteStockService Stock { get; private set; } = null!;
+
         public SqliteBookExtrasService Extras { get; private set; } = null!;
 
         public SqliteAttachmentService Files { get; private set; } = null!;
@@ -80,6 +82,7 @@ public sealed partial class DeviceSyncTests
                 files, NullLogger<DeviceSyncEngine>.Instance);
             phone.Data = new SqliteDataService(store, session, phone.Engine);
             phone.Invoices = new SqliteInvoiceService(store, session, phone.Engine);
+            phone.Stock = new SqliteStockService(store, session);
             phone.Extras = new SqliteBookExtrasService(store, session, phone.Engine);
             phone.Backup = new LocalBackupService(store, session);
             phone.Companies = new HybridCompanyService(store, new CompanyApi(client), session, phone._connectivity, phone.Engine);

@@ -68,6 +68,7 @@ public sealed class BillingReadOnlyTests(BillingApiFixture api) : IClassFixture<
         Assert.Equal(HttpStatusCode.PaymentRequired, product.StatusCode);
         Assert.Equal(HttpStatusCode.PaymentRequired, invoice.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await owner.Http.GetAsync($"{url}/invoices")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.Http.GetAsync($"{url}/stock/summary")).StatusCode);
 
         // 402, never 403: a device wipes a business it is refused 403 on.
         Assert.Equal(HttpStatusCode.PaymentRequired, add.StatusCode);

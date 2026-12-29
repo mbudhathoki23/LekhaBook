@@ -4,12 +4,18 @@ namespace RudhraLekha.Contracts;
 // Kind "SalesInvoice"/"PurchaseBill"/"SalesProforma"/"PurchaseProforma"; DiscountType "Percent"/"Amount".
 
 public sealed record ProductDto(
-    Guid Id, string Name, string? Unit, decimal SaleRate, decimal PurchaseRate, bool Taxable, bool IsActive);
+    Guid Id, string Name, string? Unit, decimal SaleRate, decimal PurchaseRate, bool Taxable, bool IsActive,
+    bool TrackStock = false, decimal OpeningQuantity = 0, decimal OpeningRate = 0, DateOnly? OpeningAsOf = null);
 
 /// <summary>Create or edit a product. On create the client picks <paramref name="Id"/> (UUIDv7), so a retry can't add it twice.</summary>
+/// <param name="TrackStock">
+/// Null when the sender knows nothing of stock, as an app from before D68 does: the saved stock details then stay as they
+/// are. Otherwise all four are saved as sent, and a null <paramref name="OpeningAsOf"/> clears the date.
+/// </param>
 public sealed record SaveProductRequest(
     string Name, string? Unit = null, decimal SaleRate = 0, decimal PurchaseRate = 0, bool Taxable = true,
-    bool IsActive = true, Guid? Id = null);
+    bool IsActive = true, Guid? Id = null,
+    bool? TrackStock = null, decimal OpeningQuantity = 0, decimal OpeningRate = 0, DateOnly? OpeningAsOf = null);
 
 public sealed record InvoiceLineRequest(
     string Description, decimal Quantity, decimal Rate, string? Unit = null,
@@ -83,7 +89,8 @@ public sealed record SyncInvoiceUpdatePayload(Guid Id, SaveInvoiceRequest Invoic
 public sealed record SyncProductUpdatePayload(Guid Id, SaveProductRequest Product);
 
 public sealed record MigrateProductDto(
-    Guid Id, string Name, string? Unit, decimal SaleRate, decimal PurchaseRate, bool Taxable, bool IsActive, bool IsDeleted = false);
+    Guid Id, string Name, string? Unit, decimal SaleRate, decimal PurchaseRate, bool Taxable, bool IsActive, bool IsDeleted = false,
+    bool TrackStock = false, decimal OpeningQuantity = 0, decimal OpeningRate = 0, DateOnly? OpeningAsOf = null);
 
 /// <summary>A document in a backup or an upgrade: what was entered plus what was issued with it.</summary>
 public sealed record MigrateInvoiceDto(

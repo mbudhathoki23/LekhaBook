@@ -3116,4 +3116,10 @@
   <data name="Invoices.Convert" xml:space="preserve">
     <value>转换</value>
   </data>
+  <data name="Validation.Stock.Quantity" xml:space="preserve">
+    <value>期初数量不能为负数，且最多保留 3 位小数。</value>
+  </data>
+  <data name="Validation.Stock.Date" xml:space="preserve">
+    <value>期初库存的日期不能晚于今天。</value>
+  </data>
 </root>

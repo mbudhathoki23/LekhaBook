@@ -118,21 +118,23 @@ public static class InvoiceChanges
         (saved.Summary.Date, saved.Summary.DueDate, saved.Summary.PartyId, Text(saved.Summary.SupplierBillNo), Text(saved.Remarks), saved.Summary.Totals)
             == (sent.Date, sent.DueDate, sent.PartyId, Text(sent.SupplierBillNo), Text(sent.Remarks), sent.Totals)
         && (saved.DiscountType, saved.DiscountValue) == (sent.DiscountType, sent.DiscountValue)
-        && saved.Lines.Select(l => (Text(l.Description), l.Quantity, Text(l.Unit), l.Rate, l.Taxable, l.TaxRate, l.DiscountType, l.DiscountValue))
-            .SequenceEqual(sent.Lines.Select(l => (Text(l.Description), l.Quantity, Text(l.Unit), l.Rate, l.Taxable, l.TaxRate, l.DiscountType, l.DiscountValue)));
+        && saved.Lines.Select(l => (l.ProductId, Text(l.Description), l.Quantity, Text(l.Unit), l.Rate, l.Taxable, l.TaxRate, l.DiscountType, l.DiscountValue))
+            .SequenceEqual(sent.Lines.Select(l => (l.ProductId, Text(l.Description), l.Quantity, Text(l.Unit), l.Rate, l.Taxable, l.TaxRate, l.DiscountType, l.DiscountValue)));
 
     private static string Text(string? value) => value?.Trim() ?? string.Empty;
 
-    /// <summary>Whether saving <paramref name="draft"/> would change nothing the user can enter: a repeated push.</summary>
+    /// <summary>
+    /// Whether saving <paramref name="draft"/> would change nothing the user can enter: a repeated push. The product link
+    /// counts, because it moves stock (D70), so links the books don't know must be dropped from the draft first.
+    /// </summary>
     public static bool SameContent(Invoice saved, Invoice draft) =>
         saved.Kind == draft.Kind && saved.Date == draft.Date && saved.DueDate == draft.DueDate && saved.PartyId == draft.PartyId
         && saved.SupplierBillNo == draft.SupplierBillNo && saved.Remarks == draft.Remarks
         && saved.DiscountType == draft.DiscountType && saved.DiscountValue == draft.DiscountValue && saved.Totals == draft.Totals
         && saved.Lines.OrderBy(l => l.LineNo).Select(Content).SequenceEqual(draft.Lines.OrderBy(l => l.LineNo).Select(Content));
 
-    // The product link is left out: it is only a reference, and is dropped when the product isn't known.
     private static object Content(InvoiceLine l) =>
-        (l.Description, l.Quantity, l.Unit, l.Rate, l.DiscountType, l.DiscountValue, l.Taxable, l.TaxRate);
+        (l.ProductId, l.Description, l.Quantity, l.Unit, l.Rate, l.DiscountType, l.DiscountValue, l.Taxable, l.TaxRate);
 
     /// <summary>The request that would save this document as it is, for the outbox, backups and editing.</summary>
     public static SaveInvoiceRequest ToRequest(Invoice i) => new(
@@ -184,7 +186,8 @@ public static class InvoiceChanges
 
 public static class ProductChanges
 {
-    public static Dictionary<string, string[]> Validate(SaveProductRequest r, ValidationText? text = null)
+    /// <param name="today">The company's today, to refuse an opening stock in the future. Null skips that check.</param>
+    public static Dictionary<string, string[]> Validate(SaveProductRequest r, ValidationText? text = null, DateOnly? today = null)
     {
         text ??= MasterValidation.English;
         var errors = new Dictionary<string, string[]>();
@@ -192,6 +195,16 @@ public static class ProductChanges
         MasterValidation.Optional(errors, text, "unit", r.Unit, BookFieldLimits.ProductUnit, "Unit");
         if (!IsRate(r.SaleRate)) errors["saleRate"] = [text("Validation.Invoice.Rate")];
         if (!IsRate(r.PurchaseRate)) errors["purchaseRate"] = [text("Validation.Invoice.Rate")];
+        if (r.TrackStock is null) return errors;
+
+        if (r.OpeningQuantity is < 0 or > InvoiceMath.MaxQuantity || decimal.Round(r.OpeningQuantity, 3) != r.OpeningQuantity)
+        {
+            errors["openingQuantity"] = [text("Validation.Stock.Quantity")];
+        }
+
+        if (!IsRate(r.OpeningRate)) errors["openingRate"] = [text("Validation.Invoice.Rate")];
+        else if (StockMath.OpeningValue(r.OpeningQuantity, r.OpeningRate) > InvoiceMath.MaxTotal) errors["openingRate"] = [text("Validation.Invoice.TooLarge")];
+        if (r.OpeningAsOf > today) errors["openingAsOf"] = [text("Validation.Stock.Date")];
         return errors;
     }
 
@@ -205,9 +218,16 @@ public static class ProductChanges
         product.PurchaseRate = r.PurchaseRate;
         product.Taxable = r.Taxable;
         product.IsActive = r.IsActive;
+        if (r.TrackStock is not { } track) return; // from an app that doesn't know them: keep what is saved
+
+        product.TrackStock = track;
+        product.OpeningQuantity = r.OpeningQuantity;
+        product.OpeningRate = r.OpeningRate;
+        product.OpeningAsOf = r.OpeningAsOf;
     }
 
-    public static ProductDto Dto(Product p) => new(p.Id, p.Name, p.Unit, p.SaleRate, p.PurchaseRate, p.Taxable, p.IsActive);
+    public static ProductDto Dto(Product p) => new(
+        p.Id, p.Name, p.Unit, p.SaleRate, p.PurchaseRate, p.Taxable, p.IsActive, p.TrackStock, p.OpeningQuantity, p.OpeningRate, p.OpeningAsOf);
 }
 
 public static class TaxSettings

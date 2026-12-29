@@ -3116,4 +3116,10 @@
   <data name="Invoices.Convert" xml:space="preserve">
     <value>تحويل</value>
   </data>
+  <data name="Validation.Stock.Quantity" xml:space="preserve">
+    <value>لا يمكن أن تكون الكمية الافتتاحية سالبة، ويمكن أن تحتوي على 3 منازل عشرية كحد أقصى.</value>
+  </data>
+  <data name="Validation.Stock.Date" xml:space="preserve">
+    <value>لا يمكن أن يكون تاريخ المخزون الافتتاحي في المستقبل.</value>
+  </data>
 </root>

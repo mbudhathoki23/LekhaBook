@@ -84,13 +84,7 @@ public static class InvoiceQueries
 
         if (await CheckSourceAsync(db, company.Id, draft, existing, ct) is { } refused) return refused;
 
-        var productIds = draft.Lines.Where(l => l.ProductId != null).Select(l => l.ProductId!.Value).Distinct().ToArray();
-        var known = productIds.Length == 0 ? [] : await db.Products
-            .Where(p => p.CompanyId == company.Id && productIds.Contains(p.Id)).Select(p => p.Id).ToListAsync(ct);
-        foreach (var line in draft.Lines.Where(l => l.ProductId is { } id && !known.Contains(id)))
-        {
-            line.ProductId = null; // only a reference: the line has everything it needs
-        }
+        await db.DropUnknownProductsAsync(company.Id, draft, ct);
 
         if (draft.Kind.IsSale())
         {
@@ -129,6 +123,18 @@ public static class InvoiceQueries
         }
 
         return await StageEntriesAsync(db, invoice, party, ct);
+    }
+
+    /// <summary>
+    /// Clears links to products these books don't have; the line itself has everything it needs. Do this before comparing
+    /// the document with a saved one, whose links were cleared when it was saved.
+    /// </summary>
+    public static async Task DropUnknownProductsAsync(this RudhraLekhaDbContext db, Guid companyId, Invoice draft, CancellationToken ct = default)
+    {
+        var productIds = draft.Lines.Where(l => l.ProductId != null).Select(l => l.ProductId!.Value).Distinct().ToArray();
+        var known = productIds.Length == 0 ? [] : await db.Products
+            .Where(p => p.CompanyId == companyId && productIds.Contains(p.Id)).Select(p => p.Id).ToListAsync(ct);
+        foreach (var line in draft.Lines.Where(l => l.ProductId is { } id && !known.Contains(id))) line.ProductId = null;
     }
 
     public static void SetNumber(Invoice invoice, int fiscalYear, int sequence, int startMonth)

@@ -42,9 +42,10 @@ public static class SyncProtocol
 
     /// <summary>
     /// Which rows a client can read, sent with every pull. 1 (or none) is the first release; 2 adds sales and purchase
-    /// documents, products and VAT (D56). The server refuses to send rows a client can't read.
+    /// documents, products and VAT (D56); 3 adds the stock details of a product (D70). The server refuses to send rows a
+    /// client can't read, or would read only in part.
     /// </summary>
-    public const int Schema = 2;
+    public const int Schema = 3;
 
     /// <summary>Options for queued changes and device reads. Existing server pull payloads keep their original casing.</summary>
     public static JsonSerializerOptions CreateJsonOptions() => new(JsonSerializerDefaults.Web)

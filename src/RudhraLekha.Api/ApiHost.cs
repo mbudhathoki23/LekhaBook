@@ -191,6 +191,7 @@ public static class ApiHost
         app.MapMasterEndpoints();
         app.MapTransactionEndpoints();
         app.MapInvoiceEndpoints();
+        app.MapStockEndpoints();
         app.MapSyncEndpoints();
         app.MapReportLinkEndpoints();
         app.MapImportEndpoints();

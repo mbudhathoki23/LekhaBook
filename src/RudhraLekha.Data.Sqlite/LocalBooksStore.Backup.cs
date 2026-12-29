@@ -83,7 +83,8 @@ public sealed partial class LocalBooksStore
             VatRegistered: company.VatRegistered,
             VatRate: company.VatRate,
             Products: products.Select(p => new MigrateProductDto(
-                p.Id, p.Name, p.Unit, p.SaleRate, p.PurchaseRate, p.Taxable, p.IsActive, p.IsDeleted)).ToList(),
+                p.Id, p.Name, p.Unit, p.SaleRate, p.PurchaseRate, p.Taxable, p.IsActive, p.IsDeleted,
+                p.TrackStock, p.OpeningQuantity, p.OpeningRate, p.OpeningAsOf)).ToList(),
             Invoices: invoices.Select(i => new MigrateInvoiceDto(
                 InvoiceChanges.ToRequest(i), i.Number, i.FiscalYear, i.Sequence, i.PartyName, i.PartyAddress, i.PartyPan,
                 i.TaxClaimable, i.Status.ToString(), i.IsDeleted, i.RegisteredTax)).ToList());
